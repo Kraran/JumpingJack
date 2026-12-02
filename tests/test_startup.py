@@ -23,6 +23,15 @@ class StartupPreparationTests(unittest.TestCase):
                g.state,list(g.particles),set(g.taken),g.last_present,list(g.frame_intervals),list(g.submission_times))
         self.assertEqual(before,after)
 
+    def test_preparation_restores_start_menu_bezel_including_manual_setting(self):
+        g=self.g;original=g.settings.bezel
+        try:
+            for mode,expected in (('auto','solar'),('egypt','egypt'),('greece','greece'),('none',None)):
+                g.settings.bezel=mode;g.state='title';g.sync_bezel()
+                g.prepare_rendering()
+                self.assertEqual(g.state,'title');self.assertEqual(g.native_canvas.bezel_theme,expected)
+        finally:g.settings.bezel=original;g.sync_bezel()
+
     def test_first_five_seconds_need_no_new_fonts_texts_or_common_rasters(self):
         g=self.g;g.prepare_rendering()
         texts=set(g.text_cache);primitives=set(g.native_canvas.primitives)

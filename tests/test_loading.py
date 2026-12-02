@@ -6,6 +6,9 @@ from unittest.mock import patch
 import pygame as pg
 from gpu_render import NativeCanvas
 from loading import LoadingScreen,LoadingCancelled
+from localization import CODES
+from startup_catalog import SF_ROWS
+from version import VERSION
 from main import Game
 
 
@@ -46,6 +49,25 @@ class LoadingScreenTests(unittest.TestCase):
             loading.show(self.canvas,self.screen,.9,'Textures')
         self.assertEqual(loading.progress,.9)
 
+    def test_all_worlds_share_one_fitting_line_and_version_has_a_bottom_corner(self):
+        for language in CODES:
+            loader=LoadingScreen(language=language)
+            entries=[(image,position) for image,position in loader.static if image is loader.world_line]
+            self.assertEqual(len(entries),1)
+            self.assertEqual(entries[0][1],(162,510));self.assertLessEqual(loader.world_line.get_width(),1050)
+            version=next(position for image,position in loader.static if image is loader.version_image)
+            self.assertEqual(version[0]+loader.version_image.get_width(),1762)
+            self.assertGreater(version[1],1000)
+            self.assertTrue(VERSION);self.assertEqual(len(loader.sf_lines),3)
+            loader.release(self.canvas)
+
+    def test_science_fiction_lines_are_prepared_translated_and_follow_real_progress(self):
+        self.assertEqual(set(SF_ROWS),set(CODES))
+        for progress,index in ((0,0),(.4,1),(.9,2),(1,2)):
+            with patch.object(self.canvas,'blit',wraps=self.canvas.blit) as blit:
+                self.loading.show(self.canvas,self.screen,progress,'Chargement')
+            self.assertTrue(any(call.args[0] is self.loading.sf_lines[index] for call in blit.call_args_list))
+
 
 class LoadingStartupTests(unittest.TestCase):
     def test_cancel_during_first_stage_closes_the_partially_initialized_game(self):
@@ -56,9 +78,9 @@ class LoadingStartupTests(unittest.TestCase):
         close.assert_called_once();self.assertFalse(pg.get_init())
 
     def test_stages_wrap_real_initialization_and_finish_without_advancing_play(self):
-        stages=[];show=LoadingScreen.show
+        stages=[];themes=[];show=LoadingScreen.show
         def record(loader,canvas,screen,progress,label):
-            stages.append((progress,label));show(loader,canvas,screen,progress,label)
+            stages.append((progress,label));themes.append(canvas.bezel_theme);show(loader,canvas,screen,progress,label)
         with patch.object(LoadingScreen,'show',record):game=Game(True)
         try:
             self.assertEqual(stages[0][0],0);self.assertEqual(stages[-1][0],1)
@@ -66,4 +88,5 @@ class LoadingStartupTests(unittest.TestCase):
             self.assertIn('Préparation des animations du héros…',[label for p,label in stages])
             self.assertEqual((game.state,game.elapsed,game.hero.x,game.lives),('title',0,160,3))
             self.assertFalse(game.loading.active)
+            self.assertTrue(all(theme=='solar' for theme in themes),themes)
         finally:game.close()

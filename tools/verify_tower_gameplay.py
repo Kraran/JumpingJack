@@ -9,10 +9,12 @@ from energy import RAY_COST
 import tower_level as tower
 
 
-def replay():
+def replay(level_id=4):
+    from campaign import TOWERS
+    tower=TOWERS[level_id]
     g=Game(True);frames=shots=0;landings=[]
     try:
-        g.start_level(4);g.state='play';g.sound_on=False;g.invuln=0
+        g.start_level(level_id);g.state='play';g.sound_on=False;g.invuln=0
         initial_energy=g.energy.value
         route=tower.route_platforms(g.platforms)
         def step(axis,jump=False):
@@ -27,7 +29,12 @@ def replay():
             fire=bool(candidates and g.energy.value>=RAY_COST and not g.solar.active and g.solar.cooldown<=0)
             if fire:
                 x,y=min(candidates,key=lambda p:math.hypot(p[0]-h.x,p[1]-future))
-                axis=1 if x>=h.x else -1;shots+=1
+                aim=1 if x>=h.x else -1
+                if level_id in (12,16) and (not h.grounded or jump):
+                    # Preserve the verified jump trajectory instead of steering at a target in midair.
+                    fire=aim==(axis or h.face)
+                else:axis=aim
+                shots+=int(fire)
             before=(round(h.x,2),round(h.y,2));motions=list(g.beetle_motions)
             ray=(g.solar.elapsed,g.solar.facing,g.solar.cooldown,g.energy.value,fire)
             g.time+=STEP;g.update(STEP,axis,False,jump,fire=fire)

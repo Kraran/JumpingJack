@@ -33,12 +33,12 @@ def verify():
         try:
             assert game.native_canvas.gpu
             game.sdl_window.hide()
-            game.new_game();game.start_level(5);game.state='play'
+            game.new_game();game.start_level(17);game.state='play'
             for resolution in ((2560,1080),(3840,1080),(3440,1440),(1920,1200),(3840,2160)):
                 game.sdl_window.size=resolution;pg.event.pump()
                 game.set_bezel('none');game.draw(present=False)
                 baseline=pg.image.tobytes(game.capture(),'RGB')
-                for mode in ('egypt','greece','solar','none'):
+                for mode in ('egypt','greece','bavaria','new-york','hollywood','solar','none'):
                     game.set_bezel(mode);game.draw(present=False)
                     source=game.capture()
                     assert pg.image.tobytes(source,'RGB')==baseline,(resolution,mode,'scene changed with bezel')
@@ -56,23 +56,23 @@ def verify():
                     factor=size[0]/1920
                     point=logical_point(game,pos[0]+round(600*factor),pos[1]+round(450*factor))
                     assert abs(point[0]-600)<.01 and abs(point[1]-450)<.01,(resolution,point)
-                    if resolution in ((2560,1080),(3840,1080)) and mode!='none':
+                    if resolution in ((2560,1080),(3840,1080)) and mode=='hollywood':
                         pg.image.save(image,ROOT/'output'/f'bezel-{mode}-{resolution[0]}.png')
                     observations.append({'output':output,'mode':mode,'game_viewport':list(viewport),
                                          'game_pixels_identical':True,'late_texture_uploads':0,'mouse_mapping_correct':True})
-            for level in range(1,9):
+            for level in range(1,21):
                 game.start_level(level);game.state='play';game.set_bezel('auto');game.draw(present=False)
-                assert game.native_canvas.bezel_theme==('egypt' if level<5 else 'greece')
+                assert game.native_canvas.bezel_theme==('egypt' if level<5 else 'greece' if level<9 else 'bavaria' if level<13 else 'new-york' if level<17 else 'hollywood')
             game.sdl_window.size=(2560,1080);pg.event.pump()
             game.enter_menu('settings');game.menu.selected['settings']=7;game.menu_action('activate')
             assert game.state=='bezels'
             game.menu.selected['bezels']=1;game.menu_action('activate');game.draw(present=False)
             image=game.native_canvas.present(game.screen,capture=True)
-            pg.image.save(image,ROOT/'output/bezel-selection-menu.png')
+            pg.image.save(image,ROOT/'output/bezel-hollywood-selection-menu.png')
             assert Settings.load(path).bezel=='auto'
             report={'renderer':game.presentation.renderer,'gpu':True,'cases':observations,
-                    'auto_worlds_1_to_8':True,'selection_saved':True,'user_data':'temporary preferences and saves only'}
-            (ROOT/'output/bezel-validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+                    'auto_worlds_1_to_20':True,'selection_saved':True,'user_data':'temporary preferences and saves only'}
+            (ROOT/'output/bezel-hollywood-validation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
             print(json.dumps(report,indent=2))
         finally:game.close()
 

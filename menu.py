@@ -1,18 +1,31 @@
 """Egyptian start, pause and settings menus, with one navigation model."""
+from campaign import PLAYABLE_LEVELS
+from cheat_codes import LEVELS as CHEAT_LEVELS
 import pygame as pg
 from datetime import datetime
 from gpu_render import draw
 from localization import LANGUAGES,CODES
 from language_flags import LanguageFlags
 from bezel_catalog import MODES as BEZEL_MODES,LABELS as BEZEL_LABELS
+from menu_confirmation import HoldConfirmation
+from high_scores import ALPHABET,LIMIT
+from score_layout import cached_image,draw_text as score_text,row_rect,columns
+import about
+import game_help
+from controls_menu import ControlsMenu
 
 GOLD=(237,194,105)
 WHITE=(246,236,210)
 MUTED=(174,191,191)
-PAGES=('title','settings','controls','pause','save','load','overwrite','languages','bezels')
+PAGES=('title','settings','controls','pause','save','load','overwrite','languages','bezels','highscores','initials','players','handoff','matchover','about','help')
 LABELS={
-    'title':('Jouer','Configuration','Charger une partie','Quitter'),
-    'pause':('Reprendre','Configuration','Sauvegarder','Menu principal','Quitter'),
+    'players':('Un joueur','Deux joueurs à tour de rôle','Retour'),
+    'handoff':('Commencer mon tour',),
+    'matchover':('Menu principal',),
+    'title':('Jouer','Configuration','Charger une partie','High Score','Aide','À propos','Quitter'),
+    'help':(*game_help.TABS,'Retour'),
+    'about':about.LABELS,
+    'pause':('Reprendre','Configuration','Sauvegarder','Recommencer','Menu principal','Aide','Quitter'),
     'settings':('Affichage','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
     'bezels':(*BEZEL_LABELS,'Retour'),
     'controls':('Retour',),
@@ -20,6 +33,8 @@ LABELS={
     'load':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
     'overwrite':('Écraser cette sauvegarde','Annuler'),
     'languages':tuple(name for code,name in LANGUAGES)+('Retour',),
+    'highscores':('Retour',),
+    'initials':('Enregistrer','Ignorer'),
 }
 CONTROL_ROWS=(
     ('Se déplacer','← → / Q D','Stick gauche / croix'),
@@ -33,14 +48,22 @@ CONTROL_ROWS=(
 
 class StartMenu:
     def __init__(self,assets):
+        self.author_portrait=about.load_portrait(assets)
         self.flags=LanguageFlags()
         self.selected={page:0 for page in PAGES}
         self.origin='title';self.direction=(0,0);self.next_repeat=0.
+        self.help_origin='title';self.help_tab=0;self.help=game_help.HelpBook()
+        self.controls=ControlsMenu()
+        self.wait_for_release=False
+        self.hold=HoldConfirmation()
         self.volume_drag=None
         self.save_failed=False
         self.slots=[];self.slot_index=0;self.message=''
+        self.score_rows=[]
+        self.score_texts={}
         self.code='';self.code_time=0.
         self.code_level=2
+        self.code_used=''
         self.shade=pg.Surface((1920,1080),pg.SRCALPHA)
         for x in range(1920):
             alpha=round(235-140*min(1,x/1600))
@@ -52,9 +75,11 @@ class StartMenu:
         self.hero=pg.transform.smoothscale(image,(round(image.get_width()*620/image.get_height()),620))
 
     @property
-    def images(self):return [self.shade,self.hero,self.flags.atlas]
+    def images(self):return [self.shade,self.hero,self.flags.atlas,self.author_portrait]
 
-    def enter(self,page):
+    def enter(self,page,wait_for_release=False):
+        self.hold.cancel()
+        self.wait_for_release=wait_for_release
         self.volume_drag=None
         self.direction=(0,0);self.next_repeat=0.
         self.code=''
@@ -85,6 +110,7 @@ class StartMenu:
             progress=ascent_progress(data['hero']['y'])
         else:progress=max(0,min(100,round(data['hero']['x']/length*100)))
         header=f'Emplacement {index+1} · Niveau {level:02} · {data["lives"]} vies'
+        if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
         detail=(f'Parcours {progress} % · Éclats {len(data["taken"])}/{total} · Médaillons {data["medallions"]["count"]}/3'
                 f' · Énergie {round(data["energy"]["value"])} % · Temps {duration//60:02}:{duration%60:02}')
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
@@ -95,24 +121,33 @@ class StartMenu:
         self.code_time=now
         for character in text.upper():
             self.code=(self.code+character)[-4:]
-            codes=tuple(f'LV{i:02}' for i in range(2,9))
+            codes=CHEAT_LEVELS
             while self.code and not any(code.startswith(self.code) for code in codes):self.code=self.code[1:]
             if self.code in codes:
-                self.code_level=int(self.code[-1]);self.code='';return True
+                self.code_used=self.code
+                self.code_level=CHEAT_LEVELS[self.code]
+                self.code='';return True
         return False
 
     def rectangles(self,page):
+        if page=='help':return list(game_help.RECTANGLES)
+        if page=='about':return list(about.RECTANGLES)
+        if page in ('handoff','matchover'):return [pg.Rect(108,570,460,54)]
         if page=='languages':
             return [pg.Rect(108+i%2*540,258+i//2*33,520,30) for i in range(len(LANGUAGES))]+[pg.Rect(108,608,280,42)]
         if page in ('save','load'):return [pg.Rect(108,268+i*59,1060,52) for i in range(6)]
-        if page=='controls':return [pg.Rect(108,596,280,48)]
+        if page=='controls':return self.controls.rectangles()
+        if page=='highscores':return [pg.Rect(108,622,280,42)]
+        if page=='initials':return [pg.Rect(452,510,180,48),pg.Rect(648,510,180,48)]
         if page=='settings':return [pg.Rect(108,270+i*42,760,38) for i in range(9)]
-        if page=='bezels':return [pg.Rect(108,280+i*58,760,48) for i in range(6)]
+        if page=='bezels':return [pg.Rect(108,268+i*42,760,38) for i in range(len(LABELS[page]))]
+        if page in ('pause','title'):return [pg.Rect(108,300+i*46,460,42) for i in range(len(LABELS[page]))]
         start=322 if page=='pause' else 336 if page=='title' else 350
         step=60 if page in ('pause','title') else 66
         return [pg.Rect(108,start+i*step,460,54) for i in range(len(LABELS[page]))]
 
     def move(self,page,direction):
+        self.hold.cancel()
         if page=='languages':
             index=self.selected[page]
             if index==len(CODES):self.selected[page]=len(CODES)-2 if direction<0 else 0
@@ -121,12 +156,41 @@ class StartMenu:
                 self.selected[page]=target if 0<=target<len(CODES) else len(CODES)
             return
         self.selected[page]=(self.selected[page]+direction)%len(LABELS[page])
+        if page=='help' and self.selected[page]<5:self.help_tab=self.selected[page]
 
     def pointer(self,page,position):
+        if page=='controls':
+            for index,rect in enumerate(self.controls.rectangles()):
+                if rect.collidepoint(position):
+                    self.controls.select(index);self.selected[page]=index;return True
+            return False
+        if self.hold.source==('mouse',0) and not self.rectangles(page)[self.selected[page]].collidepoint(position):self.hold.cancel()
         for index,rect in enumerate(self.rectangles(page)):
             if rect.collidepoint(position):
+                if index!=self.selected[page]:self.hold.cancel()
                 self.selected[page]=index;return True
         return False
+
+    def needs_hold(self,page,index=None):
+        index=self.selected[page] if index is None else index
+        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Recommencer')
+
+    def initials_boxes(self):return [pg.Rect(474+i*116,310,100,110) for i in range(3)]
+
+    def prepare_scores(self,game):
+        self.score_texts.clear()
+        self.score_rows=[dict(row) for row in game.high_scores.entries]
+        for color in (GOLD,WHITE):
+            for row in self.score_rows:
+                cached_image(game,row['initials'],18,color)
+                cached_image(game,f'{row["score"]:,}'.replace(',',' '),18,color,True)
+            for rank in range(1,LIMIT+1):cached_image(game,f'{rank:02}',18,color,True)
+            for level in PLAYABLE_LEVELS:cached_image(game,f'{level:02}',18,color,True)
+            cached_image(game,'—',18,color)
+            for letter in ALPHABET:cached_image(game,letter,44,color)
+            for label in ('Enregistrer','Ignorer','Retour'):cached_image(game,label,20,color)
+        score=(game.pending_high_score or {}).get('score',game.score)
+        cached_image(game,f'{score:,}'.replace(',',' '),30,GOLD,True)
 
     def volume_gauge(self,index):
         rect=self.rectangles('settings')[index]
@@ -147,8 +211,10 @@ class StartMenu:
         if self.volume_drag is None or game.state!='settings':return False
         index=self.volume_drag;gauge=self.volume_gauge(index)
         self.selected['settings']=index
-        game.set_volume('sound' if index==1 else 'music',
+        kind='sound' if index==1 else 'music';before=getattr(game.settings,kind+'_volume')
+        game.set_volume(kind,
                         round((position[0]-gauge.left)/gauge.width*100),persist=False)
+        if before!=getattr(game.settings,kind+'_volume'):game.menu_sound('move')
         return True
 
     def end_volume_drag(self,game):
@@ -157,12 +223,17 @@ class StartMenu:
             game.save_settings()
 
     def pad_move(self,page,vertical,horizontal,now):
-        direction=(vertical,horizontal)
+        direction=(vertical,0) if vertical else (0,horizontal)
+        if self.wait_for_release:
+            if direction==(0,0):self.wait_for_release=False;self.direction=(0,0)
+            return False
         if direction==(0,0):self.direction=direction;return False
         changed=direction!=self.direction
         if not changed and now<self.next_repeat:return False
-        self.direction=direction;self.next_repeat=now+(.32 if changed else .13)
-        if vertical:self.move(page,vertical)
+        self.direction=direction;self.next_repeat=now+(.50 if changed else .22)
+        if vertical:
+            before=self.selected[page];self.move(page,vertical)
+            if not changed and (self.selected[page]-before)*vertical<0:self.selected[page]=before
         return not vertical and bool(horizontal) and changed
 
     def values(self,game):
@@ -174,6 +245,14 @@ class StartMenu:
                 BEZEL_LABELS[BEZEL_MODES.index(game.settings.bezel)],'')
 
     def prepare(self,game):
+        self.help.prepare(game)
+        self.controls.prepare(game)
+        for player in (1,2):game.cache_text(f'JOUEUR {player}',23,GOLD,True,outlined=True)
+        for page in ('players','handoff','matchover','about'):
+            for label in LABELS[page]:
+                for color in (WHITE,GOLD):game.cache_text(label,20,color)
+        game.cache_text('Maintenir',12,GOLD)
+        self.prepare_scores(game)
         # Preload both choices, all rows and both highlight colors before play.
         labels=[label for rows in LABELS.values() for label in rows]
         for label in labels:
@@ -186,6 +265,11 @@ class StartMenu:
             for color in (GOLD,WHITE):game.cache_text(name,19,color)
         self.refresh_slots(game)
         for page in PAGES:self.draw(game,page)
+        selected=self.selected['about']
+        for index in range(3):
+            self.selected['about']=index;self.draw(game,'about')
+        self.selected['about']=selected
+        for index in range(6):self.help.draw(game,min(index,4),index)
         game.cache_text('Impossible d’enregistrer les réglages.',12,GOLD)
         game.cache_text('MANETTE CONNECTÉE',12,GOLD)
         game.cache_text('Manette déconnectée. Rebranchez-la ou reprenez au clavier.',17,MUTED)
@@ -193,14 +277,84 @@ class StartMenu:
     def draw(self,game,page=None):
         page=page or game.state
         game.canvas.blit_native(self.shade,(0,0))
+        if page=='controls':
+            self.controls.draw(game)
+            return
+        if page=='help':
+            self.help.draw(game,self.help_tab,self.selected['help'])
+            return
+        if page=='about':
+            about.render(game,self.author_portrait,self.selected['about'])
+            return
+        if page in ('players','handoff','matchover'):
+            session=game.hotseat
+            title=('NOMBRE DE JOUEURS' if page=='players' else 'FIN DE LA PARTIE' if page=='matchover' else
+                   f'JOUEUR {session.active+1 if session else 1}')
+            game.text(title,(108,156),42,WHITE,True,max_width=1060)
+            if page=='players':
+                game.text('Une vie perdue : on change de joueur.',(110,238),20,GOLD,max_width=1060)
+                game.text('Clavier et toutes les manettes : contrôles libres ou partagés.',(110,280),17,MUTED,max_width=1060)
+            elif page=='handoff':
+                game.text('À vous de jouer !',(110,238),24,GOLD,max_width=1060)
+                game.text('Passez le clavier ou la manette, puis confirmez.',(110,280),18,MUTED,max_width=1060)
+                game.text(f'SCORE  {game.score:,}'.replace(',',' '),(110,430),24,GOLD)
+                game.text(f'Niveau {game.level_id:02}',(110,480),20,WHITE)
+            else:
+                for index,result in enumerate(session.results if session else [dict(score=0,level=1)]*2):
+                    game.text(f'JOUEUR {index+1}',(110+index*550,250),24,GOLD,True)
+                    game.text(f'SCORE  {result["score"]:,}'.replace(',',' '),(110+index*550,300),24,WHITE)
+                    game.text(f'Niveau {result["level"]:02}',(110+index*550,350),20,MUTED)
+            for index,(label,rect) in enumerate(zip(LABELS[page],self.rectangles(page))):
+                active=index==self.selected[page]
+                draw.rect(game.canvas,(34,52,58) if active else (15,34,42),rect)
+                if active:draw.rect(game.canvas,GOLD,rect,1)
+                score_text(game,label,rect.inflate(-32,0),20,GOLD if active else WHITE)
+            return
+        if page in ('highscores','initials'):
+            game.text('High Score' if page=='highscores' else 'Vos initiales',(108,156),42,WHITE,True,max_width=1060)
+            if game.hotseat is not None and game.score_origin in ('win','game_over'):
+                game.text(f'JOUEUR {game.hotseat.active+1}',(1070,180),23,GOLD,True,True,max_width=260)
+            if page=='highscores':
+                header=columns(pg.Rect(108,224,1064,28))
+                for label,rect,alignment in zip(('#','NOM','SCORE','NIVEAU'),header,('center','left','right','center')):
+                    score_text(game,label,rect,13,GOLD,alignment)
+                for index in range(LIMIT):
+                    band=row_rect(index);cells=columns(band);row=self.score_rows[index] if index<len(self.score_rows) else None
+                    fresh=row is not None and row['run_id']==game.score_highlight
+                    color=GOLD if fresh else WHITE
+                    if fresh:draw.rect(game.canvas,(65,56,36),band)
+                    score_text(game,f'{index+1:02}',cells[0],18,color,'center',True)
+                    score_text(game,row['initials'] if row else '—',cells[1],18,color)
+                    score_text(game,f'{row["score"]:,}'.replace(',',' ') if row else '—',cells[2],18,color,'right',True)
+                    score_text(game,f'{row["level"]:02}' if row else '—',cells[3],18,color,'center',True)
+                if not self.score_rows:score_text(game,'Aucun score enregistré.',pg.Rect(650,622,500,42),16,MUTED)
+            else:
+                score=(game.pending_high_score or {}).get('score',game.score)
+                score_text(game,f'{score:,}'.replace(',',' '),pg.Rect(474,226,332,50),30,GOLD,'center',True)
+                for index,rect in enumerate(self.initials_boxes()):
+                    active=index==game.initials.index
+                    draw.rect(game.canvas,(42,56,59) if active else (15,34,42),rect)
+                    if active:draw.rect(game.canvas,GOLD,rect,2)
+                    score_text(game,game.initials.text[index],rect,44,GOLD if active else WHITE,'center')
+                    if active:
+                        score_text(game,'↑',pg.Rect(rect.x,rect.y-34,rect.w,26),18,GOLD,'center')
+                        score_text(game,'↓',pg.Rect(rect.x,rect.bottom+8,rect.w,26),18,GOLD,'center')
+                game.text('Clavier : tapez vos trois lettres puis Entrée.',(108,580),16,MUTED,max_width=1060)
+                game.text('Manette : ↑ ↓ lettre · ← → position · A suivante · Start valider · B retour',(108,610),14,MUTED,max_width=1060)
+            for index,(label,rect) in enumerate(zip(LABELS[page],self.rectangles(page))):
+                active=index==self.selected[page]
+                draw.rect(game.canvas,(34,52,58) if active else (15,34,42),rect)
+                if active:draw.rect(game.canvas,GOLD,rect,1)
+                score_text(game,label,rect.inflate(-32,0),20,GOLD if active else WHITE,'center' if page=='initials' else 'left')
+            if self.message:game.text(self.message,(108,665),16,GOLD,max_width=1060)
+            return
         game.text('LES SABLES D’HORUS',(110,88),14,GOLD)
         if page=='title':
             game.text('JUMPING JACK',(104,152),62,WHITE,True)
             game.text('Un saut vers les dieux. Une cape contre le vent.',(110,248),17,MUTED)
             draw.line(game.canvas,GOLD,(110,299),(230,299),2)
             game.canvas.blit_native(self.hero,(970,670),'midbottom')
-            game.text('01  /  LE SEUIL DU DÉSERT',(110,600),12,GOLD)
-            game.text('Trois vies. Un désert à traverser.',(110,626),16,MUTED)
+            game.text(self.message or '01  /  LE SEUIL DU DÉSERT',(110,640),12,GOLD,max_width=1060)
         elif page=='pause':
             game.text('PAUSE',(104,155),58,WHITE,True)
             message='Manette déconnectée. Rebranchez-la ou reprenez au clavier.' if game.controller_lost else 'L’aventure vous attend.'
@@ -273,6 +427,12 @@ class StartMenu:
             if selected:
                 draw.rect(game.canvas,GOLD,rect,1)
                 draw.rect(game.canvas,GOLD,(rect.x,rect.y,4,rect.h))
+            if self.needs_hold(page,index) and selected:
+                progress=self.hold.progress if self.hold.target==(page,index) else 0.
+                if progress:draw.rect(game.canvas,(63,58,40),(rect.x+5,rect.y+2,round((rect.w-10)*progress),rect.h-4))
+                draw.rect(game.canvas,(81,80,65),(rect.x+6,rect.bottom-7,rect.w-12,3))
+                if progress:draw.rect(game.canvas,GOLD,(rect.x+6,rect.bottom-7,round((rect.w-12)*progress),3))
+                game.text('Maintenir',(rect.right+18,rect.y+15),12,GOLD)
             game.text(label,(rect.x+23,rect.y+8),22,GOLD if selected else WHITE,max_width=430)
             if page=='bezels' and index<len(BEZEL_MODES) and game.settings.bezel==BEZEL_MODES[index]:
                 draw.line(game.canvas,GOLD,(rect.right-38,rect.y+23),(rect.right-31,rect.y+30),3)

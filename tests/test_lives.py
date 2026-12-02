@@ -4,6 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 from main import Game,Hero,STEP
+from campaign import PLAYABLE_LEVELS
 from gamepad import PadSnapshot
 from support import finish_respawn
 
@@ -81,6 +82,7 @@ class LivesTests(unittest.TestCase):
         self.assertFalse(g.medallions.available())
         for _ in range(2):self.die()
         g.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual(g.state,'play');self.assertEqual(g.lives,3)
         self.assertEqual(g.medallions.count,0);self.assertTrue(g.medallions.available())
         self.assertEqual(g.deaths,0);self.assertFalse(g.pending_jump)
@@ -89,6 +91,7 @@ class LivesTests(unittest.TestCase):
         g=self.g
         self.die();self.die();self.die()
         g.handle_pad(PadSnapshot(start_pressed=True))
+        self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual((g.state,g.lives),('play',3))
         self.die();self.die();self.die()
         import pygame as pg
@@ -96,16 +99,18 @@ class LivesTests(unittest.TestCase):
         # run closes the display; keep it open for the shared fixture.
         with patch.object(g,'close'),patch.object(g.pacer,'wait'):
             g.run(frames=1)
+        self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual((g.state,g.lives),('play',3))
 
     def test_level_transition_replaces_old_checkpoint_and_death_stays_in_new_level(self):
         g=self.g
-        for target in range(2,9):
+        for target in range(2,13):
             with self.subTest(level=target):
                 g.new_game();g.start_level(target-1)
                 g.checkpoint=(g.obelisks[-1].x-60,g.obelisks[-1].y)
                 g.check_index=len(g.obelisks);g.obelisks[-1].active=True
                 g.state='win';g.continue_or_restart()
+                if target in (5,9):g.finish_world_journey()
                 entrance=(g.hero.x,g.hero.y)
                 self.assertEqual(g.checkpoint,entrance)
                 self.assertEqual(g.check_index,0)
@@ -117,7 +122,7 @@ class LivesTests(unittest.TestCase):
     def test_game_over_restarts_campaign_at_level_one_for_keyboard_and_controller(self):
         import pygame as pg
         g=self.g
-        for target in range(1,9):
+        for target in PLAYABLE_LEVELS:
             for controller in (False,True):
                 with self.subTest(level=target,controller=controller):
                     g.new_game();g.start_level(target);g.state='play';g.lives=1
@@ -130,6 +135,7 @@ class LivesTests(unittest.TestCase):
                         pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_RETURN))
                         with patch.object(g,'close'),patch.object(g.pacer,'wait'):
                             g.run(frames=1)
+                    self.assertEqual(g.state,'travel');g.finish_world_journey()
                     self.assertEqual((g.state,g.level_id,g.lives),('play',1,3))
                     self.assertEqual((g.hero.x,g.hero.y),entrance)
                     self.assertEqual(g.checkpoint,entrance);self.assertEqual(g.check_index,0)
@@ -138,7 +144,7 @@ class LivesTests(unittest.TestCase):
     def test_save_before_first_obelisk_retains_level_entrance_after_loading_and_death(self):
         from savegame import capture,restore
         g=self.g
-        for target in range(2,9):
+        for target in range(2,13):
             with self.subTest(level=target):
                 g.new_game();g.start_level(target);g.state='play'
                 entrance=(g.hero.x,g.hero.y)

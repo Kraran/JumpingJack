@@ -8,6 +8,7 @@ from rendering import pixel
 
 CELL=(288,224)
 PIVOT=(192,206)
+AMBUSH_TIME=.65
 
 
 def water_position(death,hero,t):
@@ -92,7 +93,7 @@ class WaterDeathSprites:
             opacity=255*smooth((t-.26)/.16)*(1-smooth((t-2.25)/.15))
             canvas.native.blit_faded(self.actors[0 if face>0 else 1],(wx-pivot,water-PIVOT[1]+sink),
                 (frame%8*CELL[0],frame//8*CELL[1],CELL[0],height),opacity)
-        for start in (0.,.65):
+        for start in (0.,AMBUSH_TIME):
             age=t-start
             if 0<=age<.8:
                 frame=min(47,int(age/.8*48))

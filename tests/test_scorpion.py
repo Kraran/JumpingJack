@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pygame as pg
 from unittest.mock import patch
 from main import Game,Hero,Platform,STEP
-from scorpion import Scorpion,LaserBolt,CHARGE,TURN_TIME,TURN_FRAMES,BOLT_SPEED,SPAWNS,DEATH_TIME,DEATH_FRAMES,EXPLOSION_SIZE
+from scorpion import Scorpion,LaserBolt,CHARGE,RECOIL,TURN_TIME,TURN_FRAMES,BOLT_SPEED,SPAWNS,DEATH_TIME,DEATH_FRAMES,EXPLOSION_SIZE
 from savegame import capture,restore,validate
 
 
@@ -88,6 +88,42 @@ class ScorpionGameTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close()
     def setUp(self):self.g.new_game();self.g.start_level(3);self.g.state='play';self.g.invuln=100
+
+    def test_shot_sound_matches_recoil_and_respects_volume_and_mute(self):
+        g=self.g;sound=g.sounds['scorpion_shot']
+        self.assertAlmostEqual(sound.get_length(),RECOIL,delta=.003)
+        g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(sound.get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound_on=False;g.sound('scorpion_shot',1000);play.assert_not_called()
+            g.sound_on=True;g.sound('scorpion_shot',1000)
+            play.assert_called_once_with(sound,1000,g.hero.x)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+
+    def test_shot_sounds_once_when_projectile_spawns_at_the_muzzle(self):
+        g=self.g;g.invuln=0;g.hero=Hero(800,620);g.hero.grounded=True
+        enemy=g.scorpions[0];g.scorpions=[enemy];enemy.x=enemy.px=1200;enemy.facing=-1
+        enemy.change('charge');enemy.timer=enemy.difficulty.scorpion_charge-2*STEP
+        events=[]
+        def hear(name,x=None):
+            if name=='scorpion_shot':events.append((x,enemy.state,enemy.muzzle()[0],len(g.laser_bolts)))
+        with patch.object(enemy,'sees',return_value=True),patch.object(g,'sound',side_effect=hear):
+            g.update(STEP,0,False,False);self.assertEqual(events,[])
+            for _ in range(12):g.update(STEP,0,False,False)
+        self.assertEqual(len(events),1)
+        x,state,muzzle,bolts=events[0]
+        self.assertEqual(state,'recoil');self.assertAlmostEqual(x,muzzle);self.assertEqual(bolts,1)
+
+    def test_cancelled_charge_and_loaded_projectiles_do_not_play_shot(self):
+        g=self.g;enemy=g.scorpions[0];enemy.change('charge');enemy.timer=CHARGE-2*STEP
+        with patch.object(g,'sound') as sound:
+            g.update(STEP,0,False,False) # Respawn protection cancels the charge.
+        self.assertNotIn('scorpion_shot',[c.args[0] for c in sound.call_args_list])
+        g.laser_bolts=[LaserBolt(1600,500,-660,0)]
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('scorpion_shot',[c.args[0] for c in sound.call_args_list])
 
     def test_five_spawn_only_in_temple_and_patrols_stay_on_safe_ground(self):
         g=self.g;self.assertEqual(len(g.scorpions),5)

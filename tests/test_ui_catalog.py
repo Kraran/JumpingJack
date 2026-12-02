@@ -1,0 +1,59 @@
+import os
+os.environ['SDL_VIDEODRIVER']='dummy'
+os.environ['SDL_AUDIODRIVER']='dummy'
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import pygame as pg
+from ui_catalog import ROWS,INDEX
+from localization import CODES,translate
+from input_bindings import Bindings
+from controls_menu import ControlsMenu
+from game_help import HelpBook
+from gpu_render import NativeCanvas,DesignCanvas
+
+
+class InterfaceCatalogTests(unittest.TestCase):
+    def test_all_twenty_languages_cover_every_new_interface_text(self):
+        self.assertEqual(set(ROWS),set(CODES))
+        for language,groups in ROWS.items():
+            self.assertEqual(set(groups),set(ROWS['fr']))
+            for group,values in groups.items():
+                self.assertEqual(len(values),len(ROWS['fr'][group]),(language,group))
+                self.assertTrue(all(isinstance(value,str) and value.strip() for value in values))
+            self.assertIn('(4000+300)×2=8600',groups['score'][10].replace(' ','').replace(',',''))
+            for group,i in (('ui',0),('help',3),('about',5),('notice',0)):
+                self.assertEqual(translate(ROWS['fr'][group][i],language),groups[group][i])
+
+    def test_english_source_aliases_do_not_force_english_in_other_languages(self):
+        for language in CODES:
+            self.assertEqual(translate('Restore default controls',language),ROWS[language]['ui'][24])
+            self.assertEqual(translate('HELP',language),ROWS[language]['ui'][1])
+            self.assertEqual(translate('Score',language),ROWS[language]['words'][13])
+            if language!='fr':self.assertEqual(translate('Sauter',language),translate('Saut',language))
+
+    def test_all_help_panels_and_input_dialogs_fit_in_every_language(self):
+        pg.init();pg.display.set_mode((1,1));fonts={}
+        def font(size):
+            if size not in fonts:fonts[size]=pg.font.SysFont('Segoe UI',round(size*1.5))
+            return fonts[size]
+        native=NativeCanvas()
+        rendered=[]
+        game=SimpleNamespace(settings=SimpleNamespace(language='fr'),bindings=Bindings(),font=font,native_canvas=native,canvas=DesignCanvas(native))
+        game.text=lambda value,*args,**kwargs:rendered.append(translate(value,game.settings.language))
+        book=HelpBook();book.boss_icons=[(name,pg.Surface((24,48),pg.SRCALPHA)) for name in ('SOBEK','ARÈS','LOHENGRIN','M-16','PYROCLASTE')]
+        book.icons={name:pg.Surface((24,48),pg.SRCALPHA) for name in ('beetle','croc','hoplite','knight','guard','film','vulture','gyro','scorpion','shard','vase','barrel','press','bin','medal','life')}
+        try:
+            with patch.object(book,'prepare_icons'),patch.object(book,'prepare_boss_icons'):
+                for language in CODES:
+                    with self.subTest(language=language):
+                        game.settings.language=language;book.prepare(game)
+                        self.assertEqual(len(book.panels),5)
+                        rendered.clear();book.draw(game,0,0)
+                        self.assertIn(translate('Jouer',language),rendered)
+                        self.assertIn(translate('Retour',language),rendered)
+                        editor=ControlsMenu();editor.prepare(game)
+                        for mode in ('capture','conflict','reset'):
+                            editor.mode=mode;editor.peers=['jump','glide'];editor.prepare(game)
+                            self.assertIsNotNone(editor.dialog)
+        finally:native.release();pg.quit()

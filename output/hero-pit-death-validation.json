@@ -1,27 +1,16 @@
 {
-  "gpu": true,
-  "new_death_texture_uploads": 0,
-  "sections": [
-    {
-      "cause": "right",
-      "lives": 2,
-      "deaths": 1,
-      "state": "play",
-      "duration": 0.7499999999999998
-    },
-    {
-      "cause": "left",
-      "lives": 2,
-      "deaths": 1,
-      "state": "play",
-      "duration": 0.7499999999999998
-    },
-    {
-      "cause": "game-over",
-      "lives": 0,
-      "deaths": 1,
-      "state": "game_over",
-      "duration": 0.7499999999999998
-    }
-  ]
+  "source": "chute.mp3",
+  "source_sha256": "6cffc8b41877efdd67e003974e89e27eb5bde45a4b7c2ae63afa107d0e08d347",
+  "source_unchanged": true,
+  "source_seconds": 8.007604166666667,
+  "excerpt_start": 0.255,
+  "excerpt_seconds": 0.8999999999999999,
+  "tempo_factor_pitch_preserved": 1.2,
+  "animation_seconds": 0.75,
+  "reverb_tail_seconds": 0.25,
+  "decoded_seconds": 0.9973333333333333,
+  "peak": 0.3768114745616913,
+  "end_peak": 6.310040703283448e-07,
+  "reverb_tail_rms": 0.0019119256176054478,
+  "runtime": "hero-pit-death-v1.ogg"
 }

@@ -1,0 +1,11 @@
+{
+  "roi": [
+    172,
+    111,
+    131,
+    148
+  ],
+  "phases": 16,
+  "guards": 25,
+  "high_guard_removed_alpha": 985659
+}

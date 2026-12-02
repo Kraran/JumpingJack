@@ -97,6 +97,39 @@ class VultureGameTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):self.g.reset();self.g.state='play';self.g.invuln=100
 
+    def test_dive_cry_starts_once_and_tracks_the_attacking_bird(self):
+        from savegame import capture,restore
+        g=self.g;g.invuln=0;enemy=g.vultures[0]
+        enemy.change('warning');enemy.target=(g.hero.x,g.hero.y-27)
+        enemy.timer=enemy.difficulty.vulture_warning-STEP
+        with patch.object(g,'sound') as sound:
+            for _ in range(8):g.update(STEP,0,False,False)
+            calls=[call for call in sound.call_args_list if call.args[0]=='vulture_dive']
+            self.assertEqual(len(calls),1)
+            source=calls[0].args[1];self.assertEqual(source(),enemy.x)
+            enemy.x+=20;self.assertEqual(source(),enemy.x)
+            data=capture(g);restore(g,data);sound.reset_mock()
+            g.update(STEP,0,False,False)
+            self.assertFalse(any(call.args[0]=='vulture_dive' for call in sound.call_args_list))
+
+    def test_cancelled_warning_has_no_cry_and_audio_respects_settings(self):
+        from array import array
+        g=self.g;enemy=g.vultures[0]
+        enemy.change('warning');enemy.target=(g.hero.x,g.hero.y-27)
+        enemy.timer=enemy.difficulty.vulture_warning
+        with patch.object(g,'sound') as sound:
+            g.update(STEP,0,False,False)
+            self.assertFalse(any(call.args[0]=='vulture_dive' for call in sound.call_args_list))
+        effect=g.sounds['vulture_dive'];self.assertAlmostEqual(effect.get_length(),3.2,delta=.01)
+        self.assertLess(max(abs(v) for v in array('h',effect.get_raw())[-128:]),64)
+        g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(effect.get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound_on=False;g.sound('vulture_dive',1000);play.assert_not_called()
+            g.sound_on=True;g.sound('vulture_dive',1000)
+            play.assert_called_once_with(effect,1000,g.hero.x)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+
     def test_solar_ray_destroys_guardian_and_removes_its_contact(self):
         g=self.g;g.hero=Hero(9000,620);g.hero.grounded=True
         enemy=g.vultures[2];enemy.x=enemy.px=9200;enemy.y=enemy.py=566

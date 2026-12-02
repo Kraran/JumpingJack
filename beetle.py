@@ -3,6 +3,7 @@ import math
 from dataclasses import dataclass
 import pygame as pg
 from terrain import DuneGround,obstacle_boxes
+from balance import DEFAULT
 
 SPAWNS=((1920,495),(3250,490),(4480,480),(5800,495),(7090,470),(8510,500))
 FLIGHT_FPS=48.
@@ -45,7 +46,7 @@ class BeetleMotion:
     def sees(self,hero,platforms=()):
         if self.turning:return False
         dx=hero.x-self.x;dy=hero.y-28-self.y
-        if dx*self.facing<=0 or abs(dy)>abs(dx)*1.5 or math.hypot(dx,dy)>SIGHT_RANGE:return False
+        if dx*self.facing<=0 or abs(dy)>abs(dx)*1.5 or math.hypot(dx,dy)>getattr(self,'difficulty',DEFAULT).beetle_sight:return False
         start=(self.x,self.y);end=(hero.x,hero.y-28)
         return not any(box.clipline(start,end) for box in obstacle_boxes(platforms,start,end))
 
@@ -88,7 +89,7 @@ class BeetleMotion:
             if self.state=='chase':
                 dx,dy=hero.x-self.x,hero.y-28-self.y
                 distance=math.hypot(dx,dy)
-                speed=min(CHASE_SPEED,distance*4)
+                speed=min(getattr(self,'difficulty',DEFAULT).beetle_speed,distance*4)
                 desired=(dx/distance*speed,dy/distance*speed) if distance else (0.,0.)
             else:
                 hx,hy=position(self.index,t,self.spawns);hvx,hvy=velocity(self.index,t,self.spawns)

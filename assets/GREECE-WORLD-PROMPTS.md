@@ -6,6 +6,26 @@ Les niveaux 05 à 08 utilisent les sauts, ennemis et récompenses existants. Le 
 
 Les panoramas opaques de campagne couvrent toute la course de caméra sans répétition ; les plans transparents répètent leurs décors et terrains ensemble. Les galeries ont leur propre plafond en pierre. Aucun transfert de texture n’est nécessaire pour changer de décor en cours de jeu : les variantes sont préchargées.
 
+Les extérieurs 05, 06 et 08 alternent trois oliviers dans leur plan proche :
+l'arbre original, un olivier à tronc creux et couronne large (`greece-olive-broad-v1.png`),
+et un olivier élancé à ramure ouverte (`greece-olive-wind-v1.png`). Les variantes
+sont composées au chargement avec le même sol, les mêmes statues et les mêmes ruines.
+Le choix dépend de l'indice absolu de la tuile, et reste donc identique lors d'un
+retour en arrière ou du chargement d'une sauvegarde. Le plan garde son défilement
+12/25 ; aucune taille ni texture n'est calculée pendant le jeu. Les galeries 07
+gardent leur architecture intérieure.
+
+Le plan proche fait également alterner Athéna, Zeus avec la foudre et l'aigle,
+Poséidon avec le trident et le dauphin sculpté, et Apollon avec la lyre.
+Les trois nouvelles ressources sont `greece-statue-zeus-v1.png`,
+`greece-statue-poseidon-v1.png` et `greece-statue-apollo-v1.png`.
+Les quatre dieux et les trois oliviers ont des cycles indépendants, décalés selon
+le niveau extérieur : douze associations sont possibles. Les statues reposent
+sur la même ligne de sol et défilent à la vitesse 12/25 du plan proche.
+Chaque statue est une texture préchargée séparée ; les douze associations ne
+nécessitent pas douze panoramas supplémentaires. Le choix reste déterministe
+en revenant en arrière et en chargeant une sauvegarde.
+
 Le plafond visible du niveau 07 appartient au panorama des galeries et défile avec les murs (0,08). La géométrie de plafond reste utilisée pour les collisions ; aucune bande découpée supplémentaire n’est dessinée à la vitesse du sol, afin de conserver une architecture continue et les ouvertures de lumière d’origine.
 
 Dans le niveau 07, les colonnes et portiques des plans intermédiaire et proche reposent sur des soubassements continus en marbre, préparés à partir de la maçonnerie du décor des galeries. Chaque soubassement recouvre légèrement le pied des structures et appartient à la même texture : il défile avec elles, y compris derrière les fosses du parcours jouable.

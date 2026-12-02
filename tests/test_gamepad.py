@@ -6,7 +6,7 @@ from unittest.mock import patch,Mock
 import pygame as pg
 from gamepad import (
     ControllerPad, Gamepads, JoystickPad, PadButtons, PadSnapshot,
-    merge_axis, stick_axis, trigger_held,
+    merge_axis, stick_axis, trigger_held,MenuStick,
 )
 from main import Game, Hero, STEP
 
@@ -24,6 +24,24 @@ class RumbleDurationTests(unittest.TestCase):
 
 
 class AxisTests(unittest.TestCase):
+    def test_menu_stick_has_hysteresis_and_dominant_axis_lock(self):
+        stick=MenuStick()
+        for value in (.2,.3,.5,.59):self.assertEqual(stick.sample(0.,value),(0,0))
+        self.assertEqual(stick.sample(.2,.7),(0,1))
+        for x,y in ((.7,.55),(.1,.4),(-.8,.36)):
+            self.assertEqual(stick.sample(x,y),(0,1))
+        self.assertEqual(stick.sample(0.,.3),(0,0))
+        self.assertEqual(stick.sample(-.8,.2),(-1,0))
+        self.assertEqual(stick.sample(-.2,0.),(0,0))
+
+    def test_menu_thresholds_do_not_change_gameplay_axis(self):
+        raw=_FakeController();pad=ControllerPad(raw)
+        raw.axes[pg.CONTROLLER_AXIS_LEFTX]=16000
+        sample=pad.sample();self.assertEqual(sample.axis,1);self.assertEqual(sample.menu_horizontal,0)
+        raw.axes[pg.CONTROLLER_AXIS_LEFTY]=25000
+        sample=pad.sample();self.assertEqual(sample.menu_axis,1);self.assertEqual(sample.menu_horizontal,0)
+        raw.buttons[pg.CONTROLLER_BUTTON_DPAD_LEFT]=True
+        sample=pad.sample();self.assertEqual(sample.menu_horizontal,-1);self.assertEqual(sample.menu_axis,0)
     def test_deadzone_and_full_tilt(self):
         self.assertEqual(stick_axis(0),0)
         self.assertEqual(stick_axis(8000),0)
@@ -205,6 +223,10 @@ class GamepadGameTests(unittest.TestCase):
         self.assertEqual(self.g.hero.x,160)
         self.g.state='title'
         self.g.handle_pad(PadSnapshot(jump_pressed=True))
+        self.assertEqual(self.g.state,'players')
+        self.g.handle_pad(PadSnapshot())
+        self.g.handle_pad(PadSnapshot(jump_pressed=True))
+        self.assertEqual(self.g.state,'travel');self.g.finish_world_journey()
         self.assertEqual(self.g.state,'play')
 
     def test_shoulder_toggles_sound(self):

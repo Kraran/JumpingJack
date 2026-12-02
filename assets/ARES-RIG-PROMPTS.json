@@ -1,0 +1,14 @@
+{
+  "tool": "imagegen built-in",
+  "reference": "assets/ares-rig-reference-v1.png",
+  "generated_body": "assets/ares-rig-body-source-v1.png",
+  "prompt": "Use case: precise-object-edit. PRODUCTION GAME RIG BASE, edit target supplied Ares single figure. Preserve EXACT same head, face, neck, gold laurel, bare muscular torso, belt, skirt, legs, greaves, sandals and red cape, pixel positions and scale. Remove ONLY BOTH ARMS from just below shoulder caps onward, including hands, shield, sword, and bracers. Reconstruct the cape and thighs previously hidden by these removed parts, coherent same painted materials. The shoulder caps stay smoothly rounded, so separate arm sprites can be placed over them. Result is ONE armless full-body Greek god BASE SPRITE, no weapons, no detached parts, no arms or hands, no new anatomy. Same stance, same entire feet and head positions. Do not redesign, do not change torso or leg proportions. True transparent alpha background, no matte, no floor, no shadow, no text. Need this as a stable base for 2D skeletal animation; do not make a sprite sheet.",
+  "runtime_assets": [
+    "assets/ares-shield-animated-v1.png",
+    "assets/ares-shield-geometry-v1.json",
+    "assets/ares-sword-fire-v1.png"
+  ],
+  "preparation": "python tools/prepare_ares.py",
+  "animation": "Rigid parts from approved resting/shooting poses, one generated clean static body. No generated full-body inbetweens are loaded.",
+  "preservation": "All former full-body animation sources retained."
+}

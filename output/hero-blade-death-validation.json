@@ -1,30 +1,14 @@
 {
-  "gpu": true,
-  "sequence_seconds": 1.2,
-  "poses_per_facing": 64,
-  "observed_poses": 128,
-  "new_death_texture_uploads": 0,
-  "sections": [
-    {
-      "cause": "impact",
-      "level": 1,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play"
-    },
-    {
-      "cause": "tower",
-      "level": 4,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play"
-    },
-    {
-      "cause": "game-over",
-      "level": 1,
-      "lives": 0,
-      "deaths": 1,
-      "state": "game_over"
-    }
-  ]
+  "source": "lames.mp3",
+  "source_sha256": "2ad3223304bcd270fba24e2bfb6db2b814838766f4bcc28143a9c757939ebd0f",
+  "source_unchanged": true,
+  "source_seconds": 8.5300625,
+  "trim_start": 0.015,
+  "trim_end": 0.985,
+  "tempo_factor_pitch_preserved": 0.8818181818181817,
+  "animation_seconds": 1.1,
+  "decoded_seconds": 1.1,
+  "peak": 0.37393927574157715,
+  "end_peak": 5.571946530835703e-06,
+  "runtime": "hero-blade-death-v1.ogg"
 }

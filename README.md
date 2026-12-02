@@ -1,10 +1,57 @@
 # Jumping Jack — Les sables d’Horus
 
-Premier prototype jouable d’un jeu de plateforme horizontal, développé en Python / Pygame. Le déplacement s’inspire du grand saut et du contrôle aérien de Mighty Bomb Jack ; la caméra amortie et le défilement continu recherchent la souplesse de Hollow Knight. Ce prototype propose sa propre physique, sans prétendre reproduire exactement celle des références.
+Version actuelle : **0.9.0**. Le numéro est défini dans `version.py` et affiché au **chargement** et dans **À propos**.
+
+Cette version réunit les cinq mondes et leurs cinq boss, l’aide illustrée, les commandes configurables et les transitions du mode démonstration. [Nouveautés](CHANGELOG.md) · [Contrôles de publication](RELEASE-0.9.0.md).
+
+L’entrée **Aide**, accessible depuis le menu principal et la pause, présente cinq rubriques : commandes, énergie et vies, boss, score illustré par les sprites du jeu, puis parties et cycles. La lecture suspend la simulation et ne déclenche pas la démonstration automatique. Les miniatures et les pages sont préparées au chargement.
+
+Le chargement présente les cinq mondes, puis une introduction vidéo de 21 secondes précède le menu. Un clic, une touche ou un bouton de manette permet de la passer. Elle respecte le volume de musique et n’est pas rejouée en revenant au menu. [Ressources et fonctionnement](assets/intro/README.md).
+
+L'équilibrage prévoit **cinq mondes de quatre niveaux**. Les vingt niveaux disposent de poursuites et de délais d’attaque progressifs, jusqu’à la cible finale d’Hollywood. Les paramètres, l'audit des franchissements et les règles de conservation des sauvegardes sont détaillés dans [BALANCING.md](BALANCING.md).
+
+Après le niveau 20, la même partie reprend au niveau 01 : les ennemis et leurs tirs vont à **×2 au deuxième cycle, ×3 au troisième**, et ainsi de suite. **Tous les gains de score suivent aussi ce multiplicateur**, y compris les objets, ennemis, médaillons et bonus de fin de niveau : barème du cycle 1 × numéro du cycle. Les points déjà acquis, les vies restantes et les codes sont conservés ; le numéro de cycle apparaît sur le HUD et suit les sauvegardes ainsi que chaque joueur en hot seat. Le Game Over reste définitif. [Règles des cycles](CAMPAIGN-CYCLES.md).
+
+Jeu de plateforme développé en Python / Pygame. Le déplacement s’inspire du grand saut et du contrôle aérien de Mighty Bomb Jack ; la caméra amortie et le défilement continu recherchent la souplesse de Hollow Knight. Le jeu propose sa propre physique, sans prétendre reproduire exactement celle des références.
 
 ![Le héros dans le désert égyptien](output/hero-animation-game.png)
 
+## Monde 3 — Les Cimes du Roi
+
+Les niveaux **09 à 12** traversent les sentiers alpins de Bavière, la route des hautes portes, les salles royales puis l’intérieur d’une tour verticale. Neuschwanstein est visible de loin au 09 ; l’entrée du château termine le 10. Les chevaliers automates portent une armure d’acier et un bouclier au cygne, avec les comportements de poursuite et d’attaque existants. Le sommet du 12 mène désormais à l’Atlas vers New York.
+
+Les niveaux **13 à 16** traversent les quais de l’East River et le pont de Brooklyn, les rues sous le métro aérien, le hall d’un gratte-ciel Art déco puis son ascension verticale jusqu’au toit. Acier riveté, pierre et bronze donnent leurs matières aux plateformes ; les gardiens industriels conservent les comportements existants. Le niveau 16 mène désormais à l’Atlas vers Hollywood. Les sauvegardes, checkpoints, deux parcours en hot seat et High Scores couvrent les vingt niveaux. Essai : `python main.py --windowed --play --level 13`. Codes `LV13` à `LV16`. [Réalisation et vérifications](NEW-YORK-WORLD.md) · [Ressources et prompts](assets/NEW-YORK-WORLD-PROMPTS.md).
+
+Essai direct : `python main.py --windowed --play --level 9`. Les codes du menu `LV09`, `LV10`, `LV11` et `LV12` sont disponibles. Les décors utilisent les plans 0,08 / 0,24 / 0,48, trois variantes par plan et des fondations solidaires de leur architecture. [Réalisation et vérifications](BAVARIA-WORLD.md) · [Ressources et prompts](assets/BAVARIA-WORLD-PROMPTS.md).
+
+## Monde 5 — Hollywood
+
+Les niveaux **17 à 20** traversent le boulevard des premières, les décors extérieurs des studios, un grand plateau de tournage, puis les collines et l’enseigne Hollywood au couchant. Marquises en laiton et turquoise, praticables en bois et passerelles bleu pétrole suivent les planches validées. Le 20 clôt chaque cycle par une traversée horizontale en terrasses et un belvédère, avec un bilan des cinq mondes avant le retour au 01 au cycle suivant. Essai : python main.py --windowed --play --level 17 ; codes **LV17–LV20** et **IN17–IN20**. [Réalisation et limites de vérification](HOLLYWOOD-WORLD.md) · [Ressources et prompts](assets/HOLLYWOOD-WORLD-PROMPTS.md).
+
 ## Jouer
+
+La tour égyptienne du niveau 04 alterne désormais son mur d'origine et quatre compositions supplémentaires : reliefs royaux, niches à statues, scarabée ailé et ouvertures étoilées. Les panneaux se succèdent avec des raccords précalculés et conservent le défilement différentiel. [Ressources et fonctionnement](assets/TOWER-BACKGROUNDS.md).
+
+Le premier plan du niveau 02 utilise un sable doré à rides fines, dont les motifs suivent les pentes. De petits éclats minéraux partiellement enfouis enrichissent le pied des rochers. Le matériau reste solidaire du sol pendant le défilement ; le profil des dunes et les collisions sont conservés. [Texture et préparation](assets/DESERT-SAND.md) · aperçu : `python tools/preview_desert_sand.py`.
+
+Sur le menu principal, taper **INVI** sans valider lance une partie avec protection contre les ennemis et leurs tirs ; les chutes restent mortelles. **IN01** à **IN20** combinent cette protection avec le démarrage direct au niveau indiqué : par exemple **IN14** démarre au niveau 14 avec l’invincibilité active. **LV02** à **LV20** restent disponibles pour choisir un niveau sans invincibilité. Tout code saisi affiche **CHEAT : code** sur le HUD et exclut la partie des High Scores. Cet état est conservé pendant les changements de niveau, les reprises et les sauvegardes, séparément pour chaque joueur en hot seat. Une nouvelle partie normale retire le code ; les anciennes sauvegardes sans cet indicateur restent compatibles.
+
+**BOS1** à **BOS5** sont les accès directs aux boss des mondes 1 à 5, à taper sur le même menu sans appuyer sur Entrée. **BOS1** ouvre l’arène de Sobek (niveau 04), **BOS2** celle d’Arès (08), **BOS3** celle de Lohengrin, le Cygne déchu (12), **BOS4** celle de M-16, le Colosse de fer (16), et **BOS5** celle de Pyroclaste, le Titan des braises (20), avec l’introduction et les vies habituelles, sans invincibilité. Les codes BOS suivent les mêmes règles de HUD, sauvegarde, hot seat et exclusion des High Scores que les autres codes.
+
+
+Les bords des fosses présentent des cassures, des strates et de fines fissures adaptées au grès, au marbre ou à la roche locale. Quatre variantes par matériau restent ancrées au sol pendant le défilement, y compris sur les terrasses de hauteurs différentes. Ce relief est visuel : les limites de saut, collisions, checkpoints et références de sauvegarde restent identiques. Les contours sont précalculés dans un atlas GPU unique ; `python tools/preview_pit_rims.py --video` exporte des vues avant/après et un aperçu rapproché dans `output/pit-rims-*`.
+
+L’**Atlas d’explorateur** trace les voyages Gizeh → Athènes, Athènes → Neuschwanstein, Neuschwanstein → New York et New York → Hollywood, puis zoome sur la destination. La séquence de 6,5 secondes suit le bilan du niveau 04, 08, 12 ou 16 ; Entrée, Espace, Échap, A, Start ou un clic permettent de la passer. Le titre et le cadre restent fixes, et les repères sont ancrés aux coordonnées géographiques. La musique reste au volume réduit des bilans. Les cinq destinations sont représentées et jouables. [Ressources, projection et animation](assets/world-map/README.md).
+
+Après **12 secondes sans entrée** dans le menu principal ou ses sous-menus de démarrage, le mode démonstration joue automatiquement une séquence aléatoire pendant **12 secondes**, puis en choisit une autre. Le tirage couvre **25 possibilités : les 20 niveaux des cinq mondes et les 5 boss**, ces derniers démarrant directement dans leur arène. Chaque nouveau tirage exclut seulement la séquence précédente : 24 possibilités, avec retour A → B → A autorisé. Le pilote se déplace, prépare ses sauts avec la physique du héros et vise les ennemis avec le rayon solaire ; les arènes utilisent un pilote adapté aux gardes, aux plateformes et aux éclats renouvelables. Une touche, une action de manette, un clic, la molette ou un mouvement de souris revient au menu ; cette première entrée est consommée. La démonstration utilise un parcours indépendant et n’enregistre aucun score ni aucune sauvegarde. Elle ne se déclenche **jamais dans la pause ni dans ses sous-menus**, ni pendant une saisie d’initiales ou un passage de main entre joueurs.
+
+L’entrée et la sortie de la démonstration utilisent un **fondu au noir de 0,4 seconde, suivi de 0,4 seconde de réapparition**. Entre deux séquences, ces durées passent à **0,2 seconde chacune**. La musique et les effets suivent le fondu, sans relancer la musique ni changer les réglages. Le retour conserve la sélection du menu ; les commandes restent consommées jusqu’à leur relâchement. Le voile noir est préparé avant son affichage, sans capture ni transformation d’image pendant le jeu. Vérification : `python tools/preview_attract_fades.py --gpu`.
+
+Le menu **À propos** présente le jeu et son auteur, Franck Fornasari (Kraran), dans le décor de Jumping Jack. Le portrait à droite ouvre le profil GitHub ; **Dépôt GitHub** ouvre le dépôt du jeu. Le portrait est aussi accessible au clavier et à la manette, puis Entrée/A active le lien. Échap/B ou **Retour** revient au menu principal.
+
+Après **Jouer**, choisissez **Un joueur** ou **Deux joueurs à tour de rôle**. À deux, chaque joueur conserve son propre score, ses trois vies, ses niveaux et ses points de reprise. Une vie perdue passe la main à l’autre joueur ; un écran indique le prochain joueur et attend sa confirmation. Le HUD affiche **JOUEUR 1** ou **JOUEUR 2**. Un joueur éliminé laisse l’autre poursuivre, puis un bilan compare les deux scores.
+
+Tous les contrôles restent disponibles à chaque tour : deux joueurs au clavier, deux manettes, clavier et manette, ou une seule manette à se passer. Aucune affectation n’est nécessaire. Les sauvegardes conservent les deux parcours ; **Recommencer** remet les deux joueurs à zéro. Chacun peut enregistrer ses initiales dans les High Score à la fin de son parcours.
 
 Double-cliquer sur **Lancer.bat**, puis choisir **Jouer** dans le menu. Au premier lancement, le jeu démarre en **plein écran Full HD 1 920 × 1 080 sur l’écran principal** ; les lancements suivants reprennent le réglage d’affichage choisi. F11 permet de revenir en fenêtre. Pour démarrer directement en fenêtre : `python main.py --windowed`.
 
@@ -22,17 +69,55 @@ Si Python et les dépendances sont déjà installés, `python main.py` ou **Lanc
 
 ### Chargement au démarrage
 
+La jauge solaire prépare un champ d'intensité commun à ses deux palettes et les flammes réutilisent leurs calculs de turbulence pour les seize poses du héros. Cette préparation conserve le préchargement complet avant le menu. Le préchauffage hors écran restaure ensuite le bezel du menu (ou le choix manuel) avant de présenter l'image suivante. Mesure isolée : `python tools/benchmark_loading.py output/chargement-mesure.json` ; ajouter `--fullscreen` pour vérifier le plein écran.
+
 Un écran Full HD s’affiche dès l’ouverture de la fenêtre, avant les décors et animations. La barre suit les étapes réelles de préparation : niveaux, héros, ennemis, collectibles, menus, sons, transfert des textures et préchauffage du rendu. Les textures sont envoyées par lots avec une mise à jour de la progression entre les lots. Le menu arrive quand le rendu est prêt, sans délai artificiel. Échap ou la fermeture de la fenêtre permet de quitter pendant le chargement ; les touches saisies pendant cette phase ne lancent pas une partie.
 
 Le mode de test sans écran conserve les étapes mais n’affiche aucune image de chargement. Les textures et images de cet écran sont libérées après démarrage. [Aperçu](output/loading-hero.png), régénérable avec `python preview_loading.py --native-check` ; le rapport `output/loading-validation.json` vérifie que le menu apparaît sans avoir fait avancer la simulation.
 
 ### Menu et configuration
 
-Le menu d’accueil propose **Jouer**, **Configuration**, **Charger une partie** et **Quitter**, sur le décor égyptien avec le héros en grand. Utiliser **↑ / ↓ et Entrée / Espace**, le **stick ou la croix et A**, ou la souris pour sélectionner une ligne. Le stick répète la navigation après un court délai ; la croix haut ne valide jamais une option. **Échap ou B** revient à l’écran précédent, reprend depuis la pause ou quitte depuis l’accueil. Start valide à l’accueil et reprend depuis la pause. Un appui de validation reste consommé jusqu’au relâchement des commandes, pour éviter un saut involontaire en entrant dans la partie.
+Le menu d’accueil propose **Jouer**, **Configuration**, **Charger une partie**, **High Score** et **Quitter**, sur le décor égyptien avec le héros en grand. Utiliser **↑ / ↓ et Entrée / Espace**, le **stick ou la croix et A**, ou la souris pour sélectionner une ligne. Le stick répète la navigation après un court délai ; la croix haut ne valide jamais une option. **Échap ou B** revient à l’écran précédent, reprend depuis la pause ou sélectionne **Quitter** depuis l’accueil. Start valide à l’accueil et reprend depuis la pause. Un appui de validation reste consommé jusqu’au relâchement des commandes, pour éviter un saut involontaire en entrant dans la partie.
+
+Dans la pause, **Recommencer** relance une partie au niveau 01 avec le score et la progression remis à zéro, sans supprimer les sauvegardes ni modifier les réglages. **Quitter** et **Recommencer** demandent un maintien de **0,8 seconde** sur Entrée/Espace, A ou le bouton gauche de la souris. Une jauge dorée indique la progression, comme dans [Fluvial Strike](https://github.com/Kraran/FluvialStrike/blob/main/Prototype/flight_menu.gd). Un relâchement, un changement de sélection, une déconnexion de manette ou une perte de focus annule le maintien. Les autres actions restent immédiates.
+
+### High Score
+
+Les **15 meilleurs scores locaux** sont conservés dans `highscores.json`, à côté du jeu,
+avec les trois initiales et le niveau atteint. Le fichier personnel est exclu de Git.
+Après un **Game Over**, valider le bilan propose
+la saisie des initiales si le score entre au classement. Les victoires de niveau
+continuent normalement vers le niveau suivant.
+
+- **Clavier :** taper directement trois lettres A–Z, puis **Entrée** ; **Retour arrière**
+  corrige la lettre précédente. Les flèches permettent également de choisir les lettres.
+- **Manette :** **↑ / ↓** change la lettre, **← / →** choisit sa position, **A** avance
+  et valide sur la troisième lettre, **Start** enregistre ; **B** recule d'une lettre
+  ou ignore l'inscription depuis la première position. Le stick demande un retour
+  au repos entre les changements, comme dans Fluvial Strike.
+- **Souris :** cliquer une lettre pour la sélectionner, puis **Enregistrer** ou **Ignorer**.
+
+Le classement s'ouvre après l'enregistrement et met le nouveau score en surbrillance.
+**Retour** revient au bilan ; on peut ensuite recommencer. La page **High Score** du
+menu principal permet de consulter le classement à tout moment. La musique garde
+le volume réduit des bilans pendant la saisie et le classement de fin de partie.
+
+L'écriture du fichier est atomique ; en cas d'échec, la saisie reste ouverte pour
+réessayer. Les anciennes sauvegardes restent compatibles. Une partie chargée conserve
+son identité afin de ne pas ajouter plusieurs fois le même résultat ; un meilleur
+résultat de cette même partie remplace son ancien score. Les tests sans écran utilisent
+un classement en mémoire, sauf chemin explicite vers un fichier temporaire.
+
+`python tools/preview_high_scores.py --gpu` vérifie les deux écrans et la relecture
+du classement dans un dossier temporaire, avec des scores d'exemple uniquement.
 
 Le curseur est masqué pendant la partie et sur les bilans. Dans les menus, seul un mouvement réel de la souris le fait apparaître ; il disparaît après **trois secondes sans mouvement**, même si la partie est en pause. Un clic ou une commande clavier/manette ne prolonge pas ce délai.
 
-La configuration permet de choisir **plein écran ou fenêtre**, d’activer ou couper les **effets sonores** et les **vibrations de manette**, et d’afficher un **compteur FPS discret** pendant le jeu. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. **Commandes** ouvre le rappel clavier/manette. Les préférences sont enregistrées immédiatement et de façon atomique dans `settings.json`, à côté du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
+La configuration permet de choisir **plein écran ou fenêtre**, d’activer ou couper les **effets sonores** et les **vibrations de manette**, et d’afficher un **compteur FPS discret** pendant le jeu. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. Les préférences sont enregistrées immédiatement et de façon atomique dans `settings.json`, à côté du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
+
+**Configuration → Commandes** permet de réaffecter les 20 actions dans trois onglets : **Jeu**, **Menus** et **Raccourcis**. Sélectionnez une case clavier ou manette puis appuyez sur la commande souhaitée. Les boutons, croix, directions des deux sticks et gâchettes sont pris en charge, y compris les manettes utilisées via le repli joystick. **Ajouter une commande** conserve les alternatives existantes ; **Effacer cette case** libère une affectation. Un conflit propose d’échanger les affectations (ou de transférer une commande ajoutée), avec annulation sélectionnée par défaut. Échap annule une capture clavier ; **Attribuer Échap** permet de choisir cette touche. Une capture expire après dix secondes et ne lance pas l’attract mode. L’éditeur garde sa navigation de secours par flèches, Entrée/Échap et A/B, indépendamment des affectations modifiées.
+
+**Rétablir les commandes par défaut** restaure le clavier et la manette après confirmation, en conservant les autres réglages et la partie. Les commandes sont communes aux joueurs, enregistrées dans les préférences et reflétées dans l’aide. Les sauvegardes de parties conservent leur format. Aperçus et contrôle GPU : `python tools/preview_controls.py --gpu`.
 
 L’indication **MANETTE CONNECTÉE** apparaît sous le héros du menu d’accueil. En cours de partie, une déconnexion, une perte détectée à la lecture ou la disparition d’une manette met immédiatement le jeu en pause et annule les actions en attente. À la reconnexion, le message de déconnexion disparaît et la pause reste active ; reprendre avec un nouvel appui sur A, Start ou Entrée. Un bouton maintenu pendant la reconnexion est consommé. La réouverture du même périphérique SDL ou une manette nouvellement détectée mais pas encore prête ne déclenche pas de fausse déconnexion. Jouer uniquement au clavier sans manette ne déclenche pas de pause.
 
@@ -60,7 +145,7 @@ Les fichiers personnels `saves/slot-1.json` à `saves/slot-5.json` sont exclus d
 
 ![Menu de démarrage](output/menu-title.png)
 
-[Aperçu des menus et des réglages](output/menu-demo.mp4), régénérable avec `python preview_menu.py --native-check`. La vérification GPU couvre aussi l’aller-retour plein écran/fenêtre, l’ouverture de la configuration depuis la pause et le retour au jeu, sans nouveau transfert de texture pendant le rendu. Le cache GPU garde jusqu’à 3072 textures pour conserver les poses des personnages, les textes des menus et les ressources des huit niveaux préchargés.
+[Aperçu des menus et des réglages](output/menu-demo.mp4), régénérable avec `python preview_menu.py --native-check`. La vérification GPU couvre aussi l’aller-retour plein écran/fenêtre, l’ouverture de la configuration depuis la pause et le retour au jeu, sans nouveau transfert de texture pendant le rendu. Le cache GPU garde jusqu’à 4096 textures pour conserver les poses des personnages, les textes des menus et les ressources des douze niveaux préchargés.
 
 | Touche | Action |
 | --- | --- |
@@ -68,7 +153,7 @@ Les fichiers personnels `saves/slot-1.json` à `saves/slot-5.json` sont exclus d
 | Espace, flèche haut, Z ou W | Grand saut depuis le sol |
 | Appuyer de nouveau en l’air | Couper l’élan vertical / freiner la chute |
 | Maintenir le saut en descente | Planer lentement |
-| Échap | Pause / reprise ; quitter depuis l’accueil |
+| Échap | Pause / reprise ; sélectionner Quitter depuis l’accueil |
 | R | Recommencer le niveau |
 | F11 | Plein écran / fenêtre |
 | F12 | Capture PNG de l’écran, bezel compris, dans le dossier `captures/` du jeu |
@@ -106,7 +191,7 @@ Les plateformes sont solides sur toutes leurs faces. Un choc de tête sous une p
 
 ## Cadres d’écran
 
-Les écrans larges peuvent afficher un décor fixe dans les marges via **Configuration → Cadre d’écran** : **Aucun**, **Automatique**, **Égyptien**, **Grec** ou **Éclipse solaire**. Le choix est appliqué immédiatement et mémorisé dans les préférences. Le mode automatique, proposé par défaut, utilise le cadre égyptien aux niveaux **01 à 04** et le cadre grec aux niveaux **05 à 08**. La sélection fonctionne au clavier, à la manette et à la souris, depuis l’accueil comme depuis la pause.
+Les écrans larges peuvent afficher un décor fixe dans les marges via **Configuration → Cadre d’écran** : **Aucun**, **Automatique**, **Or d’Horus**, **Marbre et lauriers**, **Pierre et chêne**, **Empire Art déco**, **Âge d’or** ou **Éclipse solaire**. Le choix est appliqué immédiatement et mémorisé dans les préférences. Le mode automatique, proposé par défaut, utilise le cadre égyptien aux niveaux **01 à 04**, le cadre grec aux niveaux **05 à 08**, **Pierre et chêne aux niveaux 09 à 12**, **Empire Art déco aux niveaux 13 à 16**, puis **Âge d’or aux niveaux 17 à 20**. Les menus de démarrage et l’Atlas conservent Éclipse solaire. La sélection fonctionne au clavier, à la manette et à la souris, depuis l’accueil comme depuis la pause.
 
 Les images du cadre conservent leurs proportions : elles couvrent chaque marge par recadrage, en gardant le bord proche du jeu. Elles ne suivent pas le scrolling. Le cadre couvre aussi les éventuelles marges horizontales ; lorsque l’image du jeu remplit déjà l’écran, il reste invisible. La zone de jeu et sa mise à l’échelle entière restent identiques, ainsi que les coordonnées de souris. Les trois atlas sont dans `assets/bezels/`, et `python tools/verify_bezels.py` vérifie le rendu GPU, le recadrage, les coordonnées et l’enregistrement du choix avec des données temporaires.
 
@@ -156,7 +241,7 @@ Sept **vases égyptiens en terre cuite** servent d’obstacles : quatre au sol e
 
 Douze scarabées robotiques et cinq **scorpions noirs Exécuteurs** occupent les galeries ; les crocodiles et vautours restent à l’extérieur. Les scorpions marchent lentement, détectent le héros devant eux et orientent leur canon caudal entre l’horizontale et la verticale. Après une charge visible, ils tirent une balle laser mortelle arrêtée par la pierre. Le héros peut esquiver le tir horizontal en s’accroupissant et les détruire au rayon solaire. Leur destruction persiste entre les vies et dans les sauvegardes. Deux obélisques de reprise se trouvent à **4800 et 9600**. Les **79 cristaux** rechargent l’énergie solaire. Un médaillon en hauteur, près de **90 % du niveau**, permet de compléter les trois fragments récoltés au cours de la campagne et d’obtenir la vie supplémentaire.
 
-Le bilan du désert propose **Entrée / Start / A pour continuer**. Les vies et médaillons sont conservés. Dans la porte finale, un escalier de pierre s’enfonce progressivement dans le noir. À son entrée, le héros rejoint le centre, se tourne de dos et monte six marches, puis disparaît dans l’obscurité à mi-escalier. Le bilan du niveau 03 apparaît après sa disparition. La séquence de 4,32 secondes se fige en pause et se sauvegarde. [Animation de fin](output/temple-ending-demo.mp4) · [Assets et prompts du héros](assets/TEMPLE-ENDING-PROMPTS.md) · [Dessin de l’escalier](assets/TEMPLE-SANCTUARY-STAIRS-PROMPT.md). Régénérer avec `python preview_temple_ending.py --native-check`. Le sanctuaire mène au niveau 04, la tour, en conservant vies et médaillons. Le sommet de la tour termine l’étape égyptienne ; rejouer repart au niveau 01. Les cinq cases de sauvegarde enregistrent aussi la progression du temple.
+Le bilan du désert propose **Entrée / Start / A pour continuer**. Les vies et médaillons sont conservés. Dans la porte finale, un escalier de pierre s’enfonce progressivement dans le noir. À son entrée, le héros rejoint le centre, se tourne de dos et monte six marches, puis disparaît dans l’obscurité à mi-escalier. Le bilan du niveau 03 apparaît après sa disparition. La séquence de 4,32 secondes se fige en pause et se sauvegarde. [Animation de fin](output/temple-ending-demo.mp4) · [Assets et prompts du héros](assets/TEMPLE-ENDING-PROMPTS.md) · [Dessin de l’escalier](assets/TEMPLE-SANCTUARY-STAIRS-PROMPT.md). Régénérer avec `python preview_temple_ending.py --native-check`. Le sanctuaire mène au niveau 04, la tour, en conservant vies et médaillons. Le sommet de la tour termine l’étape égyptienne ; continuer mène au monde grec. Les cinq cases de sauvegarde enregistrent aussi la progression du temple.
 
 Pour commencer directement au temple : **LV03** à taper sur l’accueil, ou `python main.py --level 3 --play --windowed`. Le code LV02 reste disponible pour le désert.
 
@@ -191,7 +276,7 @@ La campagne se poursuit après la tour égyptienne vers la Grèce antique. Les t
 | 07 · Les Galeries du Marbre | Galeries sous plafond, colonnes fissurées, scorpions et plateformes dangereuses. | 14 400 |
 | 08 · L’Acropole du Soleil | Montée extérieure par terrasses, caméra verticale amortie, arrivée devant le Parthénon. | 14 400 |
 
-Chaque niveau propose deux points de reprise et un fragment de Rê facultatif. L’énergie, les vies, l’inventaire et le score passent du 04 au 05 puis jusqu’au 08. Les bonus de fin prolongent le barème existant : 5 000, 6 000, 7 000 et 8 000 points, plus 100 par vie restante. Le bilan du 08 termine la campagne et propose de rejouer. Les cinq cases de sauvegarde prennent en charge les niveaux grecs, les ennemis éliminés, les points de reprise et la caméra des terrasses ; les sauvegardes égyptiennes restent lisibles.
+Chaque niveau propose deux points de reprise et un fragment de Rê facultatif. L’énergie, les vies, l’inventaire et le score passent du 04 au 05 puis jusqu’au 08. Les bonus de fin prolongent le barème existant : 5 000, 6 000, 7 000 et 8 000 points, plus 100 par vie restante. Le bilan du 08 mène au monde bavarois en conservant la partie. Les cinq cases de sauvegarde prennent en charge les niveaux grecs, les ennemis éliminés, les points de reprise et la caméra des terrasses ; les sauvegardes égyptiennes restent lisibles.
 
 Taper **LV05**, **LV06**, **LV07** ou **LV08** à l’accueil, ou lancer `python main.py --level 5 --play --windowed` (remplacer 5 par 6, 7 ou 8). Les nouveaux titres et bilans sont traduits dans les vingt langues existantes.
 
@@ -221,7 +306,7 @@ Avant chaque reprise, le **symbole de la vie consommée quitte son emplacement d
 
 À zéro vie — donc à la **troisième mort sans bonus** — le monde se fige et un grand **GAME OVER** apparaît sur le décor assombri. La dernière mort déclenche une vibration d’une seconde et un motif sonore descendant de 1,29 seconde, une seule fois, en respectant les options de son et de vibrations. Le bilan affiche le niveau atteint, les éclats ramassés, le temps joué et les morts cumulés sur toute la partie. Ces totaux survivent aux changements de niveau, aux redémarrages du niveau et aux sauvegardes. Les anciennes sauvegardes restent compatibles ; leurs niveaux précédemment terminés n’ayant pas de totaux enregistrés, seuls les compteurs disponibles à la reprise peuvent être comptés.
 
-Après un Game Over, la partie est terminée : **Entrée, Start ou A** démarrent une **nouvelle campagne au niveau 01**, avec trois vies, zéro médaillon et des compteurs remis à zéro. Le retour au menu principal puis « Jouer » démarre une nouvelle campagne au niveau 01. Recommencer le niveau par **R ou View** conserve les vies restantes et les médaillons : cela ne rend pas de vie. Continuer après les niveaux 01 à 07 conserve l’inventaire et cumule le bilan ; rejouer après le niveau 08 commence une nouvelle partie. Les écrans de fin de niveau affichent aussi les éclats, le temps et les morts du niveau terminé. Trois médaillons accordent automatiquement une vie supplémentaire et sont consommés ; les niveaux déjà récompensés restent mémorisés pour empêcher un double ramassage.
+Après un Game Over, la partie est terminée : **Entrée, Start ou A** démarrent une **nouvelle campagne au niveau 01**, avec trois vies, zéro médaillon et des compteurs remis à zéro. Le retour au menu principal puis « Jouer » démarre une nouvelle campagne au niveau 01. Recommencer le niveau par **R ou View** conserve les vies restantes et les médaillons : cela ne rend pas de vie. Continuer après les niveaux 01 à 19 conserve l’inventaire et cumule le bilan ; après le niveau 20, la même partie recommence au 01 avec le multiplicateur de vitesse du cycle suivant. Les écrans de fin de niveau affichent aussi les éclats, le temps et les morts du niveau terminé. Trois médaillons accordent automatiquement une vie supplémentaire et sont consommés ; les niveaux déjà récompensés restent mémorisés pendant le cycle pour empêcher un double ramassage.
 
 Les symboles et l’écran de Game Over sont préparés avant la partie pour éviter un chargement lors de la troisième mort. Un Game Over interrompt également l’animation de tir du héros ; le rendu accepte un rayon annulé entre la simulation et l’affichage, au sol, en l’air ou accroupi. [Démonstration des trois morts et du redémarrage](output/lives-demo.mp4), régénérable avec `python preview_lives.py --native-check`.
 
@@ -492,4 +577,4 @@ Les scarabées utilisent désormais les animations robotiques décrites ci-dessu
 
 Les 21 tests des Exécuteurs couvrent les angles de tir, la visibilité, les collisions continues, les obstacles, la posture accroupie, la perte de vie avec vibration, la pause, les sauvegardes et la conservation des ennemis détruits. La galerie native est vérifiée sous Direct3D 11, avec 24 poses de marche, les orientations de 0 à 90 degrés, le retournement et aucun nouveau transfert de texture pendant le rendu.
 
-Les sauvegardes sont vérifiées sur les cinq cases, sur les huit niveaux, pendant une chute de plateforme, un tir et la pose assise ; les tests couvrent aussi les ennemis éliminés, les fichiers invalides, l’échec du remplacement atomique, l’annulation d’un écrasement et la consommation de la validation au chargement.
+Les sauvegardes sont vérifiées sur les cinq cases, sur les douze niveaux, pendant une chute de plateforme, un tir et la pose assise ; les tests couvrent aussi les ennemis éliminés, les fichiers invalides, l’échec du remplacement atomique, l’annulation d’un écrasement et la consommation de la validation au chargement.

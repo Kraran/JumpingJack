@@ -1,0 +1,42 @@
+{
+  "version": "0.9.0",
+  "python_files": 429,
+  "comment_lines": 566,
+  "verified_images": 359,
+  "languages": 20,
+  "largest_files": [
+    {
+      "path": "assets/ares-animation/sword-atlas.png",
+      "bytes": 11786847
+    },
+    {
+      "path": "assets/intro/opening-v1.mp4",
+      "bytes": 11064220
+    },
+    {
+      "path": "assets/m16/atlas.png",
+      "bytes": 11004545
+    },
+    {
+      "path": "assets/ares-animation/guard-atlas.png",
+      "bytes": 10739279
+    },
+    {
+      "path": "assets/pyroclaste/flames-v4.png",
+      "bytes": 8373770
+    },
+    {
+      "path": "assets/lohengrin/atlas.png",
+      "bytes": 8355202
+    },
+    {
+      "path": "assets/pyroclaste/flame-tips-v4.png",
+      "bytes": 8350345
+    },
+    {
+      "path": "assets/pyroclaste/whole-poses-v3/head-atlas.png",
+      "bytes": 7543450
+    }
+  ],
+  "errors": []
+}

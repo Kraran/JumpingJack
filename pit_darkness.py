@@ -6,8 +6,8 @@ from rendering import pixel
 
 
 def pit_regions(platforms,level_id):
-    if level_id==4:return ()
-    excluded={'temple_ceiling','tower_ceiling','tower_wall','greek_ceiling'}
+    if level_id in (4,12):return ()
+    excluded={'temple_ceiling','tower_ceiling','tower_wall','greek_ceiling','bavarian_ceiling','bavarian_wall','city_wall','city_ceiling'}
     spans=sorted((p.x,p.x+p.w) for p in platforms if p.ground and p.kind not in excluded)
     gaps=[];end=None
     for left,right in spans:
@@ -37,11 +37,11 @@ class PitDarkness:
             self.images.append(image)
 
     def draw(self,canvas,regions,level_id,camera):
-        if level_id==4:return
+        if level_id in (4,12):return
         image=self.images[level_id-1 if level_id<=3 else 2];top=pixel(620*SCALE)
         for left,right in regions:
             if level_id>=5:
-                from greece_levels import LEVELS
-                top=pixel(LEVELS[level_id].floor_height(left-1)*SCALE)
+                from campaign import CONFIGS
+                top=pixel(CONFIGS[level_id].floor_height(left-1)*SCALE)
             x=max(0,pixel((left-camera)*SCALE));end=min(FULL_HD[0],pixel((right-camera)*SCALE))
             if end>x:canvas.native.blit(image,(x,top),(0,0,end-x,image.get_height()))

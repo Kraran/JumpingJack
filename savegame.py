@@ -4,17 +4,22 @@ import json
 import math
 import os
 import tempfile
+import hashlib
+from high_scores import valid_run_id
 import tower_level
 import greece_levels
+from campaign import CONFIGS,TOWERS,TERRACED,LAST_LEVEL
+from cheat_codes import LEVELS as CHEAT_LEVELS
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from royal_barrel import create_obstacles,SPARSE_LEVELS
 
 VERSION=1
 SLOT_COUNT=5
 SKIP={
     'hero':{'contacts','drop_support','ignored_platform'},
-    'energy':set(), 'solar':{'effect'}, 'rest':set(),
+    'energy':set(), 'solar':{'effect','impact'}, 'rest':set(),
     'animation':{'solar','rest','hero'},'temple_exit':set(),'hero_death':set(),'resurrection':set(),
     'beetles':{'index','spawns'}, 'vultures':{'index','home'},
     'crocodiles':{'spawn_x','patrol_left','patrol_right','floor_left','floor_right','y','initial_facing'},
@@ -23,6 +28,7 @@ SKIP={
     'scorpions':{'index','spawn','left','right','y'},'laser_bolts':set(),
     'gyrospheres':{'index','home','route','plan_timer'},
 }
+for _kind in ('beetles','vultures','crocodiles','hoplites','scorpions'):SKIP[_kind].add('difficulty')
 STATES={
     'hero':{'landing_kind':{'land','land_medium','land_heavy'}},
     'beetles':{'state':{'patrol','chase','return'}},
@@ -41,6 +47,7 @@ def record(obj,kind):
 
 
 def platform_key(platform):
+    if hasattr(platform,'save_reference'):return dict(platform.save_reference)
     return {key:getattr(platform,key) for key in ('x','y','w','kind')}
 
 
@@ -71,12 +78,16 @@ def resolve_platform(reference,level_id,platforms):
     return match
 
 
-def capture(game):
-    references={name:next((platform_key(p) for p in game.platforms if p is getattr(game.hero,name)),None)
+def capture(game,session=True):
+    references={name:next((platform_key(p) for p in game.collision_platforms() if p is getattr(game.hero,name)),None)
                 for name in ('drop_support','ignored_platform')}
-    return {
-        'level':game.level_id,'tower_layout':(tower_level.LAYOUT_VERSION if game.level_id==4 else 0),'lives':game.lives,'deaths':game.deaths,'elapsed':game.elapsed,
+    data={
+        'level':game.level_id,
+        'cycle':game.cycle,
+        'tower_layout':TOWERS[game.level_id].LAYOUT_VERSION if game.level_id in TOWERS else 0,'lives':game.lives,'deaths':game.deaths,'elapsed':game.elapsed,
         'run_totals':copy.deepcopy(game.run_totals),
+        'run_id':game.run_id,
+        'cheats':list(game.cheats),
         'score':game.score,'level_score':game.level_score,'level_bonus_awarded':game.level_bonus_awarded,
         'camera':game.cam,'camera_y':game.cam_y,'invuln':game.invuln,'checkpoint':list(game.checkpoint),'check_index':game.check_index,
         'medallions':{'count':game.medallions.count,'claimed':sorted(game.medallions.claimed_levels)},
@@ -87,6 +98,12 @@ def capture(game):
            (('beetles','beetle_motions'),('vultures','vultures'),('crocodiles','crocodiles'),('hoplites','hoplites'),('obelisks','obelisks'),
             ('scorpions','scorpions'),('gyrospheres','gyrospheres'),('laser_bolts','laser_bolts'),('vases','vases'))},
     }
+    # Deterministic regional props store only changed state. An empty collection
+    # is a complete intact world, including in current saves and hot-seat runs.
+    if game.level_id in SPARSE_LEVELS:data['vases']=[dict(index=v.index,**record(v,'vases')) for v in game.vases if v.broken]
+    if getattr(game,'sobek',None) is not None:data[game.sobek.save_key]=game.sobek.document()
+    if session and getattr(game,'hotseat',None) is not None:data['hotseat']=game.hotseat.document(game)
+    return data
 
 
 def number(value,low=-1e9,high=1e9,integer=False):
@@ -129,6 +146,20 @@ def validate_record(data,obj,kind):
 
 
 def validate(data):
+    session=None
+    if isinstance(data,dict) and 'hotseat' in data:
+        from hotseat import validate as validate_session
+        data=copy.deepcopy(data)
+        session=validate_session(data.pop('hotseat'))
+    encounter=None;encounter_key=None
+    from boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
+    if isinstance(data,dict) and encounter_keys(data):
+        data=copy.deepcopy(data)
+        keys=encounter_keys(data)
+        if len(keys)!=1:raise ValueError('Deux boss actifs')
+        encounter_key=keys[0];boss_level=BOSS_LEVELS[encounter_key]
+        encounter=encounter_class(boss_level).from_document(data.pop(encounter_key))
+        if data.get('level')!=boss_level:raise ValueError('Arène hors niveau')
     # Construct lightweight physics models only; never create a display or touch
     # the current game until the whole file has passed validation.
     from main import Hero,level,HeroAnimator,WORLD,EXIT_MARGIN
@@ -149,9 +180,20 @@ def validate(data):
     from hero_death import CrocodileDeath,DURATION as DEATH_DURATION,BEETLE_DURATION,BLADE_DURATION,LASER_LIMIT,FIRE_REACTION,WATER_DURATION,PIT_DURATION
     from resurrection import Resurrection,DURATION as RESURRECTION_DURATION,REAPPEAR
     from vase import Vase,SPAWNS as VASE_SPAWNS,BREAK_TIME
-    required={'level','lives','deaths','elapsed','camera','invuln','checkpoint','check_index','medallions',
+    required={'run_id','cheats','level','lives','deaths','elapsed','camera','invuln','checkpoint','check_index','medallions',
               'taken','dead_beetles','platform_refs','camera_y','tower_layout','run_totals',
               'score','level_score','level_bonus_awarded',*SKIP}
+    if isinstance(data,dict) and 'cheats' not in data:
+        data=copy.deepcopy(data);data['cheats']=[]
+    if isinstance(data,dict):
+        cheats=data['cheats']
+        allowed=CHEAT_LEVELS
+        if not isinstance(cheats,list) or any(not isinstance(code,str) or code not in allowed for code in cheats) or len(cheats)!=len(set(cheats)):
+            raise ValueError('Codes de triche invalides')
+    if isinstance(data,dict) and 'run_id' not in data:
+        data=copy.deepcopy(data)
+        try:data['run_id']=hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()[:32]
+        except (ValueError,TypeError):raise ValueError('Sauvegarde invalide')
     if isinstance(data,dict) and 'hoplites' not in data:
         data=copy.deepcopy(data)
         config=greece_levels.LEVELS.get(data.get('level'))
@@ -197,18 +239,20 @@ def validate(data):
         data['vases']=[record(Vase(i),'vases') for i in range(len(VASE_SPAWNS))] if data.get('level')==3 else []
     if isinstance(data,dict) and 'temple_exit' not in data:
         data=copy.deepcopy(data);data['temple_exit']=record(TempleExit(),'temple_exit')
-    if isinstance(data,dict) and data.keys()==required-{'scorpions','laser_bolts'}:
+    if isinstance(data,dict) and data.keys()-{'cycle'}==required-{'scorpions','laser_bolts'}:
         data=copy.deepcopy(data)
         data['scorpions']=[record(Scorpion(i),'scorpions') for i in range(len(SCORPION_SPAWNS))] if data['level']==3 else []
         data['laser_bolts']=[]
-    if not isinstance(data,dict) or data.keys()!=required:raise ValueError('Sauvegarde incomplète')
+    if not isinstance(data,dict) or data.keys()-{'cycle'}!=required:raise ValueError('Sauvegarde incomplète')
+    number(data.get('cycle',1),1,integer=True)
+    if not valid_run_id(data['run_id']):raise ValueError('Identifiant de partie invalide')
     # The first pottery revision had four ground vases. Preserve their state
     # and add the three later platform vases without invalidating those slots.
     if data['level']==3 and isinstance(data['vases'],list) and len(data['vases'])==4:
         data=copy.deepcopy(data)
         data['vases'] += [record(Vase(i),'vases') for i in range(4,len(VASE_SPAWNS))]
-    number(data['level'],1,8,integer=True);level_id=data['level']
-    number(data['tower_layout'],1 if level_id==4 else 0,tower.LAYOUT_VERSION if level_id==4 else 0,integer=True)
+    number(data['level'],1,LAST_LEVEL,integer=True);level_id=data['level']
+    number(data['tower_layout'],1 if level_id in TOWERS else 0,TOWERS[level_id].LAYOUT_VERSION if level_id in TOWERS else 0,integer=True)
     if level_id==4 and data['tower_layout']<tower.LAYOUT_VERSION:
         data=copy.deepcopy(data)
         if not isinstance(data['hero'],dict):raise ValueError('Héros invalide')
@@ -256,10 +300,11 @@ def validate(data):
     if not isinstance(totals,dict) or totals.keys()!={'shards','elapsed','deaths'}:raise ValueError('Bilan invalide')
     number(totals['shards'],0,100000,integer=True);number(totals['deaths'],0,100000,integer=True)
     number(totals['elapsed'],0)
-    config={2:desert,3:temple,4:tower,**greece_levels.LEVELS}.get(level_id)
+    config=CONFIGS.get(level_id)
+    height=getattr(config,'HEIGHT',720)
     length=config.LENGTH if config else WORLD
-    number(data['camera'],0,0 if level_id==4 else length)
-    number(data['camera_y'],-240 if level_id==8 else 0,tower.HEIGHT-720 if level_id==4 else 0)
+    number(data['camera'],0,0 if level_id in TOWERS else length)
+    number(data['camera_y'],-240 if level_id in TERRACED else 0,height-720 if level_id in TOWERS else 0)
     platforms,gems=level(level_id)
     homes=config.BEETLES if config else SPAWNS
     birds=config.VULTURES if config else VULTURES
@@ -275,11 +320,20 @@ def validate(data):
             'scorpions':([Scorpion(i,tower.SCORPIONS) for i in range(3)] if level_id==4 else
                          [Scorpion(i) for i in range(len(SCORPION_SPAWNS))] if level_id==3 else
                          [Scorpion(i,config.SCORPIONS) for i in range(len(config.SCORPIONS))] if level_id>=5 else []),
-            'vases':([Vase(i,tower.VASES) for i in range(len(tower.VASES))] if level_id==4 else
-                     [Vase(i) for i in range(len(VASE_SPAWNS))] if level_id==3 else [])}
+            'vases':create_obstacles(level_id,config)}
     for kind,model in models.items():
         if isinstance(model,list):
             values=data[kind]
+            if kind=='vases' and level_id in SPARSE_LEVELS:
+                if not isinstance(values,list):raise ValueError('Tonnelets invalides')
+                seen=set()
+                for value in values:
+                    if not isinstance(value,dict):raise ValueError('Tonnelet invalide')
+                    index=value.get('index');number(index,0,len(model)-1,integer=True)
+                    if index in seen:raise ValueError('Tonnelet en double')
+                    seen.add(index);validate_record({k:v for k,v in value.items() if k!='index'},model[index],kind)
+                    if not value['broken']:raise ValueError('État de tonnelet inutile')
+                continue
             if not isinstance(values,list) or len(values)!=len(model):raise ValueError('Ennemis incomplets')
             for value,obj in zip(values,model):validate_record(value,obj,kind)
         else:validate_record(data[kind],model,kind)
@@ -306,21 +360,43 @@ def validate(data):
              len(models['vultures'])-1 if death['kind']=='vulture' else
              len(models['scorpions'])-1 if death['kind']=='scorpion' else
              len(models['gyrospheres'])-1 if death['kind']=='gyrosphere' else 2)
-    if death['kind']=='sword':maximum=len(models['hoplites'])-1
+    if death['kind']=='sword':maximum=0 if encounter is not None and encounter.minion_kind=='hoplites' else len(models['hoplites'])-1
+    if death['kind']=='vulture' and encounter is not None and encounter.save_key=='lohengrin':maximum=0
+    if death['kind']=='scorpion' and encounter is not None and encounter.save_key=='pyroclaste':
+        from pyroclaste import MAX_SCORPIONS
+        maximum=MAX_SCORPIONS-1
+    if death['kind']=='gyrosphere' and encounter is not None and encounter.save_key=='m16':
+        from m16 import BODY_SOURCE
+        maximum=BODY_SOURCE
     number(death['index'],0,maximum,integer=True)
     if death['active']:
         if death['kind']=='beetle':
             indices(data['dead_beetles'],len(homes))
             if death['index'] in data['dead_beetles']:raise ValueError('Scarabée invalide')
         elif death['kind']=='vulture':
-            if not data['vultures'][death['index']]['alive']:raise ValueError('Vautour invalide')
+            if encounter is not None and encounter.save_key=='lohengrin':
+                if encounter.vulture is None or not encounter.vulture.alive:raise ValueError('Invocation aérienne invalide')
+            elif not data['vultures'][death['index']]['alive']:raise ValueError('Vautour invalide')
         elif death['kind']=='scorpion':
-            if not data['scorpions'][death['index']]['alive']:raise ValueError('Scorpion invalide')
+            if encounter is not None and encounter.save_key=='pyroclaste':
+                enemy=encounter.scorpions[death['index']]
+                if enemy is None or not enemy.alive:raise ValueError('Scorpion invoqué invalide')
+            elif not data['scorpions'][death['index']]['alive']:raise ValueError('Scorpion invalide')
         elif death['kind']=='gyrosphere':
-            if not data['gyrospheres'][death['index']]['alive']:raise ValueError('Gyrosphère invalide')
+            if encounter is not None and encounter.save_key=='m16':
+                from m16 import BODY_SOURCE
+                if death['index']!=BODY_SOURCE:
+                    gyro=encounter.gyros[death['index']]
+                    if gyro is None or not gyro.alive:raise ValueError('Gyrosphère invoquée invalide')
+            elif not data['gyrospheres'][death['index']]['alive']:raise ValueError('Gyrosphère invalide')
         elif death['kind']=='sword':
-            if not data['hoplites'][death['index']]['alive']:raise ValueError('Hoplite invalide')
-        elif death['kind']=='crocodile' and (death['index']>=len(models['crocodiles']) or not data['crocodiles'][death['index']]['alive']):raise ValueError('Crocodile invalide')
+            if encounter is not None and encounter.minion_kind=='hoplites':
+                if encounter.minion is None or not encounter.minion.alive:raise ValueError('Invocation invalide')
+            elif not data['hoplites'][death['index']]['alive']:raise ValueError('Hoplite invalide')
+        elif death['kind']=='crocodile':
+            if encounter is not None:
+                if death['index']!=0 or encounter.minion is None or not encounter.minion.alive:raise ValueError('Invocation invalide')
+            elif death['index']>=len(models['crocodiles']) or not data['crocodiles'][death['index']]['alive']:raise ValueError('Crocodile invalide')
         if data['lives']==0 and data['deaths']==0:raise ValueError('Mort invalide')
     for vase in data['vases']:
         for key in ('age','previous_age'):number(vase[key],0,BREAK_TIME)
@@ -331,19 +407,21 @@ def validate(data):
         number(guard['lost'],0);number(guard['distance'],0);number(guard['previous_distance'],0)
         if guard['alive']!=(guard['state']!='dead'):raise ValueError('Hoplite incohérent')
     for orb in data['gyrospheres']:
-        for key in ('x','px'):number(orb[key],50 if level_id==4 else -100,1230 if level_id==4 else length+100)
-        for key in ('y','py'):number(orb[key],-100,tower.HEIGHT+100 if level_id==4 else 900)
+        for key in ('x','px'):number(orb[key],50 if level_id in TOWERS else -100,1230 if level_id in TOWERS else length+100)
+        for key in ('y','py'):number(orb[key],-100,height+100 if level_id in TOWERS else 900)
         for key in ('vx','vy'):number(orb[key],-GYRO_SPEED,GYRO_SPEED)
         for key in ('death_timer','previous_death_timer'):number(orb[key],0,GYRO_DEATH_TIME)
         if orb['facing'] not in (-1,1):raise ValueError('Orientation de gyrosphère invalide')
         if orb['previous_death_timer']>orb['death_timer']:raise ValueError('Explosion de gyrosphère invalide')
         if orb['alive']!=(orb['state']!='dead'):raise ValueError('Gyrosphère incohérente')
     ending=data['temple_exit']
-    for key in ('elapsed','previous_elapsed'):number(ending[key],0,DURATION)
+    from castle_exit import DURATION as CASTLE_DURATION
+    ending_duration=CASTLE_DURATION if level_id in (10,14) else DURATION
+    for key in ('elapsed','previous_elapsed'):number(ending[key],0,ending_duration)
     number(ending['start_x'],0,14600);number(ending['start_y'],-2000,1000)
-    if ending['active'] and level_id!=3:raise ValueError('Fin de temple invalide')
+    if ending['active'] and level_id not in (3,10,14):raise ValueError('Entrée invalide')
     bolts=data['laser_bolts']
-    if not isinstance(bolts,list) or len(bolts)>64 or (level_id not in (3,4,6,7,8) and bolts):raise ValueError('Projectiles invalides')
+    if not isinstance(bolts,list) or len(bolts)>64 or (not models['scorpions'] and bolts):raise ValueError('Projectiles invalides')
     for bolt in bolts:
         validate_record(bolt,LaserBolt(0.,0.,1.,0.),'laser_bolts')
         number(bolt['age'],0,2.5);number(bolt['vy'],-2000,0)
@@ -355,36 +433,61 @@ def validate(data):
     for key in ('rise','previous_rise','turn','previous_turn'):number(data['animation'][key],0,1)
     number(data['hero']['x'],-100,length+EXIT_MARGIN+100)
     falling_death=(death['active'] or revival['active'] and not revival['spawned']) and (electrical or death['kind'] in ('blade','sword','laser','fire','pit'))
-    number(data['hero']['y'],-2000,(tower.HEIGHT if level_id==4 else 0)+(2000 if falling_death else 1000))
+    number(data['hero']['y'],-2000,(height if level_id in TOWERS else 0)+(2000 if falling_death else 1000))
     number(data['energy']['value'],0,100)
     for key in ('crouch','previous_crouch'):number(data['hero'][key],0,1)
     number(data['rest']['progress'],0,1);number(data['rest']['previous_progress'],0,1)
     indices(data['taken'],len(gems));indices(data['dead_beetles'],len(homes))
     medals=data['medallions']
     if not isinstance(medals,dict) or medals.keys()!={'count','claimed'}:raise ValueError('Inventaire invalide')
-    number(medals['count'],0,3,integer=True);indices(medals['claimed'],9)
+    number(medals['count'],0,3,integer=True);indices(medals['claimed'],LAST_LEVEL+1)
     if 0 in medals['claimed']:raise ValueError('Niveau invalide')
     number(data['check_index'],0,len(models['obelisks']),integer=True)
     checkpoint=data['checkpoint']
     if not isinstance(checkpoint,(list,tuple)) or len(checkpoint)!=2:raise ValueError('Reprise invalide')
-    number(checkpoint[0],0,length);number(checkpoint[1],-2000,tower.HEIGHT+200 if level_id==4 else 720)
+    number(checkpoint[0],0,length);number(checkpoint[1],-2000,height+200 if level_id in TOWERS else 720)
     refs=data['platform_refs']
     if not isinstance(refs,dict) or refs.keys()!={'drop_support','ignored_platform'}:raise ValueError('Plateforme invalide')
+    if encounter is not None:
+        from sobek import platforms as arena_platforms
+        from main import Platform
+        platforms=encounter.arena_platforms(Platform)
     for reference in refs.values():resolve_platform(reference,level_id,platforms)
+    if encounter is not None:data[encounter_key]=encounter.document()
+    if session is not None:
+        if session['runs'][session['active']]!=data:raise ValueError('Partie active incohérente')
+        data['hotseat']=session
     return data
 
 
-def restore(game,data):
+def restore(game,data,restore_session=True):
     from scorpion import LaserBolt
     data=validate(data)
+    if restore_session:
+        from hotseat import HotSeat
+        game.hotseat=None
+        if 'hotseat' in data:
+            game.hotseat=HotSeat();vars(game.hotseat).update(copy.deepcopy(data['hotseat']))
+    game.cycle=data.get('cycle',1)
     game.start_level(data['level'])
+    from boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
+    if encounter_keys(data):
+        from sobek import platforms as arena_platforms
+        from main import Platform
+        key=encounter_keys(data)[0]
+        game.sobek=encounter_class(BOSS_LEVELS[key]).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)
+    game.run_id=data['run_id'];game.run_score_handled=False
+    game.cheats=list(data['cheats'])
     for kind,attr in (('hero','hero'),('energy','energy'),('solar','solar'),('rest','rest'),('animation','hero_animation'),('temple_exit','temple_exit'),('hero_death','hero_death'),('resurrection','resurrection')):
         vars(getattr(game,attr)).update(copy.deepcopy(data[kind]))
     for kind,attr in (('beetles','beetle_motions'),('vultures','vultures'),('crocodiles','crocodiles'),('hoplites','hoplites'),('obelisks','obelisks'),('scorpions','scorpions'),('gyrospheres','gyrospheres'),('vases','vases')):
+        if kind=='vases' and game.level_id in SPARSE_LEVELS:
+            for values in data[kind]:vars(game.vases[values['index']]).update(copy.deepcopy(values))
+            continue
         for obj,values in zip(getattr(game,attr),data[kind]):vars(obj).update(copy.deepcopy(values))
     game.laser_bolts=[LaserBolt(**values) for values in data['laser_bolts']]
     for name,reference in data['platform_refs'].items():
-        setattr(game.hero,name,resolve_platform(reference,data['level'],game.platforms))
+        setattr(game.hero,name,resolve_platform(reference,data['level'],game.collision_platforms()))
     if data['platform_refs']['drop_support'] is not None and game.hero.drop_support is None:
         game.hero.drop_elapsed=None;game.hero.drop_jump_latched=False;game.hero.grounded=False
     game.hero_animation.hero=game.hero;game.hero_animation.solar=game.solar;game.hero_animation.rest=game.rest

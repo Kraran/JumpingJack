@@ -1,0 +1,19 @@
+{
+  "roi": [
+    170,
+    110,
+    142,
+    225
+  ],
+  "phases": 16,
+  "guards": 25,
+  "high_guard_alpha": 923899,
+  "low_guard_alpha": 1966735,
+  "description": "Pose-specific exposed torso magma, opaque forearms, feathered crop behind moving head",
+  "edge_fade": [
+    8,
+    16,
+    8,
+    8
+  ]
+}

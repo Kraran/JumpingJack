@@ -8,6 +8,14 @@ FX_DURATION=FX_FRAMES/FX_FPS
 FRAME_SIZE=(1330,84)
 ORIGIN=(146,42)
 COLUMNS=3
+PLASMA_SPEED=14000.
+PLASMA_LENGTH=790.
+PLASMA_SOURCE_WIDTH=1000
+
+
+def tip_distance(elapsed,scale):
+    """Atlas front in world units, including its source-to-atlas resize."""
+    return min(PLASMA_LENGTH,max(0.,(elapsed-.15)*PLASMA_SPEED))*FRAME_SIZE[0]/PLASMA_SOURCE_WIDTH/scale
 
 
 class PlasmaEffect:

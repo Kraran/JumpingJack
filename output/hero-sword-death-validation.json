@@ -1,64 +1,14 @@
 {
-  "gpu": true,
-  "renderer": "direct3d11",
-  "authored_poses": 16,
-  "prepared_poses_per_facing": 64,
-  "sprite_atlases": 1,
-  "new_death_texture_uploads": 0,
-  "observed_pose_samples": 110,
-  "cases": [
-    {
-      "case": "impact",
-      "level": 5,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play",
-      "impact": [
-        1035.0,
-        620
-      ],
-      "landed_at": 0.2833333333333334,
-      "corpse_kind": "sword"
-    },
-    {
-      "case": "reverse",
-      "level": 7,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play",
-      "impact": [
-        2215.0,
-        620
-      ],
-      "landed_at": 0.2833333333333334,
-      "corpse_kind": "sword"
-    },
-    {
-      "case": "air",
-      "level": 5,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play",
-      "impact": [
-        1065.0,
-        575.6076388888889
-      ],
-      "landed_at": 0.30833333333333346,
-      "corpse_kind": "sword"
-    },
-    {
-      "case": "game-over",
-      "level": 8,
-      "lives": 0,
-      "deaths": 1,
-      "state": "game_over",
-      "impact": [
-        13635.0,
-        380
-      ],
-      "landed_at": 0.2833333333333334,
-      "corpse_kind": "sword"
-    }
-  ],
-  "scope": "Real sword/body contacts with no invulnerability; temporary settings and saves; both facings, real falling, resurrection and last-life Game Over."
+  "source": "epee.mp3",
+  "source_sha256": "b19efbaee7817b8f90c531f737f701ec03d56f0d05e0ad8774a9c4ee76f15611",
+  "source_unchanged": true,
+  "source_seconds": 1.0971458333333333,
+  "trim_start": 0,
+  "trim_end": 1.035,
+  "tempo_factor_pitch_preserved": 1.035,
+  "animation_seconds": 1.0,
+  "decoded_seconds": 0.9973333333333333,
+  "peak": 0.3757036030292511,
+  "end_peak": 5.630297164316289e-05,
+  "runtime": "hero-sword-death-v1.ogg"
 }

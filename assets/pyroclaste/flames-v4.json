@@ -1,0 +1,11 @@
+{
+  "frames": 24,
+  "fps": 30,
+  "width": 1536,
+  "height": 256,
+  "tip_width": 192,
+  "bands": 8,
+  "columns": 8,
+  "tip_last_column_transparent": true,
+  "method": "Premultiplied travelling field, distance-banded ragged alpha tips"
+}

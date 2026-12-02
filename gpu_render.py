@@ -6,6 +6,8 @@ from rendering import integer_viewport, pixel
 FULL_HD=(1920,1080)
 DESIGN=(1280,720)
 SCALE=1.5
+MAX_RESIDENT_TEXTURES=6144
+TEXT_CACHE_LIMIT=4096
 
 
 class NativeCanvas:
@@ -52,8 +54,8 @@ class NativeCanvas:
             entry=(image,Texture.from_surface(self.renderer,image))
             self.uploads+=1
         self.textures[key]=entry
-        # Eight levels add scenery and HUD counts to the resident animation bank.
-        if len(self.textures)>3072:self.textures.popitem(last=False)
+        # Sixteen levels share resident animation banks, scenery variants and HUD counts.
+        if len(self.textures)>MAX_RESIDENT_TEXTURES:self.textures.popitem(last=False)
         return entry[1]
 
     def preload(self, images):

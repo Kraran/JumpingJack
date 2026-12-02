@@ -2,6 +2,8 @@
 *.py text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+# Prepared art metadata is verified by byte digest; preserve its original bytes.
+assets/**/*.json -text whitespace=cr-at-eol
 *.yml text eol=lf
 *.bat text eol=crlf
 *.png binary

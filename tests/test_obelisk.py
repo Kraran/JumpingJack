@@ -76,5 +76,27 @@ class ObeliskGameTests(unittest.TestCase):
             self.assertEqual(render.call_count,3)
         self.assertEqual(self.g.obelisk.clock,clock)
 
+    def test_activation_sound_matches_animation_and_plays_once_at_pylon(self):
+        g=self.g;g.sound_on=True
+        self.assertAlmostEqual(g.sounds['checkpoint'].get_length(),ACTIVATION_TIME,delta=.003)
+        g.hero=Hero(CHECKPOINT_X,GROUND_Y)
+        with patch.object(g,'sound') as sound:
+            for _ in range(350):g.update(STEP,0,False,False)
+        events=[c.args for c in sound.call_args_list if c.args[0]=='checkpoint']
+        self.assertEqual(events,[('checkpoint',CHECKPOINT_X)])
+
+    def test_pylon_volume_mute_and_saved_activation_do_not_replay(self):
+        from savegame import capture,restore
+        g=self.g;g.sound_on=True;g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(g.sounds['checkpoint'].get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound_on=False;g.sound('checkpoint',CHECKPOINT_X);play.assert_not_called()
+        g.sound_on=True;g.settings.sound_volume=100;g.apply_sound_volume()
+        g.hero=Hero(CHECKPOINT_X,GROUND_Y);g.update(STEP,0,False,False)
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('checkpoint',[c.args[0] for c in sound.call_args_list])
+
 
 if __name__=='__main__':unittest.main()

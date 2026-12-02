@@ -1,34 +1,14 @@
 {
-  "gpu": true,
-  "sequence_seconds": 1.75,
-  "authored_poses": 16,
-  "cached_poses_per_direction": 64,
-  "observed_poses": 128,
-  "new_sequence_texture_uploads": 0,
-  "sections": [
-    {
-      "level": 1,
-      "facing": -1,
-      "initial_lives": 3,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play"
-    },
-    {
-      "level": 2,
-      "facing": 1,
-      "initial_lives": 3,
-      "lives": 2,
-      "deaths": 1,
-      "state": "play"
-    },
-    {
-      "level": 1,
-      "facing": 1,
-      "initial_lives": 1,
-      "lives": 0,
-      "deaths": 1,
-      "state": "game_over"
-    }
-  ]
+  "source": "criscroco.mp3",
+  "source_sha256": "da9db52e7da63f2b10e017edc32ed1f22898a299b0f954c406f15ad7b4f8fa44",
+  "source_unchanged": true,
+  "source_seconds": 5.055770833333334,
+  "trim_start": 1.2950000000000002,
+  "trim_end": 3.505,
+  "tempo_factor_pitch_preserved": 1.4733333333333334,
+  "animation_seconds": 1.5,
+  "decoded_seconds": 1.5,
+  "peak": 0.3854006230831146,
+  "end_peak": 5.2955974751967005e-06,
+  "runtime": "hero-crocodile-death-v1.ogg"
 }

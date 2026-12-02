@@ -25,11 +25,12 @@ class GameOverTests(unittest.TestCase):
             self.assertTrue(g.hero_death.active);self.assertEqual(g.state,'play')
             while g.hero_death.active:g.update(STEP,0,False,False)
             self.assertEqual((g.state,g.lives,g.deaths),('game_over',0,1))
-            self.assertEqual(rumble.call_args.args,('game_over',));sound.assert_called_once_with('game_over')
+            self.assertEqual(rumble.call_args.args,('game_over',))
+            self.assertEqual([c.args for c in sound.call_args_list],[('pit_death',),('game_over',)])
             elapsed=g.elapsed
             for _ in range(120):g.update(STEP,1,True,True,fire=True)
             self.assertEqual(g.elapsed,elapsed)
-            self.assertEqual(rumble.call_count,2);sound.assert_called_once()
+            self.assertEqual(rumble.call_count,2);self.assertEqual(sound.call_count,2)
         self.assertGreater(RUMBLE_EFFECTS['game_over'][2],RUMBLE_EFFECTS['death'][2])
 
     def test_game_over_displays_the_whole_run_in_every_level(self):
@@ -68,9 +69,10 @@ class GameOverTests(unittest.TestCase):
         self.assertGreater(len(mono),22050);self.assertGreater(max(mono),1000)
         self.assertLess(max(abs(v) for v in mono),32768)
         g=self.g
-        with patch.dict(g.sounds,{'game_over':Mock()}):
-            g.sound_on=False;g.sound('game_over');g.sounds['game_over'].play.assert_not_called()
-            g.sound_on=True;g.sound('game_over');g.sounds['game_over'].play.assert_called_once()
+        with patch.dict(g.sounds,{'game_over':Mock()}),patch.object(g.spatial_audio,'play') as play:
+            g.sound_on=False;g.sound('game_over');play.assert_not_called()
+            g.sound_on=True;g.sound('game_over');play.assert_called_once()
+            self.assertIs(play.call_args.args[0],g.sounds['game_over'])
         for language in CODES:
             result=translate('14 éclats solaires   ·   02:05   ·   3 morts',language)
             for value in ('14','02:05','3'):self.assertIn(value,result)

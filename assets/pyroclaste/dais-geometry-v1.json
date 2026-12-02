@@ -1,0 +1,13 @@
+{
+  "native_support": [
+    95,
+    761
+  ],
+  "scale": 1.5,
+  "draw_origin": [
+    680,
+    550
+  ],
+  "hero_half_width": 15,
+  "description": "Flat opaque top; standard body-overlap compensated to keep feet centre over visible stone"
+}

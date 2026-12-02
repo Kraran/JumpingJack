@@ -1,0 +1,29 @@
+{
+  "source_commit": "e60d812",
+  "files": {
+    "sword-atlas.png": {
+      "source": "ares-morph-trial/atlas.png",
+      "sha256": "09275b450188a7ee7a8a8418cebcf2011f79416e9e5cd78f12c1ea55035514aa"
+    },
+    "sword-geometry.json": {
+      "source": "ares-morph-trial/geometry.json",
+      "sha256": "4d507e098de996fb32a16ab8b51dfff3a87628f6a8c0412bd8dd0d627bb7aadd"
+    },
+    "guard-atlas.png": {
+      "source": "ares-guard-morph-trial/atlas.png",
+      "sha256": "c4bda2e04be4e105b91f52d38567f85e64a12badf2acdc53499d71627628fa53"
+    },
+    "guard-geometry.json": {
+      "source": "ares-guard-morph-trial/geometry.json",
+      "sha256": "9e308f38feab9d4d253e0f38077c53cc8e059a251539b67f1b9000ebb9aa7725"
+    },
+    "head-atlas.png": {
+      "source": "ares-head-trial/atlas.png",
+      "sha256": "56502f048b703801769b5e2a5b48c6869c0b79d7d55edebc4fad6a4e56ae7bf2"
+    },
+    "head-geometry.json": {
+      "source": "ares-head-trial/geometry.json",
+      "sha256": "97f9618a8c9c7ce9b42a6e16c7d82b9144751a09c28cbe44c985e87f1cd256cc"
+    }
+  }
+}

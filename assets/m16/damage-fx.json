@@ -1,0 +1,24 @@
+{
+  "cell": [
+    900,
+    720
+  ],
+  "anchor": [
+    450,
+    600
+  ],
+  "frames": 60,
+  "duration": 2.5,
+  "pages": 4,
+  "columns": 4,
+  "per_page": 16,
+  "source": "assets/robot-beetle-explosion-v1.png",
+  "scorpion_flame_size": [
+    432,
+    288
+  ],
+  "m16_flame_size": [
+    860,
+    650
+  ]
+}

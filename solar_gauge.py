@@ -39,21 +39,30 @@ class SolarGauge:
             light=round(7*math.sin(math.pi*y/max(1,h-1)))
             pg.draw.line(self.well,(8+light,19+light,29+light,255),(0,y),(w,y))
         self.well.blit(mask_image,(0,0),special_flags=pg.BLEND_RGBA_MULT)
-        self.plasma=[];self.edges=[]
-        for low in (False,True):
-            atlas=pg.Surface((w*8,h*12),pg.SRCALPHA).convert_alpha()
-            for frame in range(FRAMES):
-                phase=math.tau*frame/FRAMES;image=pg.Surface((w,h),pg.SRCALPHA)
+        self.plasma=[pg.Surface((w*8,h*12),pg.SRCALPHA).convert_alpha() for _ in range(2)]
+        palettes=[[(170+round(85*i/255),74+round(158*i/255),10+round(111*i/255)) for i in range(256)],
+                  [(205+round(50*i/255),36+round(110*i/255),5+round(28*i/255)) for i in range(256)]]
+        decay=[.48*math.exp(-distance/1.4) for distance in range(h*2+2)]
+        for frame in range(FRAMES):
+            phase=math.tau*frame/FRAMES
+            intensity=pg.Surface((w,h),depth=8)
+            with pg.PixelArray(intensity) as pixels:
                 for x in range(w):
-                    nx=x/w
-                    ribbons=[h*(.5+.25*math.sin(nx*math.tau*(1.5+j*.6)-phase*(j+1)+j*1.8)) for j in range(3)]
-                    for y in range(h):
-                        power=min(1.,.12+sum(.48*math.exp(-abs(y-center)/1.4) for center in ribbons))
-                        color=((205+round(50*power),36+round(110*power),5+round(28*power)) if low else
-                               (170+round(85*power),74+round(158*power),10+round(111*power)))
-                        image.set_at((x,y),(*color,mask_image.get_at((x,y)).a))
-                atlas.blit(image,(frame%8*w,frame//8*h))
-            self.plasma.append(atlas)
+                    nx=x/w;ribbons=[]
+                    for j in range(3):
+                        center=h*(.5+.25*math.sin(nx*math.tau*(1.5+j*.6)-phase*(j+1)+j*1.8))
+                        base=math.floor(center);fraction=center-base
+                        above=math.exp(-fraction/1.4);below=math.exp(fraction/1.4)
+                        ribbons.append([decay[base-y]*above if y<=base else decay[y-base]*below for y in range(h)])
+                    a,b,c=ribbons
+                    pixels[x]=[round(255*min(1.,.12+a[y]+b[y]+c[y])) for y in range(h)]
+            for low in (False,True):
+                intensity.set_palette(palettes[int(low)])
+                image=intensity.convert_alpha()
+                image.blit(mask_image,(0,0),special_flags=pg.BLEND_RGBA_MULT)
+                self.plasma[int(low)].blit(image,(frame%8*w,frame//8*h))
+        self.edges=[]
+        for low in (False,True):
             edge=pg.Surface((8,h),pg.SRCALPHA).convert_alpha()
             for x in range(8):
                 strength=(x/7)**2

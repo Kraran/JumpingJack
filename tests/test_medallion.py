@@ -63,7 +63,9 @@ class MedallionGameTests(unittest.TestCase):
 
     def test_third_distinct_medallion_grants_one_life_and_consumes_three(self):
         g=self.g;g.medallions.collect(2);g.medallions.collect(3)
-        self.jump_to_reward()
+        with patch.object(g,'sound',wraps=g.sound) as sound:
+            self.jump_to_reward()
+            self.assertEqual(sum(c.args==('life',) for c in sound.call_args_list),1)
         self.assertEqual(g.medallions.count,0);self.assertFalse(g.medallions.extra_life_ready)
         self.assertEqual(g.lives,4);self.assertGreater(g.extra_life_notice,0)
         for _ in range(5):g.update(STEP,0,False,False)
@@ -75,9 +77,10 @@ class MedallionGameTests(unittest.TestCase):
             for enabled in (True,False):
                 g.medallions=MedallionInventory();g.reset();g.invuln=100;g.sound_on=enabled
                 sample=MagicMock();g.sounds['medallion']=sample
-                self.jump_to_reward()
-                for _ in range(5):g.update(STEP,0,False,False)
-                self.assertEqual(sample.play.call_count,1 if enabled else 0)
+                with patch.object(g.spatial_audio,'play') as play:
+                    self.jump_to_reward()
+                    for _ in range(5):g.update(STEP,0,False,False)
+                    self.assertEqual(sum(c.args[0] is sample for c in play.call_args_list),1 if enabled else 0)
         finally:
             if old is not None:g.sounds['medallion']=old
             g.sound_on=True

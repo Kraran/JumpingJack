@@ -5,6 +5,7 @@ from functools import lru_cache
 import pygame as pg
 from crocodile import segment_box
 from terrain import obstacle_boxes
+from balance import DEFAULT
 
 WALK_SPEED=36.
 RUN_SPEED=460.
@@ -93,7 +94,7 @@ class Hoplite:
             return None
         if self.state=='alert':
             if not visible:self.change('return')
-            elif self.timer>=ALERT_TIME:self.change('chase')
+            elif self.timer>=getattr(self,'difficulty',DEFAULT).hoplite_alert:self.change('chase')
             return None
         if visible:
             self.lost=0.
@@ -107,7 +108,7 @@ class Hoplite:
             if direction!=self.facing:self.turn(direction,'chase');return None
             if abs(hero.x-self.x)<=ATTACK_RANGE and abs(hero.y-self.y)<75:
                 self.change('attack');return 'attack'
-            self.move(dt,RUN_SPEED,platforms)
+            self.move(dt,getattr(self,'difficulty',DEFAULT).hoplite_speed,platforms)
         elif self.state=='return':
             if self.patrol_left<=self.x<=self.patrol_right:self.change('patrol')
             else:
@@ -161,13 +162,35 @@ class HoplitePose:
         canvas.native.blit(self.atlas,(px-root_x,py-self.pivot[1]),self.areas[0 if facing>0 else 1])
 
 
+def death_sheet_rows(source,rows):
+    """Move nominal row cuts into the nearby transparent gutters.
+
+    The generated falling poses extend slightly past exact thirds. Cutting at
+    those thirds truncates boots and imports them above the following corpse.
+    Keep entire poses; leave their scale and floor anchoring to the clip loader.
+    """
+    width,height=source.get_size()
+    mask=pg.mask.from_surface(source,8)
+    scanline=pg.mask.Mask((width,1),fill=True)
+    edges=[0]
+    margin=height//rows//4
+    for row in range(1,rows):
+        nominal=round(row*height/rows)
+        candidates=sorted(range(max(edges[-1]+1,nominal-margin),min(height,nominal+margin+1)),
+                          key=lambda y:abs(y-nominal))
+        edge=next((y for y in candidates if mask.overlap(scanline,(0,y)) is None),None)
+        if edge is None:raise ValueError('Guardian death sheet needs transparent row gutters')
+        edges.append(edge)
+    return (*edges,height)
+
+
 class HopliteSprites:
     """All sixty poses and their mirrors live in one preloaded GPU atlas."""
     @classmethod
-    @lru_cache(maxsize=2)
-    def load(cls,directory):return cls(directory)
+    @lru_cache(maxsize=4)
+    def load(cls,directory,prefix='hoplite'):return cls(directory,prefix)
 
-    def __init__(self,directory):
+    def __init__(self,directory,prefix='hoplite'):
         specifications=(('walk',4,4,156),('run',4,4,148),('turn',4,2,156),
                         ('attack',4,2,156),('death',4,3,156))
         self.atlas=pg.Surface((2048,3376),pg.SRCALPHA).convert_alpha()
@@ -175,13 +198,14 @@ class HopliteSprites:
         pg.draw.ellipse(self.atlas,(68,55,38,110),self.shadow)
         self.clips={};index=0
         for name,columns,rows,height in specifications:
-            version=2 if name=='death' else 1
-            source=pg.image.load(str(directory/f'hoplite-{name}-v{version}.png')).convert_alpha()
+            version=2 if (name,prefix) in (('death','hoplite'),('walk','new-york-guard')) else 1
+            source=pg.image.load(str(directory/f'{prefix}-{name}-v{version}.png')).convert_alpha()
             if source.get_at((0,0)).a>8:raise ValueError(f'Hoplite {name}: transparent background required')
+            row_edges=death_sheet_rows(source,rows) if name=='death' else tuple(round(row*source.get_height()/rows) for row in range(rows+1))
             cells=[];bounds=[]
             for i in range(columns*rows):
                 x0,x1=round(i%columns*source.get_width()/columns),round((i%columns+1)*source.get_width()/columns)
-                y0,y1=round(i//columns*source.get_height()/rows),round((i//columns+1)*source.get_height()/rows)
+                y0,y1=row_edges[i//columns:i//columns+2]
                 cell=source.subsurface((x0,y0,x1-x0,y1-y0))
                 bound=cell.get_bounding_rect(min_alpha=64)
                 if not bound.w:raise ValueError(f'Hoplite {name}: empty pose {i}')
@@ -195,8 +219,14 @@ class HopliteSprites:
             for pose_index,cell in enumerate(cells):
                 image=pg.transform.smoothscale(cell,(max(1,round(cell.get_width()*scale)),max(1,round(cell.get_height()*scale))))
                 frame=pg.Surface((256,224),pg.SRCALPHA).convert_alpha()
-                floor=bounds[pose_index].bottom if name=='death' and pose_index>=8 else baseline
-                frame.blit(image,(108-round(cell.get_width()*.45*scale),208-round(floor*scale)))
+                # Resampling the whole cell rounds its dimensions independently
+                # of the source bounds. Anchor settled bodies by their actual
+                # resized opaque edge, not a rounded source-space estimate.
+                floor=image.get_bounding_rect(min_alpha=64).bottom if name=='death' and pose_index>=8 else round(baseline*scale)
+                # Let the rounded armour settle slightly into the surface so
+                # hands and boots do not hover above the lowest sword pixels.
+                settle=3 if name=='death' and pose_index>=8 else 0
+                frame.blit(image,(108-round(cell.get_width()*.45*scale),208-floor+settle))
                 areas=[]
                 for oriented in (frame,pg.transform.flip(frame,True,False)):
                     area=pg.Rect(index%8*256,index//8*224,256,224)

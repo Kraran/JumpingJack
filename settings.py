@@ -3,7 +3,8 @@ import json
 import ctypes
 import locale
 import os
-from dataclasses import asdict,dataclass
+from dataclasses import asdict,dataclass,field
+from input_bindings import defaults as default_controls,validated as validated_controls
 from pathlib import Path
 from localization import CODES
 from bezel_catalog import MODES as BEZEL_MODES
@@ -52,6 +53,7 @@ class Settings:
     sound_volume:int=100
     music_volume:int=100
     bezel:str='auto'
+    controls:dict=field(default_factory=default_controls)
 
     @classmethod
     def load(cls,path):
@@ -66,6 +68,7 @@ class Settings:
                 if type(value) is int:options[key]=max(0,min(100,value))
             bezel=values.get('bezel')
             if isinstance(bezel,str) and bezel in BEZEL_MODES:options['bezel']=bezel
+            options['controls']=validated_controls(values.get('controls'))
             if 'language' not in values:return detected_settings(**options)
             options['language']=values['language'] if isinstance(values['language'],str) and values['language'] in CODES else 'en'
             return cls(**options)

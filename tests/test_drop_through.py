@@ -156,6 +156,11 @@ class DropGameTests(unittest.TestCase):
     def test_down_on_title_starts_without_dropping(self):
         game=self.game;game.reset();game.state='title'
         game.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True,down_held=True))
+        self.assertEqual(game.state,'players')
+        game.handle_pad(PadSnapshot())
+        game.menu.selected['players']=0
+        game.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True,down_held=True))
+        self.assertEqual(game.state,'travel');game.finish_world_journey()
         self.assertEqual(game.state,'play')
         self.assertFalse(game.pending_drop)
         self.assertIsNone(game.hero.drop_elapsed)

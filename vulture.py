@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import pygame as pg
 from terrain import obstacle_boxes
 from crocodile import segment_box
+from balance import DEFAULT
 
 SPAWNS=((5950.,190.),(7520.,180.),(9000.,205.))
 SIGHT=650.
@@ -81,6 +82,7 @@ class Vulture:
         return home
 
     def update(self,dt,hero,platforms,can_attack=True):
+        tuning=getattr(self,'difficulty',DEFAULT)
         self.px,self.py=self.x,self.y
         self.previous_clock=self.clock;self.clock+=dt
         self.previous_timer=self.timer;self.timer+=dt
@@ -99,11 +101,11 @@ class Vulture:
         elif self.state=='warning':
             self.vx*=math.exp(-10*dt);self.vy*=math.exp(-10*dt)
             self.move(dt,platforms)
-            if can_attack and self.timer<WINDUP-AIM_LOCK_TIME and self.sees(hero,platforms):
+            if can_attack and self.timer<tuning.vulture_warning-AIM_LOCK_TIME and self.sees(hero,platforms):
                 self.target=(hero.x,hero.y-hero.body_height/2)
             if not can_attack:
-                self.change('return');self.cooldown=REARM
-            elif self.timer>=WINDUP-1e-9:
+                self.change('return');self.cooldown=tuning.vulture_rearm
+            elif self.timer>=tuning.vulture_warning-1e-9:
                 dx,dy=self.target[0]-self.x,max(40,self.target[1]-self.y)
                 distance=math.hypot(dx,dy);self.vx=dx/distance*DIVE_SPEED;self.vy=dy/distance*DIVE_SPEED
                 if abs(dx)>1:self.facing=1 if dx>0 else -1
@@ -115,7 +117,7 @@ class Vulture:
             passed=(self.target[0]-self.x)*self.vx+(self.target[1]-self.y)*self.vy<=0
             if blocked or passed or self.timer>=DIVE_TIME or not can_attack:
                 if blocked:self.vy=min(self.vy,-80.)
-                self.change('pullup');self.cooldown=REARM
+                self.change('pullup');self.cooldown=tuning.vulture_rearm
         elif self.state=='pullup':
             self.steer((self.x+self.facing*160,self.y-240),dt,280,1800)
             if self.move(dt,platforms):self.vx*=.5;self.vy=-80.
@@ -157,7 +159,7 @@ class Vulture:
     def sample(self,alpha=1.):
         alpha=max(0.,min(1.,alpha));t=self.previous_timer+(self.timer-self.previous_timer)*alpha
         if not self.alive:return ('death',self.facing,0,min(15,int(t/DEATH_TIME*16)))
-        if self.state=='warning':return ('warning',self.facing,0,min(7,int(t/WINDUP*8)))
+        if self.state=='warning':return ('warning',self.facing,0,min(7,int(t/getattr(self,'difficulty',DEFAULT).vulture_warning*8)))
         if self.state=='dive':return ('dive',self.facing,self.dive_angle,int(t*24)%8)
         if self.state=='pullup':return ('pullup',self.facing,0,min(7,int(t/PULLUP_TIME*8)))
         if self.turning:

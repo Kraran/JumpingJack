@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import pygame as pg
 from hero_animation import Pose
+from balance import DEFAULT
 
 WALK_SPEED=28.
 LUNGE_SPEED=1050.
@@ -97,7 +98,7 @@ class Crocodile:
                 self.timer=0.
                 if self.state=='warning':event='warning'
         elif self.state=='warning':
-            if self.timer>=WARNING:
+            if self.timer>=getattr(self,'difficulty',DEFAULT).crocodile_warning:
                 self.state='lunge';self.timer=0.;event='lunge'
         elif self.state=='lunge':
             self.x+=self.facing*LUNGE_SPEED*dt
@@ -185,7 +186,7 @@ class CrocodileSprites:
             distance=enemy.previous_distance+(enemy.distance-enemy.previous_distance)*alpha
             return self.walk[int(distance/STRIDE*len(self.walk)+1e-9)%len(self.walk)]
         if enemy.state=='turn':return self.turn[min(len(self.turn)-1,int(t/TURN_TIME*len(self.turn)))]
-        if enemy.state=='warning':return self.attack[min(1,int(t/WARNING*2))]
+        if enemy.state=='warning':return self.attack[min(1,int(t/getattr(enemy,'difficulty',DEFAULT).crocodile_warning*2))]
         if enemy.state=='lunge':return self.attack[2+min(3,int(t/LUNGE_TIME*4))]
         return self.attack[6 if t<.12 else 7]
 

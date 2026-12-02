@@ -82,7 +82,7 @@ class MenuTests(unittest.TestCase):
         raw.get_axis.side_effect=lambda key:axes.get(key,0)
         pads=Gamepads(False);pads.devices={4:ControllerPad(raw)}
         g.handle_pad(pads.poll())
-        self.assertEqual(g.state,'title');self.assertEqual(g.menu.selected['title'],3)
+        self.assertEqual(g.state,'title');self.assertEqual(g.menu.selected['title'],6)
         self.assertFalse(g.quit_requested)
         g.menu.selected['title']=1
         buttons.clear();buttons[pg.CONTROLLER_BUTTON_A]=True
@@ -93,13 +93,60 @@ class MenuTests(unittest.TestCase):
         buttons[pg.CONTROLLER_BUTTON_B]=True
         g.handle_pad(pads.poll());self.assertEqual(g.state,'title')
 
-    def test_stick_navigation_repeats_after_delay_and_wraps(self):
+    def test_stick_navigation_repeats_slowly_and_stops_at_end(self):
         g=self.g
-        for now,expected in ((0,1),(.1,1),(.33,2),(.47,3),(.61,0)):
+        for now,expected in ((0,1),(.1,1),(.33,1),(.5,2),(.73,3),(1.,4),(1.3,5),(2.,6),(3.,6)):
             g.time=now;g.handle_pad(PadSnapshot(menu_axis=1))
             self.assertEqual(g.menu.selected['title'],expected)
+        g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(menu_axis=1))
+        self.assertEqual(g.menu.selected['title'],0)
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(menu_axis=-1))
-        self.assertEqual(g.menu.selected['title'],3)
+        self.assertEqual(g.menu.selected['title'],6)
+
+    def test_diagonal_wobble_does_not_rearm_vertical_navigation(self):
+        g=self.g
+        for now,horizontal in ((0,0),(.05,1),(.10,0),(.15,-1),(.20,0),(.30,1)):
+            g.time=now;g.handle_pad(PadSnapshot(menu_axis=1,axis=horizontal))
+            self.assertEqual(g.menu.selected['title'],1)
+
+    def test_held_stick_cannot_skip_first_item_of_new_page(self):
+        g=self.g;g.handle_pad(PadSnapshot(menu_axis=1,confirm_pressed=True))
+        self.assertEqual(g.state,'settings')
+        for now in (.1,.7,1.5):
+            g.time=now;g.handle_pad(PadSnapshot(menu_axis=1))
+            self.assertEqual(g.menu.selected['settings'],0)
+        g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(menu_axis=1))
+        self.assertEqual(g.menu.selected['settings'],1)
+
+    def test_confirm_click_is_once_centered_and_survives_starting_game(self):
+        g=self.g;g.apply_sound_volume()
+        self.assertAlmostEqual(g.sounds['menu_confirm'].get_length(),.12,delta=.001)
+        g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'players')
+        with patch.object(g.spatial_audio,'play',wraps=g.spatial_audio.play) as play:
+            g.menu_key(pg.K_RETURN)
+            self.assertEqual(g.state,'travel');play.assert_called_once_with(g.sounds['menu_confirm'],None,g.hero.x)
+            self.assertTrue(any(ch.get_sound() is g.sounds['menu_confirm'] for ch in g.spatial_audio.channels))
+        g.enter_menu('title');g.sound_on=False
+        with patch.object(g.spatial_audio,'play') as play:
+            g.menu.selected['title']=1;g.menu_action('activate');play.assert_not_called()
+
+    def test_navigation_back_and_pad_confirm_have_distinct_sounds(self):
+        g=self.g
+        with patch.object(g,'sound') as sound:
+            g.menu_action('down');sound.assert_called_once_with('menu_move');sound.reset_mock()
+            g.handle_pad(PadSnapshot(confirm_pressed=True))
+            sound.assert_called_once_with('menu_confirm')
+            sound.reset_mock();g.menu_action('back');sound.assert_called_once_with('menu_back')
+
+    def test_move_feedback_is_limited_and_invalid_load_uses_denied(self):
+        g=self.g
+        with patch.object(g,'sound') as sound:
+            g.menu_sound('move');g.time=.01;g.menu_sound('move')
+            sound.assert_called_once_with('menu_move')
+            g.time=.04;g.menu_sound('move');self.assertEqual(sound.call_count,2)
+            g.enter_menu('load');g.menu.selected['load']=0;sound.reset_mock()
+            with patch.object(g,'load_slot',return_value=False):g.menu_action('activate')
+            sound.assert_called_once_with('menu_denied')
 
     def test_holding_horizontal_changes_volume_only_once_until_released(self):
         g=self.g;g.enter_menu('settings');g.menu.selected['settings']=1
@@ -167,8 +214,36 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(g.medallions.count,1);self.assertFalse(g.pending_jump)
         self.assertTrue(g.menu_gameplay_blocked)
 
+    def test_pause_restart_begins_fresh_game_with_keyboard_controller_and_mouse(self):
+        g=self.g
+        for device in ('keyboard','controller','mouse'):
+            with self.subTest(device=device):
+                g.new_game();g.start_level(7);g.state='play';g.score=2345;g.lives=1
+                g.elapsed=88.;g.deaths=4;g.energy.value=0;g.medallions.collect(5)
+                g.run_totals=dict(shards=12,elapsed=140.,deaths=5)
+                g.settings.sound_volume=35;g.enter_menu('pause');g.menu.selected['pause']=3
+                if device=='keyboard':g.menu_key(pg.K_RETURN)
+                elif device=='controller':g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
+                else:
+                    self.assertTrue(g.menu.pointer('pause',g.menu.rectangles('pause')[3].center))
+                    g.menu_action('activate',source=('mouse',0))
+                self.assertEqual(g.state,'pause')
+                for _ in range(20):g.update_menu_hold(.04,{pg.K_RETURN:True},mouse_down=True)
+                self.assertEqual(g.state,'travel');self.assertTrue(g.world_journey.introducing)
+                g.finish_world_journey()
+                self.assertEqual((g.state,g.level_id,g.score,g.lives,g.elapsed,g.deaths),('play',1,0,3,0.,0))
+                self.assertEqual(g.run_totals,dict(shards=0,elapsed=0.,deaths=0))
+                self.assertEqual((g.medallions.count,g.check_index,len(g.taken)),(0,0,0))
+                self.assertEqual(g.energy.value,60)
+                self.assertEqual(g.settings.sound_volume,35)
+                self.assertTrue(g.menu_gameplay_blocked);self.assertFalse(g.pending_jump)
+        self.assertLess(g.menu.rectangles('pause')[-1].bottom,650)
+
     def test_confirm_is_consumed_until_controller_is_released(self):
         g=self.g;g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'players')
+        g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual(g.state,'play');self.assertFalse(g.pending_jump)
         self.run_events(pad=PadSnapshot(jump_held=True,activity=True),frames=2)
         self.assertTrue(g.menu_gameplay_blocked);self.assertFalse(g.pending_jump)
@@ -214,13 +289,50 @@ class MenuTests(unittest.TestCase):
 
     def test_mouse_selects_configuration_and_quit_closes_the_loop(self):
         g=self.g
-        for index,expected in ((1,'settings'),(3,'title')):
-            if index==3:g.menu_action('back')
+        for index,expected in ((1,'settings'),(6,'title')):
+            if index==6:g.menu_action('back')
             rect=g.menu.rectangles('title')[index]
             position=(round(rect.centerx*1.5),round(rect.centery*1.5))
             self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=position,button=1)])
             self.assertEqual(g.state,expected)
+        self.assertFalse(g.quit_requested)
+        g.menu_action('activate',source=('mouse',0))
+        g.update_menu_hold(.8,{},mouse_down=True)
         self.assertTrue(g.quit_requested)
+
+    def test_quit_requires_continuous_hold_and_escape_only_selects_quit(self):
+        g=self.g
+        g.menu_key(pg.K_ESCAPE);self.assertEqual(g.menu.selected['title'],6)
+        self.assertFalse(g.quit_requested);self.assertIsNone(g.menu.hold.target)
+        g.menu_key(pg.K_RETURN);g.update_menu_hold(.4,{pg.K_RETURN:True})
+        self.assertFalse(g.quit_requested);self.assertAlmostEqual(g.menu.hold.progress,.5)
+        g.update_menu_hold(.4,{pg.K_RETURN:False});self.assertFalse(g.quit_requested)
+        g.menu_key(pg.K_RETURN);g.update_menu_hold(.79,{pg.K_RETURN:True})
+        self.assertFalse(g.quit_requested)
+        g.update_menu_hold(.01,{pg.K_RETURN:True});self.assertTrue(g.quit_requested)
+
+    def test_mouse_departure_focus_loss_and_pad_disconnect_cancel_confirmation(self):
+        g=self.g;g.menu.selected['title']=6
+        g.menu_action('activate',source=('mouse',0));g.update_menu_hold(.4,{},True)
+        g.menu.pointer('title',(0,0));g.update_menu_hold(.5,{},True)
+        self.assertFalse(g.quit_requested);self.assertIsNone(g.menu.hold.target)
+        g.menu_key(pg.K_RETURN);g.update_menu_hold(.4,{pg.K_RETURN:True})
+        self.run_events([pg.event.Event(pg.WINDOWFOCUSLOST)])
+        self.assertIsNone(g.menu.hold.target);self.assertFalse(g.quit_requested)
+        g.handle_pad(PadSnapshot(confirm_pressed=True,confirm_held=True))
+        g.update_menu_hold(.4,{})
+        g.handle_pad(PadSnapshot(disconnected=True));self.assertIsNone(g.menu.hold.target)
+        self.assertFalse(g.quit_requested)
+
+    def test_releasing_a_is_not_replaced_by_dpad_up_and_pause_quit_is_protected(self):
+        g=self.g;g.enter_menu('pause');g.menu.selected['pause']=6
+        g.handle_pad(PadSnapshot(confirm_pressed=True,confirm_held=True,jump_held=True))
+        g.update_menu_hold(.4,{})
+        g.handle_pad(PadSnapshot(confirm_held=False,jump_held=True,menu_axis=0))
+        g.update_menu_hold(.5,{})
+        self.assertFalse(g.quit_requested);self.assertIsNone(g.menu.hold.target)
+        g.handle_pad(PadSnapshot(confirm_pressed=True,confirm_held=True))
+        g.update_menu_hold(.8,{});self.assertTrue(g.quit_requested)
 
     def test_clicking_each_volume_gauge_sets_exact_position_and_saves(self):
         g=self.g;g.enter_menu('settings')
