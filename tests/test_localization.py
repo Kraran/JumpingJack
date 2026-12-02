@@ -13,6 +13,7 @@ from main import Game
 from savegame import capture
 from gamepad import PadSnapshot
 from loading import LoadingScreen
+from version import VERSION
 
 
 class CatalogTests(unittest.TestCase):
@@ -125,11 +126,12 @@ class LanguageMenuTests(unittest.TestCase):
             g.state='play';g.extra_life_notice=1;g.energy.warning=1;g.draw(1,present=False)
             g.state='pause';g.controller_lost=True;g.draw(1,present=False)
             sources={call.args[0] for call in text.call_args_list}
-        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FULL HD','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D'}
+        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FULL HD','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran'}
         for source in sources:
             # "Score" has the same spelling in French and English.
-            if source.startswith('SCORE  '):
+            if source in ('CYCLE','Score') or source.startswith(('SCORE  ','Python ')):
                 self.assertEqual(translate(source,'en'),source)
                 continue
-            if source in allowed or not any(character.isalpha() for character in source):continue
+            if source in allowed or (len(source)==1 and source in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') or not any(character.isalpha() for character in source):continue
+            if source in ('VERSION',VERSION):continue
             self.assertNotEqual(translate(source,'en'),source,source)

@@ -17,6 +17,39 @@ class CrocodileDeathTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):self.g.new_game();self.g.state='play'
 
+    def test_scream_ends_quarter_second_before_animation_and_respects_volume(self):
+        g=self.g;sound=g.sounds['crocodile_death']
+        self.assertAlmostEqual(sound.get_length(),DURATION-.25,delta=.003)
+        g.settings.sound_volume=40;g.apply_sound_volume()
+        self.assertAlmostEqual(sound.get_volume(),.4,delta=.01)
+        from array import array
+        samples=array('h',sound.get_raw())
+        self.assertLess(max(abs(s) for s in samples[-128:]),64)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+
+    def test_each_crocodile_death_plays_scream_once_including_last_life(self):
+        g=self.g
+        for level in (1,2):
+            for lives in (1,3):
+                g.new_game();g.sound_on=True
+                with patch.object(g,'sound') as sound:
+                    self.collide(level,lives=lives);self.finish()
+                self.assertEqual(sum(c.args==('crocodile_death',) for c in sound.call_args_list),1)
+
+    def test_scream_mute_saved_animation_and_other_deaths(self):
+        g=self.g;g.sound_on=False
+        with patch.object(g.spatial_audio,'play') as play:
+            self.collide();play.assert_not_called()
+        g.sound_on=True;g.new_game();self.collide()
+        for _ in range(24):g.update(STEP,0,False,False)
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('crocodile_death',[c.args[0] for c in sound.call_args_list])
+        g.new_game()
+        with patch.object(g,'sound') as sound:g.kill_hero(pit=True)
+        self.assertNotIn('crocodile_death',[c.args[0] for c in sound.call_args_list])
+
     def collide(self,level=1,lives=3,side=1):
         g=self.g;g.start_level(level);g.lives=lives;g.state='play'
         enemy=g.crocodiles[0]

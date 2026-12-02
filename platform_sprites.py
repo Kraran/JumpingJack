@@ -4,14 +4,15 @@ from gpu_render import SCALE
 
 
 class SacredPlatforms:
-    def __init__(self,path,widths):
+    def __init__(self,path,widths,source_rows=None):
         source=pg.image.load(str(path)).convert_alpha()
         if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
         height=round(32*SCALE)
         self.atlas=pg.Surface((round(max(widths)*SCALE),height*len(widths)),pg.SRCALPHA).convert_alpha()
         self.areas={}
         for index,width in enumerate(widths):
-            top,bottom=round(index*source.get_height()/len(widths)),round((index+1)*source.get_height()/len(widths))
+            top,bottom=(source_rows[index] if source_rows is not None else
+                        (round(index*source.get_height()/len(widths)),round((index+1)*source.get_height()/len(widths))))
             cell=source.subsurface((0,top,source.get_width(),bottom-top))
             bounds=cell.get_bounding_rect(min_alpha=32)
             if not bounds.w:raise ValueError(f'{path.name}: plateforme vide {index}')

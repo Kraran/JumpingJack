@@ -2,6 +2,8 @@
 import math
 import pygame as pg
 from localization import translate
+from startup_catalog import SF_ROWS
+from version import VERSION
 
 
 class LoadingCancelled(Exception):
@@ -30,11 +32,22 @@ class LoadingScreen:
         self.title_font=pg.font.SysFont('Georgia',88)
         self.font=pg.font.SysFont('Segoe UI',27)
         self.small=pg.font.SysFont('Segoe UI',21)
+        worlds=translate('Gizeh · Athènes · Neuschwanstein · New York · Hollywood',language)
+        # Keep even the longer Cyrillic names on one line, clear of the solar motif.
+        world_font=self.small
+        for size in range(20,14,-1):
+            if world_font.size(worlds)[0]<=1050:break
+            world_font=pg.font.SysFont('Segoe UI',size)
+        self.world_line=world_font.render(worlds,True,(231,206,153))
+        self.sf_lines=[self.small.render(translate(text,language),True,(131,162,163)) for text in SF_ROWS['fr']]
+        self.version_image=pg.font.SysFont('Segoe UI',17).render(VERSION,True,(131,151,151))
         self.static=[(self.small.render(translate('LES SABLES D’HORUS',language),True,gold),(162,252)),
                      (self.title_font.render('JUMPING JACK',True,(247,235,205)),(152,306)),
-                     (self.font.render(translate('Préparation de votre aventure',language),True,(170,187,185)),(162,438)),
+                     (self.font.render(translate('Cinq mondes, une aventure',language),True,(170,187,185)),(162,438)),
+                     (self.world_line,(162,510)),
+                     (self.version_image,(1762-self.version_image.get_width(),1018)),
                      (self.small.render(translate('Échap pour quitter',language),True,(131,151,151)),(162,895))]
-        self.images=[self.background]+[image for image,pos in self.static]
+        self.images=[self.background]+self.sf_lines+[image for image,pos in self.static]
 
     def show(self,canvas,screen,progress,label):
         self.progress=max(self.progress,min(1.,progress))
@@ -48,6 +61,7 @@ class LoadingScreen:
         caption,percent=self.labels[key]
         canvas.begin();canvas.blit(self.background,(0,0))
         for image,position in self.static:canvas.blit(image,position)
+        canvas.blit(self.sf_lines[min(2,int(self.progress*3))],(162,570))
         canvas.blit(caption,(162,660));canvas.blit(percent,(978-percent.get_width(),668))
         canvas.rect((43,61,64),(162,724,816,10))
         canvas.rect((237,194,105),(162,724,round(816*self.progress),10))
@@ -60,3 +74,4 @@ class LoadingScreen:
         self.labels.clear()
         if self.enabled:
             self.images.clear();self.static.clear();self.background=None
+            self.sf_lines.clear();self.world_line=None;self.version_image=None

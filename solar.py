@@ -1,8 +1,10 @@
 """Solar ray timing, world geometry and cached GPU-friendly light primitives."""
 import math
 import pygame as pg
-from gpu_render import draw
-from plasma_fx import FX_DURATION
+from gpu_render import draw,SCALE
+from plasma_fx import FX_DURATION,tip_distance
+from spatial_audio import StereoPan
+from solar_impact import SolarImpact
 
 SHOT_TIME=.40
 WINDUP=.15
@@ -19,6 +21,7 @@ CROUCH_MUZZLE_X=29.
 class SolarRay:
     def __init__(self,effect=None):
         self.effect=effect
+        self.impact=SolarImpact.load() if effect is not None else None
         self.reset()
 
     def reset(self):
@@ -89,6 +92,34 @@ class SolarRay:
         return pg.Rect(math.floor(min(start,end)),math.floor(y-BEAM_HEIGHT/2),
                        math.ceil(abs(end-start)),math.ceil(BEAM_HEIGHT))
 
+    def sound_x(self,hero,platforms):
+        """Follow the visible front, clipped by the same obstacles as drawing."""
+        if not self.powered or self.visual_elapsed is None:return None
+        x,y=self.tail_root if self.tail_root is not None else (hero.x,hero.y)
+        start,_,end=self.geometry(hero,platforms,x,y)
+        distance=tip_distance(self.visual_elapsed,SCALE) if self.effect is not None else abs(end-start)
+        return start+self.facing*min(abs(end-start),distance)
+
+    def sound_pan(self):
+        """Audible center-to-direction sweep over the sustained recorded breath."""
+        if not self.powered or self.visual_elapsed is None:return None
+        progress=max(0.,min(1.,(self.visual_elapsed-WINDUP)/.32))
+        progress=progress*progress*(3-2*progress)
+        return StereoPan(self.facing*progress)
+
+    def impact_point(self,platforms,start,center,end):
+        """Locate the actual surface, including a grazing contact above/below the core."""
+        for p in platforms:
+            if hasattr(p,'ray_distance'):
+                distance=p.ray_distance(start,center+BEAM_HEIGHT/2,self.facing,BEAM_RANGE)
+                if distance<BEAM_RANGE-.001 and abs(abs(end-start)-distance)<.01:
+                    return end,min(center+BEAM_HEIGHT/2,max(center,p.height_at(end)))
+                continue
+            face=p.x if self.facing>0 else p.x+p.w
+            if abs(face-end)<.01 and p.y<center+BEAM_HEIGHT/2 and p.y+p.h>center-BEAM_HEIGHT/2:
+                return end,max(p.y,min(p.y+p.h,center))
+        return None
+
     def draw(self,canvas,hero,platforms,cam=0.,alpha=1.):
         if not self.powered:return
         alpha=max(0.,min(1.,alpha))
@@ -101,6 +132,13 @@ class SolarRay:
                 y=hero.py+(hero.y-hero.py)*alpha
             start,center,end=self.geometry(hero,platforms,x,y)
             self.effect.draw(canvas,start-cam,center,end-cam,t,self.facing)
+            point=self.impact_point(platforms,start,center,end)
+            if point is not None and self.impact is not None:
+                # Use the same front speed and source-to-atlas scale as the plasma.
+                from plasma_fx import PLASMA_SPEED,FRAME_SIZE,PLASMA_SOURCE_WIDTH
+                travel=abs(end-start)*SCALE*PLASMA_SOURCE_WIDTH/(FRAME_SIZE[0]*PLASMA_SPEED)
+                age=t-WINDUP-travel
+                if age>=0:self.impact.draw(canvas,point[0]-cam,point[1],age,self.facing)
             return
         if not self.active:return
         t=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*max(0.,min(1.,alpha))

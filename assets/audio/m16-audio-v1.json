@@ -1,0 +1,16 @@
+{
+  "explosion": {
+    "file": "m16-explosion-v1.wav",
+    "duration": 2.0,
+    "peak_dbfs": -2.5,
+    "rms_dbfs": -20.91
+  },
+  "impact": {
+    "file": "m16-laser-impact-v1.wav",
+    "duration": 0.13,
+    "peak_dbfs": -13.0,
+    "rms_dbfs": -27.52
+  },
+  "source": "robot-explosion-scorpion-v1.ogg",
+  "rate": 48000
+}

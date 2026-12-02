@@ -6,6 +6,27 @@ from platform_sprites import SacredPlatforms
 from rendering import ParallaxLayer, pixel
 
 
+class GreekNearLayer(ParallaxLayer):
+    """Independent olive/deity cycles, rooted in the same parallax plane."""
+    def __init__(self,images,statues):
+        super().__init__('near',images[0],12,25,True)
+        object.__setattr__(self,'images',tuple(images))
+        object.__setattr__(self,'variant_bounds',tuple(image.get_bounding_rect() for image in images))
+        object.__setattr__(self,'statues',tuple(statues))
+        object.__setattr__(self,'resident_images',tuple(images)+tuple(image for image,_ in statues))
+
+    def draw(self,target,camera,statue_phase=0):
+        offset=self.offset(camera);width=self.image.get_width()
+        tile=offset//width;x=-(offset%width)
+        while x<target.get_width():
+            index=tile%len(self.images);bounds=self.variant_bounds[index]
+            target.blit(self.images[index],(x+bounds.x,bounds.y),bounds)
+            statue,position=self.statues[(tile+statue_phase)%len(self.statues)]
+            if x+position[0]<target.get_width() and x+position[0]+statue.get_width()>0:
+                target.blit(statue,(x+position[0],position[1]))
+            x+=width;tile+=1
+
+
 class GreeceArt:
     def __init__(self, assets):
         self.layers = []
@@ -31,7 +52,36 @@ class GreeceArt:
                 landscape.blit(pg.transform.smoothscale(soil, (width, terrain_height)), (0, terrain_y))
                 landscape.blit(image, (0, 0))
                 image = landscape
-            self.layers.append(ParallaxLayer(name, image, numerator, 25, name != 'far'))
+            if name=='near':
+                variants=[image]
+                # Replace only the left tree cluster, keeping its own terrain.
+                cut=round(620/source.get_width()*width)
+                terrain=pg.transform.smoothscale(soil,(width,220))
+                for filename,limits in (('greece-olive-broad-v1.png',(880,720)),
+                                         ('greece-olive-wind-v1.png',(830,800))):
+                    tree=pg.image.load(str(assets/filename)).convert_alpha()
+                    tree=tree.subsurface(tree.get_bounding_rect(min_alpha=32))
+                    factor=min(limits[0]/tree.get_width(),limits[1]/tree.get_height())
+                    tree=pg.transform.smoothscale(tree,(round(tree.get_width()*factor),round(tree.get_height()*factor)))
+                    variant=image.copy();variant.fill((0,0,0,0),(0,0,cut,1080))
+                    variant.blit(terrain,(0,825),(0,0,cut,220))
+                    variant.blit(tree,tree.get_rect(midbottom=(445,910)))
+                    variants.append(variant)
+                # Deities are separate resident props so three trees and four
+                # gods do not require twelve full-size background textures.
+                statue_left,statue_width=1580,760
+                statues=[(image.subsurface((statue_left,0,statue_width,1080)).copy(),(statue_left,0))]
+                for variant in variants:
+                    variant.fill((0,0,0,0),(statue_left,0,statue_width,1080))
+                    variant.blit(terrain,(statue_left,825),(statue_left,0,statue_width,220))
+                for god in ('zeus','poseidon','apollo'):
+                    statue=pg.image.load(str(assets/f'greece-statue-{god}-v1.png')).convert_alpha()
+                    statue=statue.subsurface(statue.get_bounding_rect(min_alpha=32))
+                    factor=min(700/statue.get_width(),720/statue.get_height())
+                    statue=pg.transform.smoothscale(statue,(round(statue.get_width()*factor),round(statue.get_height()*factor)))
+                    statues.append((statue,statue.get_rect(midbottom=(1960,910)).topleft))
+                self.layers.append(GreekNearLayer(variants,statues))
+            else:self.layers.append(ParallaxLayer(name, image, numerator, 25, name != 'far'))
         self.platforms = SacredPlatforms(assets / 'greece-platforms-v1.png', (120, 180, 240, 300, 360))
         # A quiet masonry foundation below the richly carved playable lip.
         self.foundation = pg.Surface((540, 150)).convert()
@@ -46,7 +96,7 @@ class GreeceArt:
 
     @property
     def images(self):
-        return [layer.image for layer in self.layers] + self.platforms.images + [self.foundation]
+        return [image for layer in self.layers for image in getattr(layer,'resident_images',(layer.image,))] + self.platforms.images + [self.foundation]
 
     def background(self, native, camera):
         # The opaque coastal panorama covers this 4,800-unit study without wrapping.
@@ -124,7 +174,9 @@ class GreekWorldArt:
 
     def background(self,canvas,camera,level_id,camera_y=0):
         phase=1400 if level_id==6 else 0
-        for layer in self.variants[level_id]:layer.draw(canvas.native,(camera+phase)*SCALE)
+        for layer in self.variants[level_id]:
+            if isinstance(layer,GreekNearLayer):layer.draw(canvas.native,(camera+phase)*SCALE,{5:0,6:1,8:2}[level_id])
+            else:layer.draw(canvas.native,(camera+phase)*SCALE)
         if level_id==8:
             from greece_levels import LEVELS
             config=LEVELS[8]

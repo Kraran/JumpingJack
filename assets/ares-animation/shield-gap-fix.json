@@ -1,0 +1,485 @@
+{
+  "roi": [
+    174,
+    264,
+    54,
+    20
+  ],
+  "donor": "sword-atlas.png/action-4",
+  "before": {
+    "guard-atlas.png": "c4bda2e04be4e105b91f52d38567f85e64a12badf2acdc53499d71627628fa53",
+    "guard-geometry.json": "9e308f38feab9d4d253e0f38077c53cc8e059a251539b67f1b9000ebb9aa7725"
+  },
+  "after": {
+    "guard-atlas.png": "4ce7b264ec259a2583078d1eab891bdc8cee762e40f2ec8597ed6b1f96c6fbe1",
+    "guard-geometry.json": "b598972b51773c1b214386bfd3da2b5ed9913e4c0ecdb8cfc4cf179d43f4d4f0"
+  },
+  "changed_frames": {
+    "guard-idle-31": 5,
+    "guard-shoot-31": 5,
+    "guard-invoke-31": 5,
+    "guard-idle-32": 97,
+    "guard-shoot-32": 97,
+    "guard-invoke-32": 97,
+    "guard-idle-33": 174,
+    "guard-shoot-33": 174,
+    "guard-invoke-33": 174,
+    "guard-idle-34": 236,
+    "guard-shoot-34": 236,
+    "guard-invoke-34": 236,
+    "guard-idle-35": 244,
+    "guard-shoot-35": 244,
+    "guard-invoke-35": 244,
+    "guard-idle-36": 238,
+    "guard-shoot-36": 238,
+    "guard-invoke-36": 238
+  },
+  "pixels": 2982,
+  "backup": "D:\\JumpingJack\\output\\ares\\shield-gap-before-20261201",
+  "baseline": {
+    "guard-idle-0": {
+      "pixels_without_gap": "6f0faa538dbfdfd9c4c5f3945b189c4d8355805d9b5bc2f19b3f633e4608a908",
+      "geometry_without_gap": "c2c448d57c3426150624f9ab0dfffd00890fea535989f78fd8b60a6b0092c004"
+    },
+    "guard-shoot-0": {
+      "pixels_without_gap": "13bb7e8599d62c89ede0b9f44d506e52a5ed95da781645f496e7f8b2a931dab7",
+      "geometry_without_gap": "1c36e178928c0996d62c36f278c4cc77a2f6d287a83e97f27e4411f691c4c599"
+    },
+    "guard-invoke-0": {
+      "pixels_without_gap": "944615849a893f5f73555b3bed49bebcf49421879f6e05fc5715e770e5b49457",
+      "geometry_without_gap": "b814aa13dc064ee97348e1585e93e8b1517ce918afc1bdc6bf00637095a75ded"
+    },
+    "guard-idle-1": {
+      "pixels_without_gap": "0ea6a3a3b9b74896ff8888a13f8f14f3b5c8efdfdc8de3621f4bb467936dd862",
+      "geometry_without_gap": "0a810b92590749763f76e11bf2cb22ba083680aa84239ea5a74f42bbe2e61bbd"
+    },
+    "guard-shoot-1": {
+      "pixels_without_gap": "0a7029c08beb312211d1b59787717680b9ba13fc703932a523da9f18ddd931e0",
+      "geometry_without_gap": "43c7b9ff3880ed0af2e7e6f45f220cffd86e5a4c6b4cc34149d440badf9ed44f"
+    },
+    "guard-invoke-1": {
+      "pixels_without_gap": "679cc18e7fb6332fb754d4a17ea1c2f286dc81fc7cae9aa3c216e46a6f2f57ec",
+      "geometry_without_gap": "898e1a60c2771f22cd12603b18ff872430db6fbaccf261e58062397d372b3eb7"
+    },
+    "guard-idle-2": {
+      "pixels_without_gap": "9b430a3983e8de278b6799a7af37b0369ecb265de74473d929f9d82a6e8e4954",
+      "geometry_without_gap": "38aac73adf211ed732ad61958bec478f6275b801462e40732648972edf156169"
+    },
+    "guard-shoot-2": {
+      "pixels_without_gap": "c9585fa55eb968aa42063fd1e37ca6eb976e44174b49502a332545636871ee50",
+      "geometry_without_gap": "479cbf89bd13cb35b4f0f6fd5ca1f6954e3f3e89f1fd021f497c89e62f0c816e"
+    },
+    "guard-invoke-2": {
+      "pixels_without_gap": "9c32a13bd7855953d186490939e135d7a3d49fb81e71d152229150937f47ec67",
+      "geometry_without_gap": "9880752102d5244380e92c065b40816462ca0e875f42b03b424e5851a59c2326"
+    },
+    "guard-idle-3": {
+      "pixels_without_gap": "a9c3840d771b8b3cea8aa207e740319b48a3c1a12dc8fc7c6bb9de9eda2bd6d8",
+      "geometry_without_gap": "afff8cc4ec47d5ad523c2b8c92cb1a378f889ecd8ca258069e99982150ccd823"
+    },
+    "guard-shoot-3": {
+      "pixels_without_gap": "25694dde09a682f3fcc68248b0ba49e69bd99f6c5ca7c394fa7189f0eb993455",
+      "geometry_without_gap": "7ef0e77fc26ea38da978a20d89ff4c280a797cae12b5753e6c625ba9691251f0"
+    },
+    "guard-invoke-3": {
+      "pixels_without_gap": "1c8224f5b3ae30e3975ee86c45fe65b89ed34b53fb6a01e1d145280863caf6aa",
+      "geometry_without_gap": "e0dd7d0b0457ea6ab189e089952e7b604afadd646b6e88c087ee186e96f217bc"
+    },
+    "guard-idle-4": {
+      "pixels_without_gap": "a2c301bd8099dbb96d9e0c80ccc833a13a3f61bf05b2e5c3480dafb04d2c0d88",
+      "geometry_without_gap": "f70074542b77322b1f3011287963307cb124a45d9e4ae7e10d8e2a7d7b0d4ee6"
+    },
+    "guard-shoot-4": {
+      "pixels_without_gap": "e7ee1e78358f3b6489ba0fd1b4a7ac82cef20eb76659dab1f4618cb0e406acdc",
+      "geometry_without_gap": "4179f25ec01df00c44c857f217e6038765f371fd5f39a522c8d8f1648f1be82c"
+    },
+    "guard-invoke-4": {
+      "pixels_without_gap": "30b746c0ae09e1c32acccd0ca500d7e2aaeff9530b4e9f947d944e5d8eb31ae1",
+      "geometry_without_gap": "6a9e9f8f8157bab6561929210d9b33169a35bcebb771f6aaa656c21c93244dd3"
+    },
+    "guard-idle-5": {
+      "pixels_without_gap": "313be851b0897c304af4bd7841b4610aab237ba848d78d1e8241e4dd7921baf9",
+      "geometry_without_gap": "fe9cbd60a8adc6ea1ab2f437fd9b8da01517a2700248c9f1031bfc097ea1a708"
+    },
+    "guard-shoot-5": {
+      "pixels_without_gap": "c6e5ef1e8c963ef98bb7de29d90ad5b97651c0b4dfd8676e95cd4a84f62b93ca",
+      "geometry_without_gap": "61302b5608e02122e2b4cda615676c6333040a7654ac127c8103ab9973f3236c"
+    },
+    "guard-invoke-5": {
+      "pixels_without_gap": "8e0baf5b80b9f74ed2cd5dd49bb44db9aab34456b8db12e2cb218b3fedaf3686",
+      "geometry_without_gap": "3c01e48f5bb55410896ac4252e8fc624305867de9ee90346b54c7cbb97f9d9b9"
+    },
+    "guard-idle-6": {
+      "pixels_without_gap": "5bc27d9621ad45bddb2c5e973fc239305119e7c02967d7b4aba38796ba431fab",
+      "geometry_without_gap": "f557627386be355d9f67348746db7e23659075e8205a014470d529c832f3b438"
+    },
+    "guard-shoot-6": {
+      "pixels_without_gap": "31b37a21c039de64845ab10e80b0dd24ad699643e4020ea836b568a88089adb2",
+      "geometry_without_gap": "a7ef8bbe3eddf54bf66a13f14288b27fac2d5129ec23e418fad23b4f5950af0d"
+    },
+    "guard-invoke-6": {
+      "pixels_without_gap": "cc64b06bc6bd3d5eab4bea7f1d1c110030a3114415061282ed7841bd6d1ce32b",
+      "geometry_without_gap": "4d89b77050a723210f2790e8b45842f5133c55d6edb8c594452d4f5b6c6b950b"
+    },
+    "guard-idle-7": {
+      "pixels_without_gap": "3416029a00d439f09eb73f2eb538a3c49e699be0973587521dd5b257817268c3",
+      "geometry_without_gap": "81c1c829985ca5d1e1a7958fb052972c265be92ec4de6ecd65fab632d9e3b079"
+    },
+    "guard-shoot-7": {
+      "pixels_without_gap": "bb0d7471e977ab874418e2c261fb72aa7adac652ecc3da30e671b2580912b79d",
+      "geometry_without_gap": "468f85a376a4977baa63d5be7ff51641394d1d23b0a4957dd4e2cf5b48d74461"
+    },
+    "guard-invoke-7": {
+      "pixels_without_gap": "5e8ed0064b283e3d1b569acf9248648c85cd4d6ffd59671a63302c59fdd85615",
+      "geometry_without_gap": "1931cbe65e609217105b0318b295fbc83982b8345e907ace2fd3b420935df011"
+    },
+    "guard-idle-8": {
+      "pixels_without_gap": "42caa7ce91405522c4b44b597b3f48bf68171b5af75b2693330edbb4f93bf4fd",
+      "geometry_without_gap": "2eaef6bda858207cb8c2b5600878ad85793ba86afaef1d80c59a81c8849bc20d"
+    },
+    "guard-shoot-8": {
+      "pixels_without_gap": "bc94dcfbc630cc49bdd741bed252bcdcae2a604179d3b4e3187e4ea3b244f101",
+      "geometry_without_gap": "4efb8be46606d2b9f0dd05818aff7e4d81f2ec2d189ab0ab074a6b133e6d6955"
+    },
+    "guard-invoke-8": {
+      "pixels_without_gap": "fa1c66957af4348a39a2e7c11c972ffe62c1e3d5725da8ae77eb567765b210e2",
+      "geometry_without_gap": "d0624f467e7c2c4b25c8933986d2003051a10009cb3030b89327f7898dee65e9"
+    },
+    "guard-idle-9": {
+      "pixels_without_gap": "d11a41ae2d0d81468429c73f82e39c7acbc2e1e4f3b2ca99d205d755613c37ce",
+      "geometry_without_gap": "7728c5ddfd4eb9fcffe8c4297088147d68d5709aa4311f13ca24280e3b17693d"
+    },
+    "guard-shoot-9": {
+      "pixels_without_gap": "651856cb5a61aef33d2d296d75e3e9901e499a34b44e6528faa15e91aef753da",
+      "geometry_without_gap": "d1a3843143461e57f8e7a40d7f543d257aa44da7798f94f15053bcb26a4ec3df"
+    },
+    "guard-invoke-9": {
+      "pixels_without_gap": "66c0208ff892b1f8d899d8207fb9881aa0d5e2e2060a5607eb036b7adb924b70",
+      "geometry_without_gap": "72461bdcd984731bb7ef24951f9eaf7e6e9616198d44314b4164f466d5e6b710"
+    },
+    "guard-idle-10": {
+      "pixels_without_gap": "e5bc7a3f3e8f60952831e1988e7bf00ea70d7c44ff0cb2463f04ac6aa75558dc",
+      "geometry_without_gap": "1e81642a5e219ca77efea8db951c67d7d8257af65cadc435d97abc6197a3a60b"
+    },
+    "guard-shoot-10": {
+      "pixels_without_gap": "1e967193af6ef4b6f050f54058b9eee1d18d89e1ce0df1a8157fa3d6974ccd32",
+      "geometry_without_gap": "0c2f1b22bc8c7e2f68a787dda863adec11511c67e7e734ce23111023ef9da88f"
+    },
+    "guard-invoke-10": {
+      "pixels_without_gap": "7eb03d03f6686148cb329d971e18d438c8e555786abd17bcb528f798c755e4c5",
+      "geometry_without_gap": "5d3df6050428cbb21c1b5b99790f67ec07f87d83096368b9713e01d91f47a4cd"
+    },
+    "guard-idle-11": {
+      "pixels_without_gap": "df10b57a6db80ff9359d0b7b1d1989e87e8cbbda7030e22225bbb72a87ee689f",
+      "geometry_without_gap": "69b6955aa34a1e6e4d7a7825ce3eb296129adcca061bd4eaec6ee7371375939f"
+    },
+    "guard-shoot-11": {
+      "pixels_without_gap": "dabd533160719b5fc880c812eebfc57af14dbe1861ca24a1cdeda835a14c3642",
+      "geometry_without_gap": "34d997a13f4082a1f396701541d5a0907ff5fd9b85e1893dc22dc64273982699"
+    },
+    "guard-invoke-11": {
+      "pixels_without_gap": "4fa33a643477cf1e7bffe8d79bd47c28e76c1b0071e938bbc648d3a6e690b5a0",
+      "geometry_without_gap": "fd076d2014887f090596ba8ae8252b7b52e1f1179de9b6ed36fa7d4392e3ca45"
+    },
+    "guard-idle-12": {
+      "pixels_without_gap": "8c6b8d65a2d2cda1457e500d7e6b7e7a91ce93324181f39ceb7c86c54db813f8",
+      "geometry_without_gap": "2862b26a90920b32f447c673503555d79274d6d477c5089dd4028082b87983fc"
+    },
+    "guard-shoot-12": {
+      "pixels_without_gap": "556b84c6f0a2cb136c5bab55709d32a1235bbf52886432c032f931327f21eae6",
+      "geometry_without_gap": "f865bf1697f91dd593deec9bd98a9f498cff8bee8c37fc7489eedf6779e66b03"
+    },
+    "guard-invoke-12": {
+      "pixels_without_gap": "7937369fe5a11e13f9f82d4047f96eb1d27d740818af2a630f5e83c097140bbc",
+      "geometry_without_gap": "be5ecc6525b30dada778e5fe8552c23ebd890eadf01a81f266d52d90f28c7056"
+    },
+    "guard-idle-13": {
+      "pixels_without_gap": "75a9d989cbae5c231e953502267a1a52ab89cf456af64eca2df008731853d19a",
+      "geometry_without_gap": "d74a1b326b1417161c8ecc523aef9ad94d64ab0663023f80a3a21598d72ffddc"
+    },
+    "guard-shoot-13": {
+      "pixels_without_gap": "26b58722828110ef43d9d24f93121135085cd08a001dee4be1bda9259d42f1a1",
+      "geometry_without_gap": "bde44a4fdc413ee7b1feb261da3a8bd7d940551058244bcc40344da9c33e4bda"
+    },
+    "guard-invoke-13": {
+      "pixels_without_gap": "462e95d4151b45df015c2e76d721892f5b897c4e252ec0a2660bc2654ec3af6a",
+      "geometry_without_gap": "3c3f4fb834698a9d9132ac155676db8824b61cdea881eecbd93aab946fd3f81f"
+    },
+    "guard-idle-14": {
+      "pixels_without_gap": "dabbbf2da94e46aaa977115c47ff3ca67422aab8d9c2fd5963cf15cf41ec9bc5",
+      "geometry_without_gap": "97af13ab63e181b9613455dd7c361c542876cce252a2a109803b3e8fff05afcb"
+    },
+    "guard-shoot-14": {
+      "pixels_without_gap": "a99211237bbad61fa5a911f194b32e00726c7e5874e93818bf182d7d6e4cf622",
+      "geometry_without_gap": "d93f3159b4e599dfc9710eabea6c63bffe1ffc4d5c4a8c84f63a84ca5b2198a6"
+    },
+    "guard-invoke-14": {
+      "pixels_without_gap": "b63a1be81b697009bef9dd2f6ed79556742769181f7033c59c32dfffc9952c76",
+      "geometry_without_gap": "b8e33638da14a66f929331fccb05d0e56d284ad3e5b7f42ae85e2ea1592e660c"
+    },
+    "guard-idle-15": {
+      "pixels_without_gap": "bd7178666fcd1361c30030392219ef05ba29582a365e3f40189d1441972c9f1c",
+      "geometry_without_gap": "4de44cf758b5b91e54d4d63915bfdf04db6b2570aa40dce5f86f263067e2a49e"
+    },
+    "guard-shoot-15": {
+      "pixels_without_gap": "9a707cff5786f7bc3d6ebe8303912d83dc8e8960dc06df145040306aa3a7323c",
+      "geometry_without_gap": "b1f2d4b4d31f6127b7f9dbdfa61f913205bf188cf2ae3530d5fa89944df6e489"
+    },
+    "guard-invoke-15": {
+      "pixels_without_gap": "5c07425faeb60072213e8038bc6d8f91705bf0b9b2b8e883ba3a99c6629175ae",
+      "geometry_without_gap": "d32d30cf75dcb84bbf0782ee16364427c7b44af9a828464b2be7d3b649e25579"
+    },
+    "guard-idle-16": {
+      "pixels_without_gap": "8dfbae9d86bae46e5cd59e30b7d62000492cce16618efb8588b94f7346b7c66e",
+      "geometry_without_gap": "839e9e7301f96917ecf8a6be05e3c18af4c899e3d93280caeba1119b0ee7c202"
+    },
+    "guard-shoot-16": {
+      "pixels_without_gap": "5c9fa4e5a3666f9af728fa56b875da1047dff381e16cc506c4d3fa52ad2d7853",
+      "geometry_without_gap": "9e1c9b7d005c224b681dab82e8dd6a3d3455432fa766670228030e61bed6f76f"
+    },
+    "guard-invoke-16": {
+      "pixels_without_gap": "c7bdd0b0746e9748d8ad6e7e822276ce74a21c1d2b4194b5868e98db7e89ed6f",
+      "geometry_without_gap": "f34f640ebc9756d1e9ad8243002383c725ed0adce14b6f134edf62aadb52d7d0"
+    },
+    "guard-idle-17": {
+      "pixels_without_gap": "9e241a5bfab3dd975e49fff27753aa17fd39891ca8118ee158652cf2447f341d",
+      "geometry_without_gap": "21dd283089726aa5c9b40f7a21920a557ca0bdb4d2c8c31c8bac69b33deb51f8"
+    },
+    "guard-shoot-17": {
+      "pixels_without_gap": "f378a0d89883d226d083cd53cad1f6b305925e50f4e5efaad5ea305d60001048",
+      "geometry_without_gap": "ae3f0e5a16142e7402cfedd7f01a54b97c38d7d9cd7f707c88f44e09cf9d87c2"
+    },
+    "guard-invoke-17": {
+      "pixels_without_gap": "7076b058dfbbb10c138be4396c3f0f706d9eea427a3cf1d1758c3def8cae0d90",
+      "geometry_without_gap": "5f4c5ba840d8fbc05d5d52471461980714a4824be54594d759a61cdf04885402"
+    },
+    "guard-idle-18": {
+      "pixels_without_gap": "a8dfc6ad54b4b36cddf61f519788c84c2018cd8646b2cbc1030b9ba107308efe",
+      "geometry_without_gap": "a800a28b8f5e36d7554ddc07282478ddee2ec0718a4224c6841d079710391573"
+    },
+    "guard-shoot-18": {
+      "pixels_without_gap": "3f9541fc16d028c73e4abd3cd1418e9b8ecb19e3aaec007cbe4e4928d685f93b",
+      "geometry_without_gap": "7232d33b1dd1b51c9ca19f6a191a0cacec7d88e191781ae05b260b7fd909c4b9"
+    },
+    "guard-invoke-18": {
+      "pixels_without_gap": "a23ece73e33a87aeba8c6f54f6be47ee1da832200b17292c13ef4b7c2f18ff5f",
+      "geometry_without_gap": "c2a05e52488a00151443edea62c87dfd07798e4e17aa42348937df4ddff1ebfc"
+    },
+    "guard-idle-19": {
+      "pixels_without_gap": "449c4b7ebcfc9e2d4fb71dd95bc0d00b4a415ead7d438cf6d372f54796bad88c",
+      "geometry_without_gap": "329bc0703eeaeb1aeb41ef9e202225f241fb4907535e3d9c0e26c1fbede20bbc"
+    },
+    "guard-shoot-19": {
+      "pixels_without_gap": "e59bc877689eafe9634b6c5e922e261a9c9208ff63226468b5493b06b55c5b54",
+      "geometry_without_gap": "79b62160150fcaf6375abe680a502ce44cd91245a456e065b2934e96789ecdfd"
+    },
+    "guard-invoke-19": {
+      "pixels_without_gap": "75da0d3c1d266be5a105dfddb3314188cf36fa223eb8d518c6d35dddad387015",
+      "geometry_without_gap": "aba0a7f7d80a2a5a1aeb3153890c1ce1096f8b4ef7b348a0a17c98aea8d8e58a"
+    },
+    "guard-idle-20": {
+      "pixels_without_gap": "3419ed3a23f660b2672f6e85ad57b831407d174c8845cf49c48262b432c926f4",
+      "geometry_without_gap": "e44d167218a0d20f3a3ce2174a45a2973c4b064b252148911a05d91d1047a1ed"
+    },
+    "guard-shoot-20": {
+      "pixels_without_gap": "0bcc8909f4ad2785be84c96e0b7096e87545a8005fbe77ec9620f9a8c2a86dc9",
+      "geometry_without_gap": "1db33cb94c8c3f10fca8aa20a62b4d2521d2ef9faf6ce250382ed93262bb0fc9"
+    },
+    "guard-invoke-20": {
+      "pixels_without_gap": "e9253e9e034beced24de65542bc53455c7e7193b9547adffc5e5727bf8433d39",
+      "geometry_without_gap": "d40a4896afd2b995a66dc0a469e6f2eacb53265ea2e547a957ae6bf46e5ba331"
+    },
+    "guard-idle-21": {
+      "pixels_without_gap": "58a6dad89a31aedf00729eea3f3e9c2adb06b2a247f0c8135adaedb079dce449",
+      "geometry_without_gap": "2331fed1259647d42f11cbabfd99e893fd9acb3cb9b27363329a4dd33bc1a0cd"
+    },
+    "guard-shoot-21": {
+      "pixels_without_gap": "75a37871351e5130e3acaf9acb3c3b2a79b6599f9730faa4140338a6d24d0131",
+      "geometry_without_gap": "1f1751562ebe39ac95d841ea9b4ae5719c77a5939e6acb66a2f91948cd83af87"
+    },
+    "guard-invoke-21": {
+      "pixels_without_gap": "6758b670894d07d36f170f6da96c68d480543d4b7b3dc68f76da43f69a7f3271",
+      "geometry_without_gap": "73f2df1b23a8a2552588035c0b2cefb9702594cff6050f0debe7288edd6b65af"
+    },
+    "guard-idle-22": {
+      "pixels_without_gap": "dee93bec3e334f5bc5093a5e959e845c7a5de0effa130119bee8006a684da107",
+      "geometry_without_gap": "2659c12d3f2fad5db576c57c369de8d9e1a86e6966188b9d2b56914c17136972"
+    },
+    "guard-shoot-22": {
+      "pixels_without_gap": "2ccecae39fa77e01f78239b038d10bfeea3f785e22a73bece1f654554d7adaa5",
+      "geometry_without_gap": "63b659a226c00e412252b7451838c0c7bab69de4656ed2a57386c9a1683c1b3a"
+    },
+    "guard-invoke-22": {
+      "pixels_without_gap": "4860a4dfa42922f40c063f48e8f70ec9f909691c42868dae6d9c1e4cfddf3628",
+      "geometry_without_gap": "4c928a3d77e5b481ce7164abf8dc031490a24229db1a2650ebb95d527e4966de"
+    },
+    "guard-idle-23": {
+      "pixels_without_gap": "a5bd6ef4e2fc97df2f69d193fcb6c87650a67d1fed0f0786b40086df0758781e",
+      "geometry_without_gap": "9d7ab9e852a6aa883aeab0eceadf16f903574588b25fe00156b475ca5e2d2112"
+    },
+    "guard-shoot-23": {
+      "pixels_without_gap": "969c05dfe690b9dd14dd5feca02ee3b8d1a1351374e7072a3fc76a92d92a2973",
+      "geometry_without_gap": "3f3e4c15f499698d1a145b8656df3b4769a27b94676fa523242f837dcfa535cb"
+    },
+    "guard-invoke-23": {
+      "pixels_without_gap": "0ca09f2ebb75d32c953425759ffde8255de8bc079135394455b5f9be7df58e7b",
+      "geometry_without_gap": "3c70c830eaa34466908dddbe63c23d370bc70c5cf79fe46b064b373d0be7a2b7"
+    },
+    "guard-idle-24": {
+      "pixels_without_gap": "36cfd51a8eab3e1cbe16cc217ba20c81202ef980c2692263ce1f265b3673fe19",
+      "geometry_without_gap": "6c9f664dbf559a8e69a704ffa20a81b4bc35dd915bd04f20a1a8997641f48abf"
+    },
+    "guard-shoot-24": {
+      "pixels_without_gap": "25d2caa0f4d9a956be4a689370e6d8b1a1afa6d2724b8b02e14d2a54bf15bcfd",
+      "geometry_without_gap": "2ef08abf0384b6efc17dbb84188e96c33456af2b67d58c021959a11d2c81e720"
+    },
+    "guard-invoke-24": {
+      "pixels_without_gap": "ccef2cee22b8a5debb5899b77e0944f4e356d871eeebf9eb1948c9c6f53457c2",
+      "geometry_without_gap": "6ef34bf1bf17b41ca4a0bab5985104c0204bce8c0797850c0d1834c678b271a6"
+    },
+    "guard-idle-25": {
+      "pixels_without_gap": "b2c9d7360a46f5ceb1fdb8ffead5f090d2aa7088e52a5cc428b533ac4d582274",
+      "geometry_without_gap": "4dd2c02615ba18827f5c6605659a5c7b40b927d0b720e11b5a4dc087579ae6ad"
+    },
+    "guard-shoot-25": {
+      "pixels_without_gap": "48a0446d4ffe09e6fcfe0298238717810ed8d8815375214dd7db4c7092dd0518",
+      "geometry_without_gap": "39793ea492d3f9e8efb714d64470b4a9c1e4c8dcc2d18b446b45c7b11676b927"
+    },
+    "guard-invoke-25": {
+      "pixels_without_gap": "940463d82bdfc8a814f24f158cff2f1e762b94630c24613a023acf15b56da3af",
+      "geometry_without_gap": "0e2d6ca25999acaab94ac38123dcb51a474e0f4c576eef28fd87fc3e03ceb45f"
+    },
+    "guard-idle-26": {
+      "pixels_without_gap": "aa9e5a56f11ae3c79a799afac05454b9d9eaf46b7b27410f856099dd46b9f570",
+      "geometry_without_gap": "62865dd3a2bfda9bbe9865c5337cc245e86d4039187375cb3b5f56449441ff4f"
+    },
+    "guard-shoot-26": {
+      "pixels_without_gap": "673c0d5cd5f7cd96064bc1789a6cde2bc3ea4f81b6cc21960e128947a815c149",
+      "geometry_without_gap": "d910332335afd0c94b0f7203dcb047842c6d292aa09ef34496467e3efb64c0d1"
+    },
+    "guard-invoke-26": {
+      "pixels_without_gap": "f0c9fb50812de3808ab43d80c25aa392375fbb16786c51a7b19e5a8a392d7ba3",
+      "geometry_without_gap": "d1d414b1a649fde0c7725627f13daf85c9ff0738167085c709e8f47f024e5744"
+    },
+    "guard-idle-27": {
+      "pixels_without_gap": "13f79d74dd94c8cae0411c154a0b8b2af5b297e4a70f1b2cf74a26abe83bd73d",
+      "geometry_without_gap": "2dc9a7a7254fa379339b161df9166ba29605208688381ab8f9f6e3123a044c89"
+    },
+    "guard-shoot-27": {
+      "pixels_without_gap": "3f7256377f9fa587cdd048c0783ddc139bdb682857c62d68e0f578c81f63aab1",
+      "geometry_without_gap": "5d686516a9ebe74f1999c02af6b08dab4cd8556edb9b117bc7d5268174c55355"
+    },
+    "guard-invoke-27": {
+      "pixels_without_gap": "12548fd9f7b1a759a920a82d96b6bc00f6d7ba14af90ac178601790d24603721",
+      "geometry_without_gap": "9d05253e57c3920cb9c6722f3b177fec354389bf293d6bd5937691043cec67d2"
+    },
+    "guard-idle-28": {
+      "pixels_without_gap": "5631ee77fbd67d38bd2b841e69ae4798ecc40e7a34a7619b02bc708faa90ef65",
+      "geometry_without_gap": "99bac3f4814b24a32d50e211e1541aa33ae43a272ae73443f6e6df11fafc89b9"
+    },
+    "guard-shoot-28": {
+      "pixels_without_gap": "db9ebb9db34281528d3c9f160d91aff08281e75bdadedeeb8fc18ecc215ea43a",
+      "geometry_without_gap": "d407f34baee753e8983d5f6f89850ea11a13ad8199a45c204f65efcca308c37b"
+    },
+    "guard-invoke-28": {
+      "pixels_without_gap": "72c08e35f7cf57f1c0a9ec8f53181f17837420dfcf40d59c6f1cd79b58951d5d",
+      "geometry_without_gap": "38caa365fa195778bb9e2601c6c186187f818ecab3fe1d5c168b944dfb8e340b"
+    },
+    "guard-idle-29": {
+      "pixels_without_gap": "c8f30d44e7680e25cc9678e03676e5bef74a8ba989efa44b39d89b716f67f580",
+      "geometry_without_gap": "fea0c84ecec83cc76890ec8e9ab9a04a0646c7a20f3e69ac580d7982928b6878"
+    },
+    "guard-shoot-29": {
+      "pixels_without_gap": "e3ff0956757f00de9a5938a2b0b5864eee5574e22d39bea684a29d435bac8f8a",
+      "geometry_without_gap": "9ca74c1279d29ed1a83d379946451cdcb6cf00170d00da1730a023219867c461"
+    },
+    "guard-invoke-29": {
+      "pixels_without_gap": "c92c187037c829bb9137870fab398f673c4187c5d482680665400eefd3e95823",
+      "geometry_without_gap": "5305b901432c356dc2bc7a7550d729fe0ecaec1a15cf942cb005e275a99b5e52"
+    },
+    "guard-idle-30": {
+      "pixels_without_gap": "c008cc5df243c534282e7f29d1e325f24a9bcecd15bc48ffb026827aca542761",
+      "geometry_without_gap": "fe46d76a06f6c4d43b37fb36d2ca83a83f0054ad7432cb220536f7af846fa755"
+    },
+    "guard-shoot-30": {
+      "pixels_without_gap": "b985521d56c723911a3d27a8063d396996c0705eedc5e609aafa2725bd1dbe5d",
+      "geometry_without_gap": "a1e58b61ab345e5ef4d579fc00789bcd2f56aa3418335e939b16e0d11b1a4655"
+    },
+    "guard-invoke-30": {
+      "pixels_without_gap": "b3df9f03d608d24e1b0ceaf85851e8d9ee40eb4d3d156aa435228a8e2348a21c",
+      "geometry_without_gap": "17a5a3c00672d1d393aad8e32b7df93d62f4fb049f84e7f5276085ae61720509"
+    },
+    "guard-idle-31": {
+      "pixels_without_gap": "f4305935204ed9be5adf228163c7c5f06f1e83bf195a70dbccdf89c8e61c7418",
+      "geometry_without_gap": "3bac806dc49d6fe89118e206446d215174149d70ed8d5c332167d6466c6e4ae1"
+    },
+    "guard-shoot-31": {
+      "pixels_without_gap": "f03f3ea6e7bd05a145182fa460476fafb9e5cf5d7382b06f483a6f4ac4076f1a",
+      "geometry_without_gap": "33bb5758032ef8343c5fb558b250e512d0a40cd6da9e4204f0241cddbe9f2939"
+    },
+    "guard-invoke-31": {
+      "pixels_without_gap": "5ebfa33704657ddcb0e791712b1886297219d3b1d9b3f741fff00d3aea050358",
+      "geometry_without_gap": "9b778e1aff187418bd4fe0884a3cc047bf96030d7aee14372d149dbbe89c845f"
+    },
+    "guard-idle-32": {
+      "pixels_without_gap": "5df3c8b00cdc1f72a134b6c67adebb962449f0369ce62c685c2d26f84775a948",
+      "geometry_without_gap": "21fa494182d1ff7c4e4a088eab12dd6230665b1f6b53a695eee26793124a8aec"
+    },
+    "guard-shoot-32": {
+      "pixels_without_gap": "a87c8355b9667ff940fc83939820c90e641fff23b4991f349527f8e4fd2c2d40",
+      "geometry_without_gap": "182da7f404452ffc2636d954f6308be22367d1bff566cab99740bb3a6f37393f"
+    },
+    "guard-invoke-32": {
+      "pixels_without_gap": "bb29b28d64b9641dcab3a6901e82bdabd4c3a69602263833701ee00089c7ed7c",
+      "geometry_without_gap": "34a6defa01bf2769e4e69d222ae61415e8fe653c117198cff7118db776a637cf"
+    },
+    "guard-idle-33": {
+      "pixels_without_gap": "c0b8e43478d2cd8c36e76cce91b43cb55bbafa0321d69bcc31fa9c7d56f1e704",
+      "geometry_without_gap": "66c2b2ae5e8e926f41f64ad143c9145ac672c82766c65860c5c227757949121a"
+    },
+    "guard-shoot-33": {
+      "pixels_without_gap": "956c53ecbc9424addbdeeafa1332e911298a865adaa5cf41765ea61277cec44a",
+      "geometry_without_gap": "d64a1cf24fb5f8e266e239784db9ebee7eff6327f6860a2638e8d299c2696cc5"
+    },
+    "guard-invoke-33": {
+      "pixels_without_gap": "787496677f4a542b49e280555ee27b8244e273e2ea0b817895c866cebcd4ab1d",
+      "geometry_without_gap": "f402f90b849bb5d9298d2ab5f071a7f3b21b2aa266ad336e0fc4ba730d944af6"
+    },
+    "guard-idle-34": {
+      "pixels_without_gap": "5e4700e71183d3c71991e772d7e35c5b441a9af52407df2c0c5a37f336f8e98a",
+      "geometry_without_gap": "64bd4b77de4ef5e31a00af7240b9a2f4eafc875db928b27fa297789cfa772cfe"
+    },
+    "guard-shoot-34": {
+      "pixels_without_gap": "13b9fd79d26532ee63f7897ae5818bf86e8cb55914b793ed713e23cefab175d4",
+      "geometry_without_gap": "dacf54111ca758380062e2c7a44d8a78c5fab458d12fc28c72cf5196ddfd5e81"
+    },
+    "guard-invoke-34": {
+      "pixels_without_gap": "7970b1891da8f2d7f6974112f7768fc71905bced0dee617442ae7c18f6d60351",
+      "geometry_without_gap": "aec1f900a565025a3de58e479819aba4c5052121acf5cf3d490f2f1a0f5a1d58"
+    },
+    "guard-idle-35": {
+      "pixels_without_gap": "10d9127075d74d41aeae0014e67421c2e792a44982737fbd537409431c40906a",
+      "geometry_without_gap": "7b1f52fbd9b07717791d62291a755b1e458843c0689db2a8638c6c588e72af5d"
+    },
+    "guard-shoot-35": {
+      "pixels_without_gap": "50ece34081fed891de6400943426b46a06aff9c506a9272972f8b6644fb71e33",
+      "geometry_without_gap": "295de6344066d6d63791124f60a77d37e56e05c3f94ecf89f3d987f166237613"
+    },
+    "guard-invoke-35": {
+      "pixels_without_gap": "963e25c7650f01695be6607b33e57a71965cefaa0474abdfb3aa54ba01f28515",
+      "geometry_without_gap": "a961edff18a5ebe774bada638169db9596b0ad4cd34da2eaf420eafb60cac7a8"
+    },
+    "guard-idle-36": {
+      "pixels_without_gap": "37192f576b2dadf4d85549be804484edd6cac1594195aa5f0f305762c15ac97e",
+      "geometry_without_gap": "a17ce3c6492c8a789faf2eaa26b425f4cfb579a4bcfbb8683fdd5b903715fe9d"
+    },
+    "guard-shoot-36": {
+      "pixels_without_gap": "aba6ba532ba6b96e47f544caecd70d95a6518adf4c0d559276f491749d89650e",
+      "geometry_without_gap": "de657d749bd539e79eca1e2d10e777f8556bc471abbd1667978022f5ef783ba8"
+    },
+    "guard-invoke-36": {
+      "pixels_without_gap": "beeeb904abcd2090d0bcd69af74704d80f97ccedc074232271ddf503a105d617",
+      "geometry_without_gap": "cd057f7c1c4e81a379e28752cd320808849f91dd8c719bd0f880df5ef3ff41bf"
+    }
+  }
+}

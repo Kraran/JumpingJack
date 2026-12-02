@@ -7,6 +7,7 @@ import pygame as pg
 from gpu_render import SCALE
 from rendering import pixel
 from terrain import obstacle_boxes
+from balance import DEFAULT
 
 WALK_SPEED=27.
 SIGHT=650.
@@ -49,6 +50,7 @@ def segment_fraction(start,end,rect):
 
 @dataclass
 class LaserBolt:
+    LIFETIME=2.5
     x:float
     y:float
     vx:float
@@ -62,7 +64,7 @@ class LaserBolt:
         if self.px is None:self.px=self.x
         if self.py is None:self.py=self.y
 
-    def update(self,dt,hero,platforms,can_hit=True):
+    def update(self,dt,hero,platforms,can_hit=True,on_impact=None):
         if not self.alive:return False
         self.px,self.py=self.x,self.y;self.age+=dt
         start=(self.x,self.y);end=(self.x+self.vx*dt,self.y+self.vy*dt)
@@ -80,7 +82,8 @@ class LaserBolt:
         killed=hit is not None and hit<wall
         fraction=hit if killed else min(1.,wall)
         self.x=start[0]+(end[0]-start[0])*fraction;self.y=start[1]+(end[1]-start[1])*fraction
-        if killed or wall<=1 or self.age>=2.5:self.alive=False
+        if on_impact is not None and (killed or wall<=1):on_impact(self.x,self.y)
+        if killed or wall<=1 or self.age>=self.LIFETIME:self.alive=False
         return killed
 
 
@@ -114,6 +117,7 @@ class Scorpion:
     def change(self,state):self.state=state;self.timer=self.previous_timer=0.
 
     def update(self,dt,hero,platforms,can_attack=True):
+        tuning=getattr(self,'difficulty',DEFAULT)
         self.px=self.x;self.previous_clock=self.clock;self.clock+=dt
         self.previous_timer=self.timer;self.timer+=dt;self.previous_state=self.state
         self.previous_angle=self.angle;self.previous_distance=self.distance
@@ -121,7 +125,7 @@ class Scorpion:
         self.cooldown=max(0.,self.cooldown-dt)
         if not self.alive:self.death_timer+=dt;return None
         visible=can_attack and self.sees(hero,platforms)
-        if self.state!='turn' and (self.state!='charge' or self.timer<CHARGE-AIM_LOCK):
+        if self.state!='turn' and (self.state!='charge' or self.timer<tuning.scorpion_charge-AIM_LOCK):
             x,y=self.pivot();target=max(0.,min(90.,math.degrees(math.atan2(y-(hero.y-hero.body_height/2),max(0.,(hero.x-x)*self.facing))))) if visible else 0.
             self.angle+=max(-240*dt,min(240*dt,target-self.angle))
         if self.state=='patrol':
@@ -137,11 +141,11 @@ class Scorpion:
                 self.clock=self.previous_clock=0.
                 self.angle=self.previous_angle=0.;self.change('patrol')
         elif self.state=='charge':
-            if not can_attack or (not visible and self.timer<CHARGE-AIM_LOCK):
+            if not can_attack or (not visible and self.timer<tuning.scorpion_charge-AIM_LOCK):
                 self.cooldown=.4;self.change('patrol')
-            elif self.timer>=CHARGE:
+            elif self.timer>=tuning.scorpion_charge:
                 x,y=self.muzzle();a=math.radians(self.angle)
-                self.change('recoil');self.cooldown=RELOAD
+                self.change('recoil');self.cooldown=tuning.scorpion_reload
                 return LaserBolt(x,y,self.facing*math.cos(a)*BOLT_SPEED,-math.sin(a)*BOLT_SPEED)
         elif self.state=='recoil' and self.timer>=RECOIL:self.change('patrol')
         return None
@@ -371,7 +375,7 @@ class ScorpionSprites:
         if settling:angle=round(angle*max(0.,1-t/TURN_SETTLE))
         recoil=math.sin(min(1,t/RECOIL)*math.pi)*3 if enemy.state=='recoil' else 0.
         a=math.radians(angle);gx=x+face*16*SCALE-face*math.cos(a)*recoil*SCALE;gy=y-52*SCALE+math.sin(a)*recoil*SCALE
-        powered=int(enemy.state=='charge' and t>CHARGE*.25 or enemy.state=='recoil' and t<.1)
+        powered=int(enemy.state=='charge' and t>getattr(enemy,'difficulty',DEFAULT).scorpion_charge*.25 or enemy.state=='recoil' and t<.1)
         self.stamp(canvas,('gun',face,angle,powered),gx,gy)
         if enemy.state=='recoil' and t<.09:
             self.stamp(canvas,('bolt',face,angle),gx+face*math.cos(a)*42*SCALE,gy-math.sin(a)*42*SCALE)

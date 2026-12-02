@@ -1,0 +1,21 @@
+{
+  "source": "reference\\audio\\pyroclaste-flame-user-v1.m4a",
+  "source_sha256": "463f4bf05997e6df8110959779b1d93930d89b2e7831e9695cf70ebbab23108e",
+  "original_duration": 3.756,
+  "original_peak_dbfs": -3.46,
+  "stereo_correlation": 1.0,
+  "trim_start": 0.454,
+  "trim_stop": 3.64,
+  "tempo": 2.0823529411764703,
+  "pitch_preserved": true,
+  "filters": "highpass=f=65,lowpass=f=12000,equalizer=f=180:t=q:w=0.8:g=1.5,equalizer=f=3400:t=q:w=0.8:g=-2,acompressor=threshold=0.12:ratio=1.8:attack=6:release=90,atempo=1.443036015,atempo=1.443036015",
+  "file": "assets\\audio\\pyroclaste-flame-user-v1.wav",
+  "duration": 1.53,
+  "rate": 48000,
+  "channels": 1,
+  "format": "PCM signed 16-bit",
+  "peak_dbfs": -8.0,
+  "rms_dbfs": -19.7,
+  "bytes": 146924,
+  "decoded_memory_reduction_percent": 79.6
+}

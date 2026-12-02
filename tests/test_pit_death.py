@@ -8,6 +8,9 @@ import pygame as pg
 from main import Game,Hero,STEP
 from support import finish_respawn
 from savegame import capture,restore,validate
+from hero_death import PIT_DURATION
+from array import array
+import math
 
 
 class PitDeathTests(unittest.TestCase):
@@ -15,6 +18,42 @@ class PitDeathTests(unittest.TestCase):
     def setUpClass(cls):cls.g=Game(True)
     @classmethod
     def tearDownClass(cls):cls.g.close()
+
+    def test_fall_scream_has_fade_and_short_audible_reverb_tail(self):
+        g=self.g;sound=g.sounds['pit_death']
+        self.assertAlmostEqual(sound.get_length(),PIT_DURATION+.25,delta=.003)
+        samples=array('h',sound.get_raw());rate,_,channels=pg.mixer.get_init()
+        def rms(start,end):
+            window=samples[round(start*rate)*channels:round(end*rate)*channels]
+            return math.sqrt(sum(v*v for v in window)/len(window))
+        self.assertGreater(rms(PIT_DURATION,.9),.5)
+        self.assertLess(rms(.65,.75),rms(.05,.20)*.35)
+        self.assertLess(max(abs(v) for v in samples[-128:]),64)
+
+    def test_fall_sounds_once_at_start_for_both_directions_and_last_life(self):
+        g=self.g;g.sound_on=True
+        for lives in (1,3):
+            for face in (-1,1):
+                events=[]
+                def hear(name,x=None):
+                    if name=='pit_death':events.append(g.hero_death.elapsed)
+                with patch.object(g,'sound',side_effect=hear):
+                    self.collide(lives=lives,face=face);finish_respawn(g)
+                self.assertEqual(events,[0.])
+
+    def test_fall_volume_mute_and_saved_death_do_not_retrigger(self):
+        g=self.g;g.settings.sound_volume=40;g.apply_sound_volume()
+        self.assertAlmostEqual(g.sounds['pit_death'].get_volume(),.4,delta=.01)
+        g.sound_on=False
+        with patch.object(g.spatial_audio,'play') as play:
+            self.collide();play.assert_not_called()
+        g.sound_on=True;g.settings.sound_volume=100;g.apply_sound_volume()
+        self.collide()
+        for _ in range(24):g.update(STEP,0,False,False)
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('pit_death',[c.args[0] for c in sound.call_args_list])
 
     def collide(self,lives=3,face=1):
         g=self.g;g.new_game();g.start_level(3);g.state='play';g.lives=lives

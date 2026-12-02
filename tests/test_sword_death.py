@@ -16,6 +16,37 @@ class SwordDeathTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close()
 
+    def test_sword_sound_starts_once_at_fatal_contact_in_both_directions(self):
+        g=self.g
+        for side in (-1,1):
+            for lives in (1,3):
+                events=[]
+                def hear(name,x=None):
+                    if name=='sword_death':events.append((g.hero_death.kind,g.hero_death.elapsed))
+                with patch.object(g,'sound',side_effect=hear):
+                    self.strike(side=side,lives=lives);self.finish()
+                self.assertEqual(events,[('sword',0.)])
+
+    def test_sword_sound_volume_mute_and_saved_death(self):
+        g=self.g;self.strike()
+        sound=g.sounds['sword_death']
+        self.assertAlmostEqual(sound.get_length(),1.,delta=.003)
+        g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(sound.get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            self.strike();play.assert_not_called()
+            g.sound_on=True;g.sound('sword_death')
+            play.assert_called_once_with(sound,None,g.hero.x)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+        for _ in range(25):g.update(STEP,0,False,False)
+        saved=capture(g)
+        with patch.object(g,'sound') as event:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('sword_death',[c.args[0] for c in event.call_args_list])
+        g.new_game()
+        with patch.object(g,'sound') as event:g.kill_hero(pit=True)
+        self.assertNotIn('sword_death',[c.args[0] for c in event.call_args_list])
+
     def strike(self,side=-1,lives=3,level=5):
         g=self.g;g.new_game();g.start_level(level);g.state='play';g.sound_on=False;g.lives=lives;g.invuln=0
         enemy=g.hoplites[0];enemy.facing=enemy.previous_facing=side

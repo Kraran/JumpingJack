@@ -52,6 +52,27 @@ class DunePhysicsTests(unittest.TestCase):
         self.assertFalse(overlaps_rect(ground,pg.Rect(4990,450,30,50)))
         self.assertTrue(overlaps_rect(ground,pg.Rect(5470,340,30,80)))
 
+    def test_jump_and_glide_receipts_never_pass_through_uphill_sand(self):
+        from main import level
+        platforms,_=level(2)
+        for start,direction,glide in ((4350,1,False),(4925,1,False),(5025,1,True),
+                                      (5100,1,True),(5875,-1,False)):
+            with self.subTest(start=start,direction=direction,glide=glide):
+                hero=Hero(start,sand_height(start));hero.grounded=True;hero.vx=direction*340
+                landed=False
+                for tick in range(260):
+                    hero.update(STEP,direction,glide,tick==0,platforms)
+                    ground=next((p for p in platforms if isinstance(p,DuneGround) and p.x+16<hero.x<p.x+p.w-16),None)
+                    if ground:self.assertLessEqual(hero.y,ground.height_at(hero.x)+1e-6)
+                    if tick>1 and hero.grounded:landed=True
+                self.assertTrue(landed)
+
+    def test_rising_jump_cannot_enter_an_uphill_face(self):
+        ground=DuneGround(4290,1760)
+        hero=Hero(5380,sand_height(5380)-1);hero.vx=340;hero.vy=-30
+        hero.update(STEP,1,False,False,[ground])
+        self.assertTrue(hero.grounded);self.assertAlmostEqual(hero.y,sand_height(hero.x))
+
 
 class DuneAndCheatGameTests(unittest.TestCase):
     @classmethod
@@ -64,6 +85,43 @@ class DuneAndCheatGameTests(unittest.TestCase):
 
     def type_code(self,text):
         for char in text:self.g.menu_key(pg.key.key_code(char.lower()),char)
+
+    def test_hero_shadow_projects_on_interpolated_dune_but_keeps_platform_shadow(self):
+        g=self.g;g.start_level(2)
+        g.hero=Hero(5350,sand_height(5350));g.hero.grounded=True
+        g.hero.px=5348;g.hero.py=sand_height(5348)
+        world_x=5348.8;y=g.hero.py+(g.hero.y-g.hero.py)*.4
+        with patch.object(g.desert_art.dune_shadow,'draw') as shadow,patch.object(g.hero_shadow,'draw') as flat:
+            g.draw_hero_shadow(200,y,.4)
+            self.assertAlmostEqual(shadow.call_args.args[2],world_x)
+            self.assertAlmostEqual(shadow.call_args.args[3],world_x-200)
+            flat.assert_not_called()
+            shadow.reset_mock();g.hero.y=g.hero.py=335
+            g.draw_hero_shadow(200,335,.4);shadow.assert_not_called();flat.assert_called_once()
+            self.assertAlmostEqual(flat.call_args.args[2],world_x)
+            flat.reset_mock();g.hero.grounded=False
+            g.draw_hero_shadow(200,335,.4);flat.assert_not_called()
+
+    def test_sand_gusts_follow_interpolated_level_time_and_pause(self):
+        g=self.g;g.start_level(2);g.state='play';g.previous_elapsed=.7;g.elapsed=.75
+        with patch.object(g.desert_art.sand_gusts,'draw',wraps=g.desert_art.sand_gusts.draw) as gusts,\
+             patch.object(g.desert_art.dune_drifts,'draw',wraps=g.desert_art.dune_drifts.draw) as drifts:
+            g.draw(.5,present=False);self.assertAlmostEqual(gusts.call_args.args[-1],.725)
+            self.assertAlmostEqual(drifts.call_args.args[-1],.725)
+            g.state='pause';before=g.elapsed
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(g.elapsed,before)
+            self.assertEqual(gusts.call_args.args[-1],before)
+            self.assertEqual(drifts.call_args.args[-1],before)
+
+    def test_uphill_jump_after_river_does_not_trigger_pit_death_or_sound(self):
+        g=self.g;g.start_level(2);g.state='play';g.cheats=['INVI']
+        g.hero=Hero(4350,sand_height(4350));g.hero.grounded=True;g.hero.vx=340
+        with patch.object(g,'sound') as sound:
+            for tick in range(260):g.update(STEP,1,False,tick==0)
+        self.assertEqual((g.lives,g.deaths),(3,0));self.assertFalse(g.hero_death.active)
+        self.assertNotIn('pit_death',[call.args[0] for call in sound.call_args_list])
+        self.assertTrue(g.hero.grounded);self.assertAlmostEqual(g.hero.y,sand_height(g.hero.x))
 
     def test_lv02_starts_fresh_level_two_immediately_case_insensitively(self):
         g=self.g;g.lives=1;g.medallions.collect(1)

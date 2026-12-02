@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 import pygame as pg
 from main import Game,Hero,STEP,EXIT_MARGIN
+from campaign import LAST_LEVEL,PLAYABLE_LEVELS
 from medallion import position
 from savegame import capture,restore,validate
 from support import finish_respawn
@@ -31,6 +32,46 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual((g.score,g.level_score),(510,510))
         g.update(STEP,0,False,False);self.assertEqual(g.score,510)
 
+    def test_cycle_multiplier_applies_once_to_collectibles_and_not_energy(self):
+        g=self.g
+        for cycle in (1,2,3,4,17):
+            g.new_game();g.state='play';g.invuln=100;g.cycle=cycle;g.energy.value=60
+            x,y=g.gems[0];g.hero=Hero(x,y+28);g.update(STEP,0,False,False)
+            self.assertEqual((g.score,g.level_score,g.energy.value),(10*cycle,10*cycle,70))
+            g.update(STEP,0,False,False);self.assertEqual(g.score,10*cycle)
+            x,y=position(g.elapsed,g.medallion_anchor);g.hero=Hero(x,y+28);g.update(STEP,0,False,False)
+            self.assertEqual(g.score,510*cycle)
+
+    def test_cycle_multiplier_covers_every_ray_target_and_breakable(self):
+        g=self.g
+        for cycle in (2,3,4):
+            for level in (1,3,5,12,16,20):
+                g.new_game();g.cycle=cycle;g.start_level(level);g.solar.elapsed=.2;g.solar.powered=True
+                base=(len(g.beetle_motions)*100+len(g.vultures)*200+len(g.crocodiles)*100+
+                      len(g.hoplites)*100+len(g.scorpions)*300+len(g.gyrospheres)*200+len(g.vases)*10)
+                with patch.object(g.solar,'bounds',return_value=pg.Rect(-1000,-100000,100000,200000)):
+                    g.solar_hits();self.assertEqual((g.score,g.level_score),(base*cycle,base*cycle),(cycle,level))
+                    g.solar_hits();self.assertEqual(g.score,base*cycle)
+
+    def test_cycle_bonus_and_next_cycle_never_multiply_the_existing_total(self):
+        g=self.g
+        for cycle in (1,2,3,4):
+            g.new_game();g.cycle=cycle;g.start_level(20);g.score=12345;g.lives=3
+            g.award_points(10);g.complete_level();expected=12345+(10+20000+300)*cycle
+            g.complete_level();self.assertEqual(g.score,expected)
+            g.continue_or_restart();self.assertEqual((g.cycle,g.score,g.level_score),(cycle+1,expected,0))
+            if g.state=='travel':g.finish_world_journey()
+            g.award_points(10);self.assertEqual(g.score,expected+10*(cycle+1))
+
+    def test_saved_and_hotseat_scores_keep_each_players_cycle(self):
+        g=self.g;g.new_game(2);g.cycle=2;g.award_points(10)
+        g.hotseat.next_turn(g);g.cycle=4;g.award_points(10)
+        data=copy.deepcopy(capture(g));validate(data);restore(g,data)
+        g.hotseat.next_turn(g);self.assertEqual((g.cycle,g.score),(2,20));g.award_points(100)
+        self.assertEqual(g.score,220)
+        g.hotseat.next_turn(g);self.assertEqual((g.cycle,g.score),(4,40));g.award_points(100)
+        self.assertEqual(g.score,440)
+
     def test_all_ray_targets_award_exactly_once(self):
         g=self.g
         for level in (1,2,3,4):
@@ -45,16 +86,18 @@ class ScoreTests(unittest.TestCase):
 
     def test_completion_bonus_and_level_transition_do_not_duplicate_points(self):
         g=self.g
-        for level in range(1,9):
+        for level in PLAYABLE_LEVELS:
             for lives in (1,3,4):
                 g.new_game();g.start_level(level);g.lives=lives;g.award_points(50)
                 expected=50+level*1000+lives*100
                 g.complete_level();g.complete_level();g.draw_victory()
                 self.assertEqual((g.score,g.level_score),(expected,expected))
                 g.update(STEP,0,False,False);self.assertEqual(g.score,expected)
+                if level==LAST_LEVEL:g.run_score_handled=True
                 g.continue_or_restart()
+                if g.state=='travel':g.finish_world_journey()
                 self.assertEqual(g.level_score,0)
-                self.assertEqual(g.score,expected if level<8 else 0)
+                self.assertEqual(g.score,expected)
                 self.assertFalse(g.level_bonus_awarded)
 
     def test_real_level_end_triggers_bonus(self):
@@ -72,6 +115,11 @@ class ScoreTests(unittest.TestCase):
             else:
                 path='desert_level.temple_entered' if level==2 else 'tower_level.completed'
                 with patch(path,return_value=True):g.update(STEP,0,False,False)
+            if level==4:
+                self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)
+                self.assertIsNotNone(g.sobek)
+                g.sobek.hp=0;g.sobek.state='defeat';g.sobek.timer=3.
+                g.update(STEP,0,False,False)
             self.assertEqual(g.state,'win');self.assertTrue(g.level_bonus_awarded)
             self.assertGreaterEqual(g.score,level*1000+300)
 

@@ -38,6 +38,47 @@ class FireDeathTests(unittest.TestCase):
                 finish_respawn(g)
                 self.assertEqual((g.lives,g.deaths,g.state,g.energy.value),(2,1,'play',60))
 
+    def test_fire_sound_asset_is_preloaded_and_has_clean_tail(self):
+        from array import array
+        from hero_death import FIRE_DURATION
+        sound=self.g.sounds['fire_death'];samples=array('h',sound.get_raw())
+        self.assertAlmostEqual(sound.get_length(),FIRE_DURATION,delta=.003)
+        self.assertLess(max(abs(s) for s in samples),20000)
+        self.assertLess(max(abs(s) for s in samples[-128:]),64)
+
+    def test_braziers_and_sobek_play_burn_once_even_on_last_life(self):
+        g=self.g
+        for source in ('temple','tower','sobek'):
+            for lives in (1,3):
+                with self.subTest(source=source,lives=lives):
+                    with patch.object(g,'sound') as sound:
+                        if source=='sobek':
+                            g.new_game();g.start_level(4);g.state='play';g.lives=lives
+                            g.enter_sobek();g.sobek.state='idle';g.invuln=0
+                            g.hero=Hero(900,550);g.hero.grounded=True
+                            g.update(STEP,0,False,False)
+                        else:self.collide(3 if source=='temple' else 4,lives)
+                        self.assertEqual(g.hero_death.kind,'fire')
+                        for _ in range(25):g.update(STEP,0,False,False)
+                        self.assertEqual(sum(c.args==('fire_death',) for c in sound.call_args_list),1)
+                        saved=capture(g);sound.reset_mock();restore(g,saved)
+                        g.update(STEP,0,False,False)
+                        self.assertNotIn('fire_death',[c.args[0] for c in sound.call_args_list])
+
+    def test_fire_sound_obeys_volume_and_mute(self):
+        g=self.g;old=g.settings.sound_volume
+        try:
+            g.settings.sound_volume=40;g.apply_sound_volume()
+            self.assertAlmostEqual(g.sounds['fire_death'].get_volume(),.4,delta=.01)
+            g.new_game();g.state='play';g.sound_on=False
+            with patch.object(g.spatial_audio,'play') as play:
+                g.kill_hero(fire=(g.hero.x+30,g.hero.y));play.assert_not_called()
+            g.new_game();g.state='play';g.sound_on=True
+            with patch.object(g.spatial_audio,'play') as play:
+                g.kill_hero(fire=(g.hero.x+30,g.hero.y))
+                play.assert_called_once_with(g.sounds['fire_death'],None,g.hero.x)
+        finally:g.settings.sound_volume=old;g.apply_sound_volume()
+
     def test_air_pose_holds_until_landing_then_collapses_before_resurrection(self):
         g=self.g;self.collide()
         with patch.object(g.hero,'update'):

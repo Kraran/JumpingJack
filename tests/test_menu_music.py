@@ -15,6 +15,16 @@ ASSET=Path(__file__).resolve().parents[1]/'assets/audio/menu-the-lone-flyer.ogg'
 
 
 class MenuMusicTests(unittest.TestCase):
+    def test_transition_gain_preserves_the_stream_and_existing_volume(self):
+        music=Mock();controller=MenuMusic(ASSET,music=music,clock=lambda:0.)
+        controller.update(True,0.);controller.update(True,1.)
+        volume=controller.volume
+        controller.set_mix_gain(.5);music.set_volume.assert_called_with(volume*.5)
+        controller.set_mix_gain(0.);music.set_volume.assert_called_with(0.)
+        controller.update(True,2.);self.assertEqual(controller.volume,volume)
+        controller.set_mix_gain(1.);music.set_volume.assert_called_with(volume)
+        music.play.assert_called_once();music.pause.assert_not_called()
+
     def controller(self):
         music=Mock()
         controller=MenuMusic(ASSET,music=music,clock=lambda:0.)

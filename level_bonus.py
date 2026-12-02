@@ -11,7 +11,7 @@ class BonusFrame:
     points:int
 
 
-def sample(elapsed,lives):
+def sample(elapsed,lives,multiplier=1):
     lives=max(0,lives)
     step=min(.55,3/max(1,lives))
     t=max(0.,elapsed-.5)
@@ -20,4 +20,4 @@ def sample(elapsed,lives):
     flying=elapsed>=.5 and counted<lives
     p=max(0.,min(1.,(progress-.7)/.3)) if flying else 0.
     points=counted*100+round(100*p*p*(3-2*p))
-    return BonusFrame(lives-counted,counted,progress,flying,points)
+    return BonusFrame(lives-counted,counted,progress,flying,points*multiplier)

@@ -1,0 +1,107 @@
+{
+  "version": "0.9.0",
+  "gpu": true,
+  "languages": [
+    {
+      "language": "fr",
+      "native_name": "Français",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "en",
+      "native_name": "English",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "de",
+      "native_name": "Deutsch",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "es",
+      "native_name": "Español",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "it",
+      "native_name": "Italiano",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "pt",
+      "native_name": "Português",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "nl",
+      "native_name": "Nederlands",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "pl",
+      "native_name": "Polski",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "cs",
+      "native_name": "Čeština",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "ro",
+      "native_name": "Română",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "hu",
+      "native_name": "Magyar",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "tr",
+      "native_name": "Türkçe",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "sv",
+      "native_name": "Svenska",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "da",
+      "native_name": "Dansk",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "nb",
+      "native_name": "Norsk (bokmål)",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "fi",
+      "native_name": "Suomi",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "is",
+      "native_name": "Íslenska",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "ru",
+      "native_name": "Русский",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "bg",
+      "native_name": "Български",
+      "repeated_uploads": 0
+    },
+    {
+      "language": "sr",
+      "native_name": "Српски",
+      "repeated_uploads": 0
+    }
+  ],
+  "scope": "Help, boss/score thumbnails, bindings editor and credits; temporary user data only."
+}

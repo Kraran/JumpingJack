@@ -15,6 +15,7 @@ class MenuMusic:
         self.available=False;self.error=None
         self.started=False;self.paused=False;self.active=False;self.starts=0
         self.volume=0.;self.target=0.;self.fade_from=0.;self.fade_start=0.;self.fade_duration=FADE_IN
+        self.mix_gain=1.
         if not enabled:return
         if music is None and not pg.mixer.get_init():return
         try:
@@ -27,16 +28,26 @@ class MenuMusic:
         progress=max(0.,min(1.,(now-self.fade_start)/self.fade_duration))
         volume=self.fade_from+(self.target-self.fade_from)*progress
         if abs(volume-self.volume)>1e-7:
-            self.volume=volume;self.music.set_volume(volume)
+            self.volume=volume;self.music.set_volume(volume*self.mix_gain)
         if not self.active and self.started and not self.paused and progress>=1:
             self.music.pause();self.paused=True
+
+    def set_mix_gain(self,gain):
+        """Apply a scene transition envelope without restarting the music stream."""
+        gain=max(0.,min(1.,gain))
+        if gain==self.mix_gain:return
+        self.mix_gain=gain
+        if not self.available:return
+        try:self.music.set_volume(self.volume*gain)
+        except (pg.error,OSError) as error:
+            self.error=str(error);self.available=False
 
     def start_loading(self,volume=1.):
         """SDL mixes this fade itself, even while assets block the main thread."""
         if not self.available:return
         try:
             self.volume=self.target=self.fade_from=VOLUME*max(0.,min(1.,volume))
-            self.music.set_volume(self.volume)
+            self.music.set_volume(self.volume*self.mix_gain)
             self.music.play(loops=-1,fade_ms=round(LOADING_FADE*1000))
             self.started=self.active=True;self.starts+=1
         except (pg.error,OSError) as error:

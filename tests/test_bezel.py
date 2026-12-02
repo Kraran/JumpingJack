@@ -17,6 +17,14 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class BezelGeometryTests(unittest.TestCase):
+    def test_startup_can_load_the_selected_bezel_first_then_complete_without_reloading(self):
+        pg.init();pg.display.set_mode((1,1))
+        try:
+            art=BezelArt(ROOT/'assets/bezels',themes=('solar',))
+            self.assertEqual(set(art.images),{'solar'});first=art.images['solar']
+            art.load();self.assertEqual(set(art.images),set(BezelArt.THEMES))
+            self.assertIs(first,art.images['solar'])
+        finally:pg.quit()
     def test_margins_partition_every_unused_pixel_without_covering_game(self):
         for output in ((1920,1080),(2560,1080),(3440,1440),(5120,1440),(3840,1080),
                        (5120,2160),(1920,1200),(1280,720),(8192,1080)):
@@ -42,11 +50,17 @@ class BezelGeometryTests(unittest.TestCase):
                 if side=='top':self.assertEqual(source.top,area.top)
                 if side=='bottom':self.assertEqual(source.bottom,area.bottom)
 
-    def test_auto_follows_all_eight_levels_and_manual_modes_stay_fixed(self):
-        for level in range(1,9):
-            self.assertEqual(theme_for('auto',level),'egypt' if level<5 else 'greece')
+    def test_auto_follows_all_worlds_and_manual_modes_stay_fixed(self):
+        for level in range(1,21):
+            expected='egypt' if level<5 else 'greece' if level<9 else 'bavaria' if level<13 else 'new-york' if level<17 else 'hollywood'
+            self.assertEqual(theme_for('auto',level),expected)
             self.assertIsNone(theme_for('none',level))
-            for manual in ('egypt','greece','solar'):self.assertEqual(theme_for(manual,level),manual)
+            for manual in ('egypt','greece','bavaria','new-york','hollywood','solar'):self.assertEqual(theme_for(manual,level),manual)
+        self.assertEqual(theme_for('auto',9,'pause'),'bavaria')
+        self.assertEqual(theme_for('auto',9,'title'),'solar')
+        self.assertEqual(theme_for('auto',13,'pause'),'new-york')
+        self.assertEqual(theme_for('auto',20,'pause'),'hollywood')
+        self.assertEqual(theme_for('auto',20,'title'),'solar')
 
     def test_persisted_modes_validate_and_old_files_default_to_auto(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -59,13 +73,14 @@ class BezelGeometryTests(unittest.TestCase):
             path.write_text('{"language":"fr"}',encoding='utf-8')
             self.assertEqual(Settings.load(path).bezel,'auto')
         self.assertEqual(set(ROWS),set(CODES)-{'fr'})
+        self.assertTrue(all(len(row)==len(TEXTS) for row in ROWS.values()))
         for code in CODES:
             for source in TEXTS:self.assertTrue(translate(source,code))
 
     def test_software_bezels_fill_margins_but_never_touch_game_pixels(self):
         pg.init();pg.display.set_mode((1,1))
         try:
-            art=BezelArt(ROOT/'assets/bezels');self.assertEqual(set(art.images),{'egypt','greece','solar'})
+            art=BezelArt(ROOT/'assets/bezels');self.assertEqual(set(art.images),{'egypt','greece','bavaria','new-york','hollywood','solar'})
             for output in ((2560,1080),(3840,1080),(1920,1200)):
                 size,pos=integer_viewport(output,(1920,1080));viewport=pg.Rect(pos,size)
                 for theme in (*art.images,None):
@@ -92,7 +107,7 @@ class BezelMenuTests(unittest.TestCase):
             game.settings_path=Path(directory)/'settings.json'
             game.enter_menu('settings');game.menu.selected['settings']=7
             game.menu_key(pg.K_RETURN);self.assertEqual(game.state,'bezels')
-            game.menu.selected['bezels']=4;game.handle_pad(PadSnapshot(confirm_pressed=True))
+            game.menu.selected['bezels']=MODES.index('solar');game.handle_pad(PadSnapshot(confirm_pressed=True))
             self.assertEqual(Settings.load(game.settings_path).bezel,'solar')
             game.menu.pointer('bezels',game.menu.rectangles('bezels')[2].center)
             game.menu_action('activate');self.assertEqual(game.settings.bezel,'egypt')
@@ -100,6 +115,34 @@ class BezelMenuTests(unittest.TestCase):
             self.assertEqual(game.native_canvas.bezel_theme,'greece')
             game.start_level(2);game.draw(present=False)
             self.assertEqual(game.native_canvas.bezel_theme,'egypt')
+            game.start_level(9);game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'bavaria')
+            game.enter_menu('bezels');game.menu.selected['bezels']=MODES.index('bavaria')
+            game.menu_key(pg.K_RETURN)
+            self.assertEqual(Settings.load(game.settings_path).bezel,'bavaria')
+            game.start_level(13);game.state='play';game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'bavaria')
+            game.set_bezel('auto')
+            game.draw(present=False);self.assertEqual(game.native_canvas.bezel_theme,'new-york')
+            game.enter_menu('bezels');game.menu.selected['bezels']=MODES.index('new-york')
+            game.menu_key(pg.K_RETURN)
+            self.assertEqual(Settings.load(game.settings_path).bezel,'new-york')
+            game.start_level(17);game.state='play';game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'new-york')
+            game.set_bezel('auto')
+            game.draw(present=False);self.assertEqual(game.native_canvas.bezel_theme,'hollywood')
+            game.enter_menu('bezels');game.menu.selected['bezels']=MODES.index('hollywood')
+            game.menu_key(pg.K_RETURN)
+            self.assertEqual(Settings.load(game.settings_path).bezel,'hollywood')
+            game.start_level(1);game.state='play';game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'hollywood')
+            game.set_bezel('auto')
+            game.enter_menu('title');game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'solar')
+            game.enter_menu('settings');game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'solar')
+            game.start_level(7);game.state='play';game.draw(present=False)
+            self.assertEqual(game.native_canvas.bezel_theme,'greece')
             game.enter_menu('bezels');game.menu_key(pg.K_ESCAPE)
             self.assertEqual(game.state,'settings')
             game.enter_menu('bezels');game.menu.selected['bezels']=len(MODES);game.menu_action('activate')
@@ -111,4 +154,6 @@ class BezelMenuTests(unittest.TestCase):
         self.assertLessEqual(game.menu.rectangles('settings')[-1].bottom,648)
         for mode in MODES:
             game.set_bezel(mode);game.enter_menu('bezels');game.draw(present=False)
-        self.assertEqual(len(LABELS),5)
+        self.assertEqual(len(LABELS),8)
+        self.assertEqual(len(game.menu.rectangles('bezels')),len(LABELS)+1)
+        self.assertLessEqual(game.menu.rectangles('bezels')[-1].bottom,648)

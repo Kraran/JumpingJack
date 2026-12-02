@@ -1,0 +1,61 @@
+{
+  "gpu": true,
+  "repeated_uploads": 0,
+  "levels": [
+    {
+      "kind": "boss",
+      "level": 4,
+      "progress": 133,
+      "deaths": 1,
+      "score": 0,
+      "jumps": 5,
+      "shots": 3,
+      "initial_boss_hp": 12,
+      "boss_hp": 9
+    },
+    {
+      "kind": "boss",
+      "level": 8,
+      "progress": 133,
+      "deaths": 1,
+      "score": 0,
+      "jumps": 5,
+      "shots": 4,
+      "initial_boss_hp": 12,
+      "boss_hp": 8
+    },
+    {
+      "kind": "boss",
+      "level": 12,
+      "progress": 135,
+      "deaths": 0,
+      "score": 0,
+      "jumps": 4,
+      "shots": 4,
+      "initial_boss_hp": 12,
+      "boss_hp": 9
+    },
+    {
+      "kind": "boss",
+      "level": 16,
+      "progress": 137,
+      "deaths": 0,
+      "score": 0,
+      "jumps": 49,
+      "shots": 3,
+      "initial_boss_hp": 12,
+      "boss_hp": 9
+    },
+    {
+      "kind": "boss",
+      "level": 20,
+      "progress": 134,
+      "deaths": 0,
+      "score": 0,
+      "jumps": 49,
+      "shots": 3,
+      "initial_boss_hp": 15,
+      "boss_hp": 12
+    }
+  ]
+}

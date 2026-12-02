@@ -1,0 +1,13 @@
+{
+  "roi": [
+    170,
+    110,
+    142,
+    225
+  ],
+  "phases": 16,
+  "guards": 25,
+  "high_guard_alpha": 978397,
+  "low_guard_alpha": 2016600,
+  "description": "Pose-specific exposed sternum/abdomen magma, opaque forearm occlusion"
+}

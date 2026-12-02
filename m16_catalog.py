@@ -1,0 +1,26 @@
+"""M-16 labels in the existing interface languages."""
+TEXTS=('M-16','LE COLOSSE DE FER','PROTOCOLE D’ANNIHILATION','M-16 EST NEUTRALISÉ')
+LABELS={
+ 'en':('THE IRON COLOSSUS','ANNIHILATION PROTOCOL','M-16 IS NEUTRALIZED'),
+ 'de':('DER EISENKOLOSS','VERNICHTUNGSPROTOKOLL','M-16 IST NEUTRALISIERT'),
+ 'es':('EL COLOSO DE HIERRO','PROTOCOLO DE ANIQUILACIÓN','M-16 NEUTRALIZADO'),
+ 'it':('IL COLOSSO DI FERRO','PROTOCOLLO DI ANNIENTAMENTO','M-16 NEUTRALIZZATO'),
+ 'pt':('O COLOSSO DE FERRO','PROTOCOLO DE ANIQUILAÇÃO','M-16 NEUTRALIZADO'),
+ 'nl':('DE IJZEREN KOLOS','VERNIETIGINGSPROTOCOL','M-16 IS UITGESCHAKELD'),
+ 'pl':('ŻELAZNY KOLOS','PROTOKÓŁ ZAGŁADY','M-16 ZNEUTRALIZOWANY'),
+ 'cs':('ŽELEZNÝ KOLOS','PROTOKOL VYHLAZENÍ','M-16 JE ZNEŠKODNĚN'),
+ 'ro':('COLOSUL DE FIER','PROTOCOL DE ANIHILARE','M-16 ESTE NEUTRALIZAT'),
+ 'hu':('A VASKOLOSSZUS','MEGSEMMISÍTÉSI PROTOKOLL','M-16 SEMLEGESÍTVE'),
+ 'tr':('DEMİR DEV','YOK ETME PROTOKOLÜ','M-16 ETKİSİZ HALE GETİRİLDİ'),
+ 'sv':('JÄRNKOLOSSEN','FÖRINTELSEPROTOKOLL','M-16 ÄR NEUTRALISERAD'),
+ 'da':('JERNKOLOSSEN','UDSLETTELSESPROTOKOL','M-16 ER NEUTRALISERET'),
+ 'nb':('JERNKOLOSSEN','UTSLETTELSESPROTOKOLL','M-16 ER NØYTRALISERT'),
+ 'fi':('RAUTAKOLOSSI','TUHOAMISPROTOKOLLA','M-16 ON NEUTRALOITU'),
+ 'is':('JÁRNRISINN','EYÐINGARFERLI','M-16 ER ÓVIRKJAÐUR'),
+ 'ru':('ЖЕЛЕЗНЫЙ КОЛОСС','ПРОТОКОЛ УНИЧТОЖЕНИЯ','М-16 ОБЕЗВРЕЖЕН'),
+ 'bg':('ЖЕЛЕЗНИЯТ КОЛОС','ПРОТОКОЛ ЗА УНИЩОЖЕНИЕ','М-16 Е НЕУТРАЛИЗИРАН'),
+ 'sr':('ГВОЗДЕНИ КОЛОС','ПРОТОКОЛ УНИШТЕЊА','М-16 ЈЕ НЕУТРАЛИСАН'),
+}
+ROWS={code:dict(zip(TEXTS,('M-16',*row))) for code,row in LABELS.items()}
+def translated(text,language):
+    return text if language=='fr' and text in TEXTS else ROWS.get(language,{}).get(text)

@@ -8,6 +8,39 @@ from rendering import pixel
 FADE_STEPS=16
 
 
+def flame_patterns():
+    """Geometry and colours depend on phase, not on the sixteen hero poses."""
+    patterns=[]
+    for phase in range(8):
+        time=phase/8*math.tau;pattern=[]
+        shifts=[[round(math.sin(y*.5+time*2+rise*.4)*rise*.22) for rise in range(1,15)] for y in range(48)]
+        for x in range(56):
+            height=10+4*math.sin(x*.53+time*2)
+            weights=[max(0.,1-rise/height) for rise in range(1,15)]
+            for y in range(48):
+                links=[]
+                for rise,shift,weight in zip(range(1,15),shifts[y],weights):
+                    sx=x+shift;sy=y+rise
+                    if 0<=sx<56 and sy<48 and weight:links.append((sx,sy,weight))
+                noise=(math.sin(x*.67-y*.34+time*2)+math.sin(x*.27+y*.61-time*3)+math.sin(x*1.13+y*.18+time))/3
+                core=max(0.,min(1.,.52+noise*.48))
+                pattern.append((x,y,links,round(65+175*core),round(10+95*core**3),.20+noise*.18,115+80*core))
+        patterns.append(pattern)
+    return patterns
+
+
+def flame_field(density,pattern):
+    flame=pg.Surface((56,48),pg.SRCALPHA)
+    for x,y,links,green,blue,threshold,opacity in pattern:
+        heat=density[x][y]
+        for sx,sy,weight in links:
+            candidate=density[sx][sy]*weight
+            if candidate>heat:heat=candidate
+        if heat>=.015:
+            flame.set_at((x,y),(255,green,blue,round(smooth((heat-threshold)*2.5)*opacity)))
+    return flame
+
+
 def pose_position(death,t):
     if t<FIRE_REACTION:return max(0.,t/FIRE_REACTION*7)
     if death.landed_at is None or t<death.landed_at:return 7.
@@ -39,6 +72,7 @@ class FireDeathSprites(LaserDeathSprites):
         # One continuous volume, seeded by every part of each authored pose.
         # A coarse field is smoothed once at load time, never during rendering.
         self.envelopes=[pg.Surface((CELL[0]*8,CELL[1]*16),pg.SRCALPHA).convert_alpha() for _ in range(2)]
+        patterns=flame_patterns()
         for pose in range(16):
             key=round(pose/15*(FRAMES-1))
             cell=self.images[0].subsurface((key%8*CELL[0],key//8*CELL[1],*CELL))
@@ -48,24 +82,7 @@ class FireDeathSprites(LaserDeathSprites):
             field=pg.transform.smoothscale(seed,(56,48))
             density=[[field.get_at((x,y)).a/255 for y in range(48)] for x in range(56)]
             for phase in range(8):
-                time=phase/8*math.tau;flame=pg.Surface((56,48),pg.SRCALPHA)
-                for x in range(56):
-                    for y in range(48):
-                        heat=density[x][y]
-                        # Rising turbulent tongues remain connected to the body.
-                        for rise in range(1,15):
-                            sx=x+round(math.sin(y*.5+time*2+rise*.4)*rise*.22)
-                            sy=y+rise
-                            if 0<=sx<56 and sy<48:
-                                height=10+4*math.sin(x*.53+time*2)
-                                heat=max(heat,density[sx][sy]*max(0.,1-rise/height))
-                        if heat<.015:continue
-                        noise=(math.sin(x*.67-y*.34+time*2)+math.sin(x*.27+y*.61-time*3)+
-                               math.sin(x*1.13+y*.18+time))/3
-                        core=max(0.,min(1.,.52+noise*.48))
-                        color=(255,round(65+175*core),round(10+95*core**3),
-                               round(smooth((heat-(.20+noise*.18))*2.5)*(115+80*core)))
-                        flame.set_at((x,y),color)
+                flame=flame_field(density,patterns[phase])
                 flame=pg.transform.smoothscale(flame,CELL)
                 index=pose*8+phase;area=(index%8*CELL[0],index//8*CELL[1])
                 self.envelopes[0].blit(flame,area)

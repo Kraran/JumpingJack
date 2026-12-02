@@ -25,10 +25,16 @@ def cover_crop(area,destination,side):
 
 
 class BezelArt:
-    def __init__(self,assets):
+    THEMES=('egypt','greece','bavaria','new-york','hollywood','solar')
+    def __init__(self,assets,themes=None):
+        self.assets=assets
         self.images={};self.scaled=OrderedDict()
-        for theme in ('egypt','greece','solar'):
-            try:self.images[theme]=pg.image.load(str(assets/f'{theme}-v1.png')).convert()
+        self.load(self.THEMES if themes is None else themes)
+
+    def load(self,themes=None):
+        for theme in self.THEMES if themes is None else themes:
+            if theme in self.images or theme not in self.THEMES:continue
+            try:self.images[theme]=pg.image.load(str(self.assets/f'{theme}-v1.png')).convert()
             except (pg.error,OSError):pass
 
     def pieces(self,theme,output,game):

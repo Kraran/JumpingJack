@@ -36,6 +36,7 @@ class PadButtons:
     menu_axis: int = 0
     confirm: bool = False
     cancel: bool = False
+    menu_horizontal: int|None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,29 @@ class PadSnapshot:
     confirm_pressed: bool = False
     cancel_pressed: bool = False
     disconnected: bool = False
+    menu_horizontal: int|None = None
+    confirm_held: bool|None = None
+    start_held: bool = False
+    actions_pressed: frozenset = frozenset()
+    actions_held: frozenset = frozenset()
+    raw_inputs: frozenset = frozenset()
+    capture_inputs: frozenset = frozenset()
+    mapped: bool = False
+
+
+class MenuStick:
+    """Menu hysteresis and dominant-axis lock; gameplay keeps its own deadzone."""
+    def __init__(self):self.direction=(0,0)
+
+    def sample(self,raw_x,raw_y):
+        x=float(raw_x)/AXIS_MAX if isinstance(raw_x,int) else float(raw_x)
+        y=float(raw_y)/AXIS_MAX if isinstance(raw_y,int) else float(raw_y)
+        hx,hy=self.direction
+        if hx and x*hx>.35 or hy and y*hy>.35:return self.direction
+        self.direction=(0,0)
+        if max(abs(x),abs(y))>=.60:
+            self.direction=((1 if x>0 else -1),0) if abs(x)>abs(y) else (0,(1 if y>0 else -1))
+        return self.direction
 
 
 def stick_axis(raw, deadzone=DEADZONE):
@@ -81,11 +105,35 @@ def merge_axis(*axes):
     return 0
 
 
+def input_sets(buttons,axes,left_menu,right_menu):
+    """Capture uses a firmer tilt than play; menu axes keep their hysteresis."""
+    raw=set(buttons);capture=set(buttons);menu=set(buttons)
+    for index,value in axes.items():
+        if index>=4 and value<0:continue
+        threshold=TRIGGER if index>=4 else DEADZONE
+        token=f'a:{index}:{"+" if value>0 else "-"}'
+        if abs(value)>threshold:raw.add(token)
+        if abs(value)>.65:capture.add(token)
+        if index>=4 and abs(value)>TRIGGER:menu.add(token)
+    for offset,direction in ((0,left_menu),(2,right_menu)):
+        for axis,value in enumerate(direction):
+            if value:menu.add(f'a:{offset+axis}:{"+" if value>0 else "-"}')
+    return frozenset(raw),frozenset(capture),frozenset(menu)
+
+
 class ControllerPad:
     def __init__(self, pad):
         self.pad = pad
         self.instance_id = pad.id
         self.name = pad.name or 'Manette'
+        self.menu_stick=MenuStick()
+        self.right_menu_stick=MenuStick()
+
+    def inputs(self):
+        buttons={f'b:{i}' for i in range(pg.CONTROLLER_BUTTON_MAX) if self.pad.get_button(i)}
+        axes={i:self.pad.get_axis(i)/AXIS_MAX for i in range(6)}
+        right=self.right_menu_stick.sample(self.pad.get_axis(2),self.pad.get_axis(3))
+        return input_sets(buttons,axes,self.menu_stick.direction,right)
 
     def attached(self):
         return bool(self.pad.attached())
@@ -95,6 +143,9 @@ class ControllerPad:
         stick = stick_axis(pad.get_axis(pg.CONTROLLER_AXIS_LEFTX))
         right = pad.get_button(pg.CONTROLLER_BUTTON_DPAD_RIGHT)
         left = pad.get_button(pg.CONTROLLER_BUTTON_DPAD_LEFT)
+        up=pad.get_button(pg.CONTROLLER_BUTTON_DPAD_UP);down=pad.get_button(pg.CONTROLLER_BUTTON_DPAD_DOWN)
+        menu_x,menu_y=self.menu_stick.sample(pad.get_axis(pg.CONTROLLER_AXIS_LEFTX),pad.get_axis(pg.CONTROLLER_AXIS_LEFTY))
+        if right or left or up or down:menu_x,menu_y=int(bool(right))-int(bool(left)),int(bool(down))-int(bool(up))
         axis = merge_axis(stick, 1 if right else -1 if left else 0)
         jump = bool(
             pad.get_button(pg.CONTROLLER_BUTTON_A)
@@ -113,10 +164,10 @@ class ControllerPad:
             any(pad.get_button(i) for i in range(pg.CONTROLLER_BUTTON_MAX))
             or any(stick_axis(pad.get_axis(i)) for i in range(4))
             or any(trigger_held(pad.get_axis(i)) for i in (pg.CONTROLLER_AXIS_TRIGGERLEFT,pg.CONTROLLER_AXIS_TRIGGERRIGHT)),
-            merge_axis(stick_axis(pad.get_axis(pg.CONTROLLER_AXIS_LEFTY)),
-                       int(bool(pad.get_button(pg.CONTROLLER_BUTTON_DPAD_DOWN)))-int(bool(pad.get_button(pg.CONTROLLER_BUTTON_DPAD_UP)))),
+            menu_y,
             bool(pad.get_button(pg.CONTROLLER_BUTTON_A)),
             bool(pad.get_button(pg.CONTROLLER_BUTTON_B)),
+            menu_x,
         )
 
     def close(self):
@@ -136,6 +187,23 @@ class JoystickPad:
         self.joy = joy
         self.instance_id = joy.get_instance_id()
         self.name = joy.get_name() or 'Manette'
+        self.menu_stick=MenuStick()
+        self.right_menu_stick=MenuStick()
+
+    def inputs(self):
+        mapping={0:0,1:1,2:2,3:3,4:9,5:10,6:4,7:6,8:4,9:6,10:7,11:8}
+        buttons={f'b:{mapping[i]}' if i in mapping else f'j:{i}' for i in range(self.joy.get_numbuttons()) if self._button(i)}
+        for i in range(self.joy.get_numhats()):
+            x,y=self.joy.get_hat(i)
+            if i==0:
+                if x:buttons.add('b:14' if x>0 else 'b:13')
+                if y:buttons.add('b:11' if y>0 else 'b:12')
+            else:
+                if x:buttons.add(f'h:{i}:x:{"+" if x>0 else "-"}')
+                if y:buttons.add(f'h:{i}:y:{"+" if y>0 else "-"}')
+        axes={target:self.joy.get_axis(source) for source,target in ((0,0),(1,1),(3,2),(4,3),(2,4),(5,5)) if source<self.joy.get_numaxes()}
+        right=self.right_menu_stick.sample(float(axes.get(2,0)),float(axes.get(3,0)))
+        return input_sets(buttons,axes,self.menu_stick.direction,right)
 
     def attached(self):
         return bool(self.joy.get_init())
@@ -149,6 +217,9 @@ class JoystickPad:
         hat_x = hat_y = 0
         if joy.get_numhats():
             hat_x, hat_y = joy.get_hat(0)
+        menu_x,menu_y=self.menu_stick.sample(joy.get_axis(0) if joy.get_numaxes() else 0.,
+                                           joy.get_axis(1) if joy.get_numaxes()>1 else 0.)
+        if hat_x or hat_y:menu_x,menu_y=hat_x,-hat_y
         trigger = trigger_held(joy.get_axis(5)) if joy.get_numaxes() > 5 else False
         return PadButtons(
             merge_axis(stick, hat_x),
@@ -162,8 +233,9 @@ class JoystickPad:
             or any(stick_axis(joy.get_axis(i)) for i in (0,1,3,4) if i<joy.get_numaxes())
             or bool(hat_x or hat_y) or trigger
             or (joy.get_numaxes()>2 and trigger_held(joy.get_axis(2))),
-            merge_axis(stick_axis(joy.get_axis(1)) if joy.get_numaxes()>1 else 0,-hat_y),
+            menu_y,
             self._button(0),self._button(1),
+            menu_x,
         )
 
     def close(self):
@@ -183,6 +255,7 @@ class Gamepads:
         self.rumble_enabled=True
         self._connected_ids=set()
         self._lost_ids=set()
+        self.bindings=None;self._action_held=frozenset()
         if autodetect:
             self.refresh()
 
@@ -245,12 +318,12 @@ class Gamepads:
 
     def poll(self):
         axis = 0
-        menu_axis=0;confirm=cancel=False
+        menu_axis=0;menu_horizontal=0;confirm=cancel=False
         jump = start = back = sound = down = fire = False
         connected = False
         activity = False
         name = ''
-        connected_ids=set()
+        connected_ids=set();actions=set();raw_inputs=set();capture_inputs=set();mapped=False
         for instance,device in list(self.devices.items()):
             try:
                 if not device.attached():
@@ -258,6 +331,13 @@ class Gamepads:
                     self.devices.pop(instance);self._close(device)
                     continue
                 sample = device.sample()
+                if self.bindings is not None and isinstance(device,(ControllerPad,JoystickPad)):
+                    raw,capture,menu=device.inputs();raw_inputs.update(raw);capture_inputs.update(capture);mapped=True
+                    held={action for action in self.bindings.data['pad'] if self.bindings.pad(action,menu if action.startswith('menu_') else raw)}
+                    actions.update(held)
+                    sample=PadButtons(int('right' in held)-int('left' in held),'jump' in held,'pause' in held,'restart' in held,'sound' in held,
+                                      'down' in held,'fire' in held,sample.activity,int('menu_down' in held)-int('menu_up' in held),
+                                      'confirm' in held,'cancel' in held,int('menu_right' in held)-int('menu_left' in held))
             except pg.error:
                 if instance in self._connected_ids:self._lost_ids.add(instance)
                 self.devices.pop(instance);self._close(device)
@@ -273,6 +353,7 @@ class Gamepads:
             down = down or sample.down
             fire = fire or sample.fire
             menu_axis=merge_axis(menu_axis,sample.menu_axis)
+            menu_horizontal=merge_axis(menu_horizontal,sample.axis if sample.menu_horizontal is None else sample.menu_horizontal)
             confirm=confirm or sample.confirm
             cancel=cancel or sample.cancel
             activity = activity or sample.activity or bool(sample.axis or sample.jump or sample.start or sample.back or sample.sound or sample.down or sample.fire)
@@ -285,9 +366,13 @@ class Gamepads:
             connected, name, down, fire and not self._held['fire'], activity,
             menu_axis,confirm and not self._held['confirm'],cancel and not self._held['cancel'],
             bool(self._lost_ids-connected_ids),
+            menu_horizontal,
+            confirm,start,
+            frozenset(actions-self._action_held),frozenset(actions),frozenset(raw_inputs),frozenset(capture_inputs),mapped,
         )
         self._connected_ids=connected_ids;self._lost_ids.clear()
         self._held.update(jump=jump, start=start, back=back, sound=sound, fire=fire,confirm=confirm,cancel=cancel)
+        self._action_held=frozenset(actions)
         return snapshot
 
     def rumble(self, event, duration=None):

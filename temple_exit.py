@@ -55,11 +55,16 @@ class TempleExit:
 
 
 class TempleExitSprites:
+    approach=APPROACH
+    turn_time=TURN
+    step_time=STEP_TIME
+    walk_time=CLIMB
     @classmethod
     @lru_cache(maxsize=2)
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
+        TURN,STEP_TIME,CLIMB=self.turn_time,self.step_time,self.walk_time
         def load(name,columns,rows,turn=False):
             sheet=pg.image.load(str(assets/name)).convert_alpha();cells=[];bounds=None
             for i in range(columns*rows):
@@ -106,7 +111,7 @@ class TempleExitSprites:
 
     def draw(self,canvas,ending,hero,camera,alpha):
         elapsed=ending.previous_elapsed+(ending.elapsed-ending.previous_elapsed)*alpha
-        index=max(0,min(len(self.areas)-1,round((elapsed-APPROACH)*FPS)))
+        index=max(0,min(len(self.areas)-1,round((elapsed-self.approach)*FPS)))
         x=(hero.px+(hero.x-hero.px)*alpha-camera)*SCALE
         y=(hero.py+(hero.y-hero.py)*alpha)*SCALE;ox,oy=self.pivots[index]
         canvas.native.blit(self.atlas,(pixel(x-ox),pixel(y-oy)),self.areas[index])

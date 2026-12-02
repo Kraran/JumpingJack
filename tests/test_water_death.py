@@ -9,6 +9,7 @@ from main import Game,Hero,STEP
 from savegame import capture,restore,validate
 from support import finish_respawn
 from desert_level import WATER_Y
+from water_death import AMBUSH_TIME
 
 
 class WaterDeathTests(unittest.TestCase):
@@ -16,6 +17,48 @@ class WaterDeathTests(unittest.TestCase):
     def setUpClass(cls):cls.g=Game(True)
     @classmethod
     def tearDownClass(cls):cls.g.close()
+
+    def test_splash_then_scream_follow_entry_and_ambush_once(self):
+        g=self.g;g.sound_on=True
+        self.assertAlmostEqual(g.sounds['water_entry'].get_length(),AMBUSH_TIME,delta=.003)
+        for lives in (1,3):
+            events=[]
+            def hear(name,x=None):
+                if name in ('water_entry','crocodile_death'):events.append((name,g.hero_death.elapsed))
+            with patch.object(g,'sound',side_effect=hear):
+                self.collide(lives=lives)
+                for _ in range(280):g.update(STEP,0,False,False)
+            self.assertEqual([name for name,_ in events],['water_entry','crocodile_death'])
+            self.assertEqual(events[0][1],0.)
+            self.assertAlmostEqual(events[1][1],AMBUSH_TIME,delta=STEP)
+            self.assertLess(events[1][1]+g.sounds['crocodile_death'].get_length(),g.hero_death.duration)
+
+    def test_pause_defers_scream_and_saved_ambush_does_not_replay(self):
+        g=self.g;self.collide()
+        for _ in range(30):g.update(STEP,0,False,False)
+        g.enter_menu('pause')
+        with patch.object(g,'sound') as sound:
+            for _ in range(90):g.update(STEP,0,False,False)
+            sound.assert_not_called()
+            g.resume_from_menu()
+            for _ in range(60):g.update(STEP,0,False,False)
+            self.assertEqual(sum(c.args==('crocodile_death',) for c in sound.call_args_list),1)
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved)
+            for _ in range(20):g.update(STEP,0,False,False)
+        self.assertFalse(any(c.args[0] in ('water_entry','crocodile_death') for c in sound.call_args_list))
+
+    def test_water_sequence_respects_effects_volume_and_mute(self):
+        g=self.g;g.settings.sound_volume=35;g.apply_sound_volume()
+        for name in ('water_entry','crocodile_death'):
+            self.assertAlmostEqual(g.sounds[name].get_volume(),.35,delta=.01)
+        g.sound_on=False
+        with patch.object(g.spatial_audio,'play') as play:
+            self.collide()
+            for _ in range(100):g.update(STEP,0,False,False)
+            play.assert_not_called()
+        g.sound_on=True;g.settings.sound_volume=100;g.apply_sound_volume()
 
     def collide(self,vx=0,vy=600,lives=3):
         g=self.g;g.new_game();g.start_level(2);g.state='play';g.lives=lives

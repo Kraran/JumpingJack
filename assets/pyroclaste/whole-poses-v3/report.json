@@ -1,0 +1,13 @@
+{
+  "method": "Whole-pose guided field morph, same algorithm as approved Ares",
+  "poses": 25,
+  "head_tiles": 225,
+  "source_hashes": {
+    "assets\\pyroclaste\\whole-poses-v3\\low-source.png": "bd93b19707291db94746e2f96a0d2d89282453c90f47aec2244e28f6701106b1",
+    "assets\\pyroclaste\\whole-poses-v3\\quarter-source.png": "a09dd4bfc8b27a9a7b7dd42868ce476e78194c4b7027a0d2b4d2be47c898c7f7",
+    "assets\\pyroclaste\\whole-poses-v2\\low-source.png": "ff5bb7acb64407e6e1d7fdf732b8fa25119e16391d61ae1fc59925f27017a110",
+    "assets\\pyroclaste\\whole-poses-v3\\three-quarter-source.png": "0405e27730369ca32a33c035a608e8d2e0c1742a0774051b6bd7d80c146edc05",
+    "assets\\pyroclaste\\whole-poses-v2\\high-source.png": "948dfbb8feb42ad2737f346911360a460833fc836de45fec401105b8278ada78"
+  },
+  "protected_pixels_exact": true
+}

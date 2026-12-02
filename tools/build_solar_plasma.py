@@ -12,7 +12,7 @@ import argparse
 import numpy as np
 from PIL import Image, ImageFilter
 import pygame as pg
-from plasma_fx import FX_FPS, FX_FRAMES, FRAME_SIZE, ORIGIN, COLUMNS
+from plasma_fx import FX_FPS, FX_FRAMES, FRAME_SIZE, ORIGIN, COLUMNS, PLASMA_LENGTH, PLASMA_SPEED
 
 def smooth(x):
     x=max(0.,min(1.,x));return x*x*(3-2*x)
@@ -25,7 +25,7 @@ def plasma(t,elapsed,duration,origin):
     charge=smooth((elapsed+.01)/.15) if age<0 else 1.
     power=smooth(age/.025) if age>=0 else 0.
     if age>duration:power=math.exp(-(age-duration)/.055)
-    length=min(790.,max(0.,age*14000))
+    length=min(PLASMA_LENGTH,max(0.,age*PLASMA_SPEED))
     margin=110;center=125;size=(1000,250)
     layer=pg.Surface(size);layer.fill((0,0,0))
     rng=random.Random(283)

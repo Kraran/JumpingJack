@@ -1,0 +1,3205 @@
+[
+  {
+    "level": 1,
+    "length": 9600,
+    "collectibles": 52,
+    "max_ray_budget": 19,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 3,
+      "crocodiles": 3,
+      "scorpions": 0,
+      "gyrospheres": 0,
+      "hoplites": 0
+    },
+    "total_enemies": 12,
+    "spiked_platforms": 4,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4740.0,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 110
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1220,
+        "right": 1400,
+        "width": 180,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1100,
+            465
+          ],
+          [
+            1400,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 240,
+        "takeoff": 1172
+      },
+      {
+        "left": 2350,
+        "right": 2550,
+        "width": 200,
+        "route": [
+          [
+            1400,
+            620
+          ],
+          [
+            2180,
+            430
+          ],
+          [
+            2550,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 272,
+        "takeoff": 2270
+      },
+      {
+        "left": 3570,
+        "right": 3800,
+        "width": 230,
+        "route": [
+          [
+            2550,
+            620
+          ],
+          [
+            3420,
+            455
+          ],
+          [
+            3800,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 3492
+      },
+      {
+        "left": 4850,
+        "right": 5070,
+        "width": 220,
+        "route": [
+          [
+            3800,
+            620
+          ],
+          [
+            5070,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 0,
+        "takeoff": 4820
+      },
+      {
+        "left": 6190,
+        "right": 6400,
+        "width": 210,
+        "route": [
+          [
+            5070,
+            620
+          ],
+          [
+            6400,
+            620
+          ]
+        ],
+        "valid": 2,
+        "window": 16,
+        "takeoff": 6160
+      },
+      {
+        "left": 7540,
+        "right": 7780,
+        "width": 240,
+        "route": [
+          [
+            6400,
+            620
+          ],
+          [
+            7310,
+            440
+          ],
+          [
+            7780,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 7448
+      }
+    ]
+  },
+  {
+    "level": 2,
+    "length": 14400,
+    "collectibles": 73,
+    "max_ray_budget": 26,
+    "enemies": {
+      "beetles": 10,
+      "vultures": 6,
+      "crocodiles": 3,
+      "scorpions": 0,
+      "gyrospheres": 1,
+      "hoplites": 0
+    },
+    "total_enemies": 20,
+    "spiked_platforms": 0,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 592.455744,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4740,
+        "y": 500.0,
+        "supported": true,
+        "edge_margin": 450
+      },
+      {
+        "x": 9540,
+        "y": 440.0,
+        "supported": true,
+        "edge_margin": 880
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 700,
+        "right": 800,
+        "width": 100,
+        "route": [
+          [
+            0,
+            573
+          ],
+          [
+            800,
+            545
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 590
+      },
+      {
+        "left": 1100,
+        "right": 1250,
+        "width": 150,
+        "route": [
+          [
+            800,
+            545
+          ],
+          [
+            1250,
+            500
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 1016
+      },
+      {
+        "left": 1550,
+        "right": 1700,
+        "width": 150,
+        "route": [
+          [
+            1250,
+            500
+          ],
+          [
+            1700,
+            455
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 1466
+      },
+      {
+        "left": 2060,
+        "right": 2200,
+        "width": 140,
+        "route": [
+          [
+            1700,
+            455
+          ],
+          [
+            2200,
+            490
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 1950
+      },
+      {
+        "left": 2500,
+        "right": 2670,
+        "width": 170,
+        "route": [
+          [
+            2200,
+            490
+          ],
+          [
+            2670,
+            545
+          ]
+        ],
+        "valid": 10,
+        "window": 144,
+        "takeoff": 2400
+      },
+      {
+        "left": 2970,
+        "right": 3140,
+        "width": 170,
+        "route": [
+          [
+            2670,
+            545
+          ],
+          [
+            3140,
+            575
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 2854
+      }
+    ]
+  },
+  {
+    "level": 3,
+    "length": 14400,
+    "collectibles": 79,
+    "max_ray_budget": 28,
+    "enemies": {
+      "beetles": 12,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 5,
+      "gyrospheres": 2,
+      "hoplites": 0
+    },
+    "total_enemies": 19,
+    "spiked_platforms": 3,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4740,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 460
+      },
+      {
+        "x": 9540,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 290
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1920,
+        "width": 220,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1660,
+            470
+          ],
+          [
+            1920,
+            620
+          ]
+        ],
+        "valid": 3,
+        "window": 32,
+        "takeoff": 1700
+      },
+      {
+        "left": 3500,
+        "right": 3740,
+        "width": 240,
+        "route": [
+          [
+            1920,
+            620
+          ],
+          [
+            3320,
+            480
+          ],
+          [
+            3700,
+            470
+          ],
+          [
+            3740,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 72,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 5200,
+        "right": 5450,
+        "width": 250,
+        "route": [
+          [
+            3740,
+            620
+          ],
+          [
+            4930,
+            455
+          ],
+          [
+            5450,
+            620
+          ]
+        ],
+        "valid": 3,
+        "window": 32,
+        "takeoff": 5130
+      },
+      {
+        "left": 7100,
+        "right": 7350,
+        "width": 250,
+        "route": [
+          [
+            5450,
+            620
+          ],
+          [
+            7260,
+            475
+          ],
+          [
+            7350,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 132,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 9000,
+        "right": 9250,
+        "width": 250,
+        "route": [
+          [
+            7350,
+            620
+          ],
+          [
+            8860,
+            475
+          ],
+          [
+            9180,
+            475
+          ],
+          [
+            9250,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 132,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 10800,
+        "right": 11050,
+        "width": 250,
+        "route": [
+          [
+            9250,
+            620
+          ],
+          [
+            10740,
+            475
+          ],
+          [
+            11050,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 0,
+        "takeoff": 10764
+      },
+      {
+        "left": 12600,
+        "right": 12840,
+        "width": 240,
+        "route": [
+          [
+            11050,
+            620
+          ],
+          [
+            12840,
+            620
+          ]
+        ],
+        "valid": 2,
+        "window": 16,
+        "takeoff": 12570
+      }
+    ]
+  },
+  {
+    "level": 4,
+    "length": 1280,
+    "collectibles": 96,
+    "max_ray_budget": 34,
+    "enemies": {
+      "beetles": 11,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 6,
+      "hoplites": 0
+    },
+    "total_enemies": 20,
+    "spiked_platforms": 15,
+    "respawns": [
+      {
+        "x": 400.0,
+        "y": 14300.0,
+        "supported": true,
+        "edge_margin": 336
+      },
+      {
+        "x": 560.0,
+        "y": 9621.0,
+        "supported": true,
+        "edge_margin": 90
+      },
+      {
+        "x": 940.0,
+        "y": 4844.0,
+        "supported": true,
+        "edge_margin": 90
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": []
+  },
+  {
+    "level": 5,
+    "length": 12000,
+    "collectibles": 70,
+    "max_ray_budget": 25,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 2,
+      "crocodiles": 0,
+      "scorpions": 0,
+      "gyrospheres": 1,
+      "hoplites": 3
+    },
+    "total_enemies": 12,
+    "spiked_platforms": 1,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 3890,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 200
+      },
+      {
+        "x": 7840,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 250
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1920,
+        "width": 220,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1220,
+            460
+          ],
+          [
+            1920,
+            620
+          ]
+        ],
+        "valid": 2,
+        "window": 16,
+        "takeoff": 1550
+      },
+      {
+        "left": 3450,
+        "right": 3690,
+        "width": 240,
+        "route": [
+          [
+            1920,
+            620
+          ],
+          [
+            3390,
+            480
+          ],
+          [
+            3690,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 3478
+      },
+      {
+        "left": 5450,
+        "right": 5670,
+        "width": 220,
+        "route": [
+          [
+            3690,
+            620
+          ],
+          [
+            5360,
+            480
+          ],
+          [
+            5670,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 5448
+      },
+      {
+        "left": 7350,
+        "right": 7590,
+        "width": 240,
+        "route": [
+          [
+            5670,
+            620
+          ],
+          [
+            7260,
+            480
+          ],
+          [
+            7590,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 7348
+      },
+      {
+        "left": 9350,
+        "right": 9590,
+        "width": 240,
+        "route": [
+          [
+            7590,
+            620
+          ],
+          [
+            9270,
+            480
+          ],
+          [
+            9590,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 9358
+      }
+    ]
+  },
+  {
+    "level": 6,
+    "length": 14400,
+    "collectibles": 90,
+    "max_ray_budget": 32,
+    "enemies": {
+      "beetles": 8,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 2,
+      "gyrospheres": 2,
+      "hoplites": 4
+    },
+    "total_enemies": 19,
+    "spiked_platforms": 3,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4440,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 460
+      },
+      {
+        "x": 9240,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 680
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1600,
+        "right": 1840,
+        "width": 240,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1150,
+            455
+          ],
+          [
+            1840,
+            620
+          ]
+        ],
+        "valid": 3,
+        "window": 32,
+        "takeoff": 1464
+      },
+      {
+        "left": 3200,
+        "right": 3460,
+        "width": 260,
+        "route": [
+          [
+            1840,
+            620
+          ],
+          [
+            2840,
+            455
+          ],
+          [
+            3460,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 3122
+      },
+      {
+        "left": 4900,
+        "right": 5160,
+        "width": 260,
+        "route": [
+          [
+            3460,
+            620
+          ],
+          [
+            4450,
+            455
+          ],
+          [
+            5160,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 0,
+        "takeoff": 4780
+      },
+      {
+        "left": 6600,
+        "right": 6860,
+        "width": 260,
+        "route": [
+          [
+            5160,
+            620
+          ],
+          [
+            6200,
+            455
+          ],
+          [
+            6860,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 48,
+        "takeoff": 6514
+      },
+      {
+        "left": 8300,
+        "right": 8560,
+        "width": 260,
+        "route": [
+          [
+            6860,
+            620
+          ],
+          [
+            8230,
+            480
+          ],
+          [
+            8560,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 8318
+      },
+      {
+        "left": 10000,
+        "right": 10260,
+        "width": 260,
+        "route": [
+          [
+            8560,
+            620
+          ],
+          [
+            9620,
+            450
+          ],
+          [
+            10260,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 9918
+      },
+      {
+        "left": 11700,
+        "right": 11960,
+        "width": 260,
+        "route": [
+          [
+            10260,
+            620
+          ],
+          [
+            11280,
+            455
+          ],
+          [
+            11960,
+            620
+          ]
+        ],
+        "valid": 3,
+        "window": 32,
+        "takeoff": 11594
+      }
+    ]
+  },
+  {
+    "level": 7,
+    "length": 14400,
+    "collectibles": 103,
+    "max_ray_budget": 36,
+    "enemies": {
+      "beetles": 9,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 3,
+      "hoplites": 4
+    },
+    "total_enemies": 19,
+    "spiked_platforms": 4,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4640,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 100
+      },
+      {
+        "x": 9540,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 500
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1400,
+        "right": 1640,
+        "width": 240,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1160,
+            460
+          ],
+          [
+            1640,
+            620
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 1344
+      },
+      {
+        "left": 2800,
+        "right": 3040,
+        "width": 240,
+        "route": [
+          [
+            1640,
+            620
+          ],
+          [
+            2580,
+            455
+          ],
+          [
+            3040,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 2748
+      },
+      {
+        "left": 4300,
+        "right": 4540,
+        "width": 240,
+        "route": [
+          [
+            3040,
+            620
+          ],
+          [
+            3990,
+            455
+          ],
+          [
+            4540,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 4206
+      },
+      {
+        "left": 5800,
+        "right": 6040,
+        "width": 240,
+        "route": [
+          [
+            4540,
+            620
+          ],
+          [
+            5520,
+            450
+          ],
+          [
+            6040,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 5720
+      },
+      {
+        "left": 7300,
+        "right": 7540,
+        "width": 240,
+        "route": [
+          [
+            6040,
+            620
+          ],
+          [
+            7000,
+            455
+          ],
+          [
+            7540,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 7216
+      },
+      {
+        "left": 8800,
+        "right": 9040,
+        "width": 240,
+        "route": [
+          [
+            7540,
+            620
+          ],
+          [
+            8500,
+            455
+          ],
+          [
+            9040,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 8716
+      },
+      {
+        "left": 10300,
+        "right": 10540,
+        "width": 240,
+        "route": [
+          [
+            9040,
+            620
+          ],
+          [
+            10020,
+            455
+          ],
+          [
+            10540,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 10220
+      },
+      {
+        "left": 11800,
+        "right": 12040,
+        "width": 240,
+        "route": [
+          [
+            10540,
+            620
+          ],
+          [
+            11500,
+            455
+          ],
+          [
+            12040,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 11716
+      },
+      {
+        "left": 13200,
+        "right": 13440,
+        "width": 240,
+        "route": [
+          [
+            12040,
+            620
+          ],
+          [
+            13000,
+            455
+          ],
+          [
+            13440,
+            620
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 13168
+      }
+    ]
+  },
+  {
+    "level": 8,
+    "length": 14400,
+    "collectibles": 84,
+    "max_ray_budget": 30,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 2,
+      "gyrospheres": 3,
+      "hoplites": 4
+    },
+    "total_enemies": 19,
+    "spiked_platforms": 3,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4240,
+        "y": 560,
+        "supported": true,
+        "edge_margin": 500
+      },
+      {
+        "x": 9640,
+        "y": 440,
+        "supported": true,
+        "edge_margin": 500
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1940,
+        "width": 240,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1620,
+            475
+          ],
+          [
+            1940,
+            620
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 1724
+      },
+      {
+        "left": 3500,
+        "right": 3740,
+        "width": 240,
+        "route": [
+          [
+            1940,
+            620
+          ],
+          [
+            3330,
+            470
+          ],
+          [
+            3740,
+            560
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 3482
+      },
+      {
+        "left": 5300,
+        "right": 5540,
+        "width": 240,
+        "route": [
+          [
+            3740,
+            560
+          ],
+          [
+            5120,
+            405
+          ],
+          [
+            5540,
+            500
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 5288
+      },
+      {
+        "left": 7100,
+        "right": 7340,
+        "width": 240,
+        "route": [
+          [
+            5540,
+            500
+          ],
+          [
+            6940,
+            355
+          ],
+          [
+            7340,
+            500
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 7076
+      },
+      {
+        "left": 8900,
+        "right": 9140,
+        "width": 240,
+        "route": [
+          [
+            7340,
+            500
+          ],
+          [
+            8730,
+            350
+          ],
+          [
+            9140,
+            440
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 8898
+      },
+      {
+        "left": 10700,
+        "right": 10940,
+        "width": 240,
+        "route": [
+          [
+            9140,
+            440
+          ],
+          [
+            10560,
+            295
+          ],
+          [
+            10940,
+            380
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 10696
+      },
+      {
+        "left": 12500,
+        "right": 12740,
+        "width": 240,
+        "route": [
+          [
+            10940,
+            380
+          ],
+          [
+            12320,
+            240
+          ],
+          [
+            12740,
+            380
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 12472
+      }
+    ]
+  },
+  {
+    "level": 9,
+    "length": 12000,
+    "collectibles": 69,
+    "max_ray_budget": 25,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 0,
+      "gyrospheres": 0,
+      "hoplites": 0
+    },
+    "total_enemies": 9,
+    "spiked_platforms": 1,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4240,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 300
+      },
+      {
+        "x": 8140,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 320
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1850,
+        "right": 2070,
+        "width": 220,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1750,
+            495
+          ],
+          [
+            2070,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 1870
+      },
+      {
+        "left": 3660,
+        "right": 3940,
+        "width": 280,
+        "route": [
+          [
+            2070,
+            620
+          ],
+          [
+            3530,
+            490
+          ],
+          [
+            3940,
+            620
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 3666
+      },
+      {
+        "left": 5650,
+        "right": 5950,
+        "width": 300,
+        "route": [
+          [
+            3940,
+            620
+          ],
+          [
+            5510,
+            485
+          ],
+          [
+            5950,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 5678
+      },
+      {
+        "left": 7560,
+        "right": 7820,
+        "width": 260,
+        "route": [
+          [
+            5950,
+            620
+          ],
+          [
+            7370,
+            485
+          ],
+          [
+            7820,
+            620
+          ]
+        ],
+        "valid": 10,
+        "window": 144,
+        "takeoff": 7522
+      },
+      {
+        "left": 9550,
+        "right": 9790,
+        "width": 240,
+        "route": [
+          [
+            7820,
+            620
+          ],
+          [
+            9420,
+            485
+          ],
+          [
+            9790,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 9540
+      }
+    ]
+  },
+  {
+    "level": 10,
+    "length": 14400,
+    "collectibles": 84,
+    "max_ray_budget": 30,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 2,
+      "gyrospheres": 0,
+      "hoplites": 4
+    },
+    "total_enemies": 16,
+    "spiked_platforms": 2,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4240,
+        "y": 560,
+        "supported": true,
+        "edge_margin": 500
+      },
+      {
+        "x": 9490,
+        "y": 500,
+        "supported": true,
+        "edge_margin": 350
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1940,
+        "width": 240,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1610,
+            480
+          ],
+          [
+            1940,
+            620
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 1714
+      },
+      {
+        "left": 3500,
+        "right": 3740,
+        "width": 240,
+        "route": [
+          [
+            1940,
+            620
+          ],
+          [
+            3350,
+            475
+          ],
+          [
+            3740,
+            560
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 3502
+      },
+      {
+        "left": 5300,
+        "right": 5540,
+        "width": 240,
+        "route": [
+          [
+            3740,
+            560
+          ],
+          [
+            5150,
+            415
+          ],
+          [
+            5540,
+            560
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 5286
+      },
+      {
+        "left": 7100,
+        "right": 7340,
+        "width": 240,
+        "route": [
+          [
+            5540,
+            560
+          ],
+          [
+            6950,
+            415
+          ],
+          [
+            7340,
+            500
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 7102
+      },
+      {
+        "left": 8900,
+        "right": 9140,
+        "width": 240,
+        "route": [
+          [
+            7340,
+            500
+          ],
+          [
+            8750,
+            350
+          ],
+          [
+            9140,
+            500
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 8886
+      },
+      {
+        "left": 10700,
+        "right": 10940,
+        "width": 240,
+        "route": [
+          [
+            9140,
+            500
+          ],
+          [
+            10550,
+            355
+          ],
+          [
+            10940,
+            440
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 10702
+      },
+      {
+        "left": 12500,
+        "right": 12740,
+        "width": 240,
+        "route": [
+          [
+            10940,
+            440
+          ],
+          [
+            12350,
+            295
+          ],
+          [
+            12740,
+            440
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 12470
+      }
+    ]
+  },
+  {
+    "level": 11,
+    "length": 14400,
+    "collectibles": 94,
+    "max_ray_budget": 33,
+    "enemies": {
+      "beetles": 8,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 3,
+      "hoplites": 3
+    },
+    "total_enemies": 17,
+    "spiked_platforms": 4,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 5290,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 280
+      },
+      {
+        "x": 10240,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 390
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1480,
+        "right": 1790,
+        "width": 310,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1390,
+            480
+          ],
+          [
+            1790,
+            620
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 1526
+      },
+      {
+        "left": 3150,
+        "right": 3450,
+        "width": 300,
+        "route": [
+          [
+            1790,
+            620
+          ],
+          [
+            3000,
+            480
+          ],
+          [
+            3450,
+            620
+          ]
+        ],
+        "valid": 5,
+        "window": 64,
+        "takeoff": 3184
+      },
+      {
+        "left": 4690,
+        "right": 5010,
+        "width": 320,
+        "route": [
+          [
+            3450,
+            620
+          ],
+          [
+            4570,
+            485
+          ],
+          [
+            5010,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 4738
+      },
+      {
+        "left": 6270,
+        "right": 6590,
+        "width": 320,
+        "route": [
+          [
+            5010,
+            620
+          ],
+          [
+            6120,
+            485
+          ],
+          [
+            6590,
+            620
+          ]
+        ],
+        "valid": 5,
+        "window": 64,
+        "takeoff": 6304
+      },
+      {
+        "left": 7950,
+        "right": 8310,
+        "width": 360,
+        "route": [
+          [
+            6590,
+            620
+          ],
+          [
+            7830,
+            480
+          ],
+          [
+            8310,
+            620
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 8048
+      },
+      {
+        "left": 9550,
+        "right": 9850,
+        "width": 300,
+        "route": [
+          [
+            8310,
+            620
+          ],
+          [
+            9410,
+            485
+          ],
+          [
+            9850,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 9562
+      },
+      {
+        "left": 11150,
+        "right": 11490,
+        "width": 340,
+        "route": [
+          [
+            9850,
+            620
+          ],
+          [
+            11040,
+            485
+          ],
+          [
+            11490,
+            620
+          ]
+        ],
+        "valid": 10,
+        "window": 144,
+        "takeoff": 11192
+      },
+      {
+        "left": 12670,
+        "right": 12990,
+        "width": 320,
+        "route": [
+          [
+            11490,
+            620
+          ],
+          [
+            12570,
+            485
+          ],
+          [
+            12990,
+            620
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 12706
+      }
+    ]
+  },
+  {
+    "level": 12,
+    "length": 1280,
+    "collectibles": 108,
+    "max_ray_budget": 38,
+    "enemies": {
+      "beetles": 11,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 4,
+      "hoplites": 0
+    },
+    "total_enemies": 18,
+    "spiked_platforms": 14,
+    "respawns": [
+      {
+        "x": 400.0,
+        "y": 14300.0,
+        "supported": true,
+        "edge_margin": 336
+      },
+      {
+        "x": 340.0,
+        "y": 9774.0,
+        "supported": true,
+        "edge_margin": 120
+      },
+      {
+        "x": 220.0,
+        "y": 5045.0,
+        "supported": true,
+        "edge_margin": 120
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": []
+  },
+  {
+    "level": 13,
+    "length": 12800,
+    "collectibles": 77,
+    "max_ray_budget": 27,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 1,
+      "gyrospheres": 0,
+      "hoplites": 0
+    },
+    "total_enemies": 11,
+    "spiked_platforms": 5,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4130,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 240
+      },
+      {
+        "x": 9840,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 170
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1580,
+        "right": 1940,
+        "width": 360,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1460,
+            500
+          ],
+          [
+            1760,
+            465
+          ],
+          [
+            1940,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 192,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 3650,
+        "right": 3890,
+        "width": 240,
+        "route": [
+          [
+            1940,
+            620
+          ],
+          [
+            3520,
+            505
+          ],
+          [
+            3890,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 3608
+      },
+      {
+        "left": 5520,
+        "right": 5900,
+        "width": 380,
+        "route": [
+          [
+            3890,
+            620
+          ],
+          [
+            5390,
+            485
+          ],
+          [
+            5710,
+            450
+          ],
+          [
+            5900,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 192,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 7700,
+        "right": 7900,
+        "width": 200,
+        "route": [
+          [
+            5900,
+            620
+          ],
+          [
+            7900,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 7622
+      },
+      {
+        "left": 9320,
+        "right": 9670,
+        "width": 350,
+        "route": [
+          [
+            7900,
+            620
+          ],
+          [
+            9040,
+            470
+          ],
+          [
+            9670,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 9338
+      },
+      {
+        "left": 11280,
+        "right": 11520,
+        "width": 240,
+        "route": [
+          [
+            9670,
+            620
+          ],
+          [
+            11160,
+            500
+          ],
+          [
+            11520,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 11248
+      }
+    ]
+  },
+  {
+    "level": 14,
+    "length": 14400,
+    "collectibles": 81,
+    "max_ray_budget": 29,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 2,
+      "crocodiles": 0,
+      "scorpions": 2,
+      "gyrospheres": 0,
+      "hoplites": 3
+    },
+    "total_enemies": 14,
+    "spiked_platforms": 7,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4010,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 330
+      },
+      {
+        "x": 9450,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 410
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1420,
+        "right": 1840,
+        "width": 420,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1280,
+            500
+          ],
+          [
+            1620,
+            450
+          ],
+          [
+            1840,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 252,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 3380,
+        "right": 3680,
+        "width": 300,
+        "route": [
+          [
+            1840,
+            620
+          ],
+          [
+            3070,
+            480
+          ],
+          [
+            3680,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 3352
+      },
+      {
+        "left": 4900,
+        "right": 5400,
+        "width": 500,
+        "route": [
+          [
+            3680,
+            620
+          ],
+          [
+            4650,
+            485
+          ],
+          [
+            5120,
+            440
+          ],
+          [
+            5400,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 312,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 6960,
+        "right": 7200,
+        "width": 240,
+        "route": [
+          [
+            5400,
+            620
+          ],
+          [
+            6760,
+            485
+          ],
+          [
+            7200,
+            620
+          ]
+        ],
+        "valid": 10,
+        "window": 144,
+        "takeoff": 6912
+      },
+      {
+        "left": 8800,
+        "right": 9040,
+        "width": 240,
+        "route": [
+          [
+            7200,
+            620
+          ],
+          [
+            9040,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 0,
+        "takeoff": 8770
+      },
+      {
+        "left": 10610,
+        "right": 10950,
+        "width": 340,
+        "route": [
+          [
+            9040,
+            620
+          ],
+          [
+            10340,
+            490
+          ],
+          [
+            10950,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 10622
+      },
+      {
+        "left": 12440,
+        "right": 12680,
+        "width": 240,
+        "route": [
+          [
+            10950,
+            620
+          ],
+          [
+            12680,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 48,
+        "takeoff": 12394
+      }
+    ]
+  },
+  {
+    "level": 15,
+    "length": 14400,
+    "collectibles": 84,
+    "max_ray_budget": 30,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 3,
+      "hoplites": 3
+    },
+    "total_enemies": 16,
+    "spiked_platforms": 9,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4230,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 330
+      },
+      {
+        "x": 9570,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 310
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1560,
+        "right": 1740,
+        "width": 180,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1740,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 1482
+      },
+      {
+        "left": 3550,
+        "right": 3900,
+        "width": 350,
+        "route": [
+          [
+            1740,
+            620
+          ],
+          [
+            3300,
+            485
+          ],
+          [
+            3900,
+            620
+          ]
+        ],
+        "valid": 8,
+        "window": 112,
+        "takeoff": 3582
+      },
+      {
+        "left": 5200,
+        "right": 5570,
+        "width": 370,
+        "route": [
+          [
+            3900,
+            620
+          ],
+          [
+            5070,
+            490
+          ],
+          [
+            5570,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 5254
+      },
+      {
+        "left": 7120,
+        "right": 7520,
+        "width": 400,
+        "route": [
+          [
+            5570,
+            620
+          ],
+          [
+            7000,
+            480
+          ],
+          [
+            7330,
+            450
+          ],
+          [
+            7520,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 192,
+        "takeoff": null,
+        "walk_off": true
+      },
+      {
+        "left": 9040,
+        "right": 9260,
+        "width": 220,
+        "route": [
+          [
+            7520,
+            620
+          ],
+          [
+            8900,
+            480
+          ],
+          [
+            9260,
+            620
+          ]
+        ],
+        "valid": 9,
+        "window": 128,
+        "takeoff": 8988
+      },
+      {
+        "left": 10830,
+        "right": 11120,
+        "width": 290,
+        "route": [
+          [
+            9260,
+            620
+          ],
+          [
+            11120,
+            620
+          ]
+        ],
+        "valid": 1,
+        "window": 0,
+        "takeoff": 10800
+      },
+      {
+        "left": 12490,
+        "right": 12750,
+        "width": 260,
+        "route": [
+          [
+            11120,
+            620
+          ],
+          [
+            12750,
+            620
+          ]
+        ],
+        "valid": 3,
+        "window": 32,
+        "takeoff": 12444
+      }
+    ]
+  },
+  {
+    "level": 16,
+    "length": 1280,
+    "collectibles": 123,
+    "max_ray_budget": 43,
+    "enemies": {
+      "beetles": 11,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 4,
+      "hoplites": 0
+    },
+    "total_enemies": 18,
+    "spiked_platforms": 18,
+    "respawns": [
+      {
+        "x": 400.0,
+        "y": 14300.0,
+        "supported": true,
+        "edge_margin": 336
+      },
+      {
+        "x": 800.0,
+        "y": 9630.0,
+        "supported": true,
+        "edge_margin": 120
+      },
+      {
+        "x": 920.0,
+        "y": 4956.0,
+        "supported": true,
+        "edge_margin": 120
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": []
+  },
+  {
+    "level": 17,
+    "length": 12800,
+    "collectibles": 75,
+    "max_ray_budget": 27,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 2,
+      "gyrospheres": 1,
+      "hoplites": 1
+    },
+    "total_enemies": 13,
+    "spiked_platforms": 5,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 3960,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 190
+      },
+      {
+        "x": 10200,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 190
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1940,
+        "width": 240,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1520,
+            495
+          ],
+          [
+            1940,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 1624
+      },
+      {
+        "left": 3550,
+        "right": 3770,
+        "width": 220,
+        "route": [
+          [
+            1940,
+            620
+          ],
+          [
+            3770,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 3488
+      },
+      {
+        "left": 5550,
+        "right": 5830,
+        "width": 280,
+        "route": [
+          [
+            3770,
+            620
+          ],
+          [
+            5120,
+            485
+          ],
+          [
+            5390,
+            490
+          ],
+          [
+            5830,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 5558
+      },
+      {
+        "left": 7800,
+        "right": 8010,
+        "width": 210,
+        "route": [
+          [
+            5830,
+            620
+          ],
+          [
+            8010,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 7738
+      },
+      {
+        "left": 9750,
+        "right": 10010,
+        "width": 260,
+        "route": [
+          [
+            8010,
+            620
+          ],
+          [
+            9360,
+            490
+          ],
+          [
+            9570,
+            495
+          ],
+          [
+            10010,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 9738
+      },
+      {
+        "left": 11360,
+        "right": 11590,
+        "width": 230,
+        "route": [
+          [
+            10010,
+            620
+          ],
+          [
+            11590,
+            620
+          ]
+        ],
+        "valid": 5,
+        "window": 64,
+        "takeoff": 11298
+      }
+    ]
+  },
+  {
+    "level": 18,
+    "length": 14400,
+    "collectibles": 86,
+    "max_ray_budget": 30,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 2,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 2,
+      "hoplites": 3
+    },
+    "total_enemies": 16,
+    "spiked_platforms": 7,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4090,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 150
+      },
+      {
+        "x": 10110,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 200
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1580,
+        "right": 1780,
+        "width": 200,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1780,
+            620
+          ]
+        ],
+        "valid": 7,
+        "window": 96,
+        "takeoff": 1502
+      },
+      {
+        "left": 3660,
+        "right": 3940,
+        "width": 280,
+        "route": [
+          [
+            1780,
+            620
+          ],
+          [
+            3170,
+            475
+          ],
+          [
+            3500,
+            490
+          ],
+          [
+            3940,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 3668
+      },
+      {
+        "left": 5680,
+        "right": 5920,
+        "width": 240,
+        "route": [
+          [
+            3940,
+            620
+          ],
+          [
+            5920,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 48,
+        "takeoff": 5634
+      },
+      {
+        "left": 7480,
+        "right": 7800,
+        "width": 320,
+        "route": [
+          [
+            5920,
+            620
+          ],
+          [
+            7320,
+            490
+          ],
+          [
+            7800,
+            620
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 7538
+      },
+      {
+        "left": 9690,
+        "right": 9910,
+        "width": 220,
+        "route": [
+          [
+            7800,
+            620
+          ],
+          [
+            9910,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 9628
+      },
+      {
+        "left": 11800,
+        "right": 12070,
+        "width": 270,
+        "route": [
+          [
+            9910,
+            620
+          ],
+          [
+            11640,
+            490
+          ],
+          [
+            12070,
+            620
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 11808
+      }
+    ]
+  },
+  {
+    "level": 19,
+    "length": 13600,
+    "collectibles": 81,
+    "max_ray_budget": 29,
+    "enemies": {
+      "beetles": 6,
+      "vultures": 0,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 7,
+      "hoplites": 3
+    },
+    "total_enemies": 19,
+    "spiked_platforms": 8,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 4000,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 170
+      },
+      {
+        "x": 9980,
+        "y": 620,
+        "supported": true,
+        "edge_margin": 190
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1700,
+        "right": 1920,
+        "width": 220,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1920,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 48,
+        "takeoff": 1654
+      },
+      {
+        "left": 3520,
+        "right": 3830,
+        "width": 310,
+        "route": [
+          [
+            1920,
+            620
+          ],
+          [
+            3360,
+            490
+          ],
+          [
+            3830,
+            620
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 3578
+      },
+      {
+        "left": 5610,
+        "right": 5820,
+        "width": 210,
+        "route": [
+          [
+            3830,
+            620
+          ],
+          [
+            5820,
+            620
+          ]
+        ],
+        "valid": 6,
+        "window": 80,
+        "takeoff": 5548
+      },
+      {
+        "left": 7680,
+        "right": 7980,
+        "width": 300,
+        "route": [
+          [
+            5820,
+            620
+          ],
+          [
+            7500,
+            485
+          ],
+          [
+            7980,
+            620
+          ]
+        ],
+        "valid": 15,
+        "window": 224,
+        "takeoff": 7718
+      },
+      {
+        "left": 9550,
+        "right": 9790,
+        "width": 240,
+        "route": [
+          [
+            7980,
+            620
+          ],
+          [
+            9790,
+            620
+          ]
+        ],
+        "valid": 4,
+        "window": 48,
+        "takeoff": 9504
+      },
+      {
+        "left": 11470,
+        "right": 11750,
+        "width": 280,
+        "route": [
+          [
+            9790,
+            620
+          ],
+          [
+            11310,
+            490
+          ],
+          [
+            11750,
+            620
+          ]
+        ],
+        "valid": 13,
+        "window": 192,
+        "takeoff": 11478
+      }
+    ]
+  },
+  {
+    "level": 20,
+    "length": 14400,
+    "collectibles": 83,
+    "max_ray_budget": 29,
+    "enemies": {
+      "beetles": 7,
+      "vultures": 3,
+      "crocodiles": 0,
+      "scorpions": 3,
+      "gyrospheres": 6,
+      "hoplites": 3
+    },
+    "total_enemies": 22,
+    "spiked_platforms": 8,
+    "respawns": [
+      {
+        "x": 160.0,
+        "y": 620.0,
+        "supported": true,
+        "edge_margin": 160
+      },
+      {
+        "x": 3900,
+        "y": 540,
+        "supported": true,
+        "edge_margin": 170
+      },
+      {
+        "x": 10010,
+        "y": 420,
+        "supported": true,
+        "edge_margin": 170
+      }
+    ],
+    "medallion_vertical_jump": true,
+    "gaps": [
+      {
+        "left": 1600,
+        "right": 1850,
+        "width": 250,
+        "route": [
+          [
+            0,
+            620
+          ],
+          [
+            1440,
+            490
+          ],
+          [
+            1850,
+            580
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 1608
+      },
+      {
+        "left": 3450,
+        "right": 3730,
+        "width": 280,
+        "route": [
+          [
+            1850,
+            580
+          ],
+          [
+            3280,
+            455
+          ],
+          [
+            3730,
+            540
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 3464
+      },
+      {
+        "left": 5430,
+        "right": 5710,
+        "width": 280,
+        "route": [
+          [
+            3730,
+            540
+          ],
+          [
+            5260,
+            415
+          ],
+          [
+            5710,
+            500
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 5444
+      },
+      {
+        "left": 7480,
+        "right": 7770,
+        "width": 290,
+        "route": [
+          [
+            5710,
+            500
+          ],
+          [
+            7100,
+            375
+          ],
+          [
+            7310,
+            380
+          ],
+          [
+            7770,
+            460
+          ]
+        ],
+        "valid": 11,
+        "window": 160,
+        "takeoff": 7494
+      },
+      {
+        "left": 9570,
+        "right": 9840,
+        "width": 270,
+        "route": [
+          [
+            7770,
+            460
+          ],
+          [
+            9240,
+            330
+          ],
+          [
+            9400,
+            340
+          ],
+          [
+            9840,
+            420
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 9584
+      },
+      {
+        "left": 11400,
+        "right": 11690,
+        "width": 290,
+        "route": [
+          [
+            9840,
+            420
+          ],
+          [
+            10920,
+            295
+          ],
+          [
+            11240,
+            300
+          ],
+          [
+            11690,
+            420
+          ]
+        ],
+        "valid": 12,
+        "window": 176,
+        "takeoff": 11424
+      },
+      {
+        "left": 13060,
+        "right": 13330,
+        "width": 270,
+        "route": [
+          [
+            11690,
+            420
+          ],
+          [
+            12740,
+            295
+          ],
+          [
+            12900,
+            300
+          ],
+          [
+            13330,
+            420
+          ]
+        ],
+        "valid": 14,
+        "window": 208,
+        "takeoff": 13068
+      }
+    ]
+  }
+]

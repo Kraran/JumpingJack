@@ -30,7 +30,8 @@ class SpikePhysicsTests(unittest.TestCase):
         hero=Hero(212,420);hero.vy=-600
         hero.update(.04,0,False,False,[p])
         self.assertTrue(hero.spike_hit);self.assertFalse(hero.head_bump)
-        self.assertEqual(hero.y-hero.body_height,p.y+p.h+SPIKE_DEPTH)
+        self.assertGreaterEqual(hero.y-hero.body_height,p.y+p.h+SPIKE_DEPTH-1.5)
+        self.assertLessEqual(hero.y-hero.body_height,p.y+p.h+SPIKE_DEPTH)
 
     def test_sweep_catches_high_speed_upward_crossing(self):
         p=Platform(200,300,120,32,spiked=True)

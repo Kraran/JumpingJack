@@ -4,13 +4,27 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import json
 import unittest
+from unittest.mock import patch
+from array import array
+import pygame as pg
 from main import Game,Hero,Platform,ROOT,STEP
-from hoplite import Hoplite,HopliteSprites,WALK_SPEED,RUN_SPEED,TURN_TIME,DEATH_TIME
+from hoplite import Hoplite,HopliteSprites,WALK_SPEED,RUN_SPEED,TURN_TIME,DEATH_TIME,death_sheet_rows
 from savegame import capture,restore,validate
 from greece_levels import LEVELS
 
 
 class HopliteBehaviorTests(unittest.TestCase):
+    def test_death_sheet_cuts_preserve_boots_without_importing_previous_pose(self):
+        sheet=pg.Surface((40,120),pg.SRCALPHA)
+        # Both early rows cross their nominal boundary (40 and 80).
+        for top,bottom in ((4,44),(56,85),(101,116)):
+            pg.draw.rect(sheet,(255,255,255,255),(5,top,10,bottom-top))
+        edges=death_sheet_rows(sheet,3)
+        self.assertEqual(edges,(0,44,85,120))
+        for row,expected in enumerate((40,29,15)):
+            cell=sheet.subsurface((0,edges[row],40,edges[row+1]-edges[row]))
+            self.assertEqual(cell.get_bounding_rect().h,expected)
+
     def guard(self,**kwargs):return Hoplite(500,300,700,0,1800,initial_facing=kwargs.get('facing',1))
 
     def test_slow_patrol_and_stationary_half_turn_stay_inside_limits(self):
@@ -84,6 +98,50 @@ class HopliteIntegrationTests(unittest.TestCase):
 
     def setUp(self):self.g.new_game();self.g.sound_on=False
 
+    def test_destruction_audio_matches_animation_and_has_clean_end(self):
+        g=self.g;sound=g.sounds['hoplite_destruction']
+        self.assertAlmostEqual(sound.get_length(),DEATH_TIME,delta=.003)
+        samples=array('h',sound.get_raw())
+        self.assertLess(max(abs(v) for v in samples[-128:]),64)
+        g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(sound.get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound('hoplite_destruction',1000);play.assert_not_called()
+            g.sound_on=True;g.sound('hoplite_destruction',1000)
+            play.assert_called_once_with(sound,1000,g.hero.x)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+
+    def test_destruction_sounds_once_per_guard_at_its_world_position(self):
+        g=self.g
+        for level_id in (5,6,7,8,9,10,11,12):
+            with self.subTest(level=level_id):
+                g.start_level(level_id);g.solar.powered=True;g.solar.elapsed=.2
+                effect='knight_destruction' if level_id>=9 else 'hoplite_destruction'
+                expected=[(effect,enemy.x) for enemy in g.hoplites]
+                with patch.object(g.solar,'bounds',return_value=pg.Rect(-10000,-10000,100000,100000)),\
+                     patch.object(g,'sound') as sound:
+                    g.solar_hits()
+                    events=[c.args for c in sound.call_args_list if c.args[0] in ('hoplite_destruction','knight_destruction')]
+                    self.assertCountEqual(events,expected)
+                    self.assertTrue(all(e.death_timer==0 and not e.alive for e in g.hoplites))
+                    sound.reset_mock();g.solar_hits();sound.assert_not_called()
+                saved=capture(g)
+                with patch.object(g,'sound') as sound:
+                    restore(g,saved);g.solar.powered=True;g.solar.elapsed=.2;g.solar_hits()
+                self.assertNotIn(effect,[c.args[0] for c in sound.call_args_list])
+
+    def test_knight_audio_uses_volume_and_positional_playback(self):
+        g=self.g;sound=g.sounds['knight_destruction']
+        self.assertAlmostEqual(sound.get_length(),DEATH_TIME,delta=.003)
+        self.assertLess(max(abs(v) for v in array('h',sound.get_raw())[-128:]),64)
+        g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(sound.get_volume(),.35,delta=.01)
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound('knight_destruction',1000);play.assert_not_called()
+            g.sound_on=True;g.sound('knight_destruction',1000)
+            play.assert_called_once_with(sound,1000,g.hero.x)
+        g.settings.sound_volume=100;g.apply_sound_volume()
+
     def test_only_greek_levels_have_hoplites_on_real_floor_segments(self):
         g=self.g
         for level_id in range(1,9):
@@ -142,7 +200,12 @@ class HopliteIntegrationTests(unittest.TestCase):
                          {'walk':16,'run':16,'turn':8,'attack':8,'death':12})
         self.assertEqual(len(bank.images),1)
         settled=bank.clips['death'][-1]
-        self.assertLessEqual(abs(settled.atlas.subsurface(settled.areas[0]).get_bounding_rect(min_alpha=64).bottom-settled.pivot[1]),1)
+        self.assertEqual(settled.atlas.subsurface(settled.areas[0]).get_bounding_rect(min_alpha=64).bottom,settled.pivot[1]+3)
+        for sprites in (bank,self.g.knight_sprites,self.g.city_guard_sprites,self.g.film_guard_sprites):
+            for pose in sprites.clips['death'][8:]:
+                for area in pose.areas:
+                    with self.subTest(bank=sprites,area=area):
+                        self.assertEqual(pose.atlas.subsurface(area).get_bounding_rect(min_alpha=64).bottom,pose.pivot[1]+3)
         e=Hoplite(500,300,700,0,1200)
         for state in ('patrol','chase','turn','alert','attack','return','dead'):
             e.state=state;e.alive=state!='dead';e.timer=.12;e.distance=30

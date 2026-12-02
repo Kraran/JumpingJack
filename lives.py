@@ -5,6 +5,20 @@ from hud_layout import life_position
 STARTING_LIVES=3
 
 
+def life_tune(rate,channels):
+    """Brief rising chime for one life gained or counted in the level bonus."""
+    import math
+    from array import array
+    data=array('h')
+    for frequency,duration in ((783.99,.045),(1046.50,.085)):
+        for frame in range(round(rate*duration)):
+            t=frame/rate
+            envelope=min(1.,t/.004)*(1-t/duration)**1.7
+            wave=math.sin(math.tau*frequency*t)+.22*math.sin(math.tau*frequency*2*t)
+            data.extend([round(4400*envelope*wave)]*channels)
+    return data
+
+
 def game_over_tune(rate,channels):
     """A short descending motif, prepared once with the other effects."""
     import math

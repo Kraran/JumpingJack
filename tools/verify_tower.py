@@ -15,7 +15,8 @@ def verify(inspect_spikes=False):
     def inspect(old_top):
         if inspect_spikes:
             for x,y,w,row in tower.BRANCHES:
-                if upward_contact(Platform(x,y,w,32),hero.x,old_top,hero.y-hero.body_height) is not None:unsafe.add(row)
+                candidate=next(p for p in platforms if p.x==x and p.y==y and p.w==w)
+                if upward_contact(candidate,hero.x,old_top,hero.y-hero.body_height) is not None:unsafe.add(row)
     for number,target in enumerate(targets):
         # Center on the current support and release the landing recovery.
         source=tower.START[0] if number==0 else targets[number-1].x+targets[number-1].w/2
@@ -28,6 +29,10 @@ def verify(inspect_spikes=False):
             if hero.spike_hit:raise AssertionError(f'Spikes during centering at {number}')
             if abs(hero.x-source)<4 and abs(hero.vx)<8 and hero.recovery<=0:break
         center=target.x+target.w/2
+        if target.kind=='bavarian_roof':
+            # Broad crowns are entered from their open side; aiming at the
+            # remote center would send the pilot into the solid underside.
+            center=max(target.x+60,min(hero.x,target.x+target.w-60))
         for tick in range(260):
             error=center-(hero.x+hero.vx*abs(hero.vx)/3500)
             axis=1 if error>2 else -1 if error<-2 else 0

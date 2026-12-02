@@ -1,0 +1,248 @@
+"""Keyboard/controller rebinding with capture, conflicts and a safe reset."""
+import pygame as pg
+from gpu_render import SCALE,draw
+from input_bindings import Bindings,GROUPS,LABELS,EN
+
+GOLD=(237,194,105);WHITE=(246,236,210);MUTED=(174,191,191)
+
+
+class ControlsMenu:
+    def __init__(self):
+        self.tab=0;self.selected=3;self.cell=(0,0);self.mode=None;self.message=''
+        self.panels=[];self.dialog=None;self.dialog_choice=0
+        self.add=False;self.elapsed=0.;self.wait_key=None;self.armed=False
+        self.previous_pad=frozenset();self.direction=(0,0);self.repeat=0.
+
+    @property
+    def actions(self):return GROUPS[self.tab][1]
+
+    def rectangles(self):
+        return [pg.Rect(108+i*356,154,344,40) for i in range(3)]+[
+            pg.Rect(420+c*380,242+r*42,364,36) for r in range(len(self.actions)) for c in range(2)]+[
+            pg.Rect(108,618,240,42),pg.Rect(362,618,230,42),pg.Rect(606,618,364,42),pg.Rect(984,618,184,42)]
+
+    def select(self,index):
+        self.selected=index
+        if 3<=index<3+len(self.actions)*2:self.cell=divmod(index-3,2)
+
+    def render_text(self,game,target,text,x,y,size=17,color=WHITE,width=None,center=False):
+        from localization import translate
+        aliases={value:key for key,value in EN.items()}
+        aliases.update({'CONTROLS':'COMMANDES','KEYBOARD':'CLAVIER','CONTROLLER':'MANETTE','Back':'Retour','Cancel':'Annuler'})
+        text=translate(aliases.get(text,text),game.settings.language)
+        image=game.font(size).render(text,True,color)
+        if width and image.get_width()>width*SCALE:
+            image=pg.transform.smoothscale(image,(round(width*SCALE),image.get_height()))
+        rect=image.get_rect(**{'midtop' if center else 'topleft':(round(x*SCALE),round(y*SCALE))})
+        target.blit(image,rect)
+
+    def prepare(self,game):
+        old=self.panels+([self.dialog] if self.dialog is not None else [])
+        for image in old:game.native_canvas.textures.pop(id(image),None)
+        self.panels=[];fr=game.settings.language=='fr'
+        for tab,(_,actions) in enumerate(GROUPS):
+            image=pg.Surface((1920,1080),pg.SRCALPHA).convert_alpha()
+            self.render_text(game,image,'COMMANDES' if fr else 'CONTROLS',108,88,36)
+            titles=('Jeu','Menus','Raccourcis') if fr else ('Gameplay','Menus','Shortcuts')
+            for i,title in enumerate(titles):
+                pg.draw.rect(image,(15,34,42),pg.Rect(round((108+i*356)*SCALE),231,516,60))
+                self.render_text(game,image,title,120+i*356,164,18,GOLD if i==tab else WHITE)
+            self.render_text(game,image,'ACTION' if fr else 'ACTION',110,213,12,GOLD)
+            self.render_text(game,image,'CLAVIER' if fr else 'KEYBOARD',432,213,12,GOLD)
+            self.render_text(game,image,'MANETTE' if fr else 'CONTROLLER',812,213,12,GOLD)
+            for r,action in enumerate(actions):
+                y=242+r*42
+                self.render_text(game,image,LABELS[action] if fr else EN[LABELS[action]],110,y+8,17,width=296)
+                for c,device in enumerate(('keyboard','pad')):
+                    pg.draw.rect(image,(15,34,42),pg.Rect(round((420+c*380)*SCALE),round(y*SCALE),546,54))
+                    self.render_text(game,image,game.bindings.label(device,action,game.settings.language),432+c*380,y+8,16,width=338)
+            buttons=('Ajouter une commande','Effacer cette case','Rétablir les commandes par défaut','Retour') if fr else ('Add a binding','Clear this cell','Restore default controls','Back')
+            for rect,title in zip(self.rectangles()[-4:],buttons):
+                pg.draw.rect(image,(15,34,42),pg.Rect(round(rect.x*SCALE),927,round(rect.w*SCALE),63))
+                self.render_text(game,image,title,rect.x+10,629,15,GOLD,width=rect.w-20)
+            self.render_text(game,image,self.message or ('Choisir une case puis Entrée / A, ou cliquer. ← → : colonne · ↑ ↓ : ligne · Tab : onglet.' if fr else 'Select a cell and press Enter / A, or click. ← →: column · ↑ ↓: row · Tab: section.'),110,679,12,MUTED,width=1058)
+            self.panels.append(image)
+        self.dialog=None
+        if self.mode:
+            dialog=pg.Surface((1440,390),pg.SRCALPHA).convert_alpha();dialog.fill((8,22,30,253))
+            if self.mode=='capture':
+                device='clavier' if self.cell[1]==0 else 'manette'
+                title=('Appuyez sur une commande '+device) if fr else ('Press a keyboard key' if self.cell[1]==0 else 'Press a controller button or tilt an axis')
+                lines=(title,'Relâchez d’abord les commandes déjà maintenues.' if fr else 'Release any held controls first.',
+                       'Boutons, croix, sticks et gâchettes acceptés. Annulation après 10 secondes.' if fr else 'Buttons, D-pad, sticks and triggers are accepted. Cancels after 10 seconds.')
+                if self.cell[1]==0:
+                    lines=(title,lines[1],('Échap annule. Le bouton « Attribuer Échap » permet de choisir cette touche.' if fr else 'Escape cancels. Use the Bind Escape button to assign that key.'))
+                buttons=('Attribuer Échap','Annuler') if fr else ('Bind Escape','Cancel')
+                if self.cell[1]==1:buttons=('Annuler',) if fr else ('Cancel',)
+            elif self.mode=='reset':
+                lines=('Rétablir les commandes par défaut ?' if fr else 'Restore default controls?',
+                       'Clavier et manette uniquement. Les autres réglages seront conservés.' if fr else 'Keyboard and controller only. Other settings will be preserved.')
+                buttons=('Rétablir','Annuler') if fr else ('Restore','Cancel')
+            else:
+                names=', '.join(LABELS[a] if fr else EN[LABELS[a]] for a in self.peers)
+                lines=('Commande déjà utilisée' if fr else 'Binding already in use',names,
+                       'Transférer cette commande ou annuler.' if self.add and fr else 'Transfer this binding or cancel.' if self.add else
+                       'Échanger les affectations ou annuler.' if fr else 'Swap bindings or cancel.')
+                buttons=(('Transférer' if self.add else 'Échanger'),'Annuler') if fr else (('Transfer' if self.add else 'Swap'),'Cancel')
+            for i,line in enumerate(lines):self.render_text(game,dialog,line,24,22+i*40,22 if i==0 else 17,GOLD if i==0 else WHITE,width=910)
+            for i,label in enumerate(buttons):
+                self.render_text(game,dialog,label,50+i*286,202,18,GOLD)
+            self.dialog=dialog
+        game.native_canvas.preload(self.panels+([self.dialog] if self.dialog is not None else []))
+
+    def begin(self,game,add=False,key=None):
+        self.mode='capture';self.add=add;self.elapsed=0.;self.wait_key=key;self.armed=False
+        self.dialog_choice=0 if self.cell[1] else 1;self.prepare(game)
+
+    def save(self,game,message=''):
+        game.settings.controls=game.bindings.document();game.gamepads.bindings=game.bindings
+        game.save_settings();self.message=message
+        if game.menu.save_failed:self.message='Échec de l’enregistrement des commandes.' if game.settings.language=='fr' else 'Could not save controls.'
+        self.mode=None;self.wait_key=None
+        game.menu.help.language=None;game.menu.prepare(game);game.menu_sound('confirm')
+
+    def accept(self,game,token):
+        action=self.actions[self.cell[0]];device=('keyboard','pad')[self.cell[1]]
+        self.token=token;self.peers=game.bindings.conflicts(device,action,token)
+        if self.add and len(game.bindings.data[device][action])>=8:
+            self.mode=None;self.message='Maximum : 8 commandes par case.' if game.settings.language=='fr' else 'Maximum: 8 bindings per cell.';self.prepare(game);return
+        if self.peers:
+            self.mode='conflict';self.dialog_choice=1;self.prepare(game)
+        else:self.commit(game)
+
+    def commit(self,game,swap=False):
+        action=self.actions[self.cell[0]];device=('keyboard','pad')[self.cell[1]]
+        old=game.bindings.data[device][action][:]
+        if swap:
+            for peer in self.peers:
+                game.bindings.data[device][peer]=[v for v in game.bindings.data[device][peer] if v!=self.token] if self.add else old[:]
+        values=old if self.add else []
+        if self.token not in values:values.append(self.token)
+        game.bindings.data[device][action]=values[:8]
+        self.save(game)
+
+    def action(self,game,action,key=None):
+        if self.mode:
+            if action=='back':self.mode=None;self.prepare(game)
+            elif self.mode!='capture':
+                count=2
+                if action in ('left','right'):self.dialog_choice=(self.dialog_choice+(-1 if action=='left' else 1))%count
+                elif action=='activate':
+                    choice=self.dialog_choice
+                    if self.mode=='reset' and choice==0:
+                        game.bindings=Bindings();self.save(game)
+                    elif self.mode=='conflict' and choice==0:self.commit(game,swap=True)
+                    else:self.mode=None;self.prepare(game)
+            return
+        count=len(self.actions);last=3+count*2
+        if action=='back':game.enter_menu('settings');return
+        if action in ('left','right','up','down'):
+            delta=-1 if action in ('left','up') else 1
+            if action in ('left','right'):
+                if self.selected<3:self.tab=(self.tab+delta)%3;self.selected=self.tab
+                elif self.selected<last:
+                    r,c=self.cell;self.select(3+r*2+(1-c))
+                else:self.selected=last+(self.selected-last+delta)%4
+            elif self.selected<3:self.select(3 if delta>0 else last)
+            elif self.selected<last:
+                r,c=self.cell;target=r+delta
+                self.select(3+target*2+c if 0<=target<count else self.tab if target<0 else last)
+            else:self.select(3+(count-1)*2+self.cell[1] if delta<0 else self.tab)
+            if self.selected<3:self.cell=(0,0)
+            return
+        if action!='activate':return
+        if self.selected<3:
+            self.tab=self.selected;self.cell=(0,0);self.selected=3
+        elif self.selected<last:self.begin(game,key=key)
+        elif self.selected==last:self.begin(game,add=True,key=key)
+        elif self.selected==last+1:
+            game.bindings.data[('keyboard','pad')[self.cell[1]]][self.actions[self.cell[0]]]=[];self.save(game)
+        elif self.selected==last+2:self.mode='reset';self.dialog_choice=1;self.prepare(game)
+        else:game.enter_menu('settings')
+
+    def key(self,game,key,repeat=False):
+        if repeat:return
+        if self.mode=='capture':
+            if key==pg.K_ESCAPE:self.action(game,'back')
+            elif self.cell[1]==0 and self.wait_key is None:self.accept(game,key)
+            return
+        if key==pg.K_TAB and self.mode is None:
+            self.tab=(self.tab+1)%3;self.cell=(0,0);self.selected=3;return
+        action={pg.K_LEFT:'left',pg.K_RIGHT:'right',pg.K_UP:'up',pg.K_DOWN:'down',pg.K_RETURN:'activate',pg.K_SPACE:'activate',pg.K_ESCAPE:'back'}.get(key)
+        if action:self.action(game,action,key=key if action=='activate' else None)
+
+    def event(self,game,event):
+        if event.type==pg.WINDOWFOCUSLOST and self.mode:self.action(game,'back');return False
+        if event.type==pg.KEYUP:
+            if event.key==self.wait_key:self.wait_key=None
+            return True
+        if event.type==pg.KEYDOWN:self.key(game,event.key,getattr(event,'repeat',False));return True
+        if event.type==pg.MOUSEBUTTONDOWN and event.button==1:
+            point=game.menu_pointer(event.pos)
+            if self.mode:
+                for i,rect in enumerate(self.dialog_rects()):
+                    if rect.collidepoint(point):
+                        if self.mode=='capture':
+                            if i==0 and self.cell[1]==0:self.accept(game,pg.K_ESCAPE)
+                            else:self.action(game,'back')
+                        else:self.dialog_choice=i;self.action(game,'activate')
+                        break
+            else:
+                for i,rect in enumerate(self.rectangles()):
+                    if rect.collidepoint(point):self.select(i);self.action(game,'activate');break
+            return True
+        if event.type==pg.MOUSEWHEEL:
+            if self.mode is None:self.tab=(self.tab-event.y)%3;self.cell=(0,0);self.selected=3
+            return True
+        if event.type==pg.MOUSEMOTION:
+            if self.mode is None:
+                point=game.menu_pointer(event.pos)
+                for i,rect in enumerate(self.rectangles()):
+                    if rect.collidepoint(point):
+                        if self.selected!=i:game.menu_sound('move')
+                        self.select(i);break
+            return True
+        if event.type==pg.MOUSEBUTTONUP:return True
+        return False
+
+    def pad(self,game,pad):
+        if pad.disconnected and self.mode=='capture' and self.cell[1]==1:
+            self.action(game,'back');return
+        raw=pad.capture_inputs
+        if self.mode=='capture':
+            if not raw:self.armed=True
+            elif self.armed and self.cell[1]==1:self.accept(game,sorted(raw,key=lambda t:(not t.startswith('b:'),t))[0])
+            self.previous_pad=raw;return
+        pressed=raw-self.previous_pad;self.previous_pad=raw
+        if pad.mapped:
+            x=int('a:0:+' in raw or 'b:14' in raw)-int('a:0:-' in raw or 'b:13' in raw)
+            y=int('a:1:+' in raw or 'b:12' in raw)-int('a:1:-' in raw or 'b:11' in raw)
+            confirm='b:0' in pressed or 'b:6' in pressed;cancel='b:1' in pressed or 'b:4' in pressed
+        else:
+            x=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal;y=pad.menu_axis
+            confirm=pad.confirm_pressed or pad.start_pressed;cancel=pad.cancel_pressed or pad.back_pressed
+        if cancel:self.action(game,'back')
+        elif confirm:self.action(game,'activate')
+        else:
+            direction=(x,y)
+            if direction!=(0,0) and (direction!=self.direction or game.time>=self.repeat):
+                self.action(game,('down' if y>0 else 'up') if y else ('right' if x>0 else 'left'))
+                self.repeat=game.time+(.4 if direction!=self.direction else .18)
+            self.direction=direction
+
+    def update(self,game,dt):
+        if self.mode=='capture':
+            self.elapsed+=dt
+            if self.elapsed>=10:self.action(game,'back')
+
+    def dialog_rects(self):
+        return [pg.Rect(210+i*286,432,250,42) for i in range(1 if self.mode=='capture' and self.cell[1] else 2)]
+
+    def draw(self,game):
+        game.canvas.blit_native(self.panels[self.tab],(0,0))
+        rects=self.rectangles();selected=min(self.selected,len(rects)-1)
+        draw.rect(game.canvas,GOLD,rects[selected],2)
+        if self.mode:
+            game.canvas.blit_native(self.dialog,(160,230))
+            draw.rect(game.canvas,GOLD,self.dialog_rects()[self.dialog_choice],2)
+            if self.mode=='capture':draw.rect(game.canvas,GOLD,(184,470,round(850*max(0,1-self.elapsed/10)),3))

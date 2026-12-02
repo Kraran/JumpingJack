@@ -143,7 +143,41 @@ GREEK_ROWS = {
 
 @lru_cache(maxsize=8192)
 def translate(text,language='fr'):
+    from ui_catalog import translated as ui_text
+    interface=ui_text(text,language)
+    if interface is not None:return interface
+    if language!='fr' and text=='Sauter':return translate('Saut',language)
+    if language!='fr' and text=='← → / Stick : rubriques · Échap / B : retour':
+        return '← → · '+translate('Rubriques',language)+' · '+translate('Échap',language)+' / B · '+translate('Retour',language)
+    from pyroclaste_catalog import translated as pyroclaste_text
+    encounter=pyroclaste_text(text,language)
+    if encounter is not None:return encounter
+    from m16_catalog import translated as m16_text
+    encounter=m16_text(text,language)
+    if encounter is not None:return encounter
+    from lohengrin_catalog import translated as lohengrin_text
+    encounter=lohengrin_text(text,language)
+    if encounter is not None:return encounter
+    from ares_catalog import translated as ares_text
+    encounter=ares_text(text,language)
+    if encounter is not None:return encounter
+    from sobek_catalog import translated as sobek_text
+    encounter=sobek_text(text,language)
+    if encounter is not None:return encounter
+    from startup_catalog import translated as startup_text
+    startup=startup_text(text,language)
+    if startup is not None:return startup
+    from cycle_catalog import translated as cycle_text
+    cycling=cycle_text(text,language)
+    if cycling is not None:return cycling
+    from hotseat_catalog import translated as hotseat_text
+    multiplayer=hotseat_text(text,language)
+    if multiplayer is not None:return multiplayer
+    from high_scores_catalog import translated
+    score_text=translated(text,language)
+    if score_text is not None:return score_text
     if language not in CODES or language=='fr':return text
+    if text.startswith('Niveau ') and text[7:].isdigit():return translate('Niveau',language)+' '+text[7:]
     from screenshots_catalog import TEXTS as CAPTURE_TEXTS,ROWS as CAPTURE_ROWS
     if text in CAPTURE_TEXTS:return CAPTURE_ROWS[language][CAPTURE_TEXTS.index(text)]
     from bezel_catalog import TEXTS,ROWS
@@ -156,6 +190,15 @@ def translate(text,language='fr'):
                 'da':'Menumusik','nb':'Menymusikk','fi':'Valikkomusiikki','is':'Valmyndatónlist',
                 'ru':'Музыка меню','bg':'Музика в менюто','sr':'Музика менија'}[language]
     c=CORE[language];s=SENTENCES[language]
+    from bavaria_catalog import translated as bavaria_text
+    from new_york_catalog import translated as city_text
+    from hollywood_catalog import translated as film_text
+    film=film_text(text,language,c['level'])
+    if film is not None:return film
+    city=city_text(text,language,c['level'])
+    if city is not None:return city
+    bavarian=bavaria_text(text,language,c['level'])
+    if bavarian is not None:return bavarian
     greek=GREEK_ROWS[language]
     greek_titles=('LES RIVAGES D’HÉLIOS','LA VOIE DES STATUES','LES GALERIES DU MARBRE','L’ACROPOLE DU SOLEIL')
     for index,title in enumerate(greek_titles,5):

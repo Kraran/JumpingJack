@@ -8,6 +8,9 @@ from main import Game,Hero,STEP
 from spikes import teeth,SPIKE_DEPTH
 from savegame import capture,restore,validate
 from support import finish_respawn
+from blade_death import POSE_TIME
+from hero_death import BLADE_DURATION
+from array import array
 
 
 class BladeDeathTests(unittest.TestCase):
@@ -15,6 +18,40 @@ class BladeDeathTests(unittest.TestCase):
     def setUpClass(cls):cls.g=Game(True)
     @classmethod
     def tearDownClass(cls):cls.g.close()
+
+    def test_blade_sound_matches_collapse_and_has_clean_end(self):
+        sound=self.g.sounds['blade_death']
+        self.assertAlmostEqual(sound.get_length(),POSE_TIME,delta=.003)
+        self.assertLess(sound.get_length(),BLADE_DURATION)
+        samples=array('h',sound.get_raw())
+        self.assertLess(max(abs(v) for v in samples),20000)
+        self.assertLess(max(abs(v) for v in samples[-128:]),64)
+
+    def test_blade_sound_fires_once_at_contact_for_both_directions_and_last_life(self):
+        g=self.g
+        for lives in (1,3):
+            for face in (-1,1):
+                events=[]
+                def hear(name,x=None):
+                    if name=='blade_death':events.append((g.hero_death.kind,g.hero_death.elapsed))
+                with patch.object(g,'sound',side_effect=hear):
+                    self.collide(lives=lives,face=face);finish_respawn(g)
+                self.assertEqual(events,[('blade',0.)])
+
+    def test_blade_sound_volume_mute_and_saved_animation(self):
+        g=self.g;g.settings.sound_volume=35;g.apply_sound_volume()
+        self.assertAlmostEqual(g.sounds['blade_death'].get_volume(),.35,delta=.01)
+        g.sound_on=False
+        with patch.object(g.spatial_audio,'play') as play:
+            self.collide();play.assert_not_called()
+        g.sound_on=True;g.settings.sound_volume=100;g.apply_sound_volume()
+        saved=capture(g)
+        with patch.object(g,'sound') as sound:
+            restore(g,saved);g.update(STEP,0,False,False)
+        self.assertNotIn('blade_death',[c.args[0] for c in sound.call_args_list])
+        g.new_game()
+        with patch.object(g,'sound') as sound:g.kill_hero(pit=True)
+        self.assertNotIn('blade_death',[c.args[0] for c in sound.call_args_list])
 
     def collide(self,level=1,lives=3,face=1):
         g=self.g;g.new_game();g.start_level(level);g.state='play';g.lives=lives;g.invuln=100

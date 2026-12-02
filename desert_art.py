@@ -8,6 +8,8 @@ from rendering import ParallaxLayer,pixel
 from desert_level import ROCKS,BRIDGES,RIVER,WATER_Y
 from desert_level import TEMPLE_X,TEMPLE_WIDTH,TEMPLE_BASE,TEMPLE_DOOR_LEFT,TEMPLE_DOOR_TOP,TEMPLE_FRONT
 from terrain import sand_height
+from sand_gusts import SandGusts,DuneDrifts
+from dune_shadow import DuneShadow
 
 # The walking plane crosses the middle of the deck's perspective (12 HD pixels).
 BRIDGE_DECK_CENTER=8
@@ -51,10 +53,12 @@ class DesertArt:
         self.props=pg.Surface((2048,y+row),pg.SRCALPHA).convert_alpha()
         for key,image in images.items():self.props.blit(image,placements[key])
         self.areas=placements
-        sand=pg.image.load(str(assets/'desert-sand-v1.png')).convert()
-        self.sand=pg.transform.smoothscale(sand,(1536,210))
+        self.sand=pg.image.load(str(assets/'desert-sand-wind-v2.png')).convert()
         self.dunes=self.make_dunes()
         self.rock_sand={x:self.make_rock_sand(x,w) for x,_,w in ROCKS}
+        self.sand_gusts=SandGusts()
+        self.dune_drifts=DuneDrifts()
+        self.dune_shadow=DuneShadow()
         self.water=self.make_water(assets/'desert-water-v1.png')
         self.shore=self.make_shore()
         source=pg.image.load(str(assets/'desert-temple-entrance-v1.png')).convert_alpha()
@@ -70,6 +74,9 @@ class DesertArt:
             t=min(1.,x/(110*SCALE));alpha=round(240*t*t*(3-2*t))
             pg.draw.line(self.temple_shadow,(4,3,2,alpha),(x,0),(x,self.temple_shadow.get_height()-1))
         self.images=[layer.image for layer in self.layers]+[self.props,self.water,self.sand,self.shore,self.temple,self.temple_shadow]+[image for x,y,image in self.dunes]+[image for x,y,image in self.rock_sand.values()]
+        self.images+=self.sand_gusts.images
+        self.images+=self.dune_drifts.images
+        self.images+=self.dune_shadow.images
 
     def temple_background(self,canvas,camera):
         left=pixel((TEMPLE_X-camera)*SCALE)
@@ -94,10 +101,7 @@ class DesertArt:
             ground=620 if rock_x<=x<=rock_x+rock_width else sand_height(x)
             heights.append((ground-rise)*SCALE)
         top=math.floor(min(heights))-1;bottom=pixel(760*SCALE)
-        image=pg.Surface((width,bottom-top),pg.SRCALPHA).convert_alpha()
-        tw,th=self.sand.get_size()
-        for y in range(-(top%th),image.get_height(),th):
-            for x in range(-(start%tw),width,tw):image.blit(self.sand,(x,y))
+        image=self.sand_patch(start,top,width,bottom-top)
         for col,height in enumerate(heights):
             surface=height-top;edge=math.floor(surface)
             pg.draw.line(image,(0,0,0,0),(col,0),(col,edge-1))
@@ -120,14 +124,44 @@ class DesertArt:
             pg.draw.line(image,(0,0,0,0),(column,surface),(column,image.get_height()-1))
         return image,top
 
+    def sand_patch(self,start,top,width,height):
+        """Bake the material in world coordinates, bent with the dune profile."""
+        image=pg.Surface((width,height),pg.SRCALPHA).convert_alpha()
+        tw,th=self.sand.get_size()
+        for col in range(width):
+            x=(start+col)/SCALE
+            # Equal border texels hide the generated tile's edge mismatch.
+            phase=(start+col)%(tw*2)
+            source_x=phase if phase<tw else tw*2-phase-1
+            source_y=(top-pixel(sand_height(x)*SCALE*.65))%th
+            row=0
+            while row<height:
+                length=min(th-source_y,height-row)
+                image.blit(self.sand,(col,row),(source_x,source_y,1,length))
+                row+=length;source_y=0
+        # Small buried fragments concentrate at existing outcrop feet. The
+        # world grid keeps each fragment identical on both sides of a chunk.
+        step=58
+        for gx in range(start//step-1,(start+width)//step+2):
+            for gy in range(top//step-1,(top+height)//step+2):
+                rng=random.Random(gx*73856093+gy*19349663)
+                px=gx*step+rng.randrange(step);py=gy*step+rng.randrange(step)
+                x=px/SCALE;depth=py/SCALE-sand_height(x)
+                distance=min(min(abs(x-left),abs(x-left-w)) for left,_,w in ROCKS)
+                if not 14<depth<125 or distance>150 or rng.random()>(1-distance/150)*.65:continue
+                ox,oy=px-start,py-top;w=rng.randint(3,7);h=rng.randint(2,4)
+                pg.draw.ellipse(image,(159,110,58),(ox-w//2,oy+1,w+2,2))
+                pg.draw.polygon(image,(203,157,94),((ox-w//2,oy),(ox-1,oy-h),(ox+w//2,oy-1),(ox+1,oy+1)))
+                pg.draw.line(image,(246,217,166),(ox-w//2+1,oy-1),(ox-1,oy-h),1)
+        return image
+
     def make_dunes(self):
         chunks=[];bottom=pixel(760*SCALE)
         for start in range(0,pixel(14600*SCALE),1536):
             width=min(1536,pixel(14600*SCALE)-start)
             heights=[pixel(sand_height((start+col)/SCALE)*SCALE) for col in range(width)]
             top=min(heights)-2;height=bottom-top
-            image=pg.Surface((width,height),pg.SRCALPHA).convert_alpha()
-            for y in range(-(top%210),height,210):image.blit(self.sand,(0,y))
+            image=self.sand_patch(start,top,width,height)
             shade=pg.Surface(image.get_size(),pg.SRCALPHA)
             for col,surface in enumerate(heights):
                 row=surface-top
@@ -139,7 +173,9 @@ class DesertArt:
                 for depth in range(0,48,4):
                     alpha=round(max(0.,slope)*(1-depth/48)*42+wet*100*(1-depth/48)**2)
                     if alpha:pg.draw.line(shade,(83,48,18,min(85,alpha)),(col,row+depth),(col,row+depth+3))
-                pg.draw.line(image,(245,203,125,255),(col,row),(col,row+1))
+                color=image.get_at((col,row))
+                crest=tuple(round(value*.78+light*.22) for value,light in zip(color[:3],(255,226,166)))
+                image.set_at((col,row),(*crest,255))
             image.blit(shade,(0,0));chunks.append((start,top,image))
             # Sand below the waterline becomes a submerged shelf, not a cliff.
             for col in range(width):
