@@ -8,6 +8,7 @@ La version courante est centralisée dans `version.py`. Le chargement et l’éc
 - Contrôles complémentaires des interfaces, commandes, textes, préférences et préchauffage du rendu après ces retouches. La suite GitHub Actions contrôle ensuite l’intégralité du commit publié.
 - Analyse syntaxique et compilation des modules Python, contrôle des images et des tailles de fichiers publiables. [Résultat statique](docs/validation/0.9.0/code.json).
 - Dépendances de test corrigées dans GitHub Actions : installation de `requirements-dev.txt`, incluant NumPy et Pillow.
+- Tests GitHub répartis en quatre groupes, avec un processus neuf par module : les ressources graphiques ne s’accumulent plus entre les modules sur les serveurs de test. Aucun test n’est retiré et le jeu n’est pas modifié par cette isolation.
 - Références historiques de version précisées dans les notes de Sobek et chemin personnel retiré de l’outil de montage de l’introduction.
 - Métadonnées graphiques préparées conservées sans transformation de fin de ligne : leurs empreintes restent vérifiables après clonage.
 
@@ -35,4 +36,4 @@ Les cinq arènes ont également été rendues sur GPU et parcourues par le pilot
 
 Les préférences, sauvegardes, scores personnels, captures utilisateur, références fournies et répertoires temporaires ne sont pas inclus dans la publication. Aucune ressource locale n’a été supprimée ni réinitialisée. Les sauvegardes de parties conservent leur format.
 
-Pour lancer le jeu depuis les sources, installer `requirements.txt`, puis utiliser `Lancer.bat` ou `python main.py`. Pour les tests : `python -m pip install -r requirements-dev.txt`, puis `python -m unittest discover -s tests -v`.
+Pour lancer le jeu depuis les sources, installer `requirements.txt`, puis utiliser `Lancer.bat` ou `python main.py`. Pour les tests : `python -m pip install -r requirements-dev.txt`, puis `python tools/run_tests_isolated.py`. Chaque module utilise un processus neuf pour borner la mémoire des ressources graphiques.
