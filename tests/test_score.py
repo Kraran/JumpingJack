@@ -137,7 +137,7 @@ class ScoreTests(unittest.TestCase):
                 g.temple_exit.begin(g.hero)
                 with patch.object(g.temple_exit,'update',return_value=True):g.update(STEP,0,False,False)
             else:
-                path='desert_level.temple_entered' if level==2 else 'tower_level.completed'
+                path='jumpingjack.desert_level.temple_entered' if level==2 else 'jumpingjack.tower_level.completed'
                 with patch(path,return_value=True):g.update(STEP,0,False,False)
             if level==4:
                 self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)
