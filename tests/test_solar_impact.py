@@ -48,7 +48,7 @@ class SolarImpactTests(unittest.TestCase):
             # Keep the main rebound and a smaller foreground shower over the solid.
             incoming=pg.Rect(720 if face>0 else 1020,380,180,320)
             outgoing=pg.Rect(1020 if face>0 else 720,380,180,320)
-            def bright(rect):return sum(image.get_at((x,y)).r>80 for x in range(rect.left,rect.right) for y in range(rect.top,rect.bottom))
+            def bright(rect,image=image):return sum(image.get_at((x,y)).r>80 for x in range(rect.left,rect.right) for y in range(rect.top,rect.bottom))
             self.assertGreater(bright(incoming),20)
             foreground=pg.Rect(990 if face>0 else 900,380,30,320)
             self.assertGreater(bright(foreground),10)

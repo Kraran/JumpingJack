@@ -2,10 +2,10 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 import pygame as pg
 from main import Hero, Game, Platform, STEP
-from solar import SolarRay, WINDUP, BEAM_END, SHOT_TIME, FIRE_INTERVAL, BEAM_RANGE
+from solar import SolarRay, BEAM_RANGE
 from hero_animation import HeroAnimator, AnimationBank
 from gamepad import ControllerPad, JoystickPad, Gamepads, PadButtons, PadSnapshot
 

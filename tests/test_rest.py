@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock, patch
 import pygame as pg
-from rest import RestPose, IDLE_DELAY, REST_TIME
-from main import Game, Hero, STEP
+from rest import RestPose, IDLE_DELAY
+from main import Game, STEP
 from gamepad import ControllerPad, JoystickPad, PadSnapshot
 
 

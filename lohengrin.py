@@ -4,7 +4,7 @@ from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 import pygame as pg
-from sobek import Sobek,FLOOR,ARENA_LEFT,ARENA_RIGHT,platforms
+from sobek import Sobek,FLOOR,ARENA_LEFT,ARENA_RIGHT
 from hoplite import Hoplite,DEATH_TIME as KNIGHT_DEATH
 from vulture import Vulture,DEATH_TIME as BIRD_DEATH
 from balance import PROFILES

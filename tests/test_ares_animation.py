@@ -6,7 +6,7 @@ from pathlib import Path
 import pygame as pg
 from ares import Ares,sword_fire_frame
 from ares_art import AresArt
-from ares_animation import head_target,head_index,head_data
+from ares_animation import head_target,head_index
 from sobek_shield import frame_key
 from main import Hero
 from tools.export_ares_approved_reference import reference_geometry,reference_pixels

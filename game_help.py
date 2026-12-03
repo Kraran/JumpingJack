@@ -158,9 +158,9 @@ class HelpBook:
         for panel in self.panels:game.native_canvas.textures.pop(id(panel),None)
         self.language=signature;self.panels=[]
         self.fr=language=='fr'
+        b=game.bindings
         for index,paragraphs in enumerate(FR if self.fr else EN):
             if index==0:
-                b=game.bindings
                 def pair(action):
                     labels=[]
                     for device in ('keyboard','pad'):

@@ -29,7 +29,7 @@ from pyroclaste_art import PyroclasteArt
 from rest import RestPose
 from energy import SolarEnergy,RAY_COST
 from solar_gauge import SolarGauge
-from obelisk import Obelisk,ObeliskSprites,CHECKPOINT_X,GROUND_Y,RESPAWN
+from obelisk import Obelisk,ObeliskSprites,CHECKPOINT_X,GROUND_Y
 from plasma_fx import PlasmaEffect
 from platform_sprites import SacredPlatforms
 from spikes import SpikeSprites,SPIKED_PLATFORM_X,upward_contact
@@ -49,7 +49,7 @@ from hollywood_art import HollywoodArt
 from campaign import CONFIGS,TOWERS,TERRACED,LAST_LEVEL,PLAYABLE_LEVELS
 from tower_art import TowerArt,VerticalCanvas
 from desert_art import DesertArt
-from vase import Vase,VaseSprites,SPAWNS as VASE_SPAWNS
+from vase import VaseSprites
 from royal_barrel import RoyalBarrelSprites,create_obstacles,LEVELS as BARREL_LEVELS
 from city_press import CityPressSprites,LEVELS as PRESS_LEVELS
 from hollywood_bin import HollywoodBinSprites,LEVELS as BIN_LEVELS
@@ -1865,7 +1865,7 @@ class Game(SobekGame):
             hy=self.hero.py+(self.hero.y-self.hero.py)*alpha
             if self.state=='game_over' or self.hero_death.active or self.resurrection.active or self.solar.active or self.invuln<=0 or int(self.time*12)%2==0:self.draw_hero(hx,hy,alpha)
             self.solar.draw(self.canvas,self.hero,self.collision_platforms(),0,alpha)
-            for x,y,vx,vy,life,color in self.particles:
+            for x,y,_vx,_vy,life,color in self.particles:
                 if camera-30<y<camera+VIEW_H+30:draw.circle(self.canvas,color,(x,y),max(1,int(life*5)))
         finally:self.canvas=original
         self.hud(alpha)
@@ -1983,7 +1983,7 @@ class Game(SobekGame):
             self.desert_art.bridge_foreground(self.canvas,self.platforms,cam)
             self.desert_art.temple_foreground(self.canvas,cam)
         elif self.level_id==3:self.temple_art.foreground(self.canvas,cam)
-        for px,py,vx,vy,life,col in self.particles:
+        for px,py,_vx,_vy,life,col in self.particles:
             draw.circle(self.canvas,col,(px-cam,py),max(1,int(life*5)))
         # Foreground sand follows the interpolated simulation clock, including pause.
         for i in range(0 if self.level_id>=5 else 35):

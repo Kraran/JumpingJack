@@ -5,7 +5,7 @@ from hoplite import Hoplite
 from sobek import Sobek,FLOOR,ARENA_LEFT,ARENA_RIGHT,BOSS_FOOT
 from gpu_render import SCALE
 from sobek_shield import frame_key
-from ares_animation import animation_frame_key,sword_fire_frame,head_target,head_index,posed_geometry,MAX_SPEED
+from ares_animation import animation_frame_key,sword_fire_frame as sword_fire_frame,head_target,head_index,posed_geometry,MAX_SPEED
 import math
 
 def create_minion(spawn_x):

@@ -2,7 +2,7 @@
 import json
 from functools import lru_cache
 from pathlib import Path
-from ares_animation import head_target,head_index,MAX_SPEED
+from ares_animation import head_target as head_target,head_index as head_index,MAX_SPEED as MAX_SPEED
 
 @lru_cache(maxsize=1)
 def head_data():

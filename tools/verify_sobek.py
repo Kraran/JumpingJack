@@ -43,7 +43,7 @@ def combat(game,cycle,level=4):
     game.enter_sobek();game.cycle=cycle;game.invuln=0.;game.energy.reset(0)
     shots=0;lowest=100.;hp_floor=game.sobek.hp;death_trace=[];air_goal=540.;air_wait=0.;stages=set()
     nodes=[game.sobek_platforms[0],*game.sobek_platforms[3:6]]
-    for frames in range(120*360):
+    for frames in range(120*360):  # noqa: B007 — frames is read after the loop
         if game.state in ('win','game_over'):break
         hero=game.hero;boss=game.sobek
         support=next((i for i,p in enumerate(nodes) if hero.grounded and abs(hero.y-p.y)<2 and p.x-10<hero.x<p.x+p.w+10),None)

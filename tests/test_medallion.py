@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,MagicMock
 from main import Game,Hero,STEP,WORLD
-from medallion import MedallionInventory,POSITION,CORE_SIZE,CAPACITY,position,touches,tune,NOTES
+from medallion import MedallionInventory,POSITION,CORE_SIZE,CAPACITY,touches,tune,NOTES
 from crystal import CORE_HEIGHT
 
 

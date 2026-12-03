@@ -43,7 +43,7 @@ class CheatTests(unittest.TestCase):
     def test_all_five_bosses_have_an_implemented_encounter(self):
         from cheat_codes import BOSSES
         self.assertEqual(BOSSES,{f'BOS{i}':4*i for i in range(1,6)})
-        for code,level in BOSSES.items():self.assertIsNotNone(self.g.encounter_class(level))
+        for _code,level in BOSSES.items():self.assertIsNotNone(self.g.encounter_class(level))
 
     def test_boss_code_supports_keypad_and_is_limited_to_the_title(self):
         g=self.g;g.enter_menu('title')

@@ -1,13 +1,12 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
-import math
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
 from spatial_audio import SpatialAudio,StereoPan,stereo_gains
 from solar import SolarRay,WINDUP
-from main import Hero,Platform,Game,STEP
+from main import Hero,Platform,Game
 
 
 class SpatialMixerTests(unittest.TestCase):
@@ -159,7 +158,7 @@ class GameSpatialTests(unittest.TestCase):
         self.assertCountEqual([call.args for call in sound.call_args_list],expected)
 
     def test_mute_updates_active_voices_immediately_and_reset_clears_them(self):
-        game=self.game;channel=game.sound('robot_scorpion',game.hero.x-640)
+        game=self.game;game.sound('robot_scorpion',game.hero.x-640)
         with patch.object(game.spatial_audio,'update',wraps=game.spatial_audio.update) as update:
             game.toggle_sound();update.assert_called_with(game.hero.x,False)
         game.new_game();self.assertFalse(game.spatial_audio.active)

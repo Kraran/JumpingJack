@@ -1,0 +1,23 @@
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# Catch real mistakes only. The compact one-line style (E701/E702) and line
+# length are left alone; ruff format is not used.
+select = [
+    "F",
+    "E9",
+    "B006",
+    "B007",
+    "B008",
+    "B018",
+    "B023",
+    "B024",
+    "B025",
+    "B027",
+    "B904",
+]
+# preview_*.py are one-off authoring scripts; ignore their leftover names.
+[tool.ruff.lint.per-file-ignores]
+"preview_*.py" = ["F401", "F841", "B007", "B023"]
+"tools/preview_*.py" = ["F401", "F841", "B007", "B023"]

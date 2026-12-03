@@ -21,7 +21,7 @@ class SwordDeathTests(unittest.TestCase):
         for side in (-1,1):
             for lives in (1,3):
                 events=[]
-                def hear(name,x=None):
+                def hear(name,x=None,events=events):
                     if name=='sword_death':events.append((g.hero_death.kind,g.hero_death.elapsed))
                 with patch.object(g,'sound',side_effect=hear):
                     self.strike(side=side,lives=lives);self.finish()

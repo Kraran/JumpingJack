@@ -337,7 +337,6 @@ class ColossusGame(unittest.TestCase):
 
     def test_gpu_lasers_draw_exactly_one_continuous_strip_per_eye_at_every_angle(self):
         from unittest.mock import Mock
-        from m16_art import M16Art
         art=self.g.m16_art;boss=self.g.sobek;boss.state='volley'
         boss.timer=.1
         for target in ((100,100),(180,218),(180,358),(220,498),(300,623),(1200,650)):

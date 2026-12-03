@@ -1,13 +1,12 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
-import copy,json,math,tempfile,unittest
+import copy,json,tempfile,unittest
 from unittest.mock import patch
 from pathlib import Path
 from main import Game,Hero,Platform,STEP
-from pyroclaste import Pyroclaste,FLAME_WARNING,FLAME_LOCK,FLAME_DURATION,SUMMON_WARNING,DEFEAT_DURATION
+from pyroclaste import Pyroclaste,FLAME_WARNING,SUMMON_WARNING,DEFEAT_DURATION
 from sobek import platforms
 from solar import SolarRay
-from energy import SolarEnergy
 from savegame import capture,validate,restore
 from support import finish_respawn
 
@@ -183,7 +182,7 @@ class TitanIntegration(unittest.TestCase):
 
     def test_zero_energy_renewable_group_pays_one_ray(self):
         g=self.g;g.energy.reset(0);b=g.sobek
-        for i,x,y in list(b.shard_spawns()):b.collect(Hero(x,y+28),g.energy)
+        for _i,x,y in list(b.shard_spawns()):b.collect(Hero(x,y+28),g.energy)
         self.assertEqual(g.energy.value,30);self.assertTrue(g.energy.spend_ray());self.assertEqual(g.energy.value,0)
         b.update(2.,g.hero,1);self.assertEqual(sum(b.shards[i]==0 for i,x,y in b.shard_spawns()),3)
 

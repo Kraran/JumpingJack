@@ -1,5 +1,4 @@
 """Solid Egyptian pottery, shattered by the solar ray and kept across lives."""
-import math
 import random
 from functools import lru_cache
 import pygame as pg

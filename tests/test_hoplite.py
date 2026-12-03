@@ -7,8 +7,8 @@ import unittest
 from unittest.mock import patch
 from array import array
 import pygame as pg
-from main import Game,Hero,Platform,ROOT,STEP
-from hoplite import Hoplite,HopliteSprites,WALK_SPEED,RUN_SPEED,TURN_TIME,DEATH_TIME,death_sheet_rows
+from main import Game,Hero,Platform,STEP
+from hoplite import Hoplite,WALK_SPEED,RUN_SPEED,DEATH_TIME,death_sheet_rows
 from savegame import capture,restore,validate
 from greece_levels import LEVELS
 

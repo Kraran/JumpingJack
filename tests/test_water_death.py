@@ -23,7 +23,7 @@ class WaterDeathTests(unittest.TestCase):
         self.assertAlmostEqual(g.sounds['water_entry'].get_length(),AMBUSH_TIME,delta=.003)
         for lives in (1,3):
             events=[]
-            def hear(name,x=None):
+            def hear(name,x=None,events=events):
                 if name in ('water_entry','crocodile_death'):events.append((name,g.hero_death.elapsed))
             with patch.object(g,'sound',side_effect=hear):
                 self.collide(lives=lives)

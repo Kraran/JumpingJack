@@ -29,14 +29,12 @@ def prepare():
         layers=[(seeds.filter(ImageFilter.GaussianBlur(12)),(255,111,12),2.6),
                 (seeds.filter(ImageFilter.GaussianBlur(3)),(255,160,20),1.8),
                 (seeds,(255,239,130),.95)]
-        strongest=None
         for phase in range(16):
             strength=phase/15;result=Image.new('RGBA',(520,500))
             for mask,color,gain in layers:
                 light=Image.new('RGBA',(520,500),(*color,0))
-                alpha=mask.point(lambda value:min(255,round(value*gain*strength)))
+                alpha=mask.point(lambda value,gain=gain,strength=strength:min(255,round(value*gain*strength)))
                 light.putalpha(ImageChops.multiply(alpha,visible));result=Image.alpha_composite(result,light)
-            strongest=result
             cropped=result.crop((x,y,x+w,y+h));cropped.putalpha(ImageChops.multiply(cropped.getchannel('A'),edge_mask))
             output.alpha_composite(cropped,(phase*w,guard*h))
         report.append(sum(cropped.getchannel('A').get_flattened_data()))

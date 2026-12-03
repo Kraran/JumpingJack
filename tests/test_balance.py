@@ -26,7 +26,7 @@ class BalancePhysicsTests(unittest.TestCase):
             enemy=Scorpion(0,((800,700,900,620,-1),));enemy.difficulty=PROFILES[level]
             target=Hero(400,620);enemy.change('charge')
             with patch.object(enemy,'sees',return_value=True):
-                for tick in range(200):
+                for tick in range(200):  # noqa: B007 — tick is read after the loop
                     bolt=enemy.update(STEP,target,[])
                     if bolt is not None:break
                 else:self.fail('Scorpion did not fire')
@@ -43,7 +43,7 @@ class BalancePhysicsTests(unittest.TestCase):
             guard=Hoplite(500,300,700,0,2000,initial_facing=1);guard.difficulty=PROFILES[level]
             target=Hero(1000,620);guard.update(STEP,target)
             self.assertEqual(guard.state,'alert')
-            for tick in range(100):
+            for tick in range(100):  # noqa: B007 — tick is read after the loop
                 guard.update(STEP,target)
                 if guard.state=='chase':break
             warnings.append((tick+1)*STEP);before=guard.x;guard.update(STEP,target)

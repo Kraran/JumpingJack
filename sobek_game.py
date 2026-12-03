@@ -1,9 +1,7 @@
 """Game integration for the isolated level-04 arena; tower entities stay intact."""
-import math
-import pygame as pg
-from gpu_render import draw,SCALE
+from gpu_render import draw
 from cheat_codes import invincible
-from sobek import Sobek,START,FLOOR,platforms,MAX_HP
+from sobek import START,FLOOR
 
 
 class SobekGame:
@@ -200,7 +198,7 @@ class SobekGame:
         shield=boss.shield
         targets=[boss.body] if boss.hp>0 else []
         self.solar.draw(self.canvas,self.hero,self.collision_platforms()+targets+([shield] if shield is not None else []),0,alpha)
-        for x,y,vx,vy,life,color in self.particles:draw.rect(self.canvas,color,(x,y,2,2))
+        for x,y,_vx,_vy,_life,color in self.particles:draw.rect(self.canvas,color,(x,y,2,2))
         self.hud(alpha)
         art.health(self.canvas,boss.hp)
         self.text(boss.name,(640,164),19,center=True,outlined=True)

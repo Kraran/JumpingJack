@@ -14,11 +14,11 @@ class BossFireballFlight(unittest.TestCase):
         for x,vx,contact in ((1040.,-340.,21.),(80.,340.,1259.)):
             bolt=Fireball(x,300.,vx,0.);impacts=[]
             for _ in range(600):
-                bolt.update(STEP,hero,solids,can_hit=False,on_impact=lambda x,y:impacts.append((x,y)))
+                bolt.update(STEP,hero,solids,can_hit=False,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
                 if not bolt.alive:break
             self.assertFalse(bolt.alive);self.assertEqual(len(impacts),1)
             self.assertAlmostEqual(bolt.x,contact);self.assertGreater(bolt.age,2.5)
-            bolt.update(STEP,hero,solids,on_impact=lambda x,y:impacts.append((x,y)))
+            bolt.update(STEP,hero,solids,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
             self.assertEqual(len(impacts),1)
 
     def test_real_ares_shot_reaches_the_far_ledge_after_the_hero_dodges(self):
@@ -30,7 +30,7 @@ class BossFireballFlight(unittest.TestCase):
                 boss.update(STEP,hero,cycle);bolt=boss.bolts[0];self.assertIsInstance(bolt,Fireball)
                 impacts=[]
                 for _ in range(600):
-                    bolt.update(STEP,hero,solids,can_hit=False,on_impact=lambda x,y:impacts.append((x,y)))
+                    bolt.update(STEP,hero,solids,can_hit=False,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
                     if not bolt.alive:break
                 self.assertEqual(len(impacts),1)
                 self.assertLess(bolt.age,Fireball.LIFETIME)
@@ -40,10 +40,10 @@ class BossFireballFlight(unittest.TestCase):
         laser=LaserBolt(500.,300.,340.,0.);fire=Fireball(500.,300.,340.,0.)
         self.assertEqual(vars(laser),vars(fire))
         hero=Hero(100,650);impacts=[]
-        laser.update(2.51,hero,[],can_hit=False,on_impact=lambda *p:impacts.append(p))
-        fire.update(2.51,hero,[],can_hit=False,on_impact=lambda *p:impacts.append(p))
+        laser.update(2.51,hero,[],can_hit=False,on_impact=lambda *p,impacts=impacts:impacts.append(p))
+        fire.update(2.51,hero,[],can_hit=False,on_impact=lambda *p,impacts=impacts:impacts.append(p))
         self.assertFalse(laser.alive);self.assertTrue(fire.alive);self.assertEqual(impacts,[])
-        fire.update(2.5,hero,[],can_hit=False,on_impact=lambda *p:impacts.append(p))
+        fire.update(2.5,hero,[],can_hit=False,on_impact=lambda *p,impacts=impacts:impacts.append(p))
         self.assertFalse(fire.alive);self.assertEqual(impacts,[])
 
     def test_current_boss_records_restore_long_flights_without_new_fields(self):
@@ -54,7 +54,7 @@ class BossFireballFlight(unittest.TestCase):
             self.assertIsInstance(restored.bolts[0],Fireball)
             impacts=[]
             for _ in range(120):
-                restored.bolts[0].update(STEP,Hero(600,650),platforms(Platform),can_hit=False,on_impact=lambda *p:impacts.append(p))
+                restored.bolts[0].update(STEP,Hero(600,650),platforms(Platform),can_hit=False,on_impact=lambda *p,impacts=impacts:impacts.append(p))
             self.assertEqual(len(impacts),1)
 
 class BossFireballPersistence(unittest.TestCase):

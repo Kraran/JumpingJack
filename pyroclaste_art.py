@@ -5,7 +5,7 @@ import pygame as pg
 from gpu_render import SCALE
 from sobek import BOSS_FOOT,DAIS
 from sobek_art import SobekArt
-from pyroclaste import geometry,FLAME_WARNING,FLAME_RANGE
+from pyroclaste import geometry,FLAME_WARNING
 
 class PyroclasteArt(SobekArt):
     @classmethod

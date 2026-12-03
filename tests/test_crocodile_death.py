@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 from main import Game,Hero,STEP
-from hero_death import DURATION,CAPTURE,FRAMES
+from hero_death import DURATION,FRAMES
 from savegame import capture,restore,validate
 from support import finish_respawn
 

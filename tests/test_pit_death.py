@@ -35,7 +35,7 @@ class PitDeathTests(unittest.TestCase):
         for lives in (1,3):
             for face in (-1,1):
                 events=[]
-                def hear(name,x=None):
+                def hear(name,x=None,events=events):
                     if name=='pit_death':events.append(g.hero_death.elapsed)
                 with patch.object(g,'sound',side_effect=hear):
                     self.collide(lives=lives,face=face);finish_respawn(g)

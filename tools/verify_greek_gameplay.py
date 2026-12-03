@@ -35,7 +35,7 @@ def next_jump(game,support):
 def replay(game,level_id):
     game.new_game();game.start_level(level_id);game.state='play';game.sound_on=False;game.invuln=0
     fire_requests=0;walking=None;previous_deaths=0;glide_used=False;death_events=[]
-    for tick in range(120*240):
+    for tick in range(120*240):  # noqa: B007 — tick is read after the loop
         h=game.hero
         support=next((p for p in game.platforms if p.kind!='greek_ceiling'
                       and abs(h.y-p.y)<1 and p.x-15<=h.x<=p.x+p.w+15),None)

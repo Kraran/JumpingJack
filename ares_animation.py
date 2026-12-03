@@ -1,5 +1,5 @@
 """Approved baked sword, shield and head animation; no image transforms in play."""
-import json,math
+import json
 from functools import lru_cache
 from pathlib import Path
 from sobek import FLOOR,LEDGES
@@ -44,7 +44,6 @@ def sword_fire_frame(boss):
         return min(7,int(max(0.,boss.timer-RAISE)/(.6-RAISE)*8))
     return 8+int(boss.clock*20)%8
 
-from sobek_shield import frame_key
 
 MAX_PITCH=8.
 MAX_SPEED=18.

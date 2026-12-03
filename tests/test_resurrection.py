@@ -5,7 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 from main import Game,Hero,STEP
-from resurrection import FLASH_AT,REAPPEAR,DURATION
+from resurrection import FLASH_AT,REAPPEAR
 from lives import life_position
 from savegame import capture,restore,validate
 from support import finish_respawn

@@ -1,7 +1,7 @@
 """Resident Sobek atlases: no image creation or transformation in draw calls."""
 from functools import lru_cache
 import pygame as pg
-from gpu_render import SCALE,draw
+from gpu_render import SCALE
 from sobek import ART_SCALE,BOSS_FOOT,DAIS
 from sobek_shield import geometry as shield_geometry,frame_key
 

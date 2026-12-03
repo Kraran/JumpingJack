@@ -30,7 +30,7 @@ def combat(adaptive=False):
     def aimed_replay(game,stage):
         game.new_game();game.start_level(stage);game.state='play';game.sound_on=False;game.invuln=0
         pilot=Pilot();events=[];previous_deaths=0
-        for tick in range(120*240):
+        for tick in range(120*240):  # noqa: B007 — tick is read after the loop
             axis,held,jump,fire,down=pilot.controls(game)
             game.time+=STEP;game.update(STEP,axis,held,jump,fire=fire,down=down)
             if game.deaths>previous_deaths:

@@ -55,7 +55,7 @@ class ScoreTests(unittest.TestCase):
                 g.complete_level();self.assertEqual(g.score,(10+1000+300)*factor)
                 with patch.object(g,'text',wraps=g.text) as text:g.hud()
                 cycle_digits,factor_digits=[],[]
-                for args,kwargs in text.call_args_list:
+                for args,_kwargs in text.call_args_list:
                     if len(args)<2:continue
                     label,pos=args[0],args[1]
                     if not (isinstance(label,str) and label.isdigit() and isinstance(pos,tuple) and pos[1]==70):continue

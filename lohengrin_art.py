@@ -1,12 +1,11 @@
 """Resident Swan Knight atlas, rigid guards and baked sword illumination."""
-import json
 from functools import lru_cache
 import pygame as pg
 from gpu_render import SCALE
 from sobek import BOSS_FOOT,DAIS
 from sobek_art import SobekArt
 from sobek_shield import frame_key
-from lohengrin import geometry,SUMMON_WARNING
+from lohengrin import geometry
 from lohengrin_animation import head_data,head_index
 
 class LohengrinArt(SobekArt):

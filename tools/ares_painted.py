@@ -60,7 +60,7 @@ def register(image,high=None):
             (276.,31+(right_y-crown)*vertical),(259.,121.),(259.,226.)]
     # Keep whole painted feet rigid enough that the registration cannot bend
     # their toes around a single sole-center constraint.
-    for (px,py),left,right,tx,ty,near in zip(feet,(65,305),(195,435),(135,365),(481,482),(False,True)):
+    for (_px,py),left,right,tx,ty,near in zip(feet,(65,305),(195,435),(135,365),(481,482),(False,True)):
         band=alpha[max(400,round(py)-8):round(py),left:right]
         occupied=np.where(np.any(band>=160,axis=0))[0]
         lo,hi=left+int(occupied.min()),left+int(occupied.max())
