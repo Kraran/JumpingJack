@@ -1,6 +1,7 @@
 """Static, illustrated help: all text, thumbnails and panels prepared at loading."""
 import pygame as pg
 from gpu_render import NativeCanvas,DesignCanvas,SCALE,draw
+from balance import CYCLE_MULTIPLIER_CAP
 
 GOLD=(237,194,105)
 WHITE=(246,236,210)
@@ -46,7 +47,7 @@ FR=(
     (
         'Après le niveau 20, reprenez au niveau 01 dans le cycle suivant, avec votre score et vos vies restantes.',
         'Les ennemis et leurs tirs ordinaires accélèrent avec les cycles. Le piqué des vautours garde sa vitesse normale ; les boss ont leurs réglages propres.',
-        'Tous les nouveaux gains de score sont multipliés par le numéro du cycle. Les points déjà acquis restent conservés.',
+        'Tous les nouveaux gains de score sont multipliés par le numéro du cycle, jusqu’à ×{cap}. Les points déjà acquis restent conservés.',
         'À deux joueurs, chacun conserve son score, ses vies, son niveau et son cycle. Une vie perdue passe la main à l’autre joueur.',
         'Sauvegardez depuis la pause. À deux joueurs, les deux parcours sont enregistrés ensemble.',
         'À la fin d’une partie, un score admissible peut entrer dans les 15 meilleurs scores.',
@@ -85,12 +86,19 @@ EN=(
     (
         'After level 20, return to level 01 in the next cycle, keeping your score and remaining lives.',
         'Ordinary enemies and their projectiles accelerate each cycle. Vulture dives retain their normal speed; bosses use their own settings.',
-        'All new point awards are multiplied by the current cycle number. Points already earned are preserved.',
+        'All new point awards are multiplied by the current cycle number, up to ×{cap}. Points already earned are preserved.',
         'In two-player mode, each player keeps their own score, lives, level and cycle. Losing a life passes control to the other player.',
         'Save from the pause menu. In two-player mode, both journeys are saved together.',
         'When a game ends, an eligible score can enter the top 15.',
     ),
 )
+
+
+def localized(text,language):
+    from localization import translate
+    text=translate(text,language)
+    if '{cap}' in text:text=text.format(cap=CYCLE_MULTIPLIER_CAP)
+    return text
 
 
 class HelpBook:
@@ -196,14 +204,12 @@ class HelpBook:
 
     @staticmethod
     def line(game,panel,text,x,y,size=17,color=WHITE):
-        from localization import translate
-        text=translate(text,game.settings.language)
+        text=localized(text,game.settings.language)
         image=game.font(size).render(text,True,color)
         panel.blit(image,(round(x*SCALE),round(y*SCALE)))
 
     def paragraph(self,game,panel,text,x,y,width,size=17,color=MUTED):
-        from localization import translate
-        text=translate(text,game.settings.language)
+        text=localized(text,game.settings.language)
         font=game.font(size);line=''
         for word in text.split():
             candidate=f'{line} {word}'.strip()
@@ -241,12 +247,12 @@ class HelpBook:
             panel.blit(image,image.get_rect(topright=(round((x+505)*SCALE),round((y+13)*SCALE))))
         lines=(
             'Fin de niveau : numéro du niveau × 1 000, plus 100 par vie restante.',
-            'Tous les gains × numéro du cycle. Niveau 04, 3 vies, cycle 2 : (4 000 + 300) × 2 = 8 600.',
+            'Tous les gains × numéro du cycle, jusqu’à ×{cap}. Niveau 04, 3 vies, cycle 2 : (4 000 + 300) × 2 = 8 600.',
             'Les points déjà acquis restent conservés ; seul le nouveau gain est multiplié.',
             'Arènes : éclats renouvelables et invocations sans points. Vaincre le boss donne le bonus de fin de niveau.',
         ) if self.fr else (
             'Level completion: level number × 1,000, plus 100 per remaining life.',
-            'All awards × cycle number. Level 04, 3 lives, cycle 2: (4,000 + 300) × 2 = 8,600.',
+            'All awards × cycle number, up to ×{cap}. Level 04, 3 lives, cycle 2: (4,000 + 300) × 2 = 8,600.',
             'Points already earned are preserved; only new awards are multiplied.',
             'Arenas: renewable shards and summoned enemies award no points. Victory gives the level completion bonus.',
         )
