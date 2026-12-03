@@ -16,6 +16,14 @@ class Encounters:
 
 
 DEFAULT=Encounters()
+ENEMY_SPEED_CAP=10  # Cycle n runs enemies at x n up to this factor; score and HUD keep the real cycle.
+
+
+def enemy_speed(cycle):
+    """Physics time factor of ordinary enemies for a campaign cycle (linear, then capped)."""
+    return max(1,min(ENEMY_SPEED_CAP,cycle))
+
+
 WORLD_COUNT=5
 LEVELS_PER_WORLD=4
 PLANNED_LEVELS=WORLD_COUNT*LEVELS_PER_WORLD

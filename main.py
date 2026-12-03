@@ -84,7 +84,7 @@ from menu_audio import load_sounds as load_menu_sounds
 from high_scores import HighScores,Initials
 from hotseat import HotSeat
 import about
-from balance import configure as configure_encounters
+from balance import configure as configure_encounters,enemy_speed
 from world_journey import WorldJourney
 from world_atlas import WorldAtlas
 from attract import AttractMode,NOTICE as ATTRACT_NOTICE,input_event as attract_input,pad_activity as attract_pad
@@ -1275,13 +1275,13 @@ class Game(SobekGame):
             return
         self.previous_elapsed=self.elapsed
         self.elapsed+=dt
-        enemy_dt=dt*self.cycle
+        speed_factor=enemy_speed(self.cycle);enemy_dt=dt*speed_factor
         self.extra_life_notice=max(0.,self.extra_life_notice-dt)
         solids=self.collision_platforms()
         for vase in self.vases:vase.update(dt)
         for motion in self.beetle_motions:
             if motion.index not in self.dead_beetles:
-                motion.update(enemy_dt,self.elapsed*self.cycle,self.hero,solids,can_attack=self.invuln<=0)
+                motion.update(enemy_dt,self.elapsed*speed_factor,self.hero,solids,can_attack=self.invuln<=0)
         for death in self.beetle_deaths:death.update(dt)
         self.beetle_deaths=[death for death in self.beetle_deaths if death.age<DEATH_TIME]
         was_resting=self.rest.active
@@ -1393,6 +1393,12 @@ class Game(SobekGame):
                     beetle_hit=next((m for m in self.beetle_motions if m.index not in self.dead_beetles
                                      and abs(m.x-x)<.01 and abs(m.y-y)<.01),None)
                 break
+        if enemy_vulnerable and beetle_hit is None:
+            # Fast scarabs (high cycles) can cross the hero between two steps.
+            swept=next((m for m in self.beetle_motions if m.index not in self.dead_beetles and m.hits(self.hero)),None)
+            if swept is not None:
+                hit=True
+                if not environmental_hit:beetle_hit=swept
         crocodile_hit=next((enemy for enemy in self.crocodiles if enemy.hits(self.hero)),None) if enemy_vulnerable else None
         killer=crocodile_hit if not hit else None
         if crocodile_hit is not None:hit=True
