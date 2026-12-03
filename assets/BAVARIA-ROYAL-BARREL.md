@@ -27,7 +27,7 @@ Correction de la casse : la sciure est maintenant composée sur un calque transp
 - Démonstration native Direct3D11 : collision avant tir, destruction au rayon, passage après casse, trois vies conservées, aucun transfert de texture supplémentaire. Le pilote de démonstration est protégé et ses ennemis proches sont retirés : ce n’est pas une preuve d’équilibrage des combats.
 - Le contrôle des emplacements réels, en lecture seule, ne trouve aucun emplacement rempli ; aucun fichier de sauvegarde n’est modifié. Les états intacts et cassés sont couverts par les tests de sauvegarde et hot seat. Rapport `output/royal-barrels-save-check.json`.
 
-Commandes : `python tools/audit_royal_barrels.py --routes`, `python preview_vase.py --native-check --level 9`, `python -m unittest tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_bavaria tests.test_startup`.
+Commandes : `python tools/audit_royal_barrels.py --routes`, `python tools/preview_vase.py --native-check --level 9`, `python -m unittest tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_bavaria tests.test_startup`.
 
 Rapports : `output/royal-barrels-geometry.json`, `output/royal-barrels-routes.json`, `output/royal-barrel-validation.json`. Captures dans `output/royal-barrel-level-09.png` à `-12.png` ; film `output/royal-barrel-demo.mp4`.
 

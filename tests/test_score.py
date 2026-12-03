@@ -5,13 +5,13 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP,EXIT_MARGIN
-from campaign import LAST_LEVEL,PLAYABLE_LEVELS
-from medallion import position
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP,EXIT_MARGIN
+from jumpingjack.campaign import LAST_LEVEL,PLAYABLE_LEVELS
+from jumpingjack.medallion import position
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from localization import CODES,translate
-from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
+from jumpingjack.localization import CODES,translate
+from jumpingjack.balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 
 class ScoreTests(unittest.TestCase):

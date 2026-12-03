@@ -9,9 +9,9 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from savegame import SaveSlots,capture,restore,validate
-from gamepad import PadSnapshot
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.savegame import SaveSlots,capture,restore,validate
+from jumpingjack.gamepad import PadSnapshot
 
 
 def canonical(value):return json.loads(json.dumps(value))
@@ -84,8 +84,8 @@ class SaveGameTests(unittest.TestCase):
         self.assertEqual(g.rest.state,'seated');self.assertIs(g.hero_animation.rest,g.rest)
 
     def test_legacy_platform_indices_survive_removal_of_the_final_rock_and_ledge(self):
-        from main import Platform
-        import desert_level as desert
+        from jumpingjack.main import Platform
+        from jumpingjack import desert_level as desert
         g=self.g;g.start_level(2)
         legacy=desert.build(Platform,rocks=desert.ROCKS+(desert.REMOVED_ROCK,),
                             ledges=desert.LEDGES+(desert.REMOVED_LEDGE,))[0]
@@ -106,7 +106,7 @@ class SaveGameTests(unittest.TestCase):
     def test_atomic_replace_failure_keeps_previous_save_and_cleans_temporary_file(self):
         g=self.g;g.saves.write(0,capture(g));path=g.saves.path(0);previous=path.read_bytes()
         g.lives=1
-        with patch('atomic_io.os.replace',side_effect=OSError('disk unavailable')):
+        with patch('jumpingjack.atomic_io.os.replace',side_effect=OSError('disk unavailable')):
             with self.assertRaises(OSError):g.saves.write(0,capture(g))
         self.assertEqual(path.read_bytes(),previous)
         self.assertFalse(list(self.directory.glob('*.tmp')))

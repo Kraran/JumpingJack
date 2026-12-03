@@ -5,12 +5,12 @@ import copy
 import math
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from scorpion import LaserBolt
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from laser_death import pose_position
-import tower_level
+from jumpingjack.laser_death import pose_position
+from jumpingjack import tower_level
 
 
 class LaserDeathTests(unittest.TestCase):
@@ -110,7 +110,7 @@ class LaserDeathTests(unittest.TestCase):
                     before=capture(g);g.draw(.5,present=False);self.assertEqual(capture(g),before)
 
     def test_save_during_resurrection_keeps_a_body_that_fell_into_a_pit(self):
-        from temple_level import FLOORS
+        from jumpingjack.temple_level import FLOORS
         g=self.g;g.new_game();g.start_level(3);g.state='play'
         x=(FLOORS[0][1]+FLOORS[1][0])/2
         g.hero=Hero(x,610);g.laser_bolts=[LaserBolt(x-5,583,660,0)]

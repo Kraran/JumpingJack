@@ -6,10 +6,10 @@ import sys
 import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,ROOT
-from settings import Settings
-from rendering import integer_viewport
-from bezel import margins
+from jumpingjack.main import Game,ROOT
+from jumpingjack.settings import Settings
+from jumpingjack.rendering import integer_viewport
+from jumpingjack.bezel import margins
 
 
 def logical_point(game,x,y):

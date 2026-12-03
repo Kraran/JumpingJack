@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from prepare_pylon_sound import ROOT,prepare
-from hero_death import FIRE_DURATION
+from jumpingjack.hero_death import FIRE_DURATION
 
 
 if __name__=='__main__':

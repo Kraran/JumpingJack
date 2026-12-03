@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,STEP
-from gpu_render import NativeCanvas
-from new_york_art import NewYorkArt,region_blit
-from savegame import capture,restore
+from jumpingjack.main import Game,STEP
+from jumpingjack.gpu_render import NativeCanvas
+from jumpingjack.new_york_art import NewYorkArt,region_blit
+from jumpingjack.savegame import capture,restore
 
 
 class EastRiverWaterTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class EastRiverClockTests(unittest.TestCase):
                 flag_before=g.new_york_art.flag.sample(g.elapsed)
                 g.state='pause'
                 # The application loop suspends simulation while menus are open.
-                with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('main.pg.event.get',return_value=[]):
+                with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=[]):
                     g.run(frames=12)
                 self.assertEqual(g.new_york_art.river.sample(g.elapsed),before)
                 self.assertEqual(g.new_york_art.flag.sample(g.elapsed),flag_before)

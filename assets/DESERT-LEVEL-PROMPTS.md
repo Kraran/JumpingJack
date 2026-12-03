@@ -44,9 +44,9 @@ Le bilan du premier niveau propose de continuer vers le deuxième ; les vies et 
 
 `python -m unittest discover -s tests -p test_desert.py -v`
 
-`python preview_desert.py --native-check` : extrait avec quatre plans de caméra contrôlés. Le héros est protégé des ennemis pour montrer le parcours, mais conserve la physique, le danger de l’eau et le vrai ramassage. La vidéo est `output/desert-level-demo.mp4` ; le rapport est `output/desert-render-validation.json`.
+`python tools/preview_desert.py --native-check` : extrait avec quatre plans de caméra contrôlés. Le héros est protégé des ennemis pour montrer le parcours, mais conserve la physique, le danger de l’eau et le vrai ramassage. La vidéo est `output/desert-level-demo.mp4` ; le rapport est `output/desert-render-validation.json`.
 
-Pour essayer directement le niveau : `python main.py --level 2 --play`.
+Pour essayer directement le niveau : `python -m jumpingjack --level 2 --play`.
 
 ## Relief jouable irrégulier et accès LV02
 
@@ -56,13 +56,13 @@ Les plateformes sont relevées ou retirées lorsqu’elles seraient enfouies ; l
 
 Taper `LV02` à l’accueil démarre une nouvelle partie directement au niveau 2. Le code est insensible à la casse, accepte le pavé numérique et ignore les touches de modification de casse. Il ne fonctionne pas dans les autres menus ni pendant une partie.
 
-`python preview_dunes.py --native-check` génère `output/dunes-lv02-demo.mp4`, `output/dunes-walking.png` et `output/dunes-validation.json`. La démonstration utilise le vrai code de menu et la marche réelle, avec une protection contre les ennemis pour observer les pentes.
+`python tools/preview_dunes.py --native-check` génère `output/dunes-lv02-demo.mp4`, `output/dunes-walking.png` et `output/dunes-validation.json`. La démonstration utilise le vrai code de menu et la marche réelle, avec une protection contre les ennemis pour observer les pentes.
 
 ## Raccords naturels entre berges et eau
 
 Le profil des deux rives descend progressivement jusqu’à y = 640 au contact du Nil. Le sable est assombri près du bord et sa partie immergée devient progressivement translucide vers l’eau, dont la texture se prolonge sous le talus. Les surfaces restent alignées avec la collision réelle. Les ridelettes au contact utilisent un atlas transparent de 48 poses par rive sur 2,4 secondes, calculé au chargement et préchargé sur le GPU. Aucun nouveau bitmap source n’est requis : les textures de sable et d’eau existantes sont réutilisées. La simulation et la pause commandent également ces reflets.
 
-`python preview_shore.py --native-check` produit `output/shore-transition-demo.mp4`, des captures des deux rives et `output/shore-validation.json`. Les tests vérifient que les berges atteignent exactement la surface, que le sable immergé se fond progressivement et que le bord praticable ne devient pas mortel à cause de l’effet visuel.
+`python tools/preview_shore.py --native-check` produit `output/shore-transition-demo.mp4`, des captures des deux rives et `output/shore-validation.json`. Les tests vérifient que les berges atteignent exactement la surface, que le sable immergé se fond progressivement et que le bord praticable ne devient pas mortel à cause de l’effet visuel.
 
 ## Joncs ancrés dans le sable
 

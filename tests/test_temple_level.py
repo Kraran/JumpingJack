@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 import pygame as pg
-from main import Game,Hero,STEP,EXIT_MARGIN
-from gamepad import PadSnapshot
-from savegame import SaveSlots,capture,restore
-import temple_level as temple
-import desert_level as desert
+from jumpingjack.main import Game,Hero,STEP,EXIT_MARGIN
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.savegame import SaveSlots,capture,restore
+from jumpingjack import temple_level as temple
+from jumpingjack import desert_level as desert
 
 
 class TempleLevelTests(unittest.TestCase):

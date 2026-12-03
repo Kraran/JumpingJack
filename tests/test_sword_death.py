@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from hero_death import SWORD_DURATION,SWORD_LAND
-from sword_death import pose_index
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.hero_death import SWORD_DURATION,SWORD_LAND
+from jumpingjack.sword_death import pose_index
+from jumpingjack.savegame import capture,restore,validate
 
 
 class SwordDeathTests(unittest.TestCase):

@@ -36,4 +36,4 @@ Les cinq arènes ont également été rendues sur GPU et parcourues par le pilot
 
 Les préférences, sauvegardes, scores personnels, captures utilisateur, références fournies et répertoires temporaires ne sont pas inclus dans la publication. Aucune ressource locale n’a été supprimée ni réinitialisée. Les sauvegardes de parties conservent leur format.
 
-Pour lancer le jeu depuis les sources, installer `requirements.txt`, puis utiliser `Lancer.bat` ou `python main.py`. Pour les tests : `python -m pip install -r requirements-dev.txt`, puis `python tools/run_tests_isolated.py`. Chaque module utilise un processus neuf pour borner la mémoire des ressources graphiques.
+Pour lancer le jeu depuis les sources, installer `requirements.txt`, puis utiliser `Lancer.bat` ou `python -m jumpingjack`. Pour les tests : `python -m pip install -r tools/requirements-dev.txt`, puis `python tools/run_tests_isolated.py`. Chaque module utilise un processus neuf pour borner la mémoire des ressources graphiques.

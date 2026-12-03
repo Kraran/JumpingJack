@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def main():
     import pygame as pg
-    from main import Game,STEP
+    from jumpingjack.main import Game,STEP
     out=ROOT/'output/m16/laser-sparks-v2';out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jj-m16-sparks-') as directory:
         p=Path(directory);g=Game(False,fullscreen=False,settings_path=p/'settings',saves_path=p/'saves',highscores_path=p/'scores')

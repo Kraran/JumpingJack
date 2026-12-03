@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image,ImageDraw,ImageFilter,ImageChops
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from prepare_ares import rows
-from beetle import load_sheet
+from jumpingjack.beetle import load_sheet
 ROOT=Path(__file__).resolve().parents[1];ASSETS=ROOT/'assets/pyroclaste';CELL=(520,500)
 HEAD_ANGLES=tuple(range(-36,37,3));GUARDS=25
 

@@ -4,12 +4,12 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import json
 import math
-from main import Game,STEP
-from energy import RAY_COST
+from jumpingjack.main import Game,STEP
+from jumpingjack.energy import RAY_COST
 
 
 def replay(level_id=4):
-    from campaign import TOWERS
+    from jumpingjack.campaign import TOWERS
     tower=TOWERS[level_id]
     g=Game(True);frames=shots=0;landings=[]
     try:

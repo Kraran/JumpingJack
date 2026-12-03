@@ -25,7 +25,7 @@ Audit des 32 emplacements : appui complet, place pour se tenir dessus, sauts dan
 
 Démonstration native Direct3D11 : blocage avant le tir, casse réelle, passage après le tir, trois vies conservées, zéro transfert de texture supplémentaire. Le pilote est protégé et ses ennemis proches sont retirés ; cela vérifie la géométrie et le rendu, pas l’équilibrage du combat. La vidéo livrée passe le décodage complet.
 
-Commandes : `python tools/audit_royal_barrels.py --city --routes`, `python preview_vase.py --native-check --level 13`, `python -m unittest tests.test_city_press tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_new_york tests.test_startup`.
+Commandes : `python tools/audit_royal_barrels.py --city --routes`, `python tools/preview_vase.py --native-check --level 13`, `python -m unittest tests.test_city_press tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_new_york tests.test_startup`.
 
 Rapports : `output/city-press-geometry.json`, `output/city-press-routes.json`, `output/city-press-validation.json`. Film : `output/city-press-demo.mp4`. Captures : `output/city-press-level-13.png` à `-16.png`, `-game.png`, `-shattering.png` et `-debris.png`.
 

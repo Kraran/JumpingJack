@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game
-from savegame import capture
-from localization import CODES,translate
+from jumpingjack.main import Game
+from jumpingjack.savegame import capture
+from jumpingjack.localization import CODES,translate
 
 
 class VictoryTests(unittest.TestCase):

@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     import pygame as pg
     import imageio_ffmpeg
-    from main import Game,Hero,STEP
+    from jumpingjack.main import Game,Hero,STEP
     out=ROOT/'output/m16/damage-explosion-v1';out.mkdir(exist_ok=True)
     ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
     with tempfile.TemporaryDirectory(prefix='jj-m16-fx-') as directory:

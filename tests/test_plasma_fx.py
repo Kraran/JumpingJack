@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock, patch
 import pygame as pg
-from main import ROOT, Hero, STEP
-from plasma_fx import PlasmaEffect, FX_FPS, FX_FRAMES, FX_DURATION, FRAME_SIZE, COLUMNS
-from gpu_render import DesignCanvas, NativeCanvas
-from solar import SolarRay
+from jumpingjack.main import ROOT, Hero, STEP
+from jumpingjack.plasma_fx import PlasmaEffect, FX_FPS, FX_FRAMES, FX_DURATION, FRAME_SIZE, COLUMNS
+from jumpingjack.gpu_render import DesignCanvas, NativeCanvas
+from jumpingjack.solar import SolarRay
 
 
 class PlasmaTests(unittest.TestCase):

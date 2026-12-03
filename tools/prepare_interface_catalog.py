@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def assignment(path,name):
-    tree=ast.parse((ROOT/path).read_text(encoding='utf-8'))
+    tree=ast.parse((ROOT/'jumpingjack'/path).read_text(encoding='utf-8'))
     return next(node.value for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in node.targets))
 
 
@@ -18,7 +18,7 @@ def sources():
     help_en=[en[0][0],en[0][-1],*en[1],*en[2],*en[4]]
     score_fr='BARÈME DU CYCLE 1|Scarabée, crocodile, gardien|Vautour robot|Gyrosphère|Scorpion robot|Éclat solaire|Objet cassable|Médaillon|Vie restante en fin de niveau'.split('|')
     score_en='CYCLE 1 POINTS|Beetle, crocodile, foot guard|Robot vulture|Gyrosphere|Robot scorpion|Solar shard|Breakable object|Medallion|Life left at level end'.split('|')
-    tree=ast.parse((ROOT/'game_help.py').read_text(encoding='utf-8'))
+    tree=ast.parse((ROOT/'jumpingjack'/'game_help.py').read_text(encoding='utf-8'))
     lines=next(n.value for n in ast.walk(tree) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='lines' for t in n.targets))
     score_fr+=list(ast.literal_eval(lines.body));score_en+=list(ast.literal_eval(lines.orelse))
     about=ast.literal_eval(assignment('about.py','TEXTS'))

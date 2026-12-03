@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,Platform,STEP
-from solar import MUZZLE_Y,CROUCH_MUZZLE_Y
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.solar import MUZZLE_Y,CROUCH_MUZZLE_Y
 
 
 class CrouchTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class CrouchTests(unittest.TestCase):
     def test_pause_freezes_crouch_and_pending_shot(self):
         self.tick(fire=True);before=self.g.hero.crouch
         self.g.state='pause'
-        with patch.object(self.g,'close'),patch('main.pg.event.get',return_value=[]):self.g.run(frames=2)
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):self.g.run(frames=2)
         self.assertEqual(self.g.hero.crouch,before);self.assertTrue(self.g.crouch_fire)
 
     def test_new_clips_sample_full_transition_without_render_side_effects(self):

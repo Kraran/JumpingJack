@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game
-from solar_gauge import FRAMES,PERIOD
+from jumpingjack.main import Game
+from jumpingjack.solar_gauge import FRAMES,PERIOD
 
 
 class HorusGaugeTests(unittest.TestCase):

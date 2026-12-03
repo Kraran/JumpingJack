@@ -9,11 +9,11 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
 from pygame._sdl2.video import Window
-from bavaria_art import BavariaArt
-from main import level
-from gpu_render import NativeCanvas,DesignCanvas
-from rendering import configure_display
-from pit_darkness import PitDarkness,pit_regions
+from jumpingjack.bavaria_art import BavariaArt
+from jumpingjack.main import level
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.rendering import configure_display
+from jumpingjack.pit_darkness import PitDarkness,pit_regions
 
 
 def preview(video=False):

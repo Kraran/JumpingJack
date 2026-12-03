@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock
 import pygame as pg
-from main import Hero, Platform, Game, STEP
-from hero_animation import HeroAnimator, AnimationBank
-from gamepad import ControllerPad, JoystickPad, PadSnapshot, PadButtons, Gamepads
+from jumpingjack.main import Hero, Platform, Game, STEP
+from jumpingjack.hero_animation import HeroAnimator, AnimationBank
+from jumpingjack.gamepad import ControllerPad, JoystickPad, PadSnapshot, PadButtons, Gamepads
 
 
 class DropPhysicsTests(unittest.TestCase):

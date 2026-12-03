@@ -7,10 +7,10 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,ROOT,MENU_PAGES
-from settings import Settings
+from jumpingjack.main import Game,ROOT,MENU_PAGES
+from jumpingjack.settings import Settings
 from unittest.mock import patch
-from loading import LoadingScreen
+from jumpingjack.loading import LoadingScreen
 
 
 def verify():

@@ -93,7 +93,7 @@ Ces simulations valident la géométrie et les règles de rencontre. Elles ne me
 
 `python tools/verify_bavaria.py` vérifie désormais les 27 franchissements des niveaux 08–11, leurs 122 passerelles, cinq médaillons, les reprises et les 96 étapes de la tour 12 sans planage ni téléportation. Le 08 conserve sa place de conclusion grecque ; le 09 ouvre le monde bavarois par des passages larges, le 10 ajoute les terrasses montantes et davantage d’ennemis, le 11 augmente les coupures et les détours sous plafond, puis le 12 augmente la hauteur des sauts entre les tiers de son ascension. Les profils de combat ne changent pas et gardent une marge pour New York et Hollywood. Les géométries 01–07 restent intactes.
 
-`python preview_bavaria_world.py --native-check --video` produit une vidéo des cinq niveaux réagencés et un rapport GPU : 2 340 images sans mort ni nouveau transfert de texture. Ces prises utilisent une protection contre les ennemis et ne constituent pas des traversées complètes. Le replay de combat borné termine le 09 sans mort ; ses échecs aux 08 et 10–12 sont documentés dans `BAVARIA-WORLD.md`. L’équilibrage humain de ces combats reste à éprouver.
+`python tools/preview_bavaria_world.py --native-check --video` produit une vidéo des cinq niveaux réagencés et un rapport GPU : 2 340 images sans mort ni nouveau transfert de texture. Ces prises utilisent une protection contre les ennemis et ne constituent pas des traversées complètes. Le replay de combat borné termine le 09 sans mort ; ses échecs aux 08 et 10–12 sont documentés dans `BAVARIA-WORLD.md`. L’équilibrage humain de ces combats reste à éprouver.
 
 ## Contrôles du monde 4
 

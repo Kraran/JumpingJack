@@ -3,8 +3,8 @@ import argparse
 from pathlib import Path
 import numpy as np
 from prepare_pylon_sound import ROOT,RATE,prepare,run
-from water_death import AMBUSH_TIME
-from hero_death import WATER_DURATION
+from jumpingjack.water_death import AMBUSH_TIME
+from jumpingjack.hero_death import WATER_DURATION
 
 
 if __name__=='__main__':

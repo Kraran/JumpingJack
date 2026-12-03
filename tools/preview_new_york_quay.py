@@ -6,7 +6,7 @@ import sys
 import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,Hero,ROOT,STEP
+from jumpingjack.main import Game,Hero,ROOT,STEP
 
 
 def preview(native=False):

@@ -5,8 +5,8 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from new_york_art import NewYorkArt
-from gpu_render import NativeCanvas
+from jumpingjack.new_york_art import NewYorkArt
+from jumpingjack.gpu_render import NativeCanvas
 
 
 class MetroJointTests(unittest.TestCase):

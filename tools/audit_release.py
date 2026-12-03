@@ -28,10 +28,10 @@ def audit():
             from PIL import Image
             with Image.open(path) as image:image.verify()
             assets+=1
-    from ui_catalog import ROWS
-    from localization import CODES
+    from jumpingjack.ui_catalog import ROWS
+    from jumpingjack.localization import CODES
     if set(ROWS)!=set(CODES):errors.append('UI language coverage mismatch')
-    from version import VERSION
+    from jumpingjack.version import VERSION
     result=dict(version=VERSION,python_files=python_files,comment_lines=comments,verified_images=assets,languages=len(ROWS),
                 largest_files=[dict(path=name,bytes=size) for size,name in sorted(largest,reverse=True)[:8]],errors=errors)
     return result

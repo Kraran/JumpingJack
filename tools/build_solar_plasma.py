@@ -12,7 +12,7 @@ import argparse
 import numpy as np
 from PIL import Image, ImageFilter
 import pygame as pg
-from plasma_fx import FX_FPS, FX_FRAMES, FRAME_SIZE, ORIGIN, COLUMNS, PLASMA_LENGTH, PLASMA_SPEED
+from jumpingjack.plasma_fx import FX_FPS, FX_FRAMES, FRAME_SIZE, ORIGIN, COLUMNS, PLASMA_LENGTH, PLASMA_SPEED
 
 def smooth(x):
     x=max(0.,min(1.,x));return x*x*(3-2*x)

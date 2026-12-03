@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def gpu(game,out):
     import pygame as pg
     import imageio_ffmpeg
-    from main import Hero,STEP
+    from jumpingjack.main import Hero,STEP
     game.new_game();game.start_level(12);game.state='play';game.enter_sobek();game.sound_on=False
     boss=game.sobek
     game.draw(1,present=False);game.native_canvas.preload(list(game.native_canvas.primitives.values()));baseline=game.native_canvas.uploads
@@ -60,7 +60,7 @@ def main():
     if not args.gpu:
         import os
         os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
-    from main import Game
+    from jumpingjack.main import Game
     from verify_sobek import geometry,combat
     out=ROOT/'output/lohengrin';out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jj-lohengrin-') as directory:

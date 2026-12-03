@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import Mock
 import pygame as pg
-from dune_shadow import DuneShadow
-from terrain import DuneGround
-from rendering import pixel
+from jumpingjack.dune_shadow import DuneShadow
+from jumpingjack.terrain import DuneGround
+from jumpingjack.rendering import pixel
 
 
 class DuneShadowTests(unittest.TestCase):

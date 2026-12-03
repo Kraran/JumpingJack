@@ -27,15 +27,29 @@ Puis, selon le système :
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-`requirements-dev.txt` ajoute les dépendances facultatives des scripts de prévisualisation. `pip install .` n’est pas encore pris en charge (voir [Distribution](docs/distribution.md)) : `pyproject.toml` décrit le projet mais le code n’est pas encore un paquet installable.
+`tools/requirements-dev.txt` ajoute les dépendances facultatives des scripts de prévisualisation et des tests. Le jeu ne s’installe pas avec `pip install .` : il est portable et se lance depuis son dossier (voir [Distribution](docs/distribution.md)).
 
 ## Lancer le jeu
 
-- **Windows** : double-cliquer sur `Lancer.bat`, ou `python main.py`.
-- **Linux / macOS** : `./lancer.sh` (ou `python3 main.py`). Le lanceur utilise `.venv/` s’il existe.
+- **Windows** : double-cliquer sur `Lancer.bat`, ou `python -m jumpingjack`.
+- **Linux / macOS** : `./lancer.sh` (ou `python3 -m jumpingjack`). Le lanceur utilise `.venv/` s’il existe.
 - Options utiles : `--windowed` (fenêtre), `--play` (démarrer en jeu), `--level 9` (choisir le niveau), `--headless` (sans écran, pour les tests).
 
 Au premier lancement, le jeu démarre en plein écran Full HD ; **F11** bascule en fenêtre. Les commandes sont configurables dans le menu. Le détail des menus, des options et des codes est dans le [guide du jeu](docs/guide-du-jeu.md).
+
+## Organisation du dossier
+
+| Emplacement | Contenu |
+| --- | --- |
+| `Lancer.bat`, `lancer.sh` | lanceurs Windows et Linux / macOS |
+| `jumpingjack/` | le code du jeu (paquet Python, lancé par `python -m jumpingjack`) |
+| `assets/` | images, sons, vidéos et traductions |
+| `data/` | données du joueur, créé au premier lancement |
+| `tools/` | outils de développement, aperçus (`preview_*.py`) et vérifications |
+| `tests/` | tests automatiques |
+| `docs/` | documentation et historique des versions |
+
+À la racine restent aussi `README.md`, `LICENSE`, `pyproject.toml`, `requirements.txt` et les fichiers Git (`.gitignore`, `.gitattributes`, `.github/`).
 
 ## Tests
 
@@ -47,16 +61,18 @@ La CI lance chaque module de test dans son propre processus, répartis en 4 grou
 
 ## Données du joueur
 
-Le jeu est **entièrement portable** : toutes les données restent **dans le dossier du jeu**, à côté de `main.py`. Il n’écrit rien dans AppData, ni dans `~/.local/share`, ni ailleurs sur l’ordinateur.
+Le jeu est **entièrement portable** : toutes les données restent **dans le dossier du jeu**, rangées dans `data/`. Il n’écrit rien dans AppData, ni dans `~/.local/share`, ni ailleurs sur l’ordinateur.
 
 | Fichier ou dossier | Contenu |
 | --- | --- |
-| `settings.json` | préférences (langue, volume, plein écran, commandes) |
-| `saves/` | les cinq cases de sauvegarde |
-| `highscores.json` | les 15 meilleurs scores locaux |
-| `captures/` | captures d’écran (F12) |
+| `data/settings.json` | préférences (langue, volume, plein écran, commandes) |
+| `data/saves/` | les cinq cases de sauvegarde |
+| `data/highscores.json` | les 15 meilleurs scores locaux |
+| `data/captures/` | captures d’écran (F12) |
 
-Ces fichiers sont ignorés par Git. Pour déplacer le jeu, il suffit de **copier tout le dossier** : parties, scores, options et captures voyagent avec. Un emplacement en lecture seule (par exemple `Program Files`) ne convient pas, **par conception** : le jeu doit pouvoir écrire à côté de `main.py`.
+Ces fichiers sont ignorés par Git. Pour déplacer le jeu, il suffit de **copier tout le dossier** : parties, scores, options et captures voyagent avec. Un emplacement en lecture seule (par exemple `Program Files`) ne convient pas, **par conception** : le jeu doit pouvoir écrire dans son dossier `data/`.
+
+Les versions précédentes rangeaient ces fichiers à la racine. Au premier lancement, le jeu les déplace dans `data/`. Il n’écrase jamais un fichier déjà présent dans `data/` : dans ce cas, l’ancienne copie reste à la racine.
 
 ## Démos et captures
 
@@ -65,7 +81,7 @@ Les démos, vidéos et rapports de validation ne sont plus dans le dépôt : ils
 ## Documentation
 
 Tout le reste (guide du jeu, niveaux, mécaniques, équilibrage, rendu, notes de conception) est dans [`docs/`](docs/index.md) :
-[présentation](docs/presentation.md) · [guide du jeu](docs/guide-du-jeu.md) · [niveaux et mondes](docs/niveaux-et-mondes.md) · [mécaniques](docs/mecaniques.md) · [rendu et vérifications](docs/technique.md) · [distribution](docs/distribution.md) · [historique des versions](CHANGELOG.md).
+[présentation](docs/presentation.md) · [guide du jeu](docs/guide-du-jeu.md) · [niveaux et mondes](docs/niveaux-et-mondes.md) · [mécaniques](docs/mecaniques.md) · [rendu et vérifications](docs/technique.md) · [distribution](docs/distribution.md) · [historique des versions](docs/CHANGELOG.md).
 
 ## Licence
 

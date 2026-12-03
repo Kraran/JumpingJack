@@ -25,7 +25,7 @@ Sauvegarde : altitude du héros, caméra verticale, point de reprise, ennemis é
 - `python tools/verify_tower.py` : parcours des 96 paliers principaux avec la physique réelle, sans téléportation ni planage, en vérifiant les collisions mortelles des lames.
 - `python tools/verify_tower_gameplay.py` : traversée complète avec ennemis et dangers actifs, énergie finie et aucune protection : victoire avec trois vies, zéro mort, 81 cristaux collectés et 14 tirs. Deux scorpions détruits, le troisième évité, onze scarabées détruits.
 - `python -m unittest discover -s tests -p test_tower.py -v` : géométrie, collisions, caméra, cadences 60 à 360 Hz, reprises, médaillon, sauvegardes, transition de campagne et localisation.
-- `python preview_tower.py --native-check` : passages sélectionnés à la base, à un point de reprise et au sommet, avec vrais sauts et protection temporaire contre les ennemis. La difficulté de l’ensemble des combats n’est pas évaluée par cette vidéo.
-- `LV04` sur l’accueil ou `python main.py --level 4 --play --windowed` pour jouer directement.
+- `python tools/preview_tower.py --native-check` : passages sélectionnés à la base, à un point de reprise et au sommet, avec vrais sauts et protection temporaire contre les ennemis. La difficulté de l’ensemble des combats n’est pas évaluée par cette vidéo.
+- `LV04` sur l’accueil ou `python -m jumpingjack --level 4 --play --windowed` pour jouer directement.
 
 Rapports : `output/tower-layout-validation.json` et `output/tower-render-validation.json`. Vidéo : `output/tower-level-demo.mp4`.

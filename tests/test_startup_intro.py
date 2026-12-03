@@ -6,12 +6,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
-from gamepad import PadSnapshot
-from input_bindings import Bindings
-from gpu_render import NativeCanvas
-from startup_intro import StartupIntro,VideoFrames,skips_intro
-from startup_catalog import ROWS,translated
-from localization import CODES,translate
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.input_bindings import Bindings
+from jumpingjack.gpu_render import NativeCanvas
+from jumpingjack.startup_intro import StartupIntro,VideoFrames,skips_intro
+from jumpingjack.startup_catalog import ROWS,translated
+from jumpingjack.localization import CODES,translate
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -75,9 +75,9 @@ class StartupIntroTests(unittest.TestCase):
         intro=self.prepare();self.game.menu_music=SimpleNamespace(available=True,music=Mock())
         self.game.settings.music=True;self.game.settings.music_volume=25
         channel=Mock()
-        with patch('startup_intro.DURATION',.12),patch('startup_intro.pg.mixer.find_channel',return_value=channel),\
-             patch('startup_intro.pg.font.SysFont',side_effect=AssertionError('late font')),\
-             patch('startup_intro.pg.image.frombuffer',side_effect=AssertionError('late surface')):
+        with patch('jumpingjack.startup_intro.DURATION',.12),patch('jumpingjack.startup_intro.pg.mixer.find_channel',return_value=channel),\
+             patch('jumpingjack.startup_intro.pg.font.SysFont',side_effect=AssertionError('late font')),\
+             patch('jumpingjack.startup_intro.pg.image.frombuffer',side_effect=AssertionError('late surface')):
             self.assertEqual(intro.play(self.game),'finished')
         channel.set_volume.assert_called_once_with(.65*.25)
         channel.play.assert_called_once();channel.stop.assert_called_once()
@@ -86,7 +86,7 @@ class StartupIntroTests(unittest.TestCase):
         self.assertTrue(self.game.menu_music.paused)
 
     def test_disabled_or_missing_intro_never_starts_a_decoder(self):
-        with patch('startup_intro.VideoFrames',side_effect=AssertionError('unexpected decoder')):
+        with patch('jumpingjack.startup_intro.VideoFrames',side_effect=AssertionError('unexpected decoder')):
             for enabled,path in ((False,ROOT/'assets/intro'),(True,ROOT/'assets/no-intro-here')):
                 intro=StartupIntro(path,self.canvas,enabled=enabled)
                 self.assertFalse(intro.available);intro.close(self.canvas)
@@ -98,7 +98,7 @@ class StartupIntroTests(unittest.TestCase):
             if len(ticks)==1:pg.event.post(pg.event.Event(pg.WINDOWFOCUSLOST))
             if len(ticks)==3:pg.event.post(pg.event.Event(pg.WINDOWFOCUSGAINED))
         pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_F12))
-        with patch('startup_intro.DURATION',.1),patch('startup_intro.pg.mixer.find_channel',return_value=channel):
+        with patch('jumpingjack.startup_intro.DURATION',.1),patch('jumpingjack.startup_intro.pg.mixer.find_channel',return_value=channel):
             self.assertEqual(intro.play(self.game,observe),'finished')
         self.game.screenshots.request.assert_called_once()
         channel.pause.assert_called_once();channel.unpause.assert_called_once()
@@ -107,7 +107,7 @@ class StartupIntroTests(unittest.TestCase):
     def test_remapped_capture_key_takes_a_screenshot_without_skipping(self):
         intro=self.prepare();self.game.bindings.data['keyboard']['capture']=[pg.K_F9]
         pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_F9))
-        with patch('startup_intro.DURATION',.05):self.assertEqual(intro.play(self.game),'finished')
+        with patch('jumpingjack.startup_intro.DURATION',.05):self.assertEqual(intro.play(self.game),'finished')
         self.game.screenshots.request.assert_called_once()
 
     def test_decoder_queue_is_bounded_and_process_stops_on_close(self):

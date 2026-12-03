@@ -7,8 +7,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game
-from attract import SEQUENCES
+from jumpingjack.main import Game
+from jumpingjack.attract import SEQUENCES
 
 
 if __name__=='__main__':
@@ -33,7 +33,7 @@ if __name__=='__main__':
                     scene.draw(1,present=False)
                     capture=scene.capture();pg.image.save(capture,args.output/f'{selection[0]}-{level:02}.png')
                     board.blit(pg.transform.smoothscale(capture,(480,270)),(index%5*480,index//5*270))
-            from campaign import TOWERS
+            from jumpingjack.campaign import TOWERS
             reports.append(dict(kind=selection[0],level=level,progress=round(initial[1]-min_y if level in TOWERS and selection[0]=='level' else max_x-initial[0]),
                                 deaths=deaths,score=scene.score,jumps=mode.pilot.jumps,shots=sounds.count('solar'),initial_boss_hp=initial_hp,boss_hp=boss_hp,trace=trace))
         pg.image.save(board,args.output/'attract-25.png')

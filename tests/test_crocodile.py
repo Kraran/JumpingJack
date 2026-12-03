@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 from types import SimpleNamespace
 import unittest
-from crocodile import (Crocodile, segment_box,
+from jumpingjack.crocodile import (Crocodile, segment_box,
                        WALK_SPEED, LUNGE_SPEED, TURN_TIME)
-from main import Game, Hero, STEP, level
+from jumpingjack.main import Game, Hero, STEP, level
 
 
 def hero(x,y=620):return SimpleNamespace(x=x,px=x,y=y,py=y)

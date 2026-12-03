@@ -4,12 +4,12 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
-from main import Hero,Platform,ROOT
-from gpu_render import NativeCanvas,DesignCanvas
-from solar import SolarRay
-from plasma_fx import PlasmaEffect
-from solar_impact import SolarImpact,FRAMES,FPS,SIZE,ORIGIN,COLUMNS
-from tower_art import VerticalCanvas
+from jumpingjack.main import Hero,Platform,ROOT
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.solar import SolarRay
+from jumpingjack.plasma_fx import PlasmaEffect
+from jumpingjack.solar_impact import SolarImpact,FRAMES,FPS,SIZE,ORIGIN,COLUMNS
+from jumpingjack.tower_art import VerticalCanvas
 
 
 class SolarImpactTests(unittest.TestCase):

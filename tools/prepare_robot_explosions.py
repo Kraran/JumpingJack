@@ -8,7 +8,7 @@ import subprocess
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import imageio_ffmpeg
-from robot_explosions import PROFILES
+from jumpingjack.robot_explosions import PROFILES
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'assets/audio'

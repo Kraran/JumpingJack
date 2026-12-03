@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from campaign import TOWERS
+from jumpingjack.campaign import TOWERS
 from tools.audit_balance import audit_level,audit_balconies
 import tools.verify_tower as tower_verifier
 
@@ -35,7 +35,7 @@ def verify():
 
 
 def combat():
-    from main import Game
+    from jumpingjack.main import Game
     from tools.verify_greek_gameplay import replay
     from tools.verify_tower_gameplay import replay as tower_replay
     game=Game(True)

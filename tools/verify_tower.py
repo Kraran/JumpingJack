@@ -3,15 +3,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import json
-from main import Hero,Platform,STEP
-import tower_level as tower
+from jumpingjack.main import Hero,Platform,STEP
+from jumpingjack import tower_level as tower
 
 
 def verify(inspect_spikes=False):
     platforms,gems=tower.build(Platform)
     targets=tower.route_platforms(platforms)
     hero=Hero(*tower.START);hero.grounded=True;frames=0;landings=[];unsafe=set()
-    from spikes import upward_contact
+    from jumpingjack.spikes import upward_contact
     def inspect(old_top):
         if inspect_spikes:
             for x,y,w,row in tower.BRANCHES:

@@ -54,7 +54,7 @@ def ground_pose(scaled,dest,kind,pose,frames):
 
 
 def bake_sword_fire(assets,frames):
-    from fire_death import flame_patterns,flame_field
+    from jumpingjack.fire_death import flame_patterns,flame_field
     patterns=flame_patterns()
     fire_cell=(128,160)
     atlas=pg.Surface((fire_cell[0]*8,fire_cell[1]*4),pg.SRCALPHA).convert_alpha()

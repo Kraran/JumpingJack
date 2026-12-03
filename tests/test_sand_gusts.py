@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from sand_gusts import SandGusts,DuneDrifts
-from terrain import sand_height
-from desert_level import RIVER,ROCKS
-from gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.sand_gusts import SandGusts,DuneDrifts
+from jumpingjack.terrain import sand_height
+from jumpingjack.desert_level import RIVER,ROCKS
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 
 
 class SandGustTests(unittest.TestCase):

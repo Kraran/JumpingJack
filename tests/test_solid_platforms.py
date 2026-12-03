@@ -3,7 +3,7 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,call
-from main import Hero,Platform,Game,STEP
+from jumpingjack.main import Hero,Platform,Game,STEP
 
 
 class SolidPlatformTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class SolidPlatformTests(unittest.TestCase):
             self.assertEqual(supports,before)
 
     def test_shattered_vase_no_longer_takes_priority_over_the_floor(self):
-        from vase import Vase
+        from jumpingjack.vase import Vase
         floor=Platform(0,620,500,140,True)
         vase=Vase(0,((100,620),))
         for broken,expected in ((False,556),(True,620)):

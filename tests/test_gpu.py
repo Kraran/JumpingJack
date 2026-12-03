@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch, MagicMock
 import pygame as pg
-from gpu_render import NativeCanvas, DesignCanvas, draw, FULL_HD
+from jumpingjack.gpu_render import NativeCanvas, DesignCanvas, draw, FULL_HD
 
 
 class GpuCompositionTests(unittest.TestCase):

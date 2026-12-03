@@ -5,9 +5,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
-from new_york_art import NewYorkArt,region_blit
-from gpu_render import NativeCanvas,SCALE
-from rendering import pixel
+from jumpingjack.new_york_art import NewYorkArt,region_blit
+from jumpingjack.gpu_render import NativeCanvas,SCALE
+from jumpingjack.rendering import pixel
 
 
 class HallWindowTests(unittest.TestCase):

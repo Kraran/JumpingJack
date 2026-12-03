@@ -4,12 +4,12 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP,VIEW_W
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP,VIEW_W
+from jumpingjack.savegame import capture,restore,validate
 from tools.verify_tower import verify
-from tower_art import VerticalNative
-from localization import CODES,TOWER_ROWS,translate
-import tower_level as tower
+from jumpingjack.tower_art import VerticalNative
+from jumpingjack.localization import CODES,TOWER_ROWS,translate
+from jumpingjack import tower_level as tower
 
 
 class TowerTests(unittest.TestCase):

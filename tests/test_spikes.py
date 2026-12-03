@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,call,MagicMock
-from main import Hero,Platform,Game,STEP,WORLD,level,PLATFORM_WIDTHS
-from spikes import upward_contact,SPIKE_DEPTH,SPIKED_PLATFORM_X,SPIKE_PITCH,teeth
-from gamepad import ControllerPad,JoystickPad,RUMBLE_EFFECTS
+from jumpingjack.main import Hero,Platform,Game,STEP,WORLD,level,PLATFORM_WIDTHS
+from jumpingjack.spikes import upward_contact,SPIKE_DEPTH,SPIKED_PLATFORM_X,SPIKE_PITCH,teeth
+from jumpingjack.gamepad import ControllerPad,JoystickPad,RUMBLE_EFFECTS
 
 
 class SpikePhysicsTests(unittest.TestCase):

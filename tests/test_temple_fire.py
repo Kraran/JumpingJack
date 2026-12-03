@@ -3,8 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from temple_art import TORCH_X,FLAME_FRAMES,FLAME_PERIOD
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.temple_art import TORCH_X,FLAME_FRAMES,FLAME_PERIOD
 
 
 class TempleFireTests(unittest.TestCase):

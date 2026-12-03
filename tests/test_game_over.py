@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch,Mock
-from main import Game,STEP
-from gamepad import RUMBLE_EFFECTS
-from lives import game_over_tune
-from localization import CODES,translate
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,STEP
+from jumpingjack.gamepad import RUMBLE_EFFECTS
+from jumpingjack.lives import game_over_tune
+from jumpingjack.localization import CODES,translate
+from jumpingjack.savegame import capture,restore,validate
 
 
 class GameOverTests(unittest.TestCase):

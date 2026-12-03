@@ -6,14 +6,14 @@ import json
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero
-from hollywood_bin import HollywoodBin
-from royal_barrel import CELL,ANCHOR
-from vase import BREAK_FRAMES,BREAK_TIME
-from savegame import capture,restore,validate
-from hotseat import HotSeat
+from jumpingjack.main import Game,Hero
+from jumpingjack.hollywood_bin import HollywoodBin
+from jumpingjack.royal_barrel import CELL,ANCHOR
+from jumpingjack.vase import BREAK_FRAMES,BREAK_TIME
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.hotseat import HotSeat
 from tools.audit_royal_barrels import audit
-from hollywood_levels import LEVELS,completed
+from jumpingjack.hollywood_levels import LEVELS,completed
 
 
 class BinGeometryTests(unittest.TestCase):

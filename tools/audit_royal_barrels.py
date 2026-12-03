@@ -5,9 +5,9 @@ import sys
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Hero,STEP,level
-from campaign import CONFIGS
-from royal_barrel import create_obstacles
+from jumpingjack.main import Hero,STEP,level
+from jumpingjack.campaign import CONFIGS
+from jumpingjack.royal_barrel import create_obstacles
 
 
 def audit_routes(level_ids=range(9,13),tower_id=12,stem='royal-barrels'):

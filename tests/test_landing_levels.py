@@ -2,8 +2,8 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
-from main import Hero, Platform, STEP, ROOT, level
-from hero_animation import HeroAnimator, AnimationBank, load_bank, LAND_DURATIONS
+from jumpingjack.main import Hero, Platform, STEP, ROOT, level
+from jumpingjack.hero_animation import HeroAnimator, AnimationBank, load_bank, LAND_DURATIONS
 import pygame as pg
 
 

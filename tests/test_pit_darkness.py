@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 import pygame as pg
-from gpu_render import NativeCanvas,DesignCanvas
-from main import level
-from pit_darkness import PitDarkness,pit_regions
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.main import level
+from jumpingjack.pit_darkness import PitDarkness,pit_regions
 
 
 class PitDarknessTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class PitDarknessTests(unittest.TestCase):
 
     def test_temple_shaft_has_opaque_recessed_stones_and_a_visible_depth_gradient(self):
         from pathlib import Path
-        from temple_art import TempleArt
+        from jumpingjack.temple_art import TempleArt
         stone=pg.image.load(str(Path(__file__).resolve().parents[1]/'assets/sandstone.png')).convert()
         stone=pg.transform.smoothscale(stone,(256,256))
         stone.fill((165,151,126),special_flags=pg.BLEND_RGB_MULT)

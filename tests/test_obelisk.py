@@ -3,8 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP,level,WORLD
-from obelisk import Obelisk,CHECKPOINT_X,GROUND_Y,RESPAWN,ACTIVATION_TIME,ACTIVATION_FRAMES,LOOP_FRAMES
+from jumpingjack.main import Game,Hero,STEP,level,WORLD
+from jumpingjack.obelisk import Obelisk,CHECKPOINT_X,GROUND_Y,RESPAWN,ACTIVATION_TIME,ACTIVATION_FRAMES,LOOP_FRAMES
 
 
 class ObeliskTests(unittest.TestCase):
@@ -86,7 +86,7 @@ class ObeliskGameTests(unittest.TestCase):
         self.assertEqual(events,[('checkpoint',CHECKPOINT_X)])
 
     def test_pylon_volume_mute_and_saved_activation_do_not_replay(self):
-        from savegame import capture,restore
+        from jumpingjack.savegame import capture,restore
         g=self.g;g.sound_on=True;g.settings.sound_volume=35;g.apply_sound_volume()
         self.assertAlmostEqual(g.sounds['checkpoint'].get_volume(),.35,delta=.01)
         with patch.object(g.spatial_audio,'play') as play:

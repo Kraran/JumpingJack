@@ -6,10 +6,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game
-from gamepad import PadSnapshot
-from attract import startup_menu
-from game_help import FR,EN,RECTANGLES
+from jumpingjack.main import Game
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.attract import startup_menu
+from jumpingjack.game_help import FR,EN,RECTANGLES
 
 
 class HelpTests(unittest.TestCase):
@@ -55,7 +55,7 @@ class HelpTests(unittest.TestCase):
         g=self.g;g.cycle=3;g.score=12345;g.energy.value=17
         self.open('pause')
         before=(g.elapsed,g.hero.x,g.hero.y,g.score,g.cycle,g.lives,g.energy.value)
-        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('main.pg.event.get',return_value=[]),patch.object(g.gamepads,'poll',return_value=PadSnapshot()):
+        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=[]),patch.object(g.gamepads,'poll',return_value=PadSnapshot()):
             g.run(frames=8)
         self.assertEqual(before,(g.elapsed,g.hero.x,g.hero.y,g.score,g.cycle,g.lives,g.energy.value))
         self.assertEqual(g.state,'help')
@@ -66,7 +66,7 @@ class HelpTests(unittest.TestCase):
         self.assertEqual(len(g.menu.help.panels),5)
         self.assertEqual(len(g.menu.help.icons),16)
         self.assertEqual(len(g.menu.help.boss_icons),5)
-        with patch('game_help.pg.transform.smoothscale',side_effect=AssertionError('runtime transformation')):
+        with patch('jumpingjack.game_help.pg.transform.smoothscale',side_effect=AssertionError('runtime transformation')):
             for tab in range(5):
                 g.menu.help_tab=tab;g.menu.help.draw(g,tab,tab)
         text=' '.join(s for pages in (FR,EN) for page in pages for s in page).lower()

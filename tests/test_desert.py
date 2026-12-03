@@ -3,11 +3,11 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP,WORLD,EXIT_MARGIN,VIEW_W,level
-from gamepad import PadSnapshot
-from beetle import BeetleMotion
-import desert_level as desert
-from terrain import sand_height
+from jumpingjack.main import Game,Hero,STEP,WORLD,EXIT_MARGIN,VIEW_W,level
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.beetle import BeetleMotion
+from jumpingjack import desert_level as desert
+from jumpingjack.terrain import sand_height
 
 
 class DesertGeometryTests(unittest.TestCase):
@@ -168,7 +168,7 @@ class DesertGameTests(unittest.TestCase):
         self.assertGreaterEqual(far.image.get_width()-far.offset((desert.LENGTH-VIEW_W)*1.5),1920)
         self.assertEqual([layer.numerator for layer in g.desert_art.layers],[2,6,12])
         with patch('pygame.image.load',side_effect=AssertionError('lazy image load')),\
-             patch('main.pg.font.SysFont',side_effect=AssertionError('lazy font')):
+             patch('jumpingjack.main.pg.font.SysFont',side_effect=AssertionError('lazy font')):
             for camera in (0,1800,4100,9200,12500,13120):
                 g.cam=g.prev_cam=camera;g.hero.x=camera+400
                 g.draw(.5,present=False)

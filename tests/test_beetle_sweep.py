@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from beetle import BeetleMotion
-from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.beetle import BeetleMotion
+from jumpingjack.balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 CYCLES=(3,10,20,10**6)
 

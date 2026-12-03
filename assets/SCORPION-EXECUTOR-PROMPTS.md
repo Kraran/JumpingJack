@@ -30,7 +30,7 @@ Edit/reference: this is the approved Exécuteur black robot scorpion BODY walkin
 
 Cinq ennemis uniquement dans le niveau 03, aux abscisses 1500, 6400, 8450, 10200 et 13660. Marche lente, détection devant lui avec obstacles, visée continue, charge de 0,72 seconde et bref verrouillage avant le tir, recul puis recharge. Les balles sont mortelles, arrêtées par les plateformes et les murs ; le héros peut éviter le tir horizontal en s’accroupissant. Le rayon solaire détruit le robot avec étincelles et fumée. Les ennemis détruits restent morts après une perte de vie et dans les sauvegardes. Les anciennes sauvegardes demeurent chargeables.
 
-`python preview_scorpion.py --native-check` produit la vidéo, les captures et `output/scorpion-validation.json`. La galerie teste les six orientations avec cible protégée, puis une destruction dans la géométrie réelle du temple. Elle ne remplace pas un test de difficulté de tout le parcours.
+`python tools/preview_scorpion.py --native-check` produit la vidéo, les captures et `output/scorpion-validation.json`. La galerie teste les six orientations avec cible protégée, puis une destruction dans la géométrie réelle du temple. Elle ne remplace pas un test de difficulté de tout le parcours.
 
 
 ## Ancrage de la queue
@@ -41,4 +41,4 @@ Le premier maillon est fixé sur la rotule arrière visible de la carapace, avec
 
 La mort réutilise `robot-beetle-explosion-v1.png`, sans nouvelle génération d’image : mêmes flammes et fumée que les scarabées, portées de 120 × 80 à 432 × 288 pixels natifs. Des fragments issus du scorpion (carapace, pattes, queue, canon) sont projetés avec rotation et gravité, avec vingt étincelles. La séquence de 1,25 seconde comporte 64 images précalculées, dont la dernière est complètement transparente. Le dessin ne crée ni texture ni rotation pendant le jeu.
 
-`python preview_scorpion_explosion.py --native-check` filme une destruction réelle au rayon solaire dans le temple, à vitesse normale puis au ralenti, et produit `output/scorpion-explosion-validation.json`. Les tests couvrent la taille des flammes, la disparition finale, l’interpolation et l’absence de répétition.
+`python tools/preview_scorpion_explosion.py --native-check` filme une destruction réelle au rayon solaire dans le temple, à vitesse normale puis au ralenti, et produit `output/scorpion-explosion-validation.json`. Les tests couvrent la taille des flammes, la disparition finale, l’interpolation et l’absence de répétition.

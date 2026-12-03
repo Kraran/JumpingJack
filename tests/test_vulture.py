@@ -3,8 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,MagicMock
-from main import Game,Hero,Platform,STEP,WORLD
-from vulture import Vulture,SPAWNS,WINDUP,DIVE_SPEED,DEATH_TIME
+from jumpingjack.main import Game,Hero,Platform,STEP,WORLD
+from jumpingjack.vulture import Vulture,SPAWNS,WINDUP,DIVE_SPEED,DEATH_TIME
 
 
 class VultureMotionTests(unittest.TestCase):
@@ -97,7 +97,7 @@ class VultureGameTests(unittest.TestCase):
     def setUp(self):self.g.reset();self.g.state='play';self.g.invuln=100
 
     def test_dive_cry_starts_once_and_tracks_the_attacking_bird(self):
-        from savegame import capture,restore
+        from jumpingjack.savegame import capture,restore
         g=self.g;g.invuln=0;enemy=g.vultures[0]
         enemy.change('warning');enemy.target=(g.hero.x,g.hero.y-27)
         enemy.timer=enemy.difficulty.vulture_warning-STEP
@@ -150,7 +150,7 @@ class VultureGameTests(unittest.TestCase):
     def test_pause_and_drawing_do_not_advance_guardian_simulation(self):
         g=self.g;before=[(v.clock,v.x,v.y,v.state) for v in g.vultures]
         g.state='pause';g.cam=g.prev_cam=5500
-        with patch.object(g,'close'),patch('main.pg.event.get',return_value=[]):g.run(frames=2)
+        with patch.object(g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):g.run(frames=2)
         self.assertEqual(before,[(v.clock,v.x,v.y,v.state) for v in g.vultures])
 
     def test_all_mirrors_and_dive_angles_share_a_cached_atlas(self):

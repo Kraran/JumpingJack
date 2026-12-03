@@ -7,8 +7,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game
-from high_scores import HighScores
+from jumpingjack.main import Game
+from jumpingjack.high_scores import HighScores
 
 
 if __name__=='__main__':

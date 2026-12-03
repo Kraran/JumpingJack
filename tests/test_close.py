@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,create_game
+from jumpingjack.main import Game,create_game
 
 
 class CloseTests(unittest.TestCase):
@@ -14,8 +14,8 @@ class CloseTests(unittest.TestCase):
         self.assertTrue(game._closed)
 
     def test_init_failure_after_pygame_init_shuts_pygame_down(self):
-        with patch('main.pg.display.get_desktop_sizes',side_effect=RuntimeError('desktop')),\
-             patch('main.pg.quit',wraps=pg.quit) as quit:
+        with patch('jumpingjack.main.pg.display.get_desktop_sizes',side_effect=RuntimeError('desktop')),\
+             patch('jumpingjack.main.pg.quit',wraps=pg.quit) as quit:
             with self.assertRaises(RuntimeError) as raised:
                 create_game(True)
             self.assertEqual(str(raised.exception),'desktop')
@@ -30,7 +30,7 @@ class CloseTests(unittest.TestCase):
              patch.object(game.menu_music,'close',wraps=game.menu_music.close) as music,\
              patch.object(game.gamepads,'close',wraps=game.gamepads.close) as pads,\
              patch.object(game.screenshots,'close',wraps=game.screenshots.close) as shots,\
-             patch('main.pg.quit',wraps=pg.quit) as quit:
+             patch('jumpingjack.main.pg.quit',wraps=pg.quit) as quit:
             game.close();game.close()
             self.assertEqual(release.call_count,1)
             self.assertEqual(music.call_count,1)
@@ -46,7 +46,7 @@ class CloseTests(unittest.TestCase):
              patch.object(game.menu_music,'close',wraps=game.menu_music.close) as music,\
              patch.object(game.gamepads,'close',wraps=game.gamepads.close) as pads,\
              patch.object(game.screenshots,'close',wraps=game.screenshots.close) as shots,\
-             patch('main.pg.quit',wraps=pg.quit) as quit:
+             patch('jumpingjack.main.pg.quit',wraps=pg.quit) as quit:
             try:game.run(frames=1)
             finally:game.close()
             self.assertEqual(release.call_count,1)

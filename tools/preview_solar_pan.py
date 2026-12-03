@@ -1,8 +1,8 @@
 """Audition the game's solar stereo sweep: center-to-right, then center-to-left."""
 import numpy as np
 from prepare_pylon_sound import ROOT,RATE,run
-from solar import SolarRay,WINDUP
-from spatial_audio import stereo_gains
+from jumpingjack.solar import SolarRay,WINDUP
+from jumpingjack.spatial_audio import stereo_gains
 
 
 raw=run(['-i',ROOT/'assets/audio/solar-ray-user-v1.ogg','-ar',RATE,'-ac','2','-f','f32le','-'])

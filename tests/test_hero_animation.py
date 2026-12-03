@@ -5,8 +5,8 @@ import unittest
 from unittest.mock import MagicMock
 from types import SimpleNamespace
 import pygame as pg
-from hero_animation import AnimationBank, HeroAnimator, Pose, load_bank, CELL, STRIDE, LAND_TIME
-from main import ROOT, Hero, Platform
+from jumpingjack.hero_animation import AnimationBank, HeroAnimator, Pose, load_bank, CELL, STRIDE, LAND_TIME
+from jumpingjack.main import ROOT, Hero, Platform
 
 
 def bank():
@@ -74,7 +74,7 @@ class AnimationTimingTests(unittest.TestCase):
         self.assertEqual(animation.state,'idle')
 
     def test_cancelled_solar_shot_can_render_before_next_animation_update(self):
-        from solar import SolarRay
+        from jumpingjack.solar import SolarRay
         b=bank();b.clips['idle']=['idle'];b.clips['fall']=['fall']
         for stance in ('ground','air','crouch'):
             hero=Hero();hero.grounded=stance!='air'

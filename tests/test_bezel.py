@@ -6,11 +6,11 @@ from pathlib import Path
 import tempfile
 import unittest
 import pygame as pg
-from bezel import BezelArt,margins,cover_crop
-from bezel_catalog import MODES,LABELS,TEXTS,ROWS,theme_for
-from rendering import integer_viewport
-from settings import Settings
-from localization import CODES,translate
+from jumpingjack.bezel import BezelArt,margins,cover_crop
+from jumpingjack.bezel_catalog import MODES,LABELS,TEXTS,ROWS,theme_for
+from jumpingjack.rendering import integer_viewport
+from jumpingjack.settings import Settings
+from jumpingjack.localization import CODES,translate
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -94,13 +94,13 @@ class BezelGeometryTests(unittest.TestCase):
 class BezelMenuTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from main import Game
+        from jumpingjack.main import Game
         cls.game=Game(True)
     @classmethod
     def tearDownClass(cls):cls.game.close()
 
     def test_keyboard_controller_mouse_and_return_persist_selection(self):
-        from gamepad import PadSnapshot
+        from jumpingjack.gamepad import PadSnapshot
         game=self.game
         with tempfile.TemporaryDirectory() as directory:
             game.settings_path=Path(directory)/'settings.json'

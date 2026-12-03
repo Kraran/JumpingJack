@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from high_scores import HighScores,Initials,LIMIT
+from jumpingjack.high_scores import HighScores,Initials,LIMIT
 
 
 def run_id(number):return f'{number:032x}'
@@ -45,7 +45,7 @@ class ScoreStorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'scores.json';scores=HighScores(path)
             scores.submit('AAA',100,1,'game_over',run_id(1));before=path.read_bytes()
-            with patch('atomic_io.os.replace',side_effect=OSError('disk full')):
+            with patch('jumpingjack.atomic_io.os.replace',side_effect=OSError('disk full')):
                 with self.assertRaises(OSError):scores.submit('BBB',200,2,'game_over',run_id(2))
             self.assertEqual(path.read_bytes(),before);self.assertEqual(len(scores.entries),1)
             self.assertEqual(list(path.parent.glob('*.tmp')),[])
@@ -59,8 +59,8 @@ class ScoreStorageTests(unittest.TestCase):
         initials.step(horizontal=-1);self.assertEqual(initials.index,2)
 
     def test_all_interface_languages_have_score_labels(self):
-        from localization import CODES,translate
-        from high_scores_catalog import TEXTS,WORDS
+        from jumpingjack.localization import CODES,translate
+        from jumpingjack.high_scores_catalog import TEXTS,WORDS
         self.assertEqual(set(WORDS)|{'fr','en'},set(CODES))
         for language in CODES:
             for text in TEXTS:self.assertTrue(translate(text,language))
@@ -69,7 +69,7 @@ class ScoreStorageTests(unittest.TestCase):
 class ScoreGameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from main import Game
+        from jumpingjack.main import Game
         cls.game=Game(True)
     @classmethod
     def tearDownClass(cls):cls.game.close()
@@ -89,7 +89,7 @@ class ScoreGameTests(unittest.TestCase):
         self.assertEqual(len(g.high_scores.entries),1)
 
     def test_controller_letters_are_deliberate_and_start_saves(self):
-        from gamepad import PadSnapshot
+        from jumpingjack.gamepad import PadSnapshot
         g=self.game;g.continue_or_restart()
         g.handle_pad(PadSnapshot(menu_axis=-1))
         for _ in range(20):g.handle_pad(PadSnapshot(menu_axis=-1))
@@ -119,7 +119,7 @@ class ScoreGameTests(unittest.TestCase):
         g.submit_high_score();self.assertEqual(g.state,'highscores')
 
     def test_run_identity_survives_saves_and_legacy_slots(self):
-        from savegame import capture,restore
+        from jumpingjack.savegame import capture,restore
         g=self.game;g.new_game();data=capture(g);identity=g.run_id
         g.new_game();restore(g,data);self.assertEqual(g.run_id,identity)
         del data['run_id'];restore(g,data);legacy_identity=g.run_id
@@ -136,12 +136,12 @@ class ScoreGameTests(unittest.TestCase):
         import pygame as pg
         g=self.game;g.continue_or_restart()
         event=pg.event.Event(pg.KEYDOWN,key=pg.K_m,unicode='m')
-        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('main.pg.event.get',return_value=[event]):
+        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=[event]):
             g.run(frames=1)
         self.assertEqual(g.initials.text,'MAA');self.assertTrue(g.sound_on)
 
     def test_held_direction_is_released_before_editing_new_initials_page(self):
-        from gamepad import PadSnapshot
+        from jumpingjack.gamepad import PadSnapshot
         g=self.game;g.state='game_over';g.handle_pad(PadSnapshot(menu_axis=-1,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'initials')
         g.handle_pad(PadSnapshot(menu_axis=-1));self.assertEqual(g.initials.text,'AAA')

@@ -8,10 +8,10 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
-from main import Game
-from attract import AttractMode,IDLE_TIME,LEVEL_TIME,FADE_TIME,SEQUENCE_FADE_TIME,SEQUENCES,Pilot,BossPilot,input_event,startup_menu
-from gamepad import PadSnapshot
-from savegame import capture
+from jumpingjack.main import Game
+from jumpingjack.attract import AttractMode,IDLE_TIME,LEVEL_TIME,FADE_TIME,SEQUENCE_FADE_TIME,SEQUENCES,Pilot,BossPilot,input_event,startup_menu
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.savegame import capture
 
 
 class AttractTests(unittest.TestCase):
@@ -74,7 +74,7 @@ class AttractTests(unittest.TestCase):
         last=mode.selection;mode.wake();mode.start();self.assertNotEqual(mode.selection,last)
 
     def test_boss_pilot_centres_before_turning_to_fire_at_the_boss(self):
-        from main import Hero
+        from jumpingjack.main import Hero
         mode=self.g.attract;mode.start();mode.show_selection(('boss',4));scene=mode.scene
         scene.sobek.state='idle';scene.sobek.guard='low'
         scene.hero=Hero(285,385);scene.hero.grounded=True;scene.hero.vx=-80;scene.hero.face=-1
@@ -117,7 +117,7 @@ class AttractTests(unittest.TestCase):
                       pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(400,480),button=1),
                       pg.event.Event(pg.MOUSEWHEEL,x=0,y=1)):
             g.attract.start()
-            with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('main.pg.event.get',return_value=[event]),\
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=[event]),\
                  patch.object(g.gamepads,'poll',return_value=PadSnapshot()):g.run(frames=1)
             self.assertTrue(g.attract.transition.startswith('exit-'))
             g.attract.update(FADE_TIME);g.attract.update(FADE_TIME)

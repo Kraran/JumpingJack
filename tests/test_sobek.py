@@ -4,13 +4,13 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import json
 import unittest
-from main import Game,Hero,Platform,STEP
-from sobek import Sobek,platforms,SHARD_SURFACES,create_minion,CROC_LEFT,CROC_RIGHT
-from solar import SolarRay
-from energy import SolarEnergy
-from savegame import capture,restore,validate
-from scorpion import LaserBolt
-import tower_level
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.sobek import Sobek,platforms,SHARD_SURFACES,create_minion,CROC_LEFT,CROC_RIGHT
+from jumpingjack.solar import SolarRay
+from jumpingjack.energy import SolarEnergy
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack import tower_level
 
 
 class SobekRules(unittest.TestCase):
@@ -86,7 +86,7 @@ class SobekRules(unittest.TestCase):
             self.assertLess(boss.shield.ray_distance(300.,509. if guard=='low' else 369.,1,700.),700.)
 
     def test_mask_and_render_use_the_same_animation_frame(self):
-        from sobek_shield import geometry,frame_key
+        from jumpingjack.sobek_shield import geometry,frame_key
         boss=Sobek();boss.guard_next='high';boss.guard_warning=.15
         frame=geometry()['frames'][frame_key(boss)]
         self.assertIs(boss.shield.frame,frame)
@@ -367,8 +367,8 @@ class SobekIntegration(unittest.TestCase):
         g.draw(1,present=False)
 
     def test_caption_catalog_covers_all_languages(self):
-        from localization import CODES,translate
-        from sobek_catalog import TEXTS,ROWS
+        from jumpingjack.localization import CODES,translate
+        from jumpingjack.sobek_catalog import TEXTS,ROWS
         self.assertEqual(set(ROWS),set(CODES)-{'fr'})
         for language in ROWS:
             for text in TEXTS:self.assertNotEqual(translate(text,language),text)

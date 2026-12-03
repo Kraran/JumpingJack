@@ -8,21 +8,21 @@ import unittest
 import pygame as pg
 from pathlib import Path
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from hollywood_levels import LEVELS,HUD_LABELS,completed
-from hollywood_catalog import VICTORIES,WORLD,ENDING
-from balance import PROFILES,RESERVED_WORLD_ENDS
-from campaign import LAST_LEVEL,TOWERS,PLAYABLE_LEVELS
-from cheat_codes import LEVELS as CODES
-from localization import CODES as LANGUAGES,translate
-from savegame import capture,restore,validate
-from hollywood_art import supported_sprite
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.hollywood_levels import LEVELS,HUD_LABELS,completed
+from jumpingjack.hollywood_catalog import VICTORIES,WORLD,ENDING
+from jumpingjack.balance import PROFILES,RESERVED_WORLD_ENDS
+from jumpingjack.campaign import LAST_LEVEL,TOWERS,PLAYABLE_LEVELS
+from jumpingjack.cheat_codes import LEVELS as CODES
+from jumpingjack.localization import CODES as LANGUAGES,translate
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.hollywood_art import supported_sprite
 
 
 class HollywoodConfigTests(unittest.TestCase):
     def test_gyrosphere_counts_and_spawn_clearance(self):
-        from main import Platform
-        from gyrosphere import Gyrosphere
+        from jumpingjack.main import Platform
+        from jumpingjack.gyrosphere import Gyrosphere
         for level,count in ((17,1),(18,2),(19,7),(20,6)):
             config=LEVELS[level]
             platforms,_=config.build(Platform)
@@ -126,7 +126,7 @@ class HollywoodIntegrationTests(unittest.TestCase):
             g.hero=Hero(config.LENGTH+96,config.FLOORS[-1][2]);g.hero.grounded=True
             g.update(STEP,0,False,False)
             if i==20:
-                from pyroclaste import Pyroclaste,DEFEAT_DURATION
+                from jumpingjack.pyroclaste import Pyroclaste,DEFEAT_DURATION
                 self.assertIsInstance(g.sobek,Pyroclaste);self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='defeat';g.sobek.timer=DEFEAT_DURATION
                 g.update(STEP,0,False,False)
@@ -210,10 +210,10 @@ class HollywoodIntegrationTests(unittest.TestCase):
         g.new_game();self.assertEqual(g.cycle,1)
 
     def test_cycle_speed_scales_guards_gyrospheres_and_shots_but_not_hero_time(self):
-        from main import Platform
-        from hoplite import Hoplite,WALK_SPEED
-        from gyrosphere import Gyrosphere,SPEED
-        from scorpion import LaserBolt
+        from jumpingjack.main import Platform
+        from jumpingjack.hoplite import Hoplite,WALK_SPEED
+        from jumpingjack.gyrosphere import Gyrosphere,SPEED
+        from jumpingjack.scorpion import LaserBolt
         g=self.g
         for cycle in (1,2,3):
             g.new_game();g.cycle=cycle;g.state='play';g.invuln=100
@@ -246,8 +246,8 @@ class HollywoodIntegrationTests(unittest.TestCase):
         g.hotseat.next_turn(g);self.assertEqual(g.cycle,2)
 
     def test_vulture_dive_keeps_normal_speed_in_every_cycle(self):
-        from main import Platform
-        from vulture import Vulture,DIVE_SPEED
+        from jumpingjack.main import Platform
+        from jumpingjack.vulture import Vulture,DIVE_SPEED
         g=self.g
         for cycle in (1,2,3,10):
             g.new_game();g.cycle=cycle;g.state='play';g.invuln=0

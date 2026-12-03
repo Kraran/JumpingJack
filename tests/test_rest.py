@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock, patch
 import pygame as pg
-from rest import RestPose, IDLE_DELAY
-from main import Game, STEP
-from gamepad import ControllerPad, JoystickPad, PadSnapshot
+from jumpingjack.rest import RestPose, IDLE_DELAY
+from jumpingjack.main import Game, STEP
+from jumpingjack.gamepad import ControllerPad, JoystickPad, PadSnapshot
 
 
 class RestTimingTests(unittest.TestCase):
@@ -132,14 +132,14 @@ class RestGameTests(unittest.TestCase):
 
     def test_pause_freezes_seated_transition(self):
         self.seat();self.g.state='pause';before=self.g.rest.progress
-        with patch.object(self.g,'close'),patch('main.pg.event.get',return_value=[]):
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):
             self.g.run(frames=2)
         self.assertEqual(self.g.rest.progress,before)
 
     def test_unmapped_keyboard_key_wakes_through_event_loop(self):
         self.seat()
         event=pg.event.Event(pg.KEYDOWN,key=pg.K_j)
-        with patch.object(self.g,'close'),patch('main.pg.event.get',side_effect=[[event],[]]):
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',side_effect=[[event],[]]):
             self.g.run(frames=2)
         self.assertEqual(self.g.rest.state,'rising')
 
@@ -164,7 +164,7 @@ class RestGameTests(unittest.TestCase):
     def test_keyboard_sound_key_only_wakes(self):
         self.seat();sound=self.g.sound_on
         event=pg.event.Event(pg.KEYDOWN,key=pg.K_m)
-        with patch.object(self.g,'close'),patch('main.pg.event.get',side_effect=[[event],[]]):
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',side_effect=[[event],[]]):
             self.g.run(frames=2)
         self.assertEqual(self.g.sound_on,sound)
         self.assertEqual(self.g.rest.state,'rising')

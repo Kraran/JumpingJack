@@ -6,8 +6,8 @@ import tempfile
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,ROOT
-from settings import Settings
+from jumpingjack.main import Game,ROOT
+from jumpingjack.settings import Settings
 
 
 def verify():

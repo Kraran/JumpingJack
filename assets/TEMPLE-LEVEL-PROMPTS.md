@@ -20,9 +20,9 @@ Use case: stylized-concept. Asset type: transparent PNG prop atlas for a realist
 
 14 400 unités : salles à colonnes, galeries effondrées, puis sanctuaire. Trois plans de parallaxe, braseros animés sur une boucle de 48 poses, sol de grès texturé, plafond solide, fosses, 34 plateformes en cinq tailles et trois rangées de lames. Douze scarabées robotiques et cinq scorpions noirs Exécuteurs ([assets et prompts](SCORPION-EXECUTOR-PROMPTS.md)) ; pas de crocodiles ni de vautours à l’intérieur. Deux points de reprise à 4800 et 9600 ; un médaillon à 12960 / 185. Les 79 cristaux maintiennent l’usage du vol plané et du rayon solaire.
 
-Le désert mène au temple en conservant vies et médaillons. Le troisième médaillon peut donc accorder la vie supplémentaire. Sauvegardes et chargements prennent en charge le niveau 03. `LV03` à l’accueil ou `python main.py --level 3 --play --windowed` permettent de le tester directement.
+Le désert mène au temple en conservant vies et médaillons. Le troisième médaillon peut donc accorder la vie supplémentaire. Sauvegardes et chargements prennent en charge le niveau 03. `LV03` à l’accueil ou `python -m jumpingjack --level 3 --play --windowed` permettent de le tester directement.
 
-Validation : `python tools/verify_level_layout.py --level 3` pour les 42 supports praticables (le plafond n’est pas un support d’atterrissage) ; `python preview_temple_level.py --native-check` pour les quatre vues et la vidéo, avec physique réelle et protection temporaire contre les ennemis.
+Validation : `python tools/verify_level_layout.py --level 3` pour les 42 supports praticables (le plafond n’est pas un support d’atterrissage) ; `python tools/preview_temple_level.py --native-check` pour les quatre vues et la vidéo, avec physique réelle et protection temporaire contre les ennemis.
 
 L’ouverture du sanctuaire final contient désormais un escalier de pierre qui disparaît dans l’obscurité : [asset et prompt](TEMPLE-SANCTUARY-STAIRS-PROMPT.md). L’encadrement d’origine reste intact.
 

@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from unittest.mock import patch
 from tools.audit_balance import audit_level,audit_balconies
-from campaign import TOWERS
+from jumpingjack.campaign import TOWERS
 import tools.verify_tower as tower_verifier
 
 
@@ -31,7 +31,7 @@ def verify():
 
 
 def combat():
-    from main import Game
+    from jumpingjack.main import Game
     from tools.verify_greek_gameplay import replay
     from tools.verify_tower_gameplay import replay as tower_replay
     game=Game(True)

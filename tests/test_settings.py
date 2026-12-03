@@ -8,8 +8,8 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from atomic_io import write_text
-from settings import Settings
+from jumpingjack.atomic_io import write_text
+from jumpingjack.settings import Settings
 
 
 class AtomicSettingsTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class AtomicSettingsTests(unittest.TestCase):
     def test_failed_replace_keeps_the_original_and_cleans_the_temporary_file(self):
         self.assertTrue(Settings(sound=True,language='en').save(self.path))
         previous=self.path.read_bytes()
-        with patch('atomic_io.os.replace',side_effect=OSError('disk full')):
+        with patch('jumpingjack.atomic_io.os.replace',side_effect=OSError('disk full')):
             self.assertFalse(Settings(sound=False,language='en').save(self.path))
         self.assertEqual(self.path.read_bytes(),previous)
         self.assertTrue(Settings.load(self.path).sound)
@@ -29,7 +29,7 @@ class AtomicSettingsTests(unittest.TestCase):
     def test_failed_write_cleans_the_temporary_file_and_keeps_the_original(self):
         self.assertTrue(Settings(sound=True,language='en').save(self.path))
         previous=self.path.read_bytes()
-        with patch('atomic_io.os.fsync',side_effect=OSError('flush failed')):
+        with patch('jumpingjack.atomic_io.os.fsync',side_effect=OSError('flush failed')):
             self.assertFalse(Settings(sound=False,language='en').save(self.path))
         self.assertEqual(self.path.read_bytes(),previous)
         self.assertEqual(list(self.root.glob('*.tmp')),[])
@@ -40,7 +40,7 @@ class AtomicSettingsTests(unittest.TestCase):
         real=tempfile.NamedTemporaryFile
         def wrapped(*args,**kwargs):
             seen.append(kwargs);return real(*args,**kwargs)
-        with patch('atomic_io.tempfile.NamedTemporaryFile',side_effect=wrapped,autospec=False):
+        with patch('jumpingjack.atomic_io.tempfile.NamedTemporaryFile',side_effect=wrapped,autospec=False):
             self.assertTrue(Settings(language='en').save(self.path))
         self.assertEqual(leftover.read_text(encoding='utf-8'),'stale')
         self.assertTrue(Settings.load(self.path).sound)
@@ -77,7 +77,7 @@ class AtomicSettingsTests(unittest.TestCase):
         self.assertEqual(list(self.root.glob('*.tmp')),[])
 
     def test_helper_writes_next_to_the_target_and_fsyncs(self):
-        with patch('atomic_io.os.fsync',wraps=os.fsync) as sync:
+        with patch('jumpingjack.atomic_io.os.fsync',wraps=os.fsync) as sync:
             write_text(self.path,'{"ok": true}\n')
         self.assertGreaterEqual(sync.call_count,1)
         self.assertEqual(self.path.read_text(encoding='utf-8'),'{"ok": true}\n')

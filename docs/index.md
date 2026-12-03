@@ -19,7 +19,7 @@ Retour au [README](../README.md).
 - [Rendu, fluidité, vérifications et références](technique.md)
 - [Rapport de fluidité au démarrage](RAPPORT_FLUIDITE_DEMARRAGE.md)
 - [Distribution et empaquetage](distribution.md) : état actuel, emplacement des données, travail à venir (paquet, PyInstaller).
-- [Contrôles de publication 0.9.0](RELEASE-0.9.0.md) · [Historique des versions](../CHANGELOG.md)
+- [Contrôles de publication 0.9.0](RELEASE-0.9.0.md) · [Historique des versions](CHANGELOG.md)
 
 ## Ressources
 

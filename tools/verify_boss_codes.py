@@ -3,8 +3,8 @@ from pathlib import Path
 import json,sys,tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,STEP
-from savegame import capture,validate
+from jumpingjack.main import Game,STEP
+from jumpingjack.savegame import capture,validate
 
 ROOT=Path(__file__).resolve().parents[1]
 

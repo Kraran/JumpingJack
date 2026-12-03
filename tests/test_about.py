@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game
-from gamepad import PadSnapshot
-from bezel_catalog import theme_for
-import about
+from jumpingjack.main import Game
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.bezel_catalog import theme_for
+from jumpingjack import about
 
 
 class AboutTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class AboutTests(unittest.TestCase):
 
     def test_portrait_and_repository_open_their_own_links_with_mouse_and_pad(self):
         g=self.g;g.menu_action('activate')
-        with patch('about.webbrowser.open',return_value=True) as browser:
+        with patch('jumpingjack.about.webbrowser.open',return_value=True) as browser:
             self.assertTrue(g.menu.pointer('about',about.PORTRAIT.center))
             g.menu_action('activate',source=('mouse',0));browser.assert_called_once_with(about.PROFILE_URL,new=2)
             g.menu.selected['about']=1;g.handle_pad(PadSnapshot(confirm_pressed=True))
@@ -35,7 +35,7 @@ class AboutTests(unittest.TestCase):
 
     def test_failed_browser_launch_keeps_page_and_displays_error(self):
         g=self.g;g.menu_action('activate');g.menu.selected['about']=0
-        with patch('about.webbrowser.open',side_effect=OSError):g.menu_action('activate')
+        with patch('jumpingjack.about.webbrowser.open',side_effect=OSError):g.menu_action('activate')
         self.assertEqual(g.state,'about');self.assertIn('navigateur',g.menu.message)
 
     def test_portrait_is_right_aligned_and_all_click_targets_are_separate(self):

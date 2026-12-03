@@ -1,7 +1,7 @@
 """Preview the adapted Fluvial Strike palette: movement, accept, back, denied."""
 from array import array
 from prepare_pylon_sound import ROOT,run
-from menu_audio import samples
+from jumpingjack.menu_audio import samples
 
 RATE=44100
 demo=array('h',[0])*(RATE*2*2)

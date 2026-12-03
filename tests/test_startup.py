@@ -3,7 +3,7 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,STEP
+from jumpingjack.main import Game,STEP
 
 
 class StartupPreparationTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class StartupPreparationTests(unittest.TestCase):
     def test_first_five_seconds_need_no_new_fonts_texts_or_common_rasters(self):
         g=self.g;g.prepare_rendering()
         texts=set(g.text_cache);primitives=set(g.native_canvas.primitives)
-        with patch('main.pg.font.SysFont',side_effect=AssertionError('lazy font in play')):
+        with patch('jumpingjack.main.pg.font.SysFont',side_effect=AssertionError('lazy font in play')):
             for frame in range(300):
                 for step in range(2):
                     g.time+=STEP

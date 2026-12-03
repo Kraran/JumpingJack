@@ -6,7 +6,7 @@ Archive de la première version : `hud-royal-banner-v1.png`, généré avec l’
 
 Les textes et les compteurs sont rendus séparément et traduits. Leurs positions sont définies dans `hud_layout.py`, avec des limites de largeur par zone. Les vies occupent six emplacements sur une ligne ; le compteur numérique prend le relais au-delà de six. Les symboles vides restent atténués. La résurrection utilise la même fonction de position que le HUD.
 
-L’état d’énergie vide et les avertissements apparaissent au centre du réservoir. Les alertes générales, la progression de la tour et le compteur FPS restent sous les informations permanentes, avec le même traitement des textes. Le test de placement vérifie les quatre niveaux et les vingt langues, avec de grandes valeurs, sans chevauchement et avec une taille minimale de texte. Un contrôle des pixels vérifie que le décor reste intact entre les éléments. Aperçus : `python preview_royal_hud.py`.
+L’état d’énergie vide et les avertissements apparaissent au centre du réservoir. Les alertes générales, la progression de la tour et le compteur FPS restent sous les informations permanentes, avec le même traitement des textes. Le test de placement vérifie les quatre niveaux et les vingt langues, avec de grandes valeurs, sans chevauchement et avec une taille minimale de texte. Un contrôle des pixels vérifie que le décor reste intact entre les éléments. Aperçus : `python tools/preview_royal_hud.py`.
 
 ## Prompt imagegen
 

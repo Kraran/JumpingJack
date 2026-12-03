@@ -1,6 +1,6 @@
 [project]
 name = "jumping-jack"
-# Garder cette version identique à VERSION dans version.py (vérifié par tests/test_packaging.py).
+# Garder cette version identique à VERSION dans jumpingjack/version.py (vérifié par tests/test_packaging.py).
 version = "0.9.0"
 description = "Jumping Jack — Les sables d'Horus : jeu de plateforme en Python et Pygame."
 readme = "README.md"
@@ -23,9 +23,11 @@ dev = [
 Homepage = "https://github.com/Kraran/JumpingJack"
 Source = "https://github.com/Kraran/JumpingJack"
 
-# Pas de [build-system] ni de point d'entrée pour l'instant : le projet est une
-# arborescence plate de modules lancée par `python main.py`. Le paquet
-# installable (et PyInstaller) restent à faire, voir docs/distribution.md.
+# Le code est le paquet `jumpingjack`, lancé depuis le dossier du jeu par
+# `python -m jumpingjack` (Lancer.bat, lancer.sh). Pas de [build-system] ni de
+# point d'entrée pip, volontairement : le jeu est portable et garde ses données
+# dans data/, à côté de assets/. Un paquet installé dans site-packages n'aurait
+# pas de dossier de jeu inscriptible. Voir docs/distribution.md.
 
 [tool.ruff]
 target-version = "py310"
@@ -48,5 +50,4 @@ select = [
 ]
 # preview_*.py are one-off authoring scripts; ignore their leftover names.
 [tool.ruff.lint.per-file-ignores]
-"preview_*.py" = ["F401", "F841", "B007", "B023"]
 "tools/preview_*.py" = ["F401", "F841", "B007", "B023"]

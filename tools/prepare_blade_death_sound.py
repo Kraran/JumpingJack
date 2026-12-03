@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from prepare_pylon_sound import ROOT,prepare
-from blade_death import POSE_TIME
+from jumpingjack.blade_death import POSE_TIME
 
 
 if __name__=='__main__':

@@ -7,10 +7,10 @@ import time
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,ROOT
-from loading import LoadingScreen
-from startup_intro import StartupIntro
-from screenshots import Screenshots
+from jumpingjack.main import Game,ROOT
+from jumpingjack.loading import LoadingScreen
+from jumpingjack.startup_intro import StartupIntro
+from jumpingjack.screenshots import Screenshots
 
 
 def verify():

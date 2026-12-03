@@ -24,9 +24,9 @@ def verify():
 
 
 def combat(adaptive=False):
-    from main import Game,STEP
+    from jumpingjack.main import Game,STEP
     from tools.verify_greek_gameplay import replay
-    from attract import Pilot
+    from jumpingjack.attract import Pilot
     def aimed_replay(game,stage):
         game.new_game();game.start_level(stage);game.state='play';game.sound_on=False;game.invuln=0
         pilot=Pilot();events=[];previous_deaths=0

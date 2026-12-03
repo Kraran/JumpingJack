@@ -7,10 +7,10 @@ import unittest
 from unittest.mock import patch
 from array import array
 import pygame as pg
-from main import Game,Hero,Platform,STEP
-from hoplite import Hoplite,WALK_SPEED,RUN_SPEED,DEATH_TIME,death_sheet_rows
-from savegame import capture,restore,validate
-from greece_levels import LEVELS
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.hoplite import Hoplite,WALK_SPEED,RUN_SPEED,DEATH_TIME,death_sheet_rows
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.greece_levels import LEVELS
 
 
 class HopliteBehaviorTests(unittest.TestCase):

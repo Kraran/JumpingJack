@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock,patch
 import pygame as pg
-from main import Game,Hero,Platform,STEP,ROOT
-from beetle import BeetleMotion,BeetleSprites,BeetleDeath,TILTS,DEATH_TIME,position,SPAWNS,LOSE_RANGE
+from jumpingjack.main import Game,Hero,Platform,STEP,ROOT
+from jumpingjack.beetle import BeetleMotion,BeetleSprites,BeetleDeath,TILTS,DEATH_TIME,position,SPAWNS,LOSE_RANGE
 
 
 class BeetleMotionTests(unittest.TestCase):
@@ -180,7 +180,7 @@ class BeetleGameTests(unittest.TestCase):
     def test_pause_freezes_flight_direction_and_wing_phase(self):
         before=[motion.clock for motion in self.g.beetle_motions]
         self.g.state='pause'
-        with patch.object(self.g,'close'),patch('main.pg.event.get',return_value=[]):
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):
             self.g.run(frames=2)
         self.assertEqual(before,[motion.clock for motion in self.g.beetle_motions])
 

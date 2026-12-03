@@ -4,12 +4,12 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from gpu_render import NativeCanvas
-from loading import LoadingScreen,LoadingCancelled
-from localization import CODES
-from startup_catalog import SF_ROWS
-from version import VERSION
-from main import Game
+from jumpingjack.gpu_render import NativeCanvas
+from jumpingjack.loading import LoadingScreen,LoadingCancelled
+from jumpingjack.localization import CODES
+from jumpingjack.startup_catalog import SF_ROWS
+from jumpingjack.version import VERSION
+from jumpingjack.main import Game
 
 
 class LoadingScreenTests(unittest.TestCase):

@@ -11,8 +11,8 @@ sys.path.insert(0,str(ROOT))
 
 
 def geometry(platform_factory=None):
-    from main import Hero,Platform,STEP
-    from sobek import platforms,SHARD_GROUPS
+    from jumpingjack.main import Hero,Platform,STEP
+    from jumpingjack.sobek import platforms,SHARD_GROUPS
     solids=(platform_factory or platforms)(Platform);surfaces=[solids[0],*solids[3:]]
     reached={0};routes=[]
     while len(reached)<len(surfaces):
@@ -37,8 +37,8 @@ def geometry(platform_factory=None):
 
 
 def combat(game,cycle,level=4):
-    from main import STEP
-    from sobek import SHARD_SURFACES
+    from jumpingjack.main import STEP
+    from jumpingjack.sobek import SHARD_SURFACES
     game.new_game();game.start_level(level);game.state='play';game.sound_on=False
     game.enter_sobek();game.cycle=cycle;game.invuln=0.;game.energy.reset(0)
     shots=0;lowest=100.;hp_floor=game.sobek.hp;death_trace=[];air_goal=540.;air_wait=0.;stages=set()
@@ -128,7 +128,7 @@ def combat(game,cycle,level=4):
                     else:axis=1 if hero.x<300 else -1
             elif boss.state=='volley':fire=False;down=True;jump=False
         if level==20:
-            from pyroclaste import FLAME_WARNING,FLAME_LOCK
+            from jumpingjack.pyroclaste import FLAME_WARNING,FLAME_LOCK
             if boss.state=='aim' and boss.timer>=FLAME_WARNING-FLAME_LOCK:
                 fire=down=False
                 if support is not None:
@@ -158,7 +158,7 @@ def sword_video(game,output,motions=False):
     import subprocess
     import imageio_ffmpeg
     import pygame as pg
-    from main import Hero,STEP
+    from jumpingjack.main import Hero,STEP
     path=output/('ares-painted-combat-v1.mp4' if motions else 'sword-fire-demo.mp4')
     writer=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error',
         '-f','rawvideo','-pix_fmt','rgb24','-s','960x540','-r','60','-i','-',
@@ -202,7 +202,7 @@ def sword_video(game,output,motions=False):
 
 def gpu(game,level=4,video=False,motions=False):
     import pygame as pg
-    from main import STEP,Hero
+    from jumpingjack.main import STEP,Hero
     output=ROOT/('output/ares' if level==8 else 'output/sobek-shield');output.mkdir(exist_ok=True)
     game.new_game();game.start_level(level);game.state='play';game.enter_sobek();game.sound_on=False
     game.sobek.state='idle';game.invuln=0
@@ -256,7 +256,7 @@ def gpu(game,level=4,video=False,motions=False):
         game.sobek.shards=[0. if i//3==group%2 else 2. for i in range(6)]
         game.draw(1,present=False)
         pg.image.save(game.capture(),output/f'energy-site-{group}.png')
-    from scorpion import LaserBolt
+    from jumpingjack.scorpion import LaserBolt
     game.sobek.bolts=[LaserBolt(690.,360.,-340.,0.,age=.1),
                       LaserBolt(540.,440.,-340.,0.,age=.25),
                       LaserBolt(760.,590.,-340.,0.,age=.4)]
@@ -320,7 +320,7 @@ def main():
     if args.motions and not args.video:parser.error('--motions nécessite --video')
     if not args.gpu:
         os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
-    from main import Game
+    from jumpingjack.main import Game
     with tempfile.TemporaryDirectory(prefix='jj-sobek-') as directory:
         private=Path(directory)
         game=Game(not args.gpu,fullscreen=False,settings_path=private/'settings.json',saves_path=private/'saves',highscores_path=private/'scores.json')

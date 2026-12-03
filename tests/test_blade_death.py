@@ -4,12 +4,12 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from spikes import teeth,SPIKE_DEPTH
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.spikes import teeth,SPIKE_DEPTH
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from blade_death import POSE_TIME
-from hero_death import BLADE_DURATION
+from jumpingjack.blade_death import POSE_TIME
+from jumpingjack.hero_death import BLADE_DURATION
 from array import array
 
 

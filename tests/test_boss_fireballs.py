@@ -2,11 +2,11 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import json,unittest
-from main import Game,Hero,Platform,STEP
-from scorpion import LaserBolt
-from sobek import Sobek,Fireball,platforms
-from ares import Ares
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.sobek import Sobek,Fireball,platforms
+from jumpingjack.ares import Ares
+from jumpingjack.savegame import capture,restore,validate
 
 class BossFireballFlight(unittest.TestCase):
     def test_slow_fireballs_reach_both_distant_walls_and_explode_once(self):

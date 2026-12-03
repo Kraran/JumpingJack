@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from city_exit import CityExit,ENTRY_X,CENTER_X,FLOOR_Y,APPROACH,DURATION
-from savegame import capture,restore,validate
-from scorpion import LaserBolt
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.city_exit import CityExit,ENTRY_X,CENTER_X,FLOOR_Y,APPROACH,DURATION
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.scorpion import LaserBolt
 
 
 class CityExitTests(unittest.TestCase):

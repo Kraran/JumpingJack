@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     import pygame as pg
     import imageio_ffmpeg
-    from main import Game,Hero,STEP
+    from jumpingjack.main import Game,Hero,STEP
     out=ROOT/'output/lohengrin/head-follow-v1';out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jj-lohengrin-head-') as directory:
         private=Path(directory)

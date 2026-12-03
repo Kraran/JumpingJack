@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 from pathlib import Path
 import unittest
 import pygame as pg
-from main import level
-from campaign import PLAYABLE_LEVELS
-from pit_darkness import pit_regions
-from pit_rims import PitRims
-from gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.main import level
+from jumpingjack.campaign import PLAYABLE_LEVELS
+from jumpingjack.pit_darkness import pit_regions
+from jumpingjack.pit_rims import PitRims
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 
 
 class PitRimTests(unittest.TestCase):

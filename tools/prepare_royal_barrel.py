@@ -10,8 +10,8 @@ from array import array
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from royal_barrel import CELL,ANCHOR
-from vase import BREAK_TIME,BREAK_FRAMES
+from jumpingjack.royal_barrel import CELL,ANCHOR
+from jumpingjack.vase import BREAK_TIME,BREAK_FRAMES
 
 
 def add_sawdust(frame,phase):

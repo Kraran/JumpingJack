@@ -41,7 +41,7 @@ def main():
     import pygame as pg
     from ares_head_trial import HeadAres,HeadArt
     from ares_guard_morph_trial import guard_fire_frame
-    from sobek_shield import frame_key
+    from jumpingjack.sobek_shield import frame_key
     pg.init();pg.display.set_mode((1,1));art=HeadArt(source/'assets')
     surface=pg.Surface((520,500),pg.SRCALPHA)
     class Native:

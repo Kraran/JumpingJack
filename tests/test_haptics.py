@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock, patch
 import pygame as pg
-from gamepad import ControllerPad, JoystickPad, Gamepads, PadSnapshot, RUMBLE_EFFECTS
-from main import Game, Hero, STEP
+from jumpingjack.gamepad import ControllerPad, JoystickPad, Gamepads, PadSnapshot, RUMBLE_EFFECTS
+from jumpingjack.main import Game, Hero, STEP
 
 
 class RumbleDeviceTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class RumbleDeviceTests(unittest.TestCase):
         pads=Gamepads(False);raw=MagicMock()
         raw.get_instance_id.return_value=7;raw.get_init.return_value=True
         pads.devices={7:JoystickPad(raw)}
-        with patch.object(pads,'_ensure',return_value=True),patch('gamepad.pg.joystick.get_count',return_value=1),patch('gamepad.pg.joystick.Joystick',return_value=raw):
+        with patch.object(pads,'_ensure',return_value=True),patch('jumpingjack.gamepad.pg.joystick.get_count',return_value=1),patch('jumpingjack.gamepad.pg.joystick.Joystick',return_value=raw):
             pads.refresh();pads.refresh()
         raw.quit.assert_not_called()
         self.assertTrue(pads.devices[7].attached())

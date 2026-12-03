@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,MagicMock
-from energy import SolarEnergy,MAX_ENERGY,INITIAL_ENERGY,GLIDE_PER_SECOND,RAY_COST,SHARD_ENERGY
-from solar import SolarRay
-from main import Game,Hero,STEP
+from jumpingjack.energy import SolarEnergy,MAX_ENERGY,INITIAL_ENERGY,GLIDE_PER_SECOND,RAY_COST,SHARD_ENERGY
+from jumpingjack.solar import SolarRay
+from jumpingjack.main import Game,Hero,STEP
 
 
 class EnergyBudgetTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class EnergyBudgetTests(unittest.TestCase):
             energy=SolarEnergy();energy.value=0
             hero=Hero();ray=SolarRay(effect)
             ray.update(.2,hero,True,energy)
-            with patch('solar.draw') as primitives:
+            with patch('jumpingjack.solar.draw') as primitives:
                 ray.draw(MagicMock(),hero,[],alpha=.5)
             self.assertEqual(primitives.mock_calls,[])
             if effect is not None:effect.draw.assert_not_called()
@@ -183,7 +183,7 @@ class EnergyGameTests(unittest.TestCase):
     def test_pause_freezes_energy_and_display(self):
         self.g.energy.spend_ray();self.g.energy.update_display(STEP)
         self.g.state='pause';before=(self.g.energy.value,self.g.energy.display,self.g.energy.fast_timer)
-        with patch.object(self.g,'close'),patch('main.pg.event.get',return_value=[]):self.g.run(frames=2)
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):self.g.run(frames=2)
         self.assertEqual(before,(self.g.energy.value,self.g.energy.display,self.g.energy.fast_timer))
 
     def test_gauge_draw_is_read_only_for_every_interpolation_phase(self):

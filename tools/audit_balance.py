@@ -8,13 +8,13 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from main import Hero,Platform,STEP,level,WORLD
-from campaign import CONFIGS,TOWERS,PLAYABLE_LEVELS
-from beetle import SPAWNS as BEETLES
-from vulture import SPAWNS as VULTURES
-from crocodile import create_crocodiles
-from obelisk import CHECKPOINT_X
-from medallion import POSITION,touches
+from jumpingjack.main import Hero,Platform,STEP,level,WORLD
+from jumpingjack.campaign import CONFIGS,TOWERS,PLAYABLE_LEVELS
+from jumpingjack.beetle import SPAWNS as BEETLES
+from jumpingjack.vulture import SPAWNS as VULTURES
+from jumpingjack.crocodile import create_crocodiles
+from jumpingjack.obelisk import CHECKPOINT_X
+from jumpingjack.medallion import POSITION,touches
 
 
 def surface(p,x):return p.height_at(x) if hasattr(p,'height_at') else p.y
@@ -120,7 +120,7 @@ def audit_level(level_id):
                  hoplites=len(getattr(config,'HOPLITES',())))
     start=getattr(config,'START',(160.,620.))
     if level_id==2:
-        from terrain import sand_height
+        from jumpingjack.terrain import sand_height
         start=(160.,sand_height(160))
     respawns=[]
     for x,y in [start]+[(x-60,y) for x,y in checkpoints]:

@@ -27,7 +27,7 @@ Les 32 emplacements passent les contrôles d’appui, de hauteur libre, de sauts
 
 La démonstration Direct3D11 contrôle le blocage avant le tir, la casse réelle, le passage ensuite et les débris. Les trois vies sont conservées et aucun transfert de texture supplémentaire n’a lieu. Des captures montrent les quatre niveaux. Le pilote de démonstration est protégé et les ennemis proches sont retirés : ces contrôles valident la géométrie et le rendu, pas l’équilibrage du combat. La vidéo a été décodée entièrement sans erreur.
 
-Outils : `python tools/audit_royal_barrels.py --hollywood --routes`, `python preview_vase.py --native-check --level 17`, `python -m unittest tests.test_hollywood_bin tests.test_city_press tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_hollywood tests.test_startup`.
+Outils : `python tools/audit_royal_barrels.py --hollywood --routes`, `python tools/preview_vase.py --native-check --level 17`, `python -m unittest tests.test_hollywood_bin tests.test_city_press tests.test_royal_barrel tests.test_vase tests.test_savegame tests.test_hotseat tests.test_hollywood tests.test_startup`.
 
 Rapports : `output/hollywood-bin-geometry.json`, `output/hollywood-bin-routes.json`, `output/hollywood-bin-validation.json`. Film : `output/hollywood-bin-demo.mp4`. Captures `output/hollywood-bin-level-17.png` à `-20.png`, puis `-game.png`, `-shattering.png`, `-debris.png`.
 

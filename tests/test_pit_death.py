@@ -5,10 +5,10 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
+from jumpingjack.main import Game,Hero,STEP
 from support import finish_respawn
-from savegame import capture,restore,validate
-from hero_death import PIT_DURATION
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.hero_death import PIT_DURATION
 from array import array
 import math
 
@@ -73,7 +73,7 @@ class PitDeathTests(unittest.TestCase):
             self.assertFalse(g.solar.active);self.assertFalse(g.hero.floating)
             self.assertEqual((g.lives,g.deaths),(2,1))
             finish_respawn(g);self.assertEqual((g.lives,g.deaths,g.state,g.energy.value),(2,1,'play',60))
-        import tower_level
+        from jumpingjack import tower_level
         g.new_game();g.start_level(4);g.state='play'
         g.hero=Hero(400,tower_level.BASE_Y+3);g.hero.vy=140
         g.update(STEP,0,False,False);self.assertEqual(g.hero_death.kind,'pit')
