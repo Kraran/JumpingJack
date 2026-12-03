@@ -6,6 +6,7 @@ import subprocess
 import time
 
 import pygame as pg
+from portability import sys_font
 from localization import translate
 from menu_music import VOLUME
 
@@ -83,7 +84,7 @@ class StartupIntro:
                 self.texture_creations=1
             else:
                 self.scaled=pg.Surface((1920,1080),depth=self.surface.get_bitsize(),masks=self.surface.get_masks())
-            self.hint=pg.font.SysFont('Segoe UI',22).render(translate(HINT,language),True,(236,225,201))
+            self.hint=sys_font(22).render(translate(HINT,language),True,(236,225,201))
             canvas.preload([self.hint])
             if pg.mixer.get_init():
                 try:self.sound=pg.mixer.Sound(str(Path(directory)/'opening-v1.ogg'))
