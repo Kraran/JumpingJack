@@ -362,6 +362,7 @@ class Hero:
 
 class Game(SobekGame):
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
+        self._closed=False
         self.settings_path=Path(settings_path) if settings_path is not None else (None if headless else ROOT/'settings.json')
         self.settings=Settings.load(self.settings_path)
         self.bindings=Bindings(self.settings.controls)
@@ -380,176 +381,181 @@ class Game(SobekGame):
         os.environ['SDL_RENDER_SCALE_QUALITY']='0'
         os.environ['SDL_RENDER_BATCHING']='1'
         pg.mixer.pre_init(44100,-16,2)
-        pg.init()
-        pg.display.set_caption("Jumping Jack — Les sables d'Horus")
-        self.fullscreen = False
-        self.display_flags=pg.RESIZABLE | (0 if headless else pg.SCALED)
-        self.preferred_renderer='direct3d11' if os.name=='nt' and not headless and not os.environ.get('SDL_RENDER_DRIVER') else None
-        self.desktop_size=pg.display.get_desktop_sizes()[0]
-        self.presentation=DisplayStatus(desktop_bounds=(0,0,*self.desktop_size))
-        initial_fullscreen=self.settings.fullscreen and not headless if fullscreen is None else fullscreen
-        self.screen = self.create_display(initial_fullscreen)
-        self.install_canvas()
-        pg.mouse.set_visible(False)
-        self.loading=LoadingScreen(enabled=not headless,language=self.settings.language)
-        self.headless=headless
-        self.loading_stage(0.,'Ouverture des cinq mondes…')
-        self.music_ready=False
-        self.menu_music=MenuMusic(ROOT/'assets'/'audio'/'menu-the-lone-flyer.ogg',enabled=not headless)
-        if self.settings.music:self.menu_music.start_loading(self.settings.music_volume/100)
-        self.pacer=FramePacer()
-        self.frame_intervals=deque(maxlen=240)
-        self.submission_times=deque(maxlen=240)
-        self.last_present=None
-        self.diagnostic_time=-1.
-        self.diagnostic_lines=()
-        self.fonts = {}
-        self.text_cache = {}
-        self.rng = random.Random(17)
-        self.time = 0.
-        self.bg = None
-        path = ROOT/'assets'/'egypt-panorama.png'
-        if path.exists() and not (ROOT/'assets'/'parallax-far.png').exists():
-            im = pg.image.load(str(path)).convert()
-            self.bg = pg.transform.smoothscale(im,(2160,720))
-        self.sky = pg.Surface((VIEW_W,VIEW_H)).convert()
-        for y in range(VIEW_H):
-            t=y/VIEW_H
-            draw.line(self.sky,(int(74+159*t),int(136+73*t),int(159+6*t)),(0,y),(VIEW_W,y))
-        self.loading_stage(.05,'Préparation des décors…')
-        self.bezel_art.load()
-        self.native_canvas.preload(self.bezel_art.images.values())
-        self.background_layers=self.load_background_layers()
-        self.loading_stage(.12,'Préparation : Gizeh…')
-        self.desert_art=DesertArt.load(ROOT/'assets')
-        self.loading_stage(.17,'Préparation de l’intérieur du temple…')
-        self.temple_art=TempleArt.load(ROOT/'assets')
-        self.tower_art=TowerArt.load(ROOT/'assets')
-        self.loading_stage(.21,'Préparation : Athènes…')
-        self.greece_art=GreekWorldArt(ROOT/'assets')
-        self.loading_stage(.25,'Préparation : Neuschwanstein…')
-        self.bavaria_art=BavariaArt.load(ROOT/'assets')
-        self.loading_stage(.29,'Préparation : New York…')
-        self.new_york_art=NewYorkArt.load(ROOT/'assets')
-        self.loading_stage(.33,'Préparation : Hollywood…')
-        self.hollywood_art=HollywoodArt.load(ROOT/'assets')
-        self.vase_sprites=VaseSprites.load(ROOT/'assets')
-        self.barrel_sprites=RoyalBarrelSprites.load(ROOT/'assets')
-        self.press_sprites=CityPressSprites.load(ROOT/'assets')
-        self.bin_sprites=HollywoodBinSprites.load(ROOT/'assets')
-        self.loading_stage(.35,'Assemblage du monde…')
-        self.tiles = [self.make_tile(128,128,i) for i in range(4)]
-        self.desert_sign=pg.transform.smoothscale(
-            pg.image.load(str(ROOT/'assets'/'desert-direction-sign-v1.png')).convert_alpha(),
-            (pixel(111*SCALE),pixel(74*SCALE)))
-        stone = ROOT/'assets'/'sandstone.png'
-        if stone.exists():
-            texture = pg.transform.smoothscale(pg.image.load(str(stone)).convert(), (512,512))
-            self.tiles = [texture.subsurface((i*128,0,128,128)).copy() for i in range(4)]
-        self.haze=pg.Surface((VIEW_W,120),pg.SRCALPHA)
-        for y in range(120):
-            draw.line(self.haze,(234,198,139,int(28*y/120)),(0,y),(VIEW_W,y))
-        self.hud_panel=pg.Surface((W,pixel(hud_layout.HEIGHT*SCALE)),pg.SRCALPHA).convert_alpha()
-        self.help_panel=pg.Surface((1040,36),pg.SRCALPHA)
-        self.help_panel.fill((12,28,36,190))
-        self.title_shade=pg.Surface((VIEW_W,VIEW_H),pg.SRCALPHA)
-        self.title_shade.fill((7,22,30,110))
-        self.overlay_shade=pg.Surface((VIEW_W,VIEW_H),pg.SRCALPHA)
-        self.overlay_shade.fill((8,23,32,205))
-        self.diagnostic_panel=pg.Surface((900,112),pg.SRCALPHA)
-        self.diagnostic_panel.fill((12,28,36,215))
-        self.hero_sprites = self.load_hero()
-        self.hero_shadow=ContactShadow()
-        self.loading_stage(.40,'Préparation des animations du héros…')
-        self.animation_bank=load_bank(ROOT/'assets')
-        self.hero_animation=HeroAnimator()
-        self.temple_exit_sprites=TempleExitSprites.load(ROOT/'assets')
-        self.castle_exit_sprites=CastleExitSprites.load(ROOT/'assets')
-        self.energy=SolarEnergy()
-        self.solar_gauge=SolarGauge.load(ROOT/'assets')
-        self.solar=SolarRay(PlasmaEffect.load(ROOT/'assets'))
-        self.rest=RestPose()
-        self.loading_stage(.52,'Préparation des crocodiles…')
-        self.crocodile_sprites=CrocodileSprites.load(ROOT/'assets')
-        self.sobek_art=SobekArt.load(ROOT/'assets')
-        self.ares_art=AresArt.load(ROOT/'assets')
-        self.lohengrin_art=LohengrinArt.load(ROOT/'assets')
-        self.m16_art=M16Art.load(ROOT/'assets')
-        self.pyroclaste_art=PyroclasteArt.load(ROOT/'assets')
-        self.hoplite_sprites=HopliteSprites.load(ROOT/'assets')
-        self.knight_sprites=HopliteSprites.load(ROOT/'assets','bavaria-knight')
-        self.city_guard_sprites=HopliteSprites.load(ROOT/'assets','new-york-guard')
-        self.film_guard_sprites=HopliteSprites.load(ROOT/'assets','hollywood-guard')
-        self.hero_death_sprites=CrocodileDeathSprites.load(ROOT/'assets')
-        self.beetle_death_sprites=BeetleDeathSprites.load(ROOT/'assets')
-        self.blade_death_sprites=BladeDeathSprites.load(ROOT/'assets')
-        self.sword_death_sprites=SwordDeathSprites.load(ROOT/'assets')
-        self.laser_death_sprites=LaserDeathSprites.load(ROOT/'assets')
-        self.fire_death_sprites=FireDeathSprites.load(ROOT/'assets')
-        self.water_death_sprites=WaterDeathSprites.load(ROOT/'assets')
-        self.pit_death_sprites=PitDeathSprites.load(ROOT/'assets')
-        self.pit_darkness=PitDarkness.load()
-        self.pit_rims=PitRims.load(ROOT/'assets',level)
-        self.loading_stage(.60,'Préparation des scarabées…')
-        self.beetle_sprites=BeetleSprites.load(ROOT/'assets')
-        self.scorpion_sprites=ScorpionSprites.load(ROOT/'assets')
-        self.gyrosphere_sprites=GyrosphereSprites.load(ROOT/'assets')
-        self.loading_stage(.65,'Préparation des plateformes et des pièges…')
-        self.obelisk_sprites=ObeliskSprites(ROOT/'assets'/'solar-obelisk-v1.png')
-        self.platform_sprites=SacredPlatforms(ROOT/'assets'/'sacred-platforms-v1.png',PLATFORM_WIDTHS)
-        self.spike_sprites=SpikeSprites(ROOT/'assets'/'platform-spike-v1.png',PLATFORM_WIDTHS)
-        self.loading_stage(.71,'Préparation des gardiens solaires…')
-        self.vulture_sprites=VultureSprites.load(ROOT/'assets')
-        self.loading_stage(.76,'Préparation des cristaux et des médaillons…')
-        self.crystal_sprites=SolarCrystals(ROOT/'assets'/'solar-crystal-v1.png')
-        self.medallion_sprites=MedallionSprites(ROOT/'assets'/'ra-medallion-v1.png')
-        self.medallions=MedallionInventory()
-        self.lives=STARTING_LIVES
-        self.hotseat=None
-        self.level_id=1
-        self.cycle=1
-        self.life_symbol=load_life_symbol(ROOT/'assets'/'hero-atlas-v2.png')
-        self.life_symbol_empty=self.life_symbol.copy()
-        self.life_symbol_empty.fill((85,102,120,130),special_flags=pg.BLEND_RGBA_MULT)
-        self.resurrection_sprites=ResurrectionSprites(self.life_symbol,ROOT/'assets'/'life-symbol-hd-v1.png')
-        self.loading_stage(.81,'Préparation des menus et des sons…')
-        self.menu=StartMenu(ROOT/'assets')
-        self.world_atlas=WorldAtlas(ROOT/'assets')
-        self.world_atlas.prepare(self.settings.language)
-        self.world_journey=WorldJourney()
-        self.menu.save_failed=not initial_settings_saved
-        self.sound_on = self.settings.sound
-        self.sounds = {}
-        self.make_sounds()
-        self.spatial_audio=SpatialAudio(VIEW_W/2)
-        self.apply_sound_volume()
-        self.gamepads = Gamepads()
-        self.gamepads.bindings=self.bindings
-        self.gamepads.rumble_enabled=self.settings.rumble
-        self.pad = PadSnapshot()
-        self.state = 'title'
-        self.attract=AttractMode(self)
-        self.controller_lost=False
-        self.mouse_last_motion=None
-        pg.mouse.set_visible(False)
-        self.show_stats=False
-        self.show_fps=self.settings.show_fps
-        self.fps_count=0;self.fps_updated=-1.
-        self.score=0
-        self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
-        self.reset()
-        self.loading_stage(.86,'Transfert des textures vers le rendu…')
-        self.preload_textures()
-        self.loading_stage(.96,'Préchauffage du rendu et des animations…')
-        self.prepare_rendering()
-        gc.collect()  # Finish allocations from asset preparation before play.
-        self.loading_stage(.99,'Préparation de l’introduction…')
-        self.startup_intro=StartupIntro(ROOT/'assets'/'intro',self.native_canvas,
-                                        self.settings.language,enabled=not headless)
-        self.loading_stage(1.,'Prêt pour l’aventure')
-        self.loading.release(self.native_canvas)
-        self.music_ready=True
-        self.sync_menu_music()
+        try:
+            pg.init()
+            pg.display.set_caption("Jumping Jack — Les sables d'Horus")
+            self.fullscreen = False
+            self.display_flags=pg.RESIZABLE | (0 if headless else pg.SCALED)
+            self.preferred_renderer='direct3d11' if os.name=='nt' and not headless and not os.environ.get('SDL_RENDER_DRIVER') else None
+            self.desktop_size=pg.display.get_desktop_sizes()[0]
+            self.presentation=DisplayStatus(desktop_bounds=(0,0,*self.desktop_size))
+            initial_fullscreen=self.settings.fullscreen and not headless if fullscreen is None else fullscreen
+            self.screen = self.create_display(initial_fullscreen)
+            self.install_canvas()
+            pg.mouse.set_visible(False)
+            self.loading=LoadingScreen(enabled=not headless,language=self.settings.language)
+            self.headless=headless
+            self.loading_stage(0.,'Ouverture des cinq mondes…')
+            self.music_ready=False
+            self.menu_music=MenuMusic(ROOT/'assets'/'audio'/'menu-the-lone-flyer.ogg',enabled=not headless)
+            if self.settings.music:self.menu_music.start_loading(self.settings.music_volume/100)
+            self.pacer=FramePacer()
+            self.frame_intervals=deque(maxlen=240)
+            self.submission_times=deque(maxlen=240)
+            self.last_present=None
+            self.diagnostic_time=-1.
+            self.diagnostic_lines=()
+            self.fonts = {}
+            self.text_cache = {}
+            self.rng = random.Random(17)
+            self.time = 0.
+            self.bg = None
+            path = ROOT/'assets'/'egypt-panorama.png'
+            if path.exists() and not (ROOT/'assets'/'parallax-far.png').exists():
+                im = pg.image.load(str(path)).convert()
+                self.bg = pg.transform.smoothscale(im,(2160,720))
+            self.sky = pg.Surface((VIEW_W,VIEW_H)).convert()
+            for y in range(VIEW_H):
+                t=y/VIEW_H
+                draw.line(self.sky,(int(74+159*t),int(136+73*t),int(159+6*t)),(0,y),(VIEW_W,y))
+            self.loading_stage(.05,'Préparation des décors…')
+            self.bezel_art.load()
+            self.native_canvas.preload(self.bezel_art.images.values())
+            self.background_layers=self.load_background_layers()
+            self.loading_stage(.12,'Préparation : Gizeh…')
+            self.desert_art=DesertArt.load(ROOT/'assets')
+            self.loading_stage(.17,'Préparation de l’intérieur du temple…')
+            self.temple_art=TempleArt.load(ROOT/'assets')
+            self.tower_art=TowerArt.load(ROOT/'assets')
+            self.loading_stage(.21,'Préparation : Athènes…')
+            self.greece_art=GreekWorldArt(ROOT/'assets')
+            self.loading_stage(.25,'Préparation : Neuschwanstein…')
+            self.bavaria_art=BavariaArt.load(ROOT/'assets')
+            self.loading_stage(.29,'Préparation : New York…')
+            self.new_york_art=NewYorkArt.load(ROOT/'assets')
+            self.loading_stage(.33,'Préparation : Hollywood…')
+            self.hollywood_art=HollywoodArt.load(ROOT/'assets')
+            self.vase_sprites=VaseSprites.load(ROOT/'assets')
+            self.barrel_sprites=RoyalBarrelSprites.load(ROOT/'assets')
+            self.press_sprites=CityPressSprites.load(ROOT/'assets')
+            self.bin_sprites=HollywoodBinSprites.load(ROOT/'assets')
+            self.loading_stage(.35,'Assemblage du monde…')
+            self.tiles = [self.make_tile(128,128,i) for i in range(4)]
+            self.desert_sign=pg.transform.smoothscale(
+                pg.image.load(str(ROOT/'assets'/'desert-direction-sign-v1.png')).convert_alpha(),
+                (pixel(111*SCALE),pixel(74*SCALE)))
+            stone = ROOT/'assets'/'sandstone.png'
+            if stone.exists():
+                texture = pg.transform.smoothscale(pg.image.load(str(stone)).convert(), (512,512))
+                self.tiles = [texture.subsurface((i*128,0,128,128)).copy() for i in range(4)]
+            self.haze=pg.Surface((VIEW_W,120),pg.SRCALPHA)
+            for y in range(120):
+                draw.line(self.haze,(234,198,139,int(28*y/120)),(0,y),(VIEW_W,y))
+            self.hud_panel=pg.Surface((W,pixel(hud_layout.HEIGHT*SCALE)),pg.SRCALPHA).convert_alpha()
+            self.help_panel=pg.Surface((1040,36),pg.SRCALPHA)
+            self.help_panel.fill((12,28,36,190))
+            self.title_shade=pg.Surface((VIEW_W,VIEW_H),pg.SRCALPHA)
+            self.title_shade.fill((7,22,30,110))
+            self.overlay_shade=pg.Surface((VIEW_W,VIEW_H),pg.SRCALPHA)
+            self.overlay_shade.fill((8,23,32,205))
+            self.diagnostic_panel=pg.Surface((900,112),pg.SRCALPHA)
+            self.diagnostic_panel.fill((12,28,36,215))
+            self.hero_sprites = self.load_hero()
+            self.hero_shadow=ContactShadow()
+            self.loading_stage(.40,'Préparation des animations du héros…')
+            self.animation_bank=load_bank(ROOT/'assets')
+            self.hero_animation=HeroAnimator()
+            self.temple_exit_sprites=TempleExitSprites.load(ROOT/'assets')
+            self.castle_exit_sprites=CastleExitSprites.load(ROOT/'assets')
+            self.energy=SolarEnergy()
+            self.solar_gauge=SolarGauge.load(ROOT/'assets')
+            self.solar=SolarRay(PlasmaEffect.load(ROOT/'assets'))
+            self.rest=RestPose()
+            self.loading_stage(.52,'Préparation des crocodiles…')
+            self.crocodile_sprites=CrocodileSprites.load(ROOT/'assets')
+            self.sobek_art=SobekArt.load(ROOT/'assets')
+            self.ares_art=AresArt.load(ROOT/'assets')
+            self.lohengrin_art=LohengrinArt.load(ROOT/'assets')
+            self.m16_art=M16Art.load(ROOT/'assets')
+            self.pyroclaste_art=PyroclasteArt.load(ROOT/'assets')
+            self.hoplite_sprites=HopliteSprites.load(ROOT/'assets')
+            self.knight_sprites=HopliteSprites.load(ROOT/'assets','bavaria-knight')
+            self.city_guard_sprites=HopliteSprites.load(ROOT/'assets','new-york-guard')
+            self.film_guard_sprites=HopliteSprites.load(ROOT/'assets','hollywood-guard')
+            self.hero_death_sprites=CrocodileDeathSprites.load(ROOT/'assets')
+            self.beetle_death_sprites=BeetleDeathSprites.load(ROOT/'assets')
+            self.blade_death_sprites=BladeDeathSprites.load(ROOT/'assets')
+            self.sword_death_sprites=SwordDeathSprites.load(ROOT/'assets')
+            self.laser_death_sprites=LaserDeathSprites.load(ROOT/'assets')
+            self.fire_death_sprites=FireDeathSprites.load(ROOT/'assets')
+            self.water_death_sprites=WaterDeathSprites.load(ROOT/'assets')
+            self.pit_death_sprites=PitDeathSprites.load(ROOT/'assets')
+            self.pit_darkness=PitDarkness.load()
+            self.pit_rims=PitRims.load(ROOT/'assets',level)
+            self.loading_stage(.60,'Préparation des scarabées…')
+            self.beetle_sprites=BeetleSprites.load(ROOT/'assets')
+            self.scorpion_sprites=ScorpionSprites.load(ROOT/'assets')
+            self.gyrosphere_sprites=GyrosphereSprites.load(ROOT/'assets')
+            self.loading_stage(.65,'Préparation des plateformes et des pièges…')
+            self.obelisk_sprites=ObeliskSprites(ROOT/'assets'/'solar-obelisk-v1.png')
+            self.platform_sprites=SacredPlatforms(ROOT/'assets'/'sacred-platforms-v1.png',PLATFORM_WIDTHS)
+            self.spike_sprites=SpikeSprites(ROOT/'assets'/'platform-spike-v1.png',PLATFORM_WIDTHS)
+            self.loading_stage(.71,'Préparation des gardiens solaires…')
+            self.vulture_sprites=VultureSprites.load(ROOT/'assets')
+            self.loading_stage(.76,'Préparation des cristaux et des médaillons…')
+            self.crystal_sprites=SolarCrystals(ROOT/'assets'/'solar-crystal-v1.png')
+            self.medallion_sprites=MedallionSprites(ROOT/'assets'/'ra-medallion-v1.png')
+            self.medallions=MedallionInventory()
+            self.lives=STARTING_LIVES
+            self.hotseat=None
+            self.level_id=1
+            self.cycle=1
+            self.life_symbol=load_life_symbol(ROOT/'assets'/'hero-atlas-v2.png')
+            self.life_symbol_empty=self.life_symbol.copy()
+            self.life_symbol_empty.fill((85,102,120,130),special_flags=pg.BLEND_RGBA_MULT)
+            self.resurrection_sprites=ResurrectionSprites(self.life_symbol,ROOT/'assets'/'life-symbol-hd-v1.png')
+            self.loading_stage(.81,'Préparation des menus et des sons…')
+            self.menu=StartMenu(ROOT/'assets')
+            self.world_atlas=WorldAtlas(ROOT/'assets')
+            self.world_atlas.prepare(self.settings.language)
+            self.world_journey=WorldJourney()
+            self.menu.save_failed=not initial_settings_saved
+            self.sound_on = self.settings.sound
+            self.sounds = {}
+            self.make_sounds()
+            self.spatial_audio=SpatialAudio(VIEW_W/2)
+            self.apply_sound_volume()
+            self.gamepads = Gamepads()
+            self.gamepads.bindings=self.bindings
+            self.gamepads.rumble_enabled=self.settings.rumble
+            self.pad = PadSnapshot()
+            self.state = 'title'
+            self.attract=AttractMode(self)
+            self.controller_lost=False
+            self.mouse_last_motion=None
+            pg.mouse.set_visible(False)
+            self.show_stats=False
+            self.show_fps=self.settings.show_fps
+            self.fps_count=0;self.fps_updated=-1.
+            self.score=0
+            self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
+            self.reset()
+            self.loading_stage(.86,'Transfert des textures vers le rendu…')
+            self.preload_textures()
+            self.loading_stage(.96,'Préchauffage du rendu et des animations…')
+            self.prepare_rendering()
+            gc.collect()  # Finish allocations from asset preparation before play.
+            self.loading_stage(.99,'Préparation de l’introduction…')
+            self.startup_intro=StartupIntro(ROOT/'assets'/'intro',self.native_canvas,
+                                            self.settings.language,enabled=not headless)
+            self.loading_stage(1.,'Prêt pour l’aventure')
+            self.loading.release(self.native_canvas)
+            self.music_ready=True
+            self.sync_menu_music()
+        except LoadingCancelled:raise
+        except BaseException:
+            self.close()
+            raise
 
     def loading_stage(self,progress,label):
         try:self.loading.show(self.native_canvas,self.screen,progress,label)
@@ -740,17 +746,19 @@ class Game(SobekGame):
     def capture(self):return self.native_canvas.capture()
 
     def close(self):
-        if getattr(self,'startup_intro',None) is not None:self.startup_intro.close(self.native_canvas)
+        if getattr(self,'_closed',False):return
+        self._closed=True
+        canvas=getattr(self,'native_canvas',None)
+        if getattr(self,'startup_intro',None) is not None:self.startup_intro.close(canvas)
         if getattr(self,'attract',None) is not None:self.attract.wake()
         if hasattr(self,'spatial_audio'):self.spatial_audio.stop()
-        self.screenshots.close()
+        if hasattr(self,'screenshots'):self.screenshots.close()
         if hasattr(self,'menu'):self.menu.end_volume_drag(self)
         if hasattr(self,'menu_music'):self.menu_music.close()
-        self.native_canvas.release()
-        if hasattr(self, 'gamepads'):
-            self.gamepads.close()
+        if canvas is not None:canvas.release()
+        if hasattr(self,'gamepads'):self.gamepads.close()
         if pg.display.get_init():pg.mouse.set_visible(True)
-        pg.quit()
+        if pg.get_init():pg.quit()
 
     def create_display(self, fullscreen):
         """Rebuild the SDL window without retaining a previous SCALED renderer."""
@@ -2723,11 +2731,19 @@ class Game(SobekGame):
         self.close()
 
 
+def create_game(*args,**kwargs):
+    try:return Game(*args,**kwargs)
+    except LoadingCancelled:raise
+    except BaseException:
+        if pg.get_init():pg.quit()
+        raise
+
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--headless',action='store_true');ap.add_argument('--frames',type=int,default=0);ap.add_argument('--screenshot');ap.add_argument('--play',action='store_true');ap.add_argument('--windowed',action='store_true')
     ap.add_argument('--level',type=int,choices=PLAYABLE_LEVELS,default=1)
     args=ap.parse_args()
-    try:game=Game(args.headless,fullscreen=False if args.windowed or args.headless else None)
+    try:game=create_game(args.headless,fullscreen=False if args.windowed or args.headless else None)
     except LoadingCancelled:sys.exit(0)
     if args.level!=1:game.start_level(args.level)
     if args.play:game.state='play'
