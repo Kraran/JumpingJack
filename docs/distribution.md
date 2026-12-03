@@ -38,7 +38,7 @@ Prérequis : Windows 10 ou 11, Python **3.10 à 3.13** (`python` dans le `PATH` 
 ```bat
 Compiler.bat                 :: tout : vérifications, compilation, essai, archive
 Compiler.bat --skip-checks   :: sans Ruff, tests rapides ni essai de l’exe
-Compiler.bat --no-zip        :: sans l’archive .zip (plus rapide)
+Compiler.bat --no-zip        :: sans l’archive .zip ni le fichier .sha256 (plus rapide)
 Compiler.bat --console       :: exe avec console, pour diagnostiquer
 Compiler.bat --help
 ```
@@ -50,7 +50,7 @@ Compiler.bat --help
 3. Vérifications rapides : `ruff check .`, les tests `test_frozen`, `test_portable_data` et `test_packaging`, puis `python -m jumpingjack --headless --frames 2`.
 4. PyInstaller en mode dossier : `tools/build/JumpingJack.spec`, `--noconfirm --clean`, fichiers de travail dans `build\`.
 5. Lance `dist\JumpingJack\JumpingJack.exe --headless --frames 2`, puis supprime le `data\` créé par l’essai.
-6. Crée `dist\JumpingJack-<version>-windows.zip` avec `Compress-Archive` (PowerShell).
+6. Crée `dist\JumpingJack-<version>-windows.zip` avec `Compress-Archive` (PowerShell), puis l’empreinte `dist\JumpingJack-<version>-windows.zip.sha256` (format `sha256sum`, via `Get-FileHash` ou `certutil`).
 
 En cas d’erreur, le script affiche la cause, attend une touche (sauf sous CI) et rend le code de sortie 1.
 
@@ -65,7 +65,8 @@ dist\
 │   ├── README.md
 │   ├── LICENSE
 │   └── data\                       ← créé au premier lancement (réglages, sauvegardes, journaux)
-└── JumpingJack-<version>-windows.zip
+├── JumpingJack-<version>-windows.zip
+└── JumpingJack-<version>-windows.zip.sha256
 ```
 
 Ordres de grandeur : environ 1 Go pour le dossier (dont ~800 Mo d’`assets`, surtout l’introduction vidéo) et environ 850 Mo pour l’archive.
@@ -76,7 +77,30 @@ Ordres de grandeur : environ 1 Go pour le dossier (dont ~800 Mo d’`assets`, su
 - Une fois compilé, `jumpingjack/portable_data.py` prend pour dossier du jeu **celui de `JumpingJack.exe`** (`sys.executable`), pas `_internal\` : `assets\` et `data\` sont à côté de l’exe. Depuis les sources, rien ne change (`python -m jumpingjack`).
 - L’exe n’a pas de console : la sortie standard et les erreurs vont dans `data\logs\jumpingjack.log` (réécrit à chaque lancement, avec `faulthandler` pour les plantages natifs) et une erreur inattendue produit `data\logs\crash-<date>.log`. Rien n’est écrit hors du dossier du jeu.
 - Le binaire ffmpeg d’imageio-ffmpeg (introduction vidéo) et tous les modules de `jumpingjack` sont embarqués.
-- `.github/workflows/build-windows.yml` compile avec `Compiler.bat` sur `windows-latest` (lancement manuel, étiquettes `v*`, PR qui touchent la compilation), lance l’exe et publie l’archive comme artefact ; un essai PyInstaller sous Linux vérifie aussi la recette.
+- `.github/workflows/build-windows.yml` compile avec `Compiler.bat` sur `windows-latest` (lancement manuel, étiquettes `v*`, PR qui touchent la compilation), lance l’exe, vérifie l’empreinte SHA-256 et publie l’archive et le `.sha256` comme artefacts ; un essai PyInstaller sous Linux vérifie aussi la recette.
+
+### Vérifier l’archive
+
+Le fichier `.sha256` est au format `sha256sum` (`<empreinte en hexadécimal minuscule>  <nom du zip>`, deux espaces). À vérifier depuis le dossier `dist\` (ou celui où se trouvent le zip et le `.sha256`) :
+
+```bash
+# Linux, macOS, Git Bash
+sha256sum -c JumpingJack-<version>-windows.zip.sha256
+```
+
+```powershell
+# PowerShell
+Get-FileHash -Algorithm SHA256 .\JumpingJack-<version>-windows.zip
+Get-Content .\JumpingJack-<version>-windows.zip.sha256
+```
+
+```bat
+:: Invite de commandes Windows
+certutil -hashfile JumpingJack-<version>-windows.zip SHA256
+type JumpingJack-<version>-windows.zip.sha256
+```
+
+Les deux empreintes doivent correspondre (minuscules ou majuscules, peu importe).
 
 ### Mises en garde
 

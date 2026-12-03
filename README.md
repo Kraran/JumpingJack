@@ -43,7 +43,7 @@ Pour obtenir un `JumpingJack.exe` autonome, qui se lance sans Python :
 
 1. Prérequis : Python **3.10 à 3.13** dans le `PATH` (ou le lanceur `py`) et une connexion Internet pour la première compilation.
 2. Double-cliquer sur **`Compiler.bat`** (ou `Compiler.bat --skip-checks` pour sauter les vérifications, `--no-zip`, `--console`, `--help`).
-3. Le résultat est dans `dist\` : le dossier `dist\JumpingJack\` (avec `JumpingJack.exe`) et l’archive `dist\JumpingJack-<version>-windows.zip`.
+3. Le résultat est dans `dist\` : le dossier `dist\JumpingJack\` (avec `JumpingJack.exe`), l’archive `dist\JumpingJack-<version>-windows.zip` et son empreinte `dist\JumpingJack-<version>-windows.zip.sha256`.
 
 Le dossier compilé reste portable : copiez-le où vous voulez, hors de `dist\` qui est recréé à chaque compilation. Détails et mises en garde dans [Distribution](docs/distribution.md#compiler-pour-windows).
 

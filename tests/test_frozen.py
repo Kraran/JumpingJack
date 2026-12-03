@@ -135,5 +135,7 @@ class BuildRecipeTests(unittest.TestCase):
         self.assertNotIn(b'\n',raw.replace(b'\r\n',b''),'Compiler.bat must use CRLF line endings')
         text=raw.decode('ascii')
         for needle in ('cd /d "%~dp0"','.venv-build','requirements-build.txt','tools\\build\\JumpingJack.spec',
-                       '--noconfirm --clean','Compress-Archive','-windows.zip','--skip-checks','exit /b 1','pause'):
+                       '--noconfirm --clean','Compress-Archive','-windows.zip','--skip-checks','exit /b 1','pause',
+                       'Get-FileHash','.sha256','certutil',"'  '"):
             self.assertIn(needle,text)
+        self.assertIn('if exist "%ZIP%.sha256" del /q "%ZIP%.sha256"',text)
