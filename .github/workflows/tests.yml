@@ -11,18 +11,28 @@ permissions:
 
 jobs:
   tests:
-    runs-on: windows-latest
+    name: ${{ matrix.os }} · Python ${{ matrix.python }} · shard ${{ matrix.shard }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ['3.10', '3.13']
+        exclude:
+          - {os: windows-latest, python: '3.10'}
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python }}
           cache: pip
+      - name: Installer les polices de repli (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation fonts-noto-core
       - name: Installer les dépendances
         run: python -m pip install -r requirements-dev.txt
       - name: Vérifier le jeu

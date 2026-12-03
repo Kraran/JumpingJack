@@ -1,6 +1,7 @@
 """Immediate startup screen, independent of game assets and simulation."""
 import math
 import pygame as pg
+from portability import sys_font
 from localization import translate
 from startup_catalog import SF_ROWS
 from version import VERSION
@@ -29,18 +30,18 @@ class LoadingScreen:
         pg.draw.polygon(self.background,(35,51,54),[(1050,835),(1390,540),(1730,835)])
         pg.draw.polygon(self.background,(27,42,47),[(1400,835),(1645,635),(1890,835)])
         pg.draw.line(self.background,muted,(158,836),(1762,836),1)
-        self.title_font=pg.font.SysFont('Georgia',88)
-        self.font=pg.font.SysFont('Segoe UI',27)
-        self.small=pg.font.SysFont('Segoe UI',21)
+        self.title_font=sys_font(88,True)
+        self.font=sys_font(27)
+        self.small=sys_font(21)
         worlds=translate('Gizeh · Athènes · Neuschwanstein · New York · Hollywood',language)
         # Keep even the longer Cyrillic names on one line, clear of the solar motif.
         world_font=self.small
         for size in range(20,14,-1):
             if world_font.size(worlds)[0]<=1050:break
-            world_font=pg.font.SysFont('Segoe UI',size)
+            world_font=sys_font(size)
         self.world_line=world_font.render(worlds,True,(231,206,153))
         self.sf_lines=[self.small.render(translate(text,language),True,(131,162,163)) for text in SF_ROWS['fr']]
-        self.version_image=pg.font.SysFont('Segoe UI',17).render(VERSION,True,(131,151,151))
+        self.version_image=sys_font(17).render(VERSION,True,(131,151,151))
         self.static=[(self.small.render(translate('LES SABLES D’HORUS',language),True,gold),(162,252)),
                      (self.title_font.render('JUMPING JACK',True,(247,235,205)),(152,306)),
                      (self.font.render(translate('Cinq mondes, une aventure',language),True,(170,187,185)),(162,438)),

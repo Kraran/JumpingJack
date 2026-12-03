@@ -3,6 +3,7 @@ import json
 import math
 from functools import lru_cache
 import pygame as pg
+from portability import sys_font
 from world_journey import DESTINATIONS,project,route
 
 VIEW=pg.Rect(102,210,1716,690)
@@ -40,7 +41,7 @@ class WorldAtlas:
             image=pg.Surface((16,16),pg.SRCALPHA).convert_alpha();pg.draw.circle(image,color,(8,8),radius)
             self.dots.append(image)
         self.pins=[]
-        font=pg.font.SysFont('Georgia',23,bold=True)
+        font=sys_font(23,True,True)
         for color in (INK,RED,GOLD):
             row=[]
             for index in range(5):
@@ -65,7 +66,7 @@ class WorldAtlas:
     def text(self,text,size,color=INK,serif=False,code='fr'):
         text=translated(text,code);key=(text,size,color,serif)
         if key not in self.texts:
-            if (size,serif) not in self.fonts:self.fonts[size,serif]=pg.font.SysFont('Georgia' if serif else 'Segoe UI',size)
+            if (size,serif) not in self.fonts:self.fonts[size,serif]=sys_font(size,serif)
             self.texts[key]=self.fonts[size,serif].render(text,True,color).convert_alpha()
         return self.texts[key]
 
