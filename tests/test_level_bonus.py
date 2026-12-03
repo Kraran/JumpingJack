@@ -6,6 +6,7 @@ from unittest.mock import patch,call
 from level_bonus import sample
 from main import Game
 from savegame import capture
+from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 
 class BonusTimingTests(unittest.TestCase):
@@ -75,6 +76,21 @@ class BonusGameTests(unittest.TestCase):
             labels=[call.args[0] for call in text.call_args_list];start=labels.index('SCORE  ')+1
             self.assertEqual(labels[start:start+len(str(shown))],list(str(shown)))
             self.assertEqual((g.score,g.lives),(score,3))
+
+    def test_capped_cycle_bonus_uses_the_multiplier_cap_on_screen(self):
+        g=self.g
+        for cycle in (11,20,25):
+            with self.subTest(cycle=cycle):
+                factor=cycle_multiplier(cycle);self.assertEqual(factor,CYCLE_MULTIPLIER_CAP)
+                g.new_game();g.cycle=cycle;g.time=10;g.award_points(40);g.complete_level();score=g.score
+                self.assertEqual(score,(40+1000+300)*factor)
+                elapsed=1.4;bonus=sample(elapsed,3,factor);shown=score-(300*factor-bonus.points)
+                g.time=10+elapsed
+                with patch.object(g,'text') as text:g.draw_victory()
+                labels=[call.args[0] for call in text.call_args_list]
+                self.assertIn(f'× {100*factor}    +{bonus.points}',labels)
+                self.assertIn(f'Score total : {shown:,}'.replace(',',' '),labels)
+                self.assertEqual((g.score,g.cycle),(score,cycle))
 
     def test_each_counted_life_sounds_once_even_after_repeated_draws(self):
         g=self.g;g.new_game();g.time=10.;g.complete_level()
