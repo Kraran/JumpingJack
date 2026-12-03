@@ -4,9 +4,10 @@ rem  Compiler.bat - construit la version Windows autonome de Jumping Jack.
 rem
 rem  Resultat : dist\JumpingJack\JumpingJack.exe (dossier portable complet)
 rem             dist\JumpingJack-<version>-windows.zip
+rem             dist\JumpingJack-<version>-windows.zip.sha256
 rem
 rem  Options : --skip-checks  ne lance ni Ruff, ni les tests rapides, ni l'essai de l'exe
-rem            --no-zip       ne cree pas l'archive .zip
+rem            --no-zip       ne cree pas l'archive .zip ni le fichier .sha256
 rem            --console      exe avec console (diagnostic)
 rem            --help         affiche cette aide
 rem
@@ -47,7 +48,7 @@ exit /b 0
 :help
 echo Utilisation : Compiler.bat [--skip-checks] [--no-zip] [--console] [--help]
 echo   --skip-checks  saute Ruff, les tests rapides et l'essai de l'exe
-echo   --no-zip       ne cree pas dist\JumpingJack-^<version^>-windows.zip
+echo   --no-zip       ne cree pas l'archive .zip ni le fichier .sha256
 echo   --console      construit un exe avec console (pour diagnostiquer)
 exit /b 0
 
@@ -127,22 +128,32 @@ if errorlevel 1 (set "FAIL_MSG=JumpingJack.exe ne demarre pas : voir %APP%\data\
 rem L'essai a cree data\logs : le dossier livre doit rester vierge.
 if exist "%APP%\data\" rmdir /s /q "%APP%\data"
 
-rem --- 6. Archive .zip --------------------------------------------------------------
+rem --- 6. Archive .zip et empreinte SHA-256 ------------------------------------
 :zip
 echo.
 set "ZIP=dist\JumpingJack-%VERSION%-windows.zip"
-if not defined MAKE_ZIP (echo [6/6] Archive sautee ^(--no-zip^). & goto :done)
+if not defined MAKE_ZIP (echo [6/6] Archive et empreinte sautees ^(--no-zip^). & goto :done)
 echo [6/6] Creation de %ZIP% (plusieurs minutes, ~800 Mo) ...
 if exist "%ZIP%" del /q "%ZIP%"
+if exist "%ZIP%.sha256" del /q "%ZIP%.sha256"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; Compress-Archive -Path '%APP%' -DestinationPath '%ZIP%' -CompressionLevel Optimal -Force"
 if errorlevel 1 (set "FAIL_MSG=Creation de l'archive impossible." & goto :fail)
 if not exist "%ZIP%" (set "FAIL_MSG=%ZIP% est absent." & goto :fail)
+rem Format sha256sum : <hex minuscule>  <nom du zip> (deux espaces).
+echo Calcul de l'empreinte SHA-256 ...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $zip = Get-Item -LiteralPath '%ZIP%'; try { $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip.FullName).Hash } catch { $hash = ((certutil -hashfile $zip.FullName SHA256 | Select-Object -Skip 1 -First 1) -replace '\s','') }; if ($hash -notmatch '^[0-9A-Fa-f]{64}$') { throw 'Empreinte SHA-256 illisible' }; $hash = $hash.ToLowerInvariant(); Set-Content -LiteralPath ($zip.FullName + '.sha256') -Value ($hash + '  ' + $zip.Name) -Encoding ascii"
+if errorlevel 1 (set "FAIL_MSG=Calcul de l'empreinte SHA-256 impossible." & goto :fail)
+if not exist "%ZIP%.sha256" (set "FAIL_MSG=%ZIP%.sha256 est absent." & goto :fail)
 
 :done
 echo.
 echo === Compilation terminee ===
 echo Jeu    : %CD%\%APP%\JumpingJack.exe
-if defined MAKE_ZIP echo Archive: %CD%\%ZIP%
+if defined MAKE_ZIP (
+    echo Archive: %CD%\%ZIP%
+    echo SHA-256 : %CD%\%ZIP%.sha256
+    type "%ZIP%.sha256"
+)
 echo Copiez le dossier %APP% (ou l'archive) ou vous voulez : il est autonome.
 echo Ne jouez pas depuis dist\ : il est recree a chaque compilation.
 endlocal
