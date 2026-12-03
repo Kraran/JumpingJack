@@ -140,6 +140,10 @@ class BuildRecipeTests(unittest.TestCase):
         spec=(BUILD/'JumpingJack.spec').read_text(encoding='utf-8')
         self.assertIn("ignore_patterns('*.md')",spec)
         self.assertIn("shutil.copytree(ROOT / 'assets'",spec)
+        workflow=(ROOT/'.github'/'workflows'/'build-windows.yml').read_text(encoding='utf-8')
+        self.assertIn('assets/fonts/**',workflow)
+        self.assertIn('assets\\fonts\\DejaVuSans.ttf',workflow)
+        self.assertIn('assets/fonts/LICENSE.txt',workflow)
 
     def test_compiler_bat_drives_the_whole_build(self):
         raw=(ROOT/'Compiler.bat').read_bytes()
