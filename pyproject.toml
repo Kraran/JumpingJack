@@ -1,3 +1,32 @@
+[project]
+name = "jumping-jack"
+# Garder cette version identique à VERSION dans version.py (vérifié par tests/test_packaging.py).
+version = "0.9.0"
+description = "Jumping Jack — Les sables d'Horus : jeu de plateforme en Python et Pygame."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Franck Fornasari" }]
+dependencies = [
+    "pygame>=2.6.1,<3",
+    "imageio-ffmpeg>=0.6,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "numpy>=1.26,<3",
+    "Pillow>=10,<13",
+]
+
+[project.urls]
+Homepage = "https://github.com/Kraran/JumpingJack"
+Source = "https://github.com/Kraran/JumpingJack"
+
+# Pas de [build-system] ni de point d'entrée pour l'instant : le projet est une
+# arborescence plate de modules lancée par `python main.py`. Le paquet
+# installable (et PyInstaller) restent à faire, voir docs/distribution.md.
+
 [tool.ruff]
 target-version = "py310"
 

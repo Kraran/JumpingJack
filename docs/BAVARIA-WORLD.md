@@ -2,7 +2,7 @@
 
 ## Tonnelets royaux cassables
 
-Les niveaux 09 à 12 accueillent 33 tonnelets en chêne sculpté (8 / 8 / 9 / 8), avec cerclages bleu nuit et blason au cygne. Ils se brisent au rayon solaire en douelles, fragments de cerclage et sciure, avec un craquement de bois positionnel. Animation et textures préparées hors rendu ; état conservé entre les vies, les sauvegardes et séparément en hot seat. Les audits incluent tous les tonnelets intacts. [Ressources, placement et vérifications](assets/BAVARIA-ROYAL-BARREL.md).
+Les niveaux 09 à 12 accueillent 33 tonnelets en chêne sculpté (8 / 8 / 9 / 8), avec cerclages bleu nuit et blason au cygne. Ils se brisent au rayon solaire en douelles, fragments de cerclage et sciure, avec un craquement de bois positionnel. Animation et textures préparées hors rendu ; état conservé entre les vies, les sauvegardes et séparément en hot seat. Les audits incluent tous les tonnelets intacts. [Ressources, placement et vérifications](../assets/BAVARIA-ROYAL-BARREL.md).
 
 ## Bezel Pierre et chêne — 30 novembre 2026
 
@@ -50,7 +50,7 @@ Le bas du niveau 09 utilise désormais un sentier de gravier clair sur une coupe
 
 L'eau sous les arches du pont 09 est animée : reflets déformés, petites crêtes et écume en mouvement, avec un masque qui conserve les pierres, les rives et les culées fixes. Un atlas de 64 images est préparé au chargement ; le mélange des images successives adoucit le mouvement. Le temps interpolé du niveau commande l'animation, qui se fige en pause et retrouve sa phase au chargement d'une sauvegarde. Le courant reste ancré au pont à la vitesse du sol. `python tools/preview_bridge_water.py --video` produit un aperçu rapproché et un rapport GPU dans `output/bavaria-bridge-water-*`.
 
-Les plateformes suspendues utilisent la combinaison en chêne sculpté validée : **A — charpente alpine** au 09–10, **B — chêne royal au cygne** au 11, **C — feuilles et glands** au 12. Les cinq largeurs conservent leur épaisseur de 32 unités et leurs collisions. [Ressources, prompts et prévisualisation](assets/BAVARIA-OAK-PLATFORMS.md).
+Les plateformes suspendues utilisent la combinaison en chêne sculpté validée : **A — charpente alpine** au 09–10, **B — chêne royal au cygne** au 11, **C — feuilles et glands** au 12. Les cinq largeurs conservent leur épaisseur de 32 unités et leurs collisions. [Ressources, prompts et prévisualisation](../assets/BAVARIA-OAK-PLATFORMS.md).
 
 Chaque famille de chêne comporte cinq longueurs dessinées séparément et préparées dans un atlas GPU. Les nouveaux agencements utilisent ces ressources existantes, avec une épaisseur de collision de 32 unités. Voir `assets/BAVARIA-OAK-PLATFORMS.md` pour les ressources et prompts.
 

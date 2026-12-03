@@ -2,13 +2,13 @@
 
 ## Pyroclaste — fin du niveau 20
 
-15 PV, un point par rayon ; gardes haute/basse par les avant-bras, mêmes plateformes et ressources renouvelables que les autres boss. Souffle annoncé pendant 2 s, verrouillage 0,95 s avant émission, durée 1,45 s, portée 1024 et front à 950 unités/s. Deux scorpions robots maximum, charge 1,1 s / recharge 2,8 s ; invocation annoncée 2 s et répétée toutes les 10 / 8,5 s selon la phase. PV conservés entre vies ; aucune multiplication des paramètres de cette arène aux cycles suivants. Les contrôles de géométrie et les pilotes non protégés sont séparés. [Règles, ressources et limites des vérifications](assets/PYROCLASTE-BOSS.md).
+15 PV, un point par rayon ; gardes haute/basse par les avant-bras, mêmes plateformes et ressources renouvelables que les autres boss. Souffle annoncé pendant 2 s, verrouillage 0,95 s avant émission, durée 1,45 s, portée 1024 et front à 950 unités/s. Deux scorpions robots maximum, charge 1,1 s / recharge 2,8 s ; invocation annoncée 2 s et répétée toutes les 10 / 8,5 s selon la phase. PV conservés entre vies ; aucune multiplication des paramètres de cette arène aux cycles suivants. Les contrôles de géométrie et les pilotes non protégés sont séparés. [Règles, ressources et limites des vérifications](../assets/PYROCLASTE-BOSS.md).
 
 ## Arès — fin du niveau 08
 
 Direction approuvée : Le Stratège de bronze. Le combat reprend les règles actuelles de Sobek : arène fixe, trois plateformes à gauche, deux lignes de tir parées par le bouclier physique, 12 PV et un seul PV retiré par rayon. Éclats renouvelables par groupes de trois sur quatre sites aléatoires, délai 2 s après collecte complète, +30 énergie par groupe pour un rayon de coût 30. Accès possible sans énergie ni planage. PV et phase conservés entre vies, dangers réinitialisés à la reprise et énergie 60 ; redémarrage explicite du 08 distinct d'une reprise de vie.
 
-Un hoplite grec existant remplace le crocodile : alerte 0,35 s, vitesse du profil 08, patrouille sur tout le sol devant l'estrade et destruction au rayon sans score. Mort par épée pour son contact ; brûlure et son utilisateur pour les boules de feu et le contact avec le dieu. Aux cycles suivants, PV, récupération, délais et minion inchangés ; projectiles 340/374/408 unités/s puis plafond. La victoire, son bonus unique et le voyage 08→09 attendent la défaite du boss. État de sauvegarde facultatif `ares`, séparé de Sobek et indépendant par joueur. Détails et limites des contrôles : [assets/ARES-BOSS.md](assets/ARES-BOSS.md).
+Un hoplite grec existant remplace le crocodile : alerte 0,35 s, vitesse du profil 08, patrouille sur tout le sol devant l'estrade et destruction au rayon sans score. Mort par épée pour son contact ; brûlure et son utilisateur pour les boules de feu et le contact avec le dieu. Aux cycles suivants, PV, récupération, délais et minion inchangés ; projectiles 340/374/408 unités/s puis plafond. La victoire, son bonus unique et le voyage 08→09 attendent la défaite du boss. État de sauvegarde facultatif `ares`, séparé de Sobek et indépendant par joueur. Détails et limites des contrôles : [assets/ARES-BOSS.md](../assets/ARES-BOSS.md).
 
 ## Sobek — fin du niveau 04
 
@@ -18,7 +18,7 @@ Sobek est sur une estrade : aucun dégât depuis le sol, contact mortel, deux pl
 
 L'ascension égyptienne est conservée et mène maintenant à une arène fixe. Sobek a 12 PV, un rayon valide retire un seul PV ; parades haute/basse, tirs à visée annoncée, un crocodile invoqué maximum. Quatre sites possibles accueillent un seul groupe de trois éclats à la fois, chacun rendant 10 énergie ; un nouveau site est choisi uniformément au hasard après 2 s suivant la collecte complète, sans score ; les ressources finies du parcours restent inchangées. Coût du rayon, énergie maximale, physique et commandes du héros inchangés. Reprise dans la salle après mort, état exact sauvegardé séparément par joueur.
 
-Exception explicite pour cette rencontre : boss et crocodile invoqué à temps normal, anticipation du crocodile 0,35 s ; projectiles à 340/374/408 unités/s aux cycles 1/2/3 puis plafond. PV, récupération d'énergie et annonces ne sont pas multipliés. Les règles ×cycle hors arène restent intactes. Détails et vérifications : [assets/SOBEK-BOSS.md](assets/SOBEK-BOSS.md). Les paramètres ci-dessous restent ceux des ennemis ordinaires.
+Exception explicite pour cette rencontre : boss et crocodile invoqué à temps normal, anticipation du crocodile 0,35 s ; projectiles à 340/374/408 unités/s aux cycles 1/2/3 puis plafond. PV, récupération d'énergie et annonces ne sont pas multipliés. Les règles ×cycle hors arène restent intactes. Détails et vérifications : [assets/SOBEK-BOSS.md](../assets/SOBEK-BOSS.md). Les paramètres ci-dessous restent ceux des ennemis ordinaires.
 
 ## Cycles successifs
 

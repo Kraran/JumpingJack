@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Jumping Jack: Les sables d'Horus. Python 3.10+, pygame 2.6+."""
 from __future__ import annotations
 import argparse

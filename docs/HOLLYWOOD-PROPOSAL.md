@@ -6,9 +6,9 @@ Proposition validée par l'utilisateur le 29 novembre 2026. L'intégration et le
 
 Planches générées avec `image_gen` intégré :
 
-- [Quatre ambiances 17–20](output/concepts/hollywood/planche-niveaux-17-20-v1.png).
-- [Trois familles de plateformes](output/concepts/hollywood/plateformes-hollywood-v1.png).
-- [Prompts exacts et références](output/concepts/hollywood/PROMPTS.md).
+- [Quatre ambiances 17–20](https://github.com/Kraran/JumpingJack/releases/tag/demos-v0.9.0).
+- [Trois familles de plateformes](https://github.com/Kraran/JumpingJack/releases/tag/demos-v0.9.0).
+- [Prompts exacts et références](https://github.com/Kraran/JumpingJack/releases/tag/demos-v0.9.0).
 
 Ces fichiers sont conservés localement dans le dossier de concepts couvert par les exclusions Git existantes. Les images montrent les matières et intentions ; elles ne fixent pas les hauteurs des appuis, les proportions des ennemis ou les collisions. Les lames illustrées ne remplacent pas les ressources actuelles.
 
