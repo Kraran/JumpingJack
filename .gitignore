@@ -26,6 +26,7 @@ Thumbs.db
 /capture.png
 /settings.json
 /settings.json.tmp
+/settings.json.*.tmp
 /saves/
 
 # Artefacts générés (démos, captures, rapports) : publiés dans les Releases GitHub, pas dans Git.

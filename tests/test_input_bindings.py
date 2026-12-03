@@ -27,7 +27,7 @@ class BindingTests(unittest.TestCase):
             path=Path(temporary)/'settings.json';settings=Settings();settings.controls['keyboard']['jump']=[pg.K_j]
             self.assertTrue(settings.save(path));self.assertEqual(Settings.load(path),settings)
             settings.controls['pad']['fire']=['a:4:+']
-            with patch('settings.Path.replace',side_effect=OSError('read only')):self.assertFalse(settings.save(path))
+            with patch('atomic_io.os.replace',side_effect=OSError('read only')):self.assertFalse(settings.save(path))
             self.assertEqual(Settings.load(path).controls['pad']['fire'],defaults()['pad']['fire'])
 
     def test_configured_controller_buttons_axes_edges_and_menu_hysteresis(self):

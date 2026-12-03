@@ -2,8 +2,7 @@
 import copy
 import json
 import math
-import os
-import tempfile
+from atomic_io import write_text
 import hashlib
 from high_scores import valid_run_id
 import greece_levels
@@ -537,13 +536,4 @@ class SaveSlots:
         document={'version':VERSION,'saved_at':datetime.now().astimezone().isoformat(timespec='seconds'),'game':data}
         encoded=json.dumps(document,ensure_ascii=False,allow_nan=False,indent=2)+'\n'
         if path is None:self.memory[index]=json.loads(encoded);return
-        temporary=None
-        try:
-            path.parent.mkdir(parents=True,exist_ok=True)
-            with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=path.parent,prefix=path.name+'.',suffix='.tmp',delete=False) as stream:
-                temporary=Path(stream.name);stream.write(encoded);stream.flush();os.fsync(stream.fileno())
-            temporary.replace(path)
-        finally:
-            if temporary is not None:
-                try:temporary.unlink(missing_ok=True)
-                except OSError:pass
+        write_text(path,encoded)

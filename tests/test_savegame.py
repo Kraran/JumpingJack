@@ -106,7 +106,7 @@ class SaveGameTests(unittest.TestCase):
     def test_atomic_replace_failure_keeps_previous_save_and_cleans_temporary_file(self):
         g=self.g;g.saves.write(0,capture(g));path=g.saves.path(0);previous=path.read_bytes()
         g.lives=1
-        with patch('savegame.Path.replace',side_effect=OSError('disk unavailable')):
+        with patch('atomic_io.os.replace',side_effect=OSError('disk unavailable')):
             with self.assertRaises(OSError):g.saves.write(0,capture(g))
         self.assertEqual(path.read_bytes(),previous)
         self.assertFalse(list(self.directory.glob('*.tmp')))

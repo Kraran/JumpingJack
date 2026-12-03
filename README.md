@@ -47,7 +47,16 @@ La CI lance chaque module de test dans son propre processus, répartis en 4 grou
 
 ## Données du joueur
 
-Pour l’instant, les données personnelles sont écrites **dans le dossier du jeu**, à côté de `main.py` : `settings.json` (préférences), `saves/` (cinq cases de sauvegarde), `highscores.json` (15 meilleurs scores) et `captures/` (captures F12). Elles sont ignorées par Git. Un jeu installé dans un dossier en lecture seule ne pourra donc pas les écrire ; un dossier utilisateur dédié est prévu mais pas encore fait.
+Le jeu est **entièrement portable** : toutes les données restent **dans le dossier du jeu**, à côté de `main.py`. Il n’écrit rien dans AppData, ni dans `~/.local/share`, ni ailleurs sur l’ordinateur.
+
+| Fichier ou dossier | Contenu |
+| --- | --- |
+| `settings.json` | préférences (langue, volume, plein écran, commandes) |
+| `saves/` | les cinq cases de sauvegarde |
+| `highscores.json` | les 15 meilleurs scores locaux |
+| `captures/` | captures d’écran (F12) |
+
+Ces fichiers sont ignorés par Git. Pour déplacer le jeu, il suffit de **copier tout le dossier** : parties, scores, options et captures voyagent avec. Un emplacement en lecture seule (par exemple `Program Files`) ne convient pas, **par conception** : le jeu doit pouvoir écrire à côté de `main.py`.
 
 ## Démos et captures
 

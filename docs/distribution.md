@@ -9,7 +9,7 @@
 
 ## Données du joueur
 
-Aujourd’hui, les données personnelles sont écrites **dans le dossier du jeu** (à côté de `main.py`) :
+Le jeu est **entièrement portable**. Toutes les données restent **dans le dossier du jeu** (à côté de `main.py`) : rien n’est écrit dans `%APPDATA%`, `~/.local/share` ou un autre dossier utilisateur.
 
 | Fichier ou dossier | Contenu |
 | --- | --- |
@@ -18,11 +18,14 @@ Aujourd’hui, les données personnelles sont écrites **dans le dossier du jeu*
 | `highscores.json` | les 15 meilleurs scores locaux |
 | `captures/` | captures d’écran (F12) |
 
-Ces fichiers sont ignorés par Git. Si le jeu est installé dans un dossier en lecture seule (par exemple `Program Files`), l’écriture échoue. Déplacer ces données vers un dossier utilisateur (`%APPDATA%`, `~/.local/share`) est prévu mais **n’est pas fait**.
+`settings.json`, les cases de `saves/` et `highscores.json` sont écrits de façon atomique (fichier temporaire unique dans le même dossier, `fsync`, puis remplacement). Ces fichiers sont ignorés par Git. Pour déplacer le jeu, il suffit de **copier tout le dossier**. Un emplacement en lecture seule (par exemple `Program Files`) ne convient pas, **par conception**.
+
+Python peut aussi créer des dossiers `__pycache__/` à côté des modules, toujours dans le dossier du jeu. Les scripts de prévisualisation et les tests, eux, peuvent utiliser le dossier temporaire du système : ce n’est pas le cas du jeu.
+
+Le jeu n’écrit pas lui-même en dehors de son dossier. Des bibliothèques système peuvent toutefois tenir un cache ailleurs, hors de son contrôle : par exemple fontconfig (`~/.cache/fontconfig`) lors de la recherche de polices sous Linux, ou le pilote graphique (cache de shaders). Ce n’est pas de la donnée joueur, et ça ne voyage pas avec une copie du dossier.
 
 ## À faire
 
 - **Licence** : MIT, voir `LICENSE`.
 - **Paquet installable** : regrouper les modules dans un paquet, ajouter un `[build-system]` et un point d’entrée (`jumping-jack`), puis permettre `pip install .`.
-- **PyInstaller** : produire un exécutable Windows autonome (et éventuellement Linux / macOS). Il faudra embarquer `assets/`, choisir un dossier de données utilisateur inscriptible et tester la lecture de l’introduction vidéo. Rien n’est fait pour l’instant.
-- **Données du joueur** : écrire dans un dossier utilisateur plutôt que dans le dossier du jeu.
+- **PyInstaller** : produire un exécutable Windows autonome (et éventuellement Linux / macOS). Il faudra embarquer `assets/`, **conserver les données du joueur à côté de l’exécutable** (le jeu reste portable) et tester la lecture de l’introduction vidéo. Un dossier en lecture seule ne convient pas. Rien n’est fait pour l’instant.
