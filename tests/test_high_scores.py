@@ -45,7 +45,7 @@ class ScoreStorageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'scores.json';scores=HighScores(path)
             scores.submit('AAA',100,1,'game_over',run_id(1));before=path.read_bytes()
-            with patch('high_scores.os.replace',side_effect=OSError('disk full')):
+            with patch('atomic_io.os.replace',side_effect=OSError('disk full')):
                 with self.assertRaises(OSError):scores.submit('BBB',200,2,'game_over',run_id(2))
             self.assertEqual(path.read_bytes(),before);self.assertEqual(len(scores.entries),1)
             self.assertEqual(list(path.parent.glob('*.tmp')),[])

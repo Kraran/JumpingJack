@@ -5,6 +5,7 @@ import locale
 import os
 from dataclasses import asdict,dataclass,field
 from input_bindings import defaults as default_controls,validated as validated_controls
+from atomic_io import write_text
 from pathlib import Path
 from localization import CODES
 from bezel_catalog import MODES as BEZEL_MODES
@@ -77,9 +78,7 @@ class Settings:
 
     def save(self,path):
         if path is None:return True
-        path=Path(path);temporary=path.with_suffix(path.suffix+'.tmp')
         try:
-            temporary.write_text(json.dumps(asdict(self),indent=2)+'\n',encoding='utf-8')
-            temporary.replace(path)
+            write_text(path,json.dumps(asdict(self),indent=2)+'\n')
             return True
         except OSError:return False

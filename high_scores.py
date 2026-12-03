@@ -1,9 +1,8 @@
 """Local, validated top-15 scores with atomic writes and stable run identities."""
 from campaign import LAST_LEVEL
 import json
-import os
+from atomic_io import write_text
 from pathlib import Path
-import tempfile
 
 LIMIT=15
 ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -57,17 +56,7 @@ class HighScores:
         rows.append(dict(initials=initials,score=score,level=level,outcome=outcome,run_id=run_id))
         rows.sort(key=lambda row:-row['score']);rows=rows[:LIMIT]
         if self.path is not None:
-            self.path.parent.mkdir(parents=True,exist_ok=True)
-            temporary=None
-            try:
-                with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=self.path.parent,
-                                                 prefix=self.path.name+'.',suffix='.tmp',delete=False) as file:
-                    temporary=Path(file.name)
-                    json.dump({'version':1,'entries':rows},file,ensure_ascii=False,indent=2)
-                    file.flush();os.fsync(file.fileno())
-                os.replace(temporary,self.path)
-            finally:
-                if temporary is not None and temporary.exists():temporary.unlink()
+            write_text(self.path,json.dumps({'version':1,'entries':rows},ensure_ascii=False,indent=2)+'\n')
         self.entries=rows
         return True
 

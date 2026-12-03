@@ -19,7 +19,7 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(Settings.load(path),Settings())
             choices=Settings(False,False,False,True)
             self.assertTrue(choices.save(path));self.assertEqual(Settings.load(path),choices)
-            self.assertFalse(path.with_suffix('.json.tmp').exists())
+            self.assertEqual(list(path.parent.glob('*.tmp')),[])
             for content in ('broken','[]','null','{"sound": 0, "rumble": "false", "unknown": true}'):
                 path.write_text(content,encoding='utf-8')
                 expected='fr' if content.startswith('{') else 'en'
@@ -28,7 +28,7 @@ class SettingsTests(unittest.TestCase):
     def test_failed_save_preserves_previous_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'settings.json';Settings().save(path)
-            with patch('settings.Path.replace',side_effect=OSError('read only')):
+            with patch('atomic_io.os.replace',side_effect=OSError('read only')):
                 self.assertFalse(Settings(sound=False).save(path))
             self.assertTrue(Settings.load(path).sound)
 
