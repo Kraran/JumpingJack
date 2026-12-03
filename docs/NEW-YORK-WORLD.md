@@ -2,7 +2,7 @@
 
 ## Bornes de presse cassables
 
-Huit bornes de presse Art déco équipent chacun des niveaux 13 à 16, soit 32 obstacles. Leur boîtier bleu pétrole et laiton se disloque au rayon solaire, en projetant des éclats de verre et des feuilles de journaux. Atlas précompilé, bruitage positionnel et état indépendant par joueur dans les sauvegardes. Les audits de parcours incluent les bornes intactes. [Ressources, fonctionnement et vérifications](assets/NEW-YORK-PRESS-BOX.md).
+Huit bornes de presse Art déco équipent chacun des niveaux 13 à 16, soit 32 obstacles. Leur boîtier bleu pétrole et laiton se disloque au rayon solaire, en projetant des éclats de verre et des feuilles de journaux. Atlas précompilé, bruitage positionnel et état indépendant par joueur dans les sauvegardes. Les audits de parcours incluent les bornes intactes. [Ressources, fonctionnement et vérifications](../assets/NEW-YORK-PRESS-BOX.md).
 
 ## Bezel Empire Art déco — 30 novembre 2026
 

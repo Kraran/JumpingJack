@@ -2,11 +2,11 @@
 
 ## Boss final — Pyroclaste
 
-Le belvédère du niveau 20 mène au Titan des braises avant le bonus de fin de niveau. 15 PV, avant-bras écailleux en gardes haute/basse, souffle de feu annoncé par le torse lumineux et visé par la tête, scorpions robots invoqués. La défaite en grand brasier conclut le cycle avant le retour au niveau 01. Les PV restent acquis entre les vies et indépendants en hot seat. **BOS5** ouvre directement l'arène. [Description et vérifications](assets/PYROCLASTE-BOSS.md).
+Le belvédère du niveau 20 mène au Titan des braises avant le bonus de fin de niveau. 15 PV, avant-bras écailleux en gardes haute/basse, souffle de feu annoncé par le torse lumineux et visé par la tête, scorpions robots invoqués. La défaite en grand brasier conclut le cycle avant le retour au niveau 01. Les PV restent acquis entre les vies et indépendants en hot seat. **BOS5** ouvre directement l'arène. [Description et vérifications](../assets/PYROCLASTE-BOSS.md).
 
 ## Poubelles métalliques cassables
 
-32 poubelles de tôle galvanisée sont réparties dans les niveaux 17 à 20, huit par niveau. Le rayon solaire détache le couvercle puis disperse la tôle et quelques petits papiers, avec un bruitage métallique positionnel. L’animation est préparée à l’avance, les destructions restent indépendantes par joueur et suivent les sauvegardes actuelles. Les audits incluent toutes les poubelles intactes ; le belvédère final du 20 reste dégagé. [Ressources, fonctionnement et vérifications](assets/HOLLYWOOD-METAL-BIN.md).
+32 poubelles de tôle galvanisée sont réparties dans les niveaux 17 à 20, huit par niveau. Le rayon solaire détache le couvercle puis disperse la tôle et quelques petits papiers, avec un bruitage métallique positionnel. L’animation est préparée à l’avance, les destructions restent indépendantes par joueur et suivent les sauvegardes actuelles. Les audits incluent toutes les poubelles intactes ; le belvédère final du 20 reste dégagé. [Ressources, fonctionnement et vérifications](../assets/HOLLYWOOD-METAL-BIN.md).
 
 ## Bezel Âge d'or — 30 novembre 2026
 
