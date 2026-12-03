@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ctypes
+import sys
 from dataclasses import dataclass, field
 import math
 from pathlib import Path
@@ -109,7 +110,10 @@ def configure_display(logical_size, window_id=None) -> DisplayStatus:
     Use the SDL library bundled with pygame, never a different system SDL.
     Missing native inspection leaves a conservative timed software fallback.
     """
-    path=Path(pg.__file__).parent/'SDL2.dll'
+    # Sources: next to pygame. PyInstaller build: same place, or the bundle root.
+    candidates=[Path(pg.__file__).parent/'SDL2.dll']
+    if getattr(sys,'_MEIPASS',None):candidates.append(Path(sys._MEIPASS)/'SDL2.dll')
+    path=next((c for c in candidates if c.exists()),candidates[0])
     if not path.exists() or pg.display.get_driver()=='dummy' or window_id is None:
         return DisplayStatus()
     try:

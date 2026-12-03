@@ -1,0 +1,72 @@
+name: Compilation Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - Compiler.bat
+      - tools/build/**
+      - .github/workflows/build-windows.yml
+      - jumpingjack/portable_data.py
+      - jumpingjack/main.py
+      - requirements.txt
+
+permissions:
+  contents: read
+
+jobs:
+
+  windows:
+    name: Compiler.bat · windows-latest
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Compiler (Compiler.bat)
+        shell: cmd
+        run: call Compiler.bat
+      - name: Lancer JumpingJack.exe (2 images, sans fenêtre)
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'dist\JumpingJack\JumpingJack.exe'
+          $run = Start-Process -FilePath $exe -ArgumentList '--headless','--frames','2' -Wait -PassThru
+          Get-ChildItem -Recurse -Path 'dist\JumpingJack\data\logs' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName }
+          if ($run.ExitCode -ne 0) { throw "JumpingJack.exe a quitté avec le code $($run.ExitCode)" }
+          if (-not (Test-Path 'dist\JumpingJack\assets\i18n')) { throw 'assets\ absent à côté de l''exe' }
+          if (Test-Path 'dist\JumpingJack\_internal\assets') { throw 'assets\ ne doit pas être dans _internal' }
+          $exeSize = (Get-Item $exe).Length / 1MB
+          $dirSize = (Get-ChildItem -Recurse -File 'dist\JumpingJack' | Measure-Object Length -Sum).Sum / 1MB
+          $zip = Get-ChildItem 'dist\JumpingJack-*-windows.zip'
+          "| Élément | Taille |`n| --- | --- |`n| JumpingJack.exe | {0:N1} Mo |`n| dist\JumpingJack | {1:N0} Mo |`n| {2} | {3:N0} Mo |" -f $exeSize, $dirSize, $zip.Name, ($zip.Length / 1MB) | Out-File -Append $env:GITHUB_STEP_SUMMARY
+      - name: Publier l'archive
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: dist/JumpingJack-*-windows.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-smoke:
+    name: PyInstaller · ubuntu-latest (essai)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Installer
+        run: python -m pip install -r requirements.txt -r tools/build/requirements-build.txt
+      - name: Compiler
+        run: python -m PyInstaller tools/build/JumpingJack.spec --noconfirm --clean --distpath dist --workpath build/pyinstaller
+      - name: Lancer l'exécutable (2 images, sans fenêtre)
+        run: |
+          test -d dist/JumpingJack/assets/i18n && test ! -e dist/JumpingJack/_internal/assets
+          ls dist/JumpingJack/_internal/imageio_ffmpeg/binaries/ | grep -q ffmpeg
+          cd /tmp && ${{ github.workspace }}/dist/JumpingJack/JumpingJack --headless --frames 2
+          du -sh ${{ github.workspace }}/dist/JumpingJack

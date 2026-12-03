@@ -1,9 +1,9 @@
 """Approved baked sword, shield and head animation; no image transforms in play."""
+from jumpingjack.portable_data import ASSETS_DIR
 import json
 from functools import lru_cache
-from pathlib import Path
 from jumpingjack.sobek import FLOOR,LEDGES
-ASSETS=Path(__file__).resolve().parents[1]/'assets/ares-animation'
+ASSETS=ASSETS_DIR/'ares-animation'
 RAISE=.30
 LOWER=.28
 STEPS=36

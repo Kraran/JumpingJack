@@ -1,8 +1,8 @@
 """Complete offline catalogs for help, input bindings, credits and demo notice."""
+from jumpingjack.portable_data import ASSETS_DIR
 import json
-from pathlib import Path
 
-ROOT=Path(__file__).resolve().parents[1]/'assets/i18n'
+ROOT=ASSETS_DIR/'i18n'
 ROWS=json.loads((ROOT/'interface.json').read_text(encoding='utf-8'))
 for path in sorted(ROOT.glob('*.json')):
     if path.stem!='interface':ROWS[path.stem]={key:value.split('|') for key,value in json.loads(path.read_text(encoding='utf-8')).items()}

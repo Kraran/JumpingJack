@@ -64,7 +64,7 @@ class PackagingTests(unittest.TestCase):
         except (OSError,subprocess.CalledProcessError):
             self.skipTest('git file list unavailable')
         top={name.split('/',1)[0] for name in listed if name}
-        allowed={'.gitattributes','.github','.gitignore','LICENSE','Lancer.bat','README.md','lancer.sh','pyproject.toml',
+        allowed={'.gitattributes','.github','.gitignore','Compiler.bat','LICENSE','Lancer.bat','README.md','lancer.sh','pyproject.toml',
                  'requirements.txt','assets','docs','jumpingjack','tests','tools'}
         self.assertEqual(top-allowed,set())
 

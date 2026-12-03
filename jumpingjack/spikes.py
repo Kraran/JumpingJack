@@ -1,5 +1,5 @@
 """Downward blades: upward sweeps against their opaque rendered contour."""
-from pathlib import Path
+from jumpingjack.portable_data import ASSETS_DIR
 import math
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
@@ -26,7 +26,7 @@ def blade_profile(width):
     if width not in _blade_profiles:
         # Standalone geometry audits have no sprite loader. A running game has
         # already prepared every used width in its resident sprite atlases.
-        source=pg.image.load(str(Path(__file__).resolve().parents[1]/'assets/platform-spike-v1.png'))
+        source=pg.image.load(str(ASSETS_DIR/'platform-spike-v1.png'))
         tooth=source.subsurface(source.get_bounding_rect(min_alpha=32))
         prepare_blade_profile(pg.transform.smoothscale(tooth,(width,round(SPIKE_DEPTH*SCALE))))
     return _blade_profiles[width]
@@ -43,7 +43,7 @@ def city_profile(kind,width):
         # Physics-only audits prepare the same small platform atlases, without
         # loading backgrounds, opening a window or creating GPU textures.
         from jumpingjack.new_york_art import CityPlatforms
-        assets=Path(__file__).resolve().parents[1]/'assets'
+        assets=ASSETS_DIR
         if kind.startswith('film_'):
             CityPlatforms(pg.image.load(str(assets/'hollywood-platforms-v1.png')),
                           pg.image.load(str(assets/'platform-spike-v1.png')),
