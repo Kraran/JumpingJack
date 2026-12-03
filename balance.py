@@ -16,12 +16,12 @@ class Encounters:
 
 
 DEFAULT=Encounters()
-ENEMY_SPEED_CAP=10  # Cycle n runs enemies at x n up to this factor; score and HUD keep the real cycle.
+CYCLE_MULTIPLIER_CAP=10  # Cycle n applies ×n to ordinary enemies and new score gains, up to this factor.
 
 
-def enemy_speed(cycle):
-    """Physics time factor of ordinary enemies for a campaign cycle (linear, then capped)."""
-    return max(1,min(ENEMY_SPEED_CAP,cycle))
+def cycle_multiplier(cycle):
+    """Linear factor for enemy speed and new score gains; the cycle number itself stays uncapped."""
+    return max(1,min(CYCLE_MULTIPLIER_CAP,cycle))
 
 
 WORLD_COUNT=5

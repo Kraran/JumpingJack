@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from main import Game,Hero,STEP
 from beetle import BeetleMotion
-from balance import ENEMY_SPEED_CAP,enemy_speed
+from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 CYCLES=(3,10,20,10**6)
 
@@ -51,11 +51,11 @@ class SweptContactTests(unittest.TestCase):
         self.assertFalse(motion.hits(hero))
 
 
-class EnemySpeedCapTests(unittest.TestCase):
+class CycleMultiplierTests(unittest.TestCase):
     def test_factor_is_linear_then_capped_and_never_below_one(self):
-        self.assertEqual([enemy_speed(cycle) for cycle in (1,2,3,10)],[1,2,3,10])
-        for cycle in (ENEMY_SPEED_CAP+1,20,10**6):self.assertEqual(enemy_speed(cycle),ENEMY_SPEED_CAP)
-        self.assertEqual(enemy_speed(0),1)
+        self.assertEqual([cycle_multiplier(cycle) for cycle in (1,2,3,10)],[1,2,3,10])
+        for cycle in (CYCLE_MULTIPLIER_CAP+1,11,20,10**6):self.assertEqual(cycle_multiplier(cycle),CYCLE_MULTIPLIER_CAP)
+        self.assertEqual(cycle_multiplier(0),1)
 
 
 class ScarabTunnelingTests(unittest.TestCase):
@@ -125,15 +125,15 @@ class ScarabTunnelingTests(unittest.TestCase):
                     g.update(STEP,0,False,False);motion.state='patrol'
                 self.assertEqual(g.deaths,0)
 
-    def test_enemy_clock_is_capped_but_the_cycle_and_score_stay_real(self):
+    def test_enemy_clock_and_score_are_capped_but_the_cycle_stays_real(self):
         g=self.g;g.cycle=50;motion=g.beetle_motions[0];seen=[]
         original=BeetleMotion.update
         def spy(self_,dt,t,*args,**kwargs):
             if self_ is motion:seen.append((dt,t))
             return original(self_,dt,t,*args,**kwargs)
         with patch.object(BeetleMotion,'update',autospec=True,side_effect=spy):g.update(STEP,0,False,False)
-        self.assertAlmostEqual(seen[0][0],STEP*ENEMY_SPEED_CAP);self.assertAlmostEqual(seen[0][1],g.elapsed*ENEMY_SPEED_CAP)
-        g.score=g.level_score=0;g.award_points(10);self.assertEqual(g.score,500);self.assertEqual(g.cycle,50)
+        self.assertAlmostEqual(seen[0][0],STEP*CYCLE_MULTIPLIER_CAP);self.assertAlmostEqual(seen[0][1],g.elapsed*CYCLE_MULTIPLIER_CAP)
+        g.score=g.level_score=0;g.award_points(10);self.assertEqual(g.score,100);self.assertEqual(g.cycle,50)
 
 
 if __name__=='__main__':unittest.main()
