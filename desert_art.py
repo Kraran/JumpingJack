@@ -35,7 +35,7 @@ class DesertArt:
             cell=sheet.subsurface((index%2*cw,index//2*ch,cw,ch))
             sources.append(cell.subsurface(cell.get_bounding_rect(min_alpha=64)))
         images={}
-        for x,y,w in ROCKS:
+        for _x,y,w in ROCKS:
             key=('rock',w,620-y);source=sources[1 if w>=300 else 3]
             images[key]=pg.transform.smoothscale(source,(pixel(w*SCALE),pixel((620-y)*SCALE)))
         for _,_,w in BRIDGES:

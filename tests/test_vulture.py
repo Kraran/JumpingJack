@@ -3,9 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,MagicMock
-import pygame as pg
 from main import Game,Hero,Platform,STEP,WORLD
-from vulture import Vulture,SPAWNS,WINDUP,DIVE_SPEED,DEATH_TIME,CELL
+from vulture import Vulture,SPAWNS,WINDUP,DIVE_SPEED,DEATH_TIME
 
 
 class VultureMotionTests(unittest.TestCase):

@@ -35,7 +35,7 @@ def main():
                     game.hero=Hero(600,650);game.hero.grounded=True
                     game.draw(1,present=False);baseline=game.native_canvas.uploads
                     impact_age=None;impact_xy=None;shot=False
-                    for frame in range(240):
+                    for _frame in range(240):
                         pg.event.pump()
                         for _ in range(2):
                             boss.timer=0.;game.update(STEP,0,False,False)

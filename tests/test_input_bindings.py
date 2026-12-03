@@ -1,8 +1,6 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
-import copy
-import json
 from pathlib import Path
 import tempfile
 import unittest

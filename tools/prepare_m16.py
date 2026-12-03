@@ -65,7 +65,7 @@ def bake():
             angle=(j/6+i/24)*math.tau;x=cx+radius*math.cos(angle);y=cy+20*math.sin(angle)
             d.line((x,y,cx,cy),fill=(160,248,255,round(60+100*t)),width=1)
         layer=Image.alpha_composite(layer.filter(ImageFilter.GaussianBlur(5)),layer)
-        ball=gyro.copy();ball.putalpha(ball.getchannel('A').point(lambda a:round(a*t)))
+        ball=gyro.copy();ball.putalpha(ball.getchannel('A').point(lambda a,t=t:round(a*t)))
         layer.alpha_composite(ball,(round(cx-22),round(cy-22)));glow.alpha_composite(layer,(i%8*520,i//8*500))
     for i in range(8):
         layer=Image.new('RGBA',CELL);d=ImageDraw.Draw(layer)

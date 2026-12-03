@@ -6,9 +6,8 @@ import json
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from royal_barrel import CELL,ANCHOR,create_obstacles
-from campaign import CONFIGS
+from main import Game,Hero
+from royal_barrel import CELL,ANCHOR
 from vase import BREAK_TIME,BREAK_FRAMES
 from savegame import capture,restore,validate
 from tools.audit_royal_barrels import audit

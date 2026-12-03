@@ -2,7 +2,7 @@
 from functools import lru_cache
 import pygame as pg
 from rendering import pixel
-from hero_death import FRAMES,BLADE_DURATION
+from hero_death import FRAMES
 
 CELL=(224,192)
 PIVOT=(112,178)

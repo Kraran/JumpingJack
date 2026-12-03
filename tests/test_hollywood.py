@@ -27,7 +27,7 @@ class HollywoodConfigTests(unittest.TestCase):
             config=LEVELS[level]
             platforms,_=config.build(Platform)
             self.assertEqual(len(config.GYROSPHERES),count)
-            for index,(x,y) in enumerate(config.GYROSPHERES):
+            for index,(x,_y) in enumerate(config.GYROSPHERES):
                 with self.subTest(level=level,index=index):
                     sphere=Gyrosphere(index,config.GYROSPHERES)
                     self.assertFalse(any(sphere.rect.inflate(8,8).colliderect(p.rect) for p in platforms))

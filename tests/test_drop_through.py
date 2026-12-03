@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock
 import pygame as pg
-from main import Hero, Platform, Game, STEP, ROOT
-from hero_animation import HeroAnimator, AnimationBank, DROP_TIME, DROP_RELEASE
+from main import Hero, Platform, Game, STEP
+from hero_animation import HeroAnimator, AnimationBank
 from gamepad import ControllerPad, JoystickPad, PadSnapshot, PadButtons, Gamepads
 
 

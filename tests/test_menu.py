@@ -1,13 +1,12 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
-import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch,MagicMock
 import pygame as pg
-from main import Game,STEP
+from main import Game
 from gamepad import ControllerPad,Gamepads,PadSnapshot
 from settings import Settings
 

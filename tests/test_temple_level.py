@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import pygame as pg
-from main import Game,Hero,STEP,level,EXIT_MARGIN
+from main import Game,Hero,STEP,EXIT_MARGIN
 from gamepad import PadSnapshot
 from savegame import SaveSlots,capture,restore
 import temple_level as temple

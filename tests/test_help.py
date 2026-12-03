@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,STEP
+from main import Game
 from gamepad import PadSnapshot
 from attract import startup_menu
 from game_help import FR,EN,RECTANGLES

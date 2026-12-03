@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import patch
 import pygame as pg
 from main import Game,Hero,Platform,STEP
-from hero_animation import CROUCH_TIME
 from solar import MUZZLE_Y,CROUCH_MUZZLE_Y
 
 

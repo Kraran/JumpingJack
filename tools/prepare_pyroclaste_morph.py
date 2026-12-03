@@ -8,7 +8,7 @@ from pathlib import Path
 os.environ.setdefault('SDL_VIDEODRIVER','dummy');os.environ.setdefault('SDL_AUDIODRIVER','dummy')
 import pygame as pg
 import numpy as np
-from PIL import Image,ImageDraw,ImageFilter,ImageChops
+from PIL import Image,ImageDraw,ImageFilter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from prepare_ares import rows
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets/pyroclaste/whole-poses-v3'
@@ -55,7 +55,7 @@ def bake():
     dm=np.asarray(dynamic.filter(ImageFilter.GaussianBlur(2)))/255
     # All stationary pixels are copied exactly, not re-interpolated.
     dm[:122]=0;dm[416:]=0;dm[:,350:]=0
-    guards=[];frames={};atlas=Image.new('RGBA',(520*8,500*4));shield_masks=[]
+    guards=[];frames={};atlas=Image.new('RGBA',(520*8,500*4))
     polygons=[[(108,245),(168,242),(178,395),(105,405)],[(112,242),(171,245),(220,330),(160,350),(110,283)],[(125,222),(210,246),(282,231),(328,243),(312,308),(174,321),(112,278)],[(128,167),(313,167),(337,252),(292,280),(173,279),(125,233)],[(128,126),(313,126),(337,211),(292,239),(173,238),(125,192)]]
     # Near and far forearms are one painted guard, their metal-like scales are the physical parry.
     for step in range(25):

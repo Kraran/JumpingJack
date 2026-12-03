@@ -1,5 +1,5 @@
 """Bake M-16 armour arcs and an oversized version of the scorpion fire/smoke."""
-import os,sys,json,math,random
+import os,sys,json,random
 from pathlib import Path
 os.environ.setdefault('SDL_VIDEODRIVER','dummy');os.environ.setdefault('SDL_AUDIODRIVER','dummy')
 import pygame as pg
@@ -40,14 +40,14 @@ def prepare():
         t=i/(FRAMES-1);seconds=t*DURATION;image=Image.new('RGBA',CELL)
         for piece,(x,y),vx,vy,spin in fragments:
             fragment=piece.convert('RGBa').rotate(spin*seconds,Image.Resampling.BICUBIC,expand=True).convert('RGBA')
-            fragment.putalpha(fragment.getchannel('A').point(lambda a:round(a*(1-t)**1.2)))
+            fragment.putalpha(fragment.getchannel('A').point(lambda a,t=t:round(a*(1-t)**1.2)))
             cx=ANCHOR[0]-260+x+vx*seconds;cy=ANCHOR[1]-480+y+vy*seconds+180*seconds*seconds
             image.alpha_composite(fragment,(round(cx-fragment.width/2),round(cy-fragment.height/2)))
         phase=min(15.,t/.92*15);lo=min(14,int(phase))
         flame=Image.blend(flames[lo].convert('RGBa'),flames[lo+1].convert('RGBa'),phase-lo).convert('RGBA')
         root_a=(.76,.79,.81,.82)[lo//4];root_b=(.76,.79,.81,.82)[(lo+1)//4]
         root=root_a+(root_b-root_a)*(phase-lo)
-        flame.putalpha(flame.getchannel('A').point(lambda a:round(a*min(1.,(1-t)/.12))))
+        flame.putalpha(flame.getchannel('A').point(lambda a,t=t:round(a*min(1.,(1-t)/.12))))
         image.alpha_composite(flame,(20,round(570-root*650)))
         light=Image.new('RGBA',CELL);d=ImageDraw.Draw(light)
         if t<.1:

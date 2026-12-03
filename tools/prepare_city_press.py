@@ -31,7 +31,7 @@ def prepare():
             paper=intact.subsurface((14+n%2*8,29+n%3*5,22,21)).copy()
             pieces.append((paper,(n-2)*6,-52+n*3,rng.uniform(-42,42),rng.uniform(-180,-125),
                            rng.uniform(-25,25),'paper'))
-        for n in range(10):
+        for _n in range(10):
             glass=pg.Surface((9,10),pg.SRCALPHA)
             pg.draw.polygon(glass,(177,213,222,140),[(1,1),(8,3),(3,9)])
             pg.draw.lines(glass,(227,243,239,215),True,[(1,1),(8,3),(3,9)],1)

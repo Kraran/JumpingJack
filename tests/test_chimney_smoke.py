@@ -28,7 +28,7 @@ class ChimneySmokeTests(unittest.TestCase):
         self.assertEqual(len({y for x,y in smoke.emitters}),1)
         first=self.render(1800,.1);second=self.render(1800,1.1)
         self.assertNotEqual(pg.image.tobytes(first,'RGB'),pg.image.tobytes(second,'RGB'))
-        for _,dest,visible in smoke.placements(1800):
+        for _,_dest,visible in smoke.placements(1800):
             pg.draw.rect(first,(0,0,0),visible);pg.draw.rect(second,(0,0,0),visible)
         self.assertEqual(pg.image.tobytes(first,'RGB'),pg.image.tobytes(second,'RGB'))
         # Smoke is behind the chimney mouths and every lower part of the facade.

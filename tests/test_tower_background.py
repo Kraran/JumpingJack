@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock
 import pygame as pg
 from tower_art import TowerArt
-from gpu_render import NativeCanvas,DesignCanvas
+from gpu_render import NativeCanvas
 
 
 class TowerBackgroundTests(unittest.TestCase):

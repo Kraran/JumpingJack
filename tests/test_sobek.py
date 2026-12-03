@@ -5,7 +5,7 @@ import copy
 import json
 import unittest
 from main import Game,Hero,Platform,STEP
-from sobek import Sobek,platforms,SHARD_GROUPS,SHARD_SURFACES,MAX_HP,create_minion,CROC_LEFT,CROC_RIGHT
+from sobek import Sobek,platforms,SHARD_SURFACES,create_minion,CROC_LEFT,CROC_RIGHT
 from solar import SolarRay
 from energy import SolarEnergy
 from savegame import capture,restore,validate
@@ -22,12 +22,12 @@ class SobekRules(unittest.TestCase):
                        (700.,530.,0.,340.)):
             with self.subTest(values=values):
                 bolt=LaserBolt(*values);impacts=[]
-                bolt.update(.15,hero,solids,can_hit=False,on_impact=lambda x,y:impacts.append((x,y)))
+                bolt.update(.15,hero,solids,can_hit=False,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
                 self.assertFalse(bolt.alive);self.assertEqual(impacts,[(bolt.x,bolt.y)])
-                bolt.update(.15,hero,solids,on_impact=lambda x,y:impacts.append((x,y)))
+                bolt.update(.15,hero,solids,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
                 self.assertEqual(len(impacts),1)
         bolt=LaserBolt(500.,300.,10.,0.,age=2.49);impacts=[]
-        bolt.update(.02,hero,solids,on_impact=lambda x,y:impacts.append((x,y)))
+        bolt.update(.02,hero,solids,on_impact=lambda x,y,impacts=impacts:impacts.append((x,y)))
         self.assertFalse(bolt.alive);self.assertFalse(impacts)
 
     def test_one_point_for_entire_beam_and_new_shot_can_hit(self):
@@ -95,11 +95,11 @@ class SobekRules(unittest.TestCase):
     def test_random_three_shards_reach_all_four_surfaces_without_energy_impasse(self):
         boss=Sobek();hero=Hero();energy=SolarEnergy();energy.reset(0);seen=set()
         surfaces=[platforms(Platform)[i] for i in (0,3,4,5)]
-        for repeat in range(48):
+        for _repeat in range(48):
             seen.add(boss.shard_group);support=surfaces[SHARD_SURFACES[boss.shard_group]]
             sites=list(boss.shard_spawns());self.assertEqual(len(sites),3)
             self.assertEqual(sum(value==0 for value in boss.shards),3)
-            for i,x,y in sites:
+            for _i,x,y in sites:
                 self.assertTrue(support.x+20<x<support.x+support.w-20)
                 self.assertEqual(y,support.y-42)
                 hero.x=x;hero.y=support.y

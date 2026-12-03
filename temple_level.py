@@ -1,5 +1,5 @@
 """Level 03: hypostyle halls, collapsed galleries and the inner sanctuary."""
-from scorpion import SPAWNS as SCORPIONS
+from scorpion import SPAWNS as SCORPIONS  # noqa: F401  # re-exported for Game.reset
 LENGTH=14400
 GROUND=620
 CHECKPOINTS=(4800,9600)

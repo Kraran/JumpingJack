@@ -3,10 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 from types import SimpleNamespace
 import unittest
-import pygame as pg
-from crocodile import (Crocodile, CrocodileSprites, create_crocodiles, segment_box,
-                       WALK_SPEED, LUNGE_SPEED, WARNING, RECOVERY, TURN_TIME)
-from main import Game, Hero, ROOT, STEP, level
+from crocodile import (Crocodile, segment_box,
+                       WALK_SPEED, LUNGE_SPEED, TURN_TIME)
+from main import Game, Hero, STEP, level
 
 
 def hero(x,y=620):return SimpleNamespace(x=x,px=x,y=y,py=y)

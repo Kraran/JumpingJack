@@ -3,7 +3,6 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-import pygame as pg
 from main import Game
 from menu import GOLD,WHITE
 from high_scores import HighScores

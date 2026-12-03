@@ -30,7 +30,7 @@ def gpu(game,out):
     writer=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24',
         '-s','960x540','-r','60','-i','-','-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',str(target)],
         stdin=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-    game.draw(1,present=False);baseline=game.native_canvas.uploads;captured=set();events=[]
+    game.draw(1,present=False);baseline=game.native_canvas.uploads;captured=set()
     try:
         for frame in range(1800):
             pg.event.pump()

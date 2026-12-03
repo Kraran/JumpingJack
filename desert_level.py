@@ -42,7 +42,7 @@ CROCODILES=((540,460,600,0,700,620,-1),
 
 def build(platform_type,exit_margin=96,*,rocks=ROCKS,ledges=LEDGES):
     floors=[(0,RIVER[0])];start=RIVER[1]
-    for x,y,width in rocks:
+    for x,_y,width in rocks:
         floors.append((start,x));start=x+width
     floors.append((start,LENGTH+exit_margin+32))
     platforms=[DuneGround(a,b-a) for a,b in floors]

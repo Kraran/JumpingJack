@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pygame as pg
 from portability import sys_font
-from ui_catalog import ROWS,INDEX
+from ui_catalog import ROWS
 from localization import CODES,translate
 from balance import CYCLE_MULTIPLIER_CAP
 from input_bindings import Bindings

@@ -261,7 +261,7 @@ class StartMenu:
             game.cache_text(value,17,GOLD)
         for value in range(101):game.cache_text(f'{value} %',17,GOLD)
         for label in BEZEL_LABELS:game.cache_text(label,17,GOLD)
-        for code,name in LANGUAGES:
+        for _code,name in LANGUAGES:
             for color in (GOLD,WHITE):game.cache_text(name,19,color)
         self.refresh_slots(game)
         for page in PAGES:self.draw(game,page)

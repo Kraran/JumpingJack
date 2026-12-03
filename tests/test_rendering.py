@@ -7,7 +7,7 @@ import pygame as pg
 from rendering import FramePacer, ParallaxLayer, integer_viewport, pixel
 from main import Game, W, H, WORLD
 from main import VIEW_W
-from gpu_render import NativeCanvas, DesignCanvas, FULL_HD, SCALE, draw
+from gpu_render import FULL_HD, SCALE
 
 
 class ParallaxTests(unittest.TestCase):

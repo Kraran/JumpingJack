@@ -8,10 +8,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from main import Hero,Platform,STEP,level,WORLD,EXIT_MARGIN
-import desert_level as desert
-import temple_level as temple
-import tower_level as tower
+from main import Hero,Platform,STEP,level,WORLD
 from campaign import CONFIGS,TOWERS,PLAYABLE_LEVELS
 from beetle import SPAWNS as BEETLES
 from vulture import SPAWNS as VULTURES

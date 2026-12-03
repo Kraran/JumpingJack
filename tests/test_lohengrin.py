@@ -1,9 +1,9 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
 import copy,json,math,unittest
-from unittest.mock import Mock,patch
+from unittest.mock import Mock
 from main import Game,Hero,Platform,STEP
-from lohengrin import Lohengrin,FIRST_SUMMON,SUMMON_WARNING,SUMMON_INTERVAL,geometry
+from lohengrin import Lohengrin,SUMMON_WARNING,SUMMON_INTERVAL,geometry
 from sobek import Sobek,platforms
 from solar import SolarRay
 from savegame import capture,restore,validate
@@ -58,7 +58,7 @@ class SwanKnightRules(unittest.TestCase):
 
     def test_air_minion_can_be_burned_by_current_ray_without_points_or_new_resource(self):
         boss=Lohengrin();boss.state='idle';boss.vulture=boss.create_vulture()
-        boss.vulture.x=boss.vulture.px=500;boss.vulture.y=boss.vulture.py=hero_y=350
+        boss.vulture.x=boss.vulture.px=500;boss.vulture.y=boss.vulture.py=350
         hero=Hero(260,385);hero.grounded=True;ray=SolarRay();ray.update(.16,hero,True)
         boss.ray(ray,hero,platforms(Platform))
         self.assertFalse(boss.vulture.alive);self.assertIn('air_burn',boss.events)

@@ -1,6 +1,6 @@
 """Level 14: walk through the Art Deco doorway before entering the lobby."""
 from dataclasses import dataclass
-from castle_exit import CastleExit,APPROACH,DURATION
+from castle_exit import CastleExit,APPROACH as APPROACH,DURATION as DURATION
 from new_york_levels import PORTAL_X
 
 CENTER_X=float(PORTAL_X)

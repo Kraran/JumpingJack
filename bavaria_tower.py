@@ -46,7 +46,7 @@ def make_castle_layout():
     for i in sorted(set(range(5,95,5))|{21,53,81}):
         x,y,w=route[i];width=360 if i in (21,53,81) else (180,240,120)[i%3]
         same=[(a,b) for a,yy,b in route if yy==y]
-        def separation(left,size):return min(max(a-left-size,left-a-b) for a,b in same)
+        def separation(left,size,same=same):return min(max(a-left-size,left-a-b) for a,b in same)
         left=max((80,1200-width),key=lambda left:separation(left,width))
         if separation(left,width)<65:
             width=120;left=max((80,1080),key=lambda left:separation(left,width))

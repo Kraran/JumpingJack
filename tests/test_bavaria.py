@@ -7,7 +7,6 @@ from unittest.mock import Mock,patch
 from main import Game,Hero,STEP
 from campaign import CONFIGS,TOWERS,LAST_LEVEL
 from bavaria_levels import LEVELS,HUD_LABELS
-from bavaria_art import VariantLayer
 from balance import PROFILES,RESERVED_WORLD_ENDS
 from savegame import capture,restore,validate
 from localization import CODES,translate
@@ -204,7 +203,7 @@ class BavarianGameTests(unittest.TestCase):
             # The non-repeating castle panorama covers the final camera crop as well as the start.
             end=(CONFIGS[level].LENGTH-1280)*1.5*.08+400+1920
             self.assertGreaterEqual(art.far[level].get_width(),end)
-        for level,layers in art.layers.items():
+        for _level,layers in art.layers.items():
             for layer in layers:
                 self.assertEqual(len(layer.images),3)
                 for tile in (0,1,2,3,2,1,0,-1):

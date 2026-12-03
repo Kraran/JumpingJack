@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP,VIEW_W,VIEW_H
+from main import Game,Hero,STEP,VIEW_W
 from savegame import capture,restore,validate
 from tools.verify_tower import verify
 from tower_art import VerticalNative
@@ -59,7 +59,7 @@ class TowerTests(unittest.TestCase):
         results=[];g=self.g
         for rate in (60,75,120,144,165,240,360):
             g.start_level(4);g.state='play';g.invuln=100;acc=0.;tick=0
-            for frame in range(rate*2):
+            for _frame in range(rate*2):
                 acc+=1/rate
                 while acc>=STEP-1e-10:
                     g.update(STEP,0,False,tick in (10,140));tick+=1;acc-=STEP
@@ -119,7 +119,7 @@ class TowerTests(unittest.TestCase):
         g=self.g
         self.assertEqual((len(g.scorpions),len(g.vases),len(tower.TORCHES)),(3,9,7))
         self.assertEqual(sum(p.spiked for p in g.platforms),15)
-        for x,y,w,row in tower.BRANCHES:self.assertEqual(y,tower.LEDGES[row][1])
+        for _x,y,_w,row in tower.BRANCHES:self.assertEqual(y,tower.LEDGES[row][1])
         g.scorpions[0].ignite();g.vases[0].shatter()
         data=json.loads(json.dumps(capture(g)));restore(g,data)
         self.assertEqual(json.loads(json.dumps(capture(g))),data)

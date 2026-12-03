@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 import pygame as pg
 from bezel import BezelArt,margins,cover_crop
 from bezel_catalog import MODES,LABELS,TEXTS,ROWS,theme_for

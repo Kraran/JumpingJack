@@ -6,7 +6,6 @@ import os
 import tempfile
 import hashlib
 from high_scores import valid_run_id
-import tower_level
 import greece_levels
 from campaign import CONFIGS,TOWERS,TERRACED,LAST_LEVEL
 from cheat_codes import LEVELS as CHEAT_LEVELS
@@ -193,7 +192,7 @@ def validate(data):
     if isinstance(data,dict) and 'run_id' not in data:
         data=copy.deepcopy(data)
         try:data['run_id']=hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()[:32]
-        except (ValueError,TypeError):raise ValueError('Sauvegarde invalide')
+        except (ValueError,TypeError):raise ValueError('Sauvegarde invalide') from None
     if isinstance(data,dict) and 'hoplites' not in data:
         data=copy.deepcopy(data)
         config=greece_levels.LEVELS.get(data.get('level'))
@@ -449,7 +448,6 @@ def validate(data):
     refs=data['platform_refs']
     if not isinstance(refs,dict) or refs.keys()!={'drop_support','ignored_platform'}:raise ValueError('Plateforme invalide')
     if encounter is not None:
-        from sobek import platforms as arena_platforms
         from main import Platform
         platforms=encounter.arena_platforms(Platform)
     for reference in refs.values():resolve_platform(reference,level_id,platforms)
@@ -472,7 +470,6 @@ def restore(game,data,restore_session=True):
     game.start_level(data['level'])
     from boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
     if encounter_keys(data):
-        from sobek import platforms as arena_platforms
         from main import Platform
         key=encounter_keys(data)[0]
         game.sobek=encounter_class(BOSS_LEVELS[key]).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)

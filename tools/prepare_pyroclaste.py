@@ -102,7 +102,7 @@ def bake():
         for j in range(3):
             phase=min(14.99,max(0.,t-j*.18)/3.7*15);k=int(phase)
             f=Image.blend(fires[k].convert('RGBa'),fires[k+1].convert('RGBa'),phase-k).convert('RGBA')
-            f.putalpha(f.getchannel('A').point(lambda a:round(a*fade*.75)))
+            f.putalpha(f.getchannel('A').point(lambda a,fade=fade:round(a*fade*.75)))
             image.alpha_composite(f,(40+(j-1)*35,round(10+j*10)))
         d=ImageDraw.Draw(image)
         for x,speed,offset in embers:

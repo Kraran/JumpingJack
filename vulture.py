@@ -1,7 +1,6 @@
 """Solar guardian: visible windup, committed dive, curved pull-up and patrol."""
 import math
 import json
-from dataclasses import dataclass
 import pygame as pg
 from terrain import obstacle_boxes
 from crocodile import segment_box

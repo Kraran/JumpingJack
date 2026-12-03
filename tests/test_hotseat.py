@@ -4,9 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch
-import pygame as pg
 from main import Game
-from gamepad import Gamepads,PadButtons,PadSnapshot
+from gamepad import Gamepads,PadButtons
 from savegame import capture,restore,validate
 from high_scores import HighScores
 

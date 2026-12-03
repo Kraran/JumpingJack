@@ -242,7 +242,7 @@ class HollywoodArt:
         for level in (17,18):
             self.props[level].append((80,620,fitted(boulevard[5] if level==17 else backlot[2],(430,400))))
         # Close hill structures are on the terrain plane, on supported ground.
-        for index,(a,b,y) in enumerate(LEVELS[20].FLOORS):
+        for index,(a,_b,y) in enumerate(LEVELS[20].FLOORS):
             if index in (0,2,4,6):
                 image=fitted(hillside[3],(240,630))
                 self.props[20].append((a+380,y,image))

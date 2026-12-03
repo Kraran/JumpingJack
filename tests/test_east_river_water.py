@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import pygame as pg
 from main import Game,STEP
-from gpu_render import NativeCanvas,DesignCanvas
+from gpu_render import NativeCanvas
 from new_york_art import NewYorkArt,region_blit
 from savegame import capture,restore
 

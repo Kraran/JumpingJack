@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,SCALE,ROOT
+from main import Game,SCALE
 from rendering import pixel
 from localization import CODES
 import hud_layout

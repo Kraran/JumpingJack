@@ -99,7 +99,7 @@ class ScarabTunnelingTests(unittest.TestCase):
         g=self.g
         for cycle in CYCLES:
             with self.subTest(cycle=cycle):
-                self.setUp();g.cycle=cycle;motion=g.beetle_motions[0]
+                self.setUp();g.cycle=cycle
                 def jump(self_,dt,t,hero=None,platforms=(),can_attack=True):
                     self_.px,self_.py=hero.x-400,hero.y-27;self_.x,self_.y=hero.x+400,hero.y-27
                 with patch.object(BeetleMotion,'update',autospec=True,side_effect=jump):

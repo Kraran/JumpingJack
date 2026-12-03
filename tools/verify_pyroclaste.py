@@ -1,5 +1,5 @@
 """Real GPU frames, independent physics audit and unprotected combat pilot."""
-import sys,os,json,tempfile,argparse,subprocess,math
+import sys,os,json,tempfile,argparse,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 
@@ -7,7 +7,7 @@ def gpu(game,out,flames_only=False,chest_only=False,dais_only=False,high_flame=F
     import pygame as pg
     import imageio_ffmpeg
     from main import Hero,STEP
-    from pyroclaste import Pyroclaste,FLAME_WARNING,FLAME_DURATION
+    from pyroclaste import FLAME_WARNING,FLAME_DURATION
     game.new_game();game.start_level(20);game.state='play';game.enter_sobek();game.sound_on=False;game.cheats=['INVI'];game.invuln=0
     b=game.sobek;game.draw(1,present=False)
     game.native_canvas.preload(list(game.native_canvas.primitives.values()));baseline=game.native_canvas.uploads

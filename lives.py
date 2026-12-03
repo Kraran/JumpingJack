@@ -1,6 +1,6 @@
 """HUD emblem taken directly from the hero's golden chest insignia."""
 import pygame as pg
-from hud_layout import life_position
+from hud_layout import life_position as life_position
 
 STARTING_LIVES=3
 

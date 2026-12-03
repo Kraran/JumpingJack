@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pygame as pg
 from sobek import Sobek,BOSS_FOOT
 from gpu_render import SCALE
-from gyrosphere import Gyrosphere,DEATH_TIME,SPEED
+from gyrosphere import DEATH_TIME,SPEED
 from scorpion import segment_fraction
 
 MAX_GYROS=8
@@ -155,7 +155,7 @@ class M16(Sobek):
     def laser_segments(self,solids):
         if self.state!='volley':return []
         front=min(LASER_RANGE,LASER_SPEED*self.timer);rear=max(0.,LASER_SPEED*(self.timer-LASER_PULSE));result=[]
-        for start,end,normal in self.laser_paths(solids):
+        for start,end,_normal in self.laser_paths(solids):
             distance=math.dist(start,end);direction=((end[0]-start[0])/max(1.,distance),(end[1]-start[1])/max(1.,distance))
             stop=min(front,distance)
             if stop>rear:
