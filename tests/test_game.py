@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Hero, Platform, Game, STEP, level, WORLD,EXIT_MARGIN,VIEW_W,PLATFORM_WIDTHS
+from jumpingjack.main import Hero, Platform, Game, STEP, level, WORLD,EXIT_MARGIN,VIEW_W,PLATFORM_WIDTHS
 
 
 class PhysicsTests(unittest.TestCase):
@@ -148,7 +148,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_fullscreen_keeps_existing_renderer(self):
         self.g.fullscreen=False
-        with patch('main.pg.display.toggle_fullscreen',return_value=1), patch.object(self.g,'create_display') as rebuild:
+        with patch('jumpingjack.main.pg.display.toggle_fullscreen',return_value=1), patch.object(self.g,'create_display') as rebuild:
             self.g.toggle_fullscreen()
             self.assertTrue(self.g.fullscreen)
             self.g.toggle_fullscreen()
@@ -162,7 +162,7 @@ class IntegrationTests(unittest.TestCase):
             if flags & pg.SCALED:raise pg.error('failed to create renderer')
             return original(size,flags,**kwargs)
         self.g.display_flags=pg.RESIZABLE|pg.SCALED
-        with patch('main.pg.display.toggle_fullscreen',side_effect=pg.error('unsupported')), patch('main.pg.display.set_mode',side_effect=fail_scaled):
+        with patch('jumpingjack.main.pg.display.toggle_fullscreen',side_effect=pg.error('unsupported')), patch('jumpingjack.main.pg.display.set_mode',side_effect=fail_scaled):
             self.g.toggle_fullscreen()
             self.assertTrue(self.g.fullscreen)
             self.assertFalse(self.g.display_flags & pg.SCALED)
@@ -177,7 +177,7 @@ class IntegrationTests(unittest.TestCase):
             if flags & pg.FULLSCREEN:raise pg.error('unsupported fullscreen mode')
             return original(size,flags,**kwargs)
         self.g.fullscreen=False
-        with patch('main.pg.display.toggle_fullscreen',return_value=0), patch('main.pg.display.set_mode',side_effect=fail_fullscreen):
+        with patch('jumpingjack.main.pg.display.toggle_fullscreen',return_value=0), patch('jumpingjack.main.pg.display.set_mode',side_effect=fail_fullscreen):
             self.g.toggle_fullscreen()
         self.assertFalse(self.g.fullscreen)
         self.g.draw(1)

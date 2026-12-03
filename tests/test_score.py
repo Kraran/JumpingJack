@@ -5,13 +5,13 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP,EXIT_MARGIN
-from campaign import LAST_LEVEL,PLAYABLE_LEVELS
-from medallion import position
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP,EXIT_MARGIN
+from jumpingjack.campaign import LAST_LEVEL,PLAYABLE_LEVELS
+from jumpingjack.medallion import position
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from localization import CODES,translate
-from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
+from jumpingjack.localization import CODES,translate
+from jumpingjack.balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 
 class ScoreTests(unittest.TestCase):
@@ -137,7 +137,7 @@ class ScoreTests(unittest.TestCase):
                 g.temple_exit.begin(g.hero)
                 with patch.object(g.temple_exit,'update',return_value=True):g.update(STEP,0,False,False)
             else:
-                path='desert_level.temple_entered' if level==2 else 'tower_level.completed'
+                path='jumpingjack.desert_level.temple_entered' if level==2 else 'jumpingjack.tower_level.completed'
                 with patch(path,return_value=True):g.update(STEP,0,False,False)
             if level==4:
                 self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)

@@ -6,7 +6,7 @@ Seize poses dessinées, déclinées au chargement en 64 poses par sens dans deux
 
 La séquence de 1,2 seconde commence sur la collision ascendante réelle. Après un recul de 0,16 seconde, la physique fait retomber le corps sans commande ni planage. La vie est retirée une seule fois ; résurrection ou Game Over attendent la fin. La manette vibre pendant la séquence ; la pause coupe la vibration et la reprise ne relance que sa durée restante. Les poses et la chute sont conservées dans les sauvegardes.
 
-Aperçu : `python preview_blade_death.py --native-check`.
+Aperçu : `python tools/preview_blade_death.py --native-check`.
 
 ## Prompt imagegen
 

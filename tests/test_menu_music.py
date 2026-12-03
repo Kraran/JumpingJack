@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import Mock
 
 import pygame as pg
-from menu_music import MenuMusic,VOLUME,FADE_OUT,LOADING_FADE
-from settings import Settings
-from localization import CODES,translate
+from jumpingjack.menu_music import MenuMusic,VOLUME,FADE_OUT,LOADING_FADE
+from jumpingjack.settings import Settings
+from jumpingjack.localization import CODES,translate
 
 ASSET=Path(__file__).resolve().parents[1]/'assets/audio/menu-the-lone-flyer.ogg'
 

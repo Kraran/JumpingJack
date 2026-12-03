@@ -7,13 +7,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
-from localization import CODES,LANGUAGES,CORE,CORE_KEYS,SENTENCES,SENTENCE_KEYS,translate,LOADING_CATEGORIES
-from settings import Settings
-from main import Game
-from savegame import capture
-from gamepad import PadSnapshot
-from loading import LoadingScreen
-from version import VERSION
+from jumpingjack.localization import CODES,LANGUAGES,CORE,CORE_KEYS,SENTENCES,SENTENCE_KEYS,translate,LOADING_CATEGORIES
+from jumpingjack.settings import Settings
+from jumpingjack.main import Game
+from jumpingjack.savegame import capture
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.loading import LoadingScreen
+from jumpingjack.version import VERSION
 
 
 class CatalogTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn('Emplacement',result);self.assertNotIn('Énergie',result)
         self.assertIn('Ячейка',translate(header,'ru'));self.assertIn('ХРАМ',translate('NIVEAU 03  /  LE TEMPLE','ru'))
 
-    @patch('settings.detect_system_language',return_value='fr')
+    @patch('jumpingjack.settings.detect_system_language',return_value='fr')
     def test_settings_accept_only_supported_language_codes_and_keep_old_files_compatible(self,detect):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'settings.json'
@@ -90,7 +90,7 @@ class LanguageMenuTests(unittest.TestCase):
             image=g.menu.flags.atlas.subsurface(g.menu.flags.areas[code])
             self.assertEqual(image.get_size(),(48,30));self.assertGreater(len(set(pg.image.tobytes(image,'RGB'))),2)
             before=set(g.text_cache)
-            with patch('main.pg.font.SysFont',side_effect=AssertionError('lazy font after language change')):
+            with patch('jumpingjack.main.pg.font.SysFont',side_effect=AssertionError('lazy font after language change')):
                 g.draw(1,present=False)
                 g.state='play';g.draw(1,present=False)
             self.assertEqual(set(g.text_cache),before)

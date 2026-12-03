@@ -10,8 +10,8 @@ sys.path.insert(0,str(ROOT))
 os.environ.setdefault('SDL_RENDER_DRIVER','direct3d11')
 import pygame as pg
 import imageio_ffmpeg
-from main import Game,Hero,STEP
-from city_exit import ENTRY_X,FLOOR_Y
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.city_exit import ENTRY_X,FLOOR_Y
 
 
 def preview():

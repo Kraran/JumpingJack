@@ -5,9 +5,9 @@ from collections import Counter
 from unittest.mock import Mock,patch
 import unittest
 import pygame as pg
-from main import Game,ROOT
-from robot_explosions import PROFILES,GAINS,load_sounds
-from savegame import capture,restore
+from jumpingjack.main import Game,ROOT
+from jumpingjack.robot_explosions import PROFILES,GAINS,load_sounds
+from jumpingjack.savegame import capture,restore
 
 
 class RobotExplosionTests(unittest.TestCase):

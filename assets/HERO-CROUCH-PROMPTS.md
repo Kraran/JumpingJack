@@ -14,4 +14,4 @@ Use case: identity-preserve. Production transparent animation sprite atlas for t
 
 ## Vérification et aperçu
 
-`python -m unittest discover -s tests -p test_crouch.py -v` vérifie les transitions, le maintien, la visée basse des deux côtés, le coût du tir et le geste à vide, la descente de plateforme, l’annulation d’un tir en préparation, le réveil et la pause. `python preview_crouch.py --native-check` produit une vidéo avec le vrai rendu GPU : `output/hero-crouch-demo.mp4`, ainsi que `output/hero-crouch-validation.json`.
+`python -m unittest discover -s tests -p test_crouch.py -v` vérifie les transitions, le maintien, la visée basse des deux côtés, le coût du tir et le geste à vide, la descente de plateforme, l’annulation d’un tir en préparation, le réveil et la pause. `python tools/preview_crouch.py --native-check` produit une vidéo avec le vrai rendu GPU : `output/hero-crouch-demo.mp4`, ainsi que `output/hero-crouch-validation.json`.

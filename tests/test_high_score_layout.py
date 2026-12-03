@@ -3,10 +3,10 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game
-from menu import GOLD,WHITE
-from high_scores import HighScores
-from score_layout import cached_image,draw_text,row_rect,columns
+from jumpingjack.main import Game
+from jumpingjack.menu import GOLD,WHITE
+from jumpingjack.high_scores import HighScores
+from jumpingjack.score_layout import cached_image,draw_text,row_rect,columns
 
 
 class ScoreLayoutTests(unittest.TestCase):
@@ -53,8 +53,8 @@ class ScoreLayoutTests(unittest.TestCase):
             ink=draw_text(game,text,rect,size,color,align,numeric)
             drawn.append((text,rect.copy(),ink))
             return ink
-        from gpu_render import draw
-        with patch('menu.score_text',side_effect=capture),patch.object(draw,'rect',wraps=draw.rect) as rectangles:
+        from jumpingjack.gpu_render import draw
+        with patch('jumpingjack.menu.score_text',side_effect=capture),patch.object(draw,'rect',wraps=draw.rect) as rectangles:
             g.draw(1,present=False)
         labels=[text for text,_,_ in drawn]
         self.assertIn('NOM',labels);self.assertIn('NIVEAU',labels)

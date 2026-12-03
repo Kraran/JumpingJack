@@ -5,11 +5,11 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from fire_death import pose_position,extinction
-import tower_level
+from jumpingjack.fire_death import pose_position,extinction
+from jumpingjack import tower_level
 
 
 class FireDeathTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class FireDeathTests(unittest.TestCase):
 
     def test_fire_sound_asset_is_preloaded_and_has_clean_tail(self):
         from array import array
-        from hero_death import FIRE_DURATION
+        from jumpingjack.hero_death import FIRE_DURATION
         sound=self.g.sounds['fire_death'];samples=array('h',sound.get_raw())
         self.assertAlmostEqual(sound.get_length(),FIRE_DURATION,delta=.003)
         self.assertLess(max(abs(s) for s in samples),20000)
@@ -93,7 +93,7 @@ class FireDeathTests(unittest.TestCase):
         self.assertTrue(g.resurrection.active)
         finish_respawn(g)
         # A body lost through a pit must also extinguish before Game Over.
-        from temple_level import FLOORS
+        from jumpingjack.temple_level import FLOORS
         self.collide(lives=1)
         g.hero=Hero((FLOORS[0][1]+FLOORS[1][0])/2,650.)
         finish_respawn(g)
@@ -141,7 +141,7 @@ class FireDeathTests(unittest.TestCase):
                     self.assertEqual(capture(g),before)
 
     def test_continuous_fire_covers_each_body_pose_and_has_mirrored_envelopes(self):
-        from laser_death import CELL
+        from jumpingjack.laser_death import CELL
         sprites=self.g.fire_death_sprites
         for pose in range(16):
             key=round(pose/15*63)
@@ -155,7 +155,7 @@ class FireDeathTests(unittest.TestCase):
                 self.assertEqual(pg.image.tobytes(left,'RGBA'),pg.image.tobytes(pg.transform.flip(right,True,False),'RGBA'))
 
     def test_atlas_fading_restores_alpha_without_changing_pixels(self):
-        from gpu_render import NativeCanvas
+        from jumpingjack.gpu_render import NativeCanvas
         canvas=NativeCanvas();image=pg.Surface((8,8),pg.SRCALPHA);image.fill((255,0,0,255))
         before=pg.image.tobytes(image,'RGBA');alpha=image.get_alpha()
         canvas.surface.fill((0,0,0));canvas.blit_faded(image,(0,0),(0,0,8,8),128)

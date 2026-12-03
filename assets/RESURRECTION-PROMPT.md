@@ -14,4 +14,4 @@ La vie consommée est identifiée par son emplacement dans le HUD. Le faucon qui
 
 Le héros reste visible pendant la dissipation du flash. Les commandes et collisions sont neutralisées pendant la transition ; la pause et les sauvegardes conservent la phase exacte. Une mort par crocodile joue d'abord sa dévoration ; la dernière vie conduit au Game Over sans résurrection.
 
-Reproduire l'aperçu : `python preview_resurrection.py --native-check`. Vidéo : `output/hero-resurrection-demo.mp4`. Mesures : `output/hero-resurrection-validation.json`.
+Reproduire l'aperçu : `python tools/preview_resurrection.py --native-check`. Vidéo : `output/hero-resurrection-demo.mp4`. Mesures : `output/hero-resurrection-validation.json`.

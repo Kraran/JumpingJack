@@ -20,4 +20,4 @@ Edit target image 1: the 4x4 crocodile-devouring-hero transparent sprite sheet. 
 
 Une vie est retirée une seule fois au contact. Les commandes sont ignorées pendant la prise et la réapparition attend la fin de l'animation ; la dernière vie mène alors au Game Over. La pause gèle le clip. Les sauvegardes conservent la phase de la mort, y compris si la dernière vie a déjà été retirée. Les anciennes sauvegardes reçoivent une séquence inactive.
 
-`python preview_crocodile_death.py --native-check` produit la vidéo des deux sens et de la dernière vie. `python -m unittest discover -s tests -p test_crocodile_death.py -v` vérifie collisions réelles, vies, pause, sauvegarde et absence de transformations d'images pendant le rendu.
+`python tools/preview_crocodile_death.py --native-check` produit la vidéo des deux sens et de la dernière vie. `python -m unittest discover -s tests -p test_crocodile_death.py -v` vérifie collisions réelles, vies, pause, sauvegarde et absence de transformations d'images pendant le rendu.

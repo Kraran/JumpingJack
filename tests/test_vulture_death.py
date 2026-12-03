@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from terrain import sand_height
+from jumpingjack.terrain import sand_height
 
 
 class VultureDeathTests(unittest.TestCase):

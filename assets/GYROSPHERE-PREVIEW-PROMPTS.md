@@ -6,9 +6,9 @@ Asset : `assets/gyrosphere-preview-v1.png`, 24 vues dessinées avec imagegen int
 
 L’aperçu isole chaque sphère entière, stabilise son diamètre et prépare 120 images interpolées avec raccord cyclique. La phase change selon le déplacement horizontal et s’inverse au retour. Présentation à 60 images/s avec gros plan et taille de jeu de 44 pixels natifs, soit +10 % sur la cible initiale de 40 pixels. Une légère sustentation accompagne le mouvement, sans réacteur ni jet.
 
-La planche est désormais intégrée au jeu dans `gyrosphere-rotation-v1.png` : un atlas de 120 images de 44 pixels, préparé hors de la boucle de jeu. Le chargement du jeu ne nécessite pas numpy. L’aperçu initial reste indépendant de la simulation ; la vérification réelle se lance avec `python preview_gyrosphere_game.py`.
+La planche est désormais intégrée au jeu dans `gyrosphere-rotation-v1.png` : un atlas de 120 images de 44 pixels, préparé hors de la boucle de jeu. Le chargement du jeu ne nécessite pas numpy. L’aperçu initial reste indépendant de la simulation ; la vérification réelle se lance avec `python tools/preview_gyrosphere_game.py`.
 
-Régénérer : `python preview_gyrosphere.py` (dépendances de développement : numpy, imageio-ffmpeg).
+Régénérer : `python tools/preview_gyrosphere.py` (dépendances de développement : numpy, imageio-ffmpeg).
 
 ## Prompt de dessin
 

@@ -167,12 +167,12 @@ La pause fige la séquence ; une sauvegarde actuelle la reprend à la même phas
 `python tools/preview_city_exit.py` produit `output/city-entry-demo.mp4` : approche, entrée, bilan puis début du 15 en intérieur, en 7 secondes à 60 images/s. Le contrôle Direct3D 11 de 420 images ne constate aucun nouveau transfert pendant l’entrée ni pendant le démarrage du hall. Les sept tests de `tests/test_city_exit.py` couvrent le seuil, le centrage, les contrôles, le bilan, la pause, la sauvegarde, le planage, le hot seat et le décor intérieur dès le départ.
 
 ```powershell
-python main.py --windowed --play --level 13
-python main.py --windowed --play --level 16
+python -m jumpingjack --windowed --play --level 13
+python -m jumpingjack --windowed --play --level 16
 python tools/verify_new_york.py
 python tools/verify_new_york.py --combat
 python tools/audit_balance.py output/new-york-campaign-balance-validation.json
-python preview_new_york_world.py --native-check --video
+python tools/preview_new_york_world.py --native-check --video
 python -m unittest discover -s tests -v
 ```
 

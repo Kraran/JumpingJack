@@ -5,10 +5,10 @@ import sys
 import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,Hero,STEP,VIEW_W
-from campaign import TOWERS,TERRACED,CONFIGS
-from gpu_render import DesignCanvas,SCALE
-from rendering import pixel
+from jumpingjack.main import Game,Hero,STEP,VIEW_W
+from jumpingjack.campaign import TOWERS,TERRACED,CONFIGS
+from jumpingjack.gpu_render import DesignCanvas,SCALE
+from jumpingjack.rendering import pixel
 
 
 def verify():

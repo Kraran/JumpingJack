@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from balance import PROFILES,RESERVED_WORLD_ENDS,PLANNED_LEVELS
-from scorpion import Scorpion
-from hoplite import Hoplite
-from savegame import capture,restore
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.balance import PROFILES,RESERVED_WORLD_ENDS,PLANNED_LEVELS
+from jumpingjack.scorpion import Scorpion
+from jumpingjack.hoplite import Hoplite
+from jumpingjack.savegame import capture,restore
 from tools.audit_balance import audit_level
 
 

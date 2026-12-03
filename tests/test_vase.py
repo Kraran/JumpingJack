@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,Platform,STEP
-from vase import BREAK_TIME,SPAWNS
-from savegame import capture,restore
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.vase import BREAK_TIME,SPAWNS
+from jumpingjack.savegame import capture,restore
 
 
 class VaseTests(unittest.TestCase):
@@ -79,7 +79,7 @@ class VaseTests(unittest.TestCase):
     def test_settled_shards_rest_on_the_floor_instead_of_freezing_in_air(self):
         import pygame as pg
         sprites=self.g.vase_sprites
-        from vase import BREAK_FRAMES
+        from jumpingjack.vase import BREAK_FRAMES
         i=BREAK_FRAMES-1
         frame=sprites.atlas.subsurface((i%8*240,i//8*180,240,180))
         parts=pg.mask.from_surface(frame,64).get_bounding_rects()

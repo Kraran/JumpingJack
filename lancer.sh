@@ -6,4 +6,4 @@ if [ -x ".venv/bin/python" ]; then
 else
     PYTHON="python3"
 fi
-exec "$PYTHON" main.py "$@"
+exec "$PYTHON" -m jumpingjack "$@"

@@ -5,10 +5,10 @@ import math
 from pathlib import Path
 import unittest
 import pygame as pg
-from fire_death import flame_patterns,flame_field
-from hero_death import smooth
-from solar_gauge import SolarGauge,FRAMES
-from castle_approach_art import CastleApproach
+from jumpingjack.fire_death import flame_patterns,flame_field
+from jumpingjack.hero_death import smooth
+from jumpingjack.solar_gauge import SolarGauge,FRAMES
+from jumpingjack.castle_approach_art import CastleApproach
 
 
 class StartupEffectEquivalenceTests(unittest.TestCase):

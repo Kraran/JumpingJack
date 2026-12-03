@@ -6,7 +6,7 @@ Séquence rapide de 0,75 s : fondu depuis la pose aérienne pendant 0,10 s, bras
 
 Vibration pendant toute la séquence, commandes bloquées, pause et sauvegardes prises en charge. Résurrection ou Game Over à la fin du clip.
 
-Aperçu : `python preview_pit_death.py`.
+Aperçu : `python tools/preview_pit_death.py`.
 
 ## Prompt de dessin
 

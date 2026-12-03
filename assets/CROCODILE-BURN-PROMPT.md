@@ -6,7 +6,7 @@ Les 24 poses passent d’un crocodile intact à l’ignition du dos, aux flammes
 
 La source comporte quatre colonnes et six rangées à gouttières irrégulières. Le chargement emploie les limites verticales 0, 151, 311, 481, 643, 782, 887, avec une échelle commune basée sur la largeur des cellules. Cette découpe évite de récupérer le corps de la rangée précédente dans la fumée. Les poses sont préparées dans des cellules de 384 × 192 pixels, ancrage (219, 180), avec une ligne de contact commune et de la place au-dessus du corps pour les flammes et la fumée. Les deux sens sont préchargés et préchauffés sur le GPU.
 
-La pause fige la combustion. La mort du héros conserve les crocodiles tués et leurs cendres. Le redémarrage du niveau et une nouvelle partie restaurent tous les crocodiles. Le rayon ne lance pas d’explosion de scarabée ni de gerbe générique de particules pour cette mort. Code : `crocodile.py`. Aperçu : `python preview_crocodile_burn.py` avec les dépendances développeur optionnelles.
+La pause fige la combustion. La mort du héros conserve les crocodiles tués et leurs cendres. Le redémarrage du niveau et une nouvelle partie restaurent tous les crocodiles. Le rayon ne lance pas d’explosion de scarabée ni de gerbe générique de particules pour cette mort. Code : `crocodile.py`. Aperçu : `python tools/preview_crocodile_burn.py` avec les dépendances développeur optionnelles.
 
 ## Prompt exact
 

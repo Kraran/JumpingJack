@@ -8,7 +8,7 @@ Le contact létal avec un hoplite déclenche désormais la cause `sword`, distin
 
 La vie est retirée une seule fois. Le type de mort, le gardien attaquant, la pose, la chute et l’instant d’atterrissage sont conservés dans les sauvegardes. La pause fige aussi le geste du squelette. La vibration de mort suit le mécanisme existant et sa durée restante à la reprise.
 
-Prévisualisation : `python preview_sword_death.py --native-check`. Elle produit `output/hero-sword-death-demo.mp4`, six captures et `output/hero-sword-death-validation.json`, à partir de vrais contacts sur les niveaux 05, 07 et 08 : deux orientations, coup en l’air, résurrection et dernière vie. Les réglages et sauvegardes utilisent un dossier temporaire.
+Prévisualisation : `python tools/preview_sword_death.py --native-check`. Elle produit `output/hero-sword-death-demo.mp4`, six captures et `output/hero-sword-death-validation.json`, à partir de vrais contacts sur les niveaux 05, 07 et 08 : deux orientations, coup en l’air, résurrection et dernière vie. Les réglages et sauvegardes utilisent un dossier temporaire.
 
 Vérification : 570 tests de la suite complète réussis et six tests ciblés de la mort par épée réussis. La démonstration Direct3D 11 confirme une seule vie retirée dans chaque cas, le retour en partie ou le Game Over attendu, et zéro nouveau transfert de texture pendant les séquences de mort. La chute longue, la pause, le rechargement de sauvegarde et la durée restante de vibration sont également couverts par les tests ciblés.
 

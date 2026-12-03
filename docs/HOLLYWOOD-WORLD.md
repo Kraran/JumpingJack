@@ -116,11 +116,11 @@ Attract mode, contrôles, vibrations, sons positionnels, impacts solaires, régl
 ## Vérifications
 
 ```powershell
-python main.py --windowed --play --level 17
-python main.py --windowed --play --level 20
+python -m jumpingjack --windowed --play --level 17
+python -m jumpingjack --windowed --play --level 20
 python tools/verify_hollywood.py
 python tools/audit_balance.py output/hollywood-campaign-balance-validation.json
-python preview_hollywood_world.py --native-check
+python tools/preview_hollywood_world.py --native-check
 python tools/verify_hollywood.py --combat
 python -m unittest discover -s tests -q
 ```

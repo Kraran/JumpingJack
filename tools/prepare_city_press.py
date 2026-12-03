@@ -10,8 +10,8 @@ import sys
 import wave
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from royal_barrel import CELL,ANCHOR
-from vase import BREAK_FRAMES,BREAK_TIME
+from jumpingjack.royal_barrel import CELL,ANCHOR
+from jumpingjack.vase import BREAK_FRAMES,BREAK_TIME
 
 
 def prepare():

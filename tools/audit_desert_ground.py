@@ -7,9 +7,9 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 os.environ.setdefault('SDL_VIDEODRIVER','dummy')
 os.environ.setdefault('SDL_AUDIODRIVER','dummy')
-from main import Hero,STEP,level
-from terrain import DuneGround,sand_height
-from desert_level import RIVER,LENGTH
+from jumpingjack.main import Hero,STEP,level
+from jumpingjack.terrain import DuneGround,sand_height
+from jumpingjack.desert_level import RIVER,LENGTH
 
 
 def audit():

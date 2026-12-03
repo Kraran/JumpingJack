@@ -6,8 +6,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
 from pygame._sdl2.video import Window
-from gpu_render import NativeCanvas,DesignCanvas
-from new_york_art import NewYorkArt
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.new_york_art import NewYorkArt
 
 
 def preview():

@@ -14,8 +14,8 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from plasma_fx import FX_DURATION
-from solar import WINDUP
+from jumpingjack.plasma_fx import FX_DURATION
+from jumpingjack.solar import WINDUP
 
 RATE=48000
 FF=imageio_ffmpeg.get_ffmpeg_exe()

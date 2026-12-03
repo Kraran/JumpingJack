@@ -2,7 +2,7 @@
 
 Version actuelle : **0.9.0**. Le numéro est défini dans `version.py` et affiché au **chargement** et dans **À propos**.
 
-Cette version réunit les cinq mondes et leurs cinq boss, l’aide illustrée, les commandes configurables et les transitions du mode démonstration. [Nouveautés](../CHANGELOG.md) · [Contrôles de publication](RELEASE-0.9.0.md).
+Cette version réunit les cinq mondes et leurs cinq boss, l’aide illustrée, les commandes configurables et les transitions du mode démonstration. [Nouveautés](CHANGELOG.md) · [Contrôles de publication](RELEASE-0.9.0.md).
 
 L’entrée **Aide**, accessible depuis le menu principal et la pause, présente cinq rubriques : commandes, énergie et vies, boss, score illustré par les sprites du jeu, puis parties et cycles. La lecture suspend la simulation et ne déclenche pas la démonstration automatique. Les miniatures et les pages sont préparées au chargement.
 

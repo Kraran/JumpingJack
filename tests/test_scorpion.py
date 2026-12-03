@@ -7,9 +7,9 @@ import unittest
 from types import SimpleNamespace
 import pygame as pg
 from unittest.mock import patch
-from main import Game,Hero,Platform,STEP
-from scorpion import Scorpion,LaserBolt,CHARGE,RECOIL,TURN_TIME,TURN_FRAMES,BOLT_SPEED,DEATH_TIME,DEATH_FRAMES,EXPLOSION_SIZE
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.scorpion import Scorpion,LaserBolt,CHARGE,RECOIL,TURN_TIME,TURN_FRAMES,BOLT_SPEED,DEATH_TIME,DEATH_FRAMES,EXPLOSION_SIZE
+from jumpingjack.savegame import capture,restore,validate
 
 
 class ScorpionPhysicsTests(unittest.TestCase):

@@ -18,6 +18,6 @@ La mélodie synthétisée dure 0,76 seconde : do5, mi5, sol5, do6, avec attaque 
 
 `python -m unittest discover -s tests -p test_medallion.py -v`
 
-`python preview_medallion.py --native-check`
+`python tools/preview_medallion.py --native-check`
 
 Le second script produit `output/ra-medallion-demo.mp4` avec la même mélodie PCM synchronisée au ramassage, ainsi que `output/ra-medallion-jingle.wav` et le rapport GPU `output/ra-medallion-validation.json`. La démonstration protège le héros des ennemis pour isoler le saut et le ramassage ; la physique et les collisions des plateformes sont celles du jeu.

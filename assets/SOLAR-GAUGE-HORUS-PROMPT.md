@@ -4,7 +4,7 @@ Asset retenu : `solar-gauge-horus-v1.png`, produit avec l’outil intégré imag
 
 Deux atlas de 96 poses animent le plasma, doré au-dessus du coût d’un tir et orangé en dessous. La fenêtre vide reste bleu sombre et le cadre s’atténue à zéro. Tous les atlas, le cadre et les reflets sont préchargés sur le GPU. La longueur affichée suit l’interpolation déjà utilisée par `SolarEnergy` ; la consommation, la recharge et les sauvegardes restent identiques. La lumière suit le temps simulé et se fige en pause.
 
-Reproduire l’aperçu : `python preview_solar_gauge.py`.
+Reproduire l’aperçu : `python tools/preview_solar_gauge.py`.
 
 ## Prompt de préparation du cadre
 

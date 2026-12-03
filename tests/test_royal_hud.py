@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,SCALE
-from rendering import pixel
-from localization import CODES
-import hud_layout
+from jumpingjack.main import Game,SCALE
+from jumpingjack.rendering import pixel
+from jumpingjack.localization import CODES
+from jumpingjack import hud_layout
 
 
 class RoyalHudTests(unittest.TestCase):

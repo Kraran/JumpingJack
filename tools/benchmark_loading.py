@@ -8,8 +8,8 @@ import time
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from main import Game
-from gpu_render import NativeCanvas
+from jumpingjack.main import Game
+from jumpingjack.gpu_render import NativeCanvas
 
 
 def benchmark(output,fullscreen=False):

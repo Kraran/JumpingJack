@@ -1,5 +1,5 @@
 import unittest
-from menu_confirmation import HoldConfirmation
+from jumpingjack.menu_confirmation import HoldConfirmation
 
 
 class ConfirmationTests(unittest.TestCase):

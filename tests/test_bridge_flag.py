@@ -5,9 +5,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from gpu_render import NativeCanvas
-from rendering import pixel
-from new_york_art import NewYorkArt,region_blit
+from jumpingjack.gpu_render import NativeCanvas
+from jumpingjack.rendering import pixel
+from jumpingjack.new_york_art import NewYorkArt,region_blit
 
 
 class BridgeFlagTests(unittest.TestCase):

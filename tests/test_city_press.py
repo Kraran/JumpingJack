@@ -6,12 +6,12 @@ import json
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero
-from city_press import CityPress
-from royal_barrel import CELL,ANCHOR
-from vase import BREAK_TIME,BREAK_FRAMES
-from savegame import capture,restore,validate
-from hotseat import HotSeat
+from jumpingjack.main import Game,Hero
+from jumpingjack.city_press import CityPress
+from jumpingjack.royal_barrel import CELL,ANCHOR
+from jumpingjack.vase import BREAK_TIME,BREAK_FRAMES
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.hotseat import HotSeat
 from tools.audit_royal_barrels import audit
 
 

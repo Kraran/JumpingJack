@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
-from spatial_audio import SpatialAudio,StereoPan,stereo_gains
-from solar import SolarRay,WINDUP
-from main import Hero,Platform,Game
+from jumpingjack.spatial_audio import SpatialAudio,StereoPan,stereo_gains
+from jumpingjack.solar import SolarRay,WINDUP
+from jumpingjack.main import Hero,Platform,Game
 
 
 class SpatialMixerTests(unittest.TestCase):
@@ -19,10 +19,10 @@ class SpatialMixerTests(unittest.TestCase):
         audio.update(0);channels[0].set_volume.assert_called_with(1.,0.)
 
     def mixer(self,count=2):
-        with patch('spatial_audio.pg.mixer.get_init',return_value=(44100,-16,2)),\
-             patch('spatial_audio.pg.mixer.get_num_channels',return_value=8),\
-             patch('spatial_audio.pg.mixer.set_num_channels'),\
-             patch('spatial_audio.pg.mixer.Channel') as factory:
+        with patch('jumpingjack.spatial_audio.pg.mixer.get_init',return_value=(44100,-16,2)),\
+             patch('jumpingjack.spatial_audio.pg.mixer.get_num_channels',return_value=8),\
+             patch('jumpingjack.spatial_audio.pg.mixer.set_num_channels'),\
+             patch('jumpingjack.spatial_audio.pg.mixer.Channel') as factory:
             channels=[Mock() for _ in range(count)]
             for channel in channels:channel.get_busy.return_value=False
             factory.side_effect=channels
@@ -64,7 +64,7 @@ class SpatialMixerTests(unittest.TestCase):
     def test_centered_announcements_and_no_audio_device(self):
         audio,channels=self.mixer();audio.play(Mock(),None,10000)
         channels[0].set_volume.assert_called_with(1.,1.)
-        with patch('spatial_audio.pg.mixer.get_init',return_value=None):
+        with patch('jumpingjack.spatial_audio.pg.mixer.get_init',return_value=None):
             silent=SpatialAudio();silent.play(Mock(),0,0);silent.update(0);silent.stop()
 
     def test_finished_voice_can_be_reused_without_old_source(self):

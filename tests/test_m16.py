@@ -3,11 +3,11 @@ os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
 import copy,json,math,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-from main import Game,Hero,Platform,STEP
-from sobek import platforms
-from m16 import M16,MAX_GYROS,BODY_SOURCE,SUMMON_WARNING,LASER_WARNING,LASER_DURATION,SPAWN_GRACE,LASER_CUE_LEAD,LASER_INTERVAL,LASER_SPEED,LASER_PULSE
-from solar import SolarRay
-from savegame import capture,validate,restore
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.sobek import platforms
+from jumpingjack.m16 import M16,MAX_GYROS,BODY_SOURCE,SUMMON_WARNING,LASER_WARNING,LASER_DURATION,SPAWN_GRACE,LASER_CUE_LEAD,LASER_INTERVAL,LASER_SPEED,LASER_PULSE
+from jumpingjack.solar import SolarRay
+from jumpingjack.savegame import capture,validate,restore
 from support import finish_respawn
 
 class ColossusRules(unittest.TestCase):
@@ -179,7 +179,7 @@ class ColossusRules(unittest.TestCase):
                 self.assertAlmostEqual(math.dist(origin,start),LASER_SPEED*max(0.,t-LASER_PULSE))
 
     def test_eight_drones_route_around_platforms_without_changing_normal_speed(self):
-        from gyrosphere import SPEED
+        from jumpingjack.gyrosphere import SPEED
         boss=M16();boss.gyros=[boss.create_gyro(i) for i in range(MAX_GYROS)]
         for gyro in boss.gyros:gyro.clock=2
         solids=platforms(Platform);hero=Hero(140,245)

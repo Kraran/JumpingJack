@@ -5,7 +5,7 @@ os.environ.setdefault('SDL_VIDEODRIVER','dummy');os.environ.setdefault('SDL_AUDI
 import pygame as pg
 from PIL import Image,ImageDraw,ImageFilter,ImageChops
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from beetle import load_sheet
+from jumpingjack.beetle import load_sheet
 ROOT=Path(__file__).resolve().parents[1];ASSETS=ROOT/'assets/m16'
 CELL=(900,720);ANCHOR=(450,600);FRAMES=60;DURATION=2.5
 

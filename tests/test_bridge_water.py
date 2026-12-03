@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from pathlib import Path
 import pygame as pg
-from bavaria_art import BavariaArt
-from main import level
-from gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.bavaria_art import BavariaArt
+from jumpingjack.main import level
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 
 
 class BridgeWaterTests(unittest.TestCase):

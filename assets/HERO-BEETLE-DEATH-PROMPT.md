@@ -16,4 +16,4 @@ Le contact identifie le scarabée responsable. Un éclair relie son corps au hé
 
 La pause gèle la séquence et sa vibration. Les sauvegardes conservent la cause, la phase et la chute. Les anciennes sauvegardes de dévoration reçoivent automatiquement le type crocodile. Les dangers de l'environnement conservent leur priorité sur un contact simultané.
 
-Aperçu : `python preview_beetle_death.py --native-check`. Vidéo : `output/hero-beetle-death-demo.mp4`. Rapport GPU : `output/hero-beetle-death-validation.json`.
+Aperçu : `python tools/preview_beetle_death.py --native-check`. Vidéo : `output/hero-beetle-death-demo.mp4`. Rapport GPU : `output/hero-beetle-death-validation.json`.

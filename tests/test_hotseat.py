@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch
-from main import Game
-from gamepad import Gamepads,PadButtons
-from savegame import capture,restore,validate
-from high_scores import HighScores
+from jumpingjack.main import Game
+from jumpingjack.gamepad import Gamepads,PadButtons
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.high_scores import HighScores
 
 
 class HotSeatTests(unittest.TestCase):
@@ -87,7 +87,7 @@ class HotSeatTests(unittest.TestCase):
         self.assertEqual(pads.poll().axis,-1)
 
     def test_real_death_timelines_can_be_saved_and_restored_between_turns(self):
-        from main import STEP
+        from jumpingjack.main import STEP
         g=self.g
         for player in (0,1):
             g.resume_from_menu();g.kill_hero(pit=True)

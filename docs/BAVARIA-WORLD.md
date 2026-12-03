@@ -24,14 +24,14 @@ Le bilan du 08 mène à la transition de l'Atlas Athènes → Neuschwanstein. Le
 ## Jouer et prévisualiser
 
 ```powershell
-python main.py --windowed --play --level 9
-python main.py --windowed --play --level 12
+python -m jumpingjack --windowed --play --level 9
+python -m jumpingjack --windowed --play --level 12
 ```
 
 Les codes de menu LV09, LV10, LV11 et LV12 fonctionnent, y compris les numéros à deux chiffres.
 
 ```powershell
-python preview_bavaria_world.py --native-check --video
+python tools/preview_bavaria_world.py --native-check --video
 ```
 
 La prévisualisation emploie des réglages, sauvegardes et scores temporaires. Échap ou la fermeture de la fenêtre l'interrompt. Elle exporte `output/bavaria-world-demo.mp4`, dix captures et `output/bavaria-world-render-validation.json`. Les scènes utilisent la physique réelle et une protection contre les ennemis ; elles ne prouvent pas une traversée complète avec combats.
@@ -98,7 +98,7 @@ L’audit étendu valide 27 franchissements horizontaux des niveaux 08–11 sans
 
 La régression complète passe 805 tests sans échec ni erreur. Les modules ont été répartis entre trois processus isolés ; synthèse : `output/bavaria-routes-regression-validation.json`, journal : `output/bavaria-routes-regression-full-tests.log`. Les deux nouveaux tests contrôlent l’accès à toutes les passerelles et la hausse de la hauteur moyenne des sauts entre les trois tiers de la tour.
 
-`python preview_bavaria_world.py --native-check --video` couvre les cinq niveaux réagencés : 2 340 images contrôlées sous Direct3D 11, sans mort ni nouveau transfert de texture, avec 4 156 textures résidentes. La vidéo `output/bavaria-world-demo.mp4` dure 39 secondes en 1 920×1 080 à 60 images/s. Ces scènes utilisent une protection contre les ennemis ; elles ne prouvent pas une traversée de combat.
+`python tools/preview_bavaria_world.py --native-check --video` couvre les cinq niveaux réagencés : 2 340 images contrôlées sous Direct3D 11, sans mort ni nouveau transfert de texture, avec 4 156 textures résidentes. La vidéo `output/bavaria-world-demo.mp4` dure 39 secondes en 1 920×1 080 à 60 images/s. Ces scènes utilisent une protection contre les ennemis ; elles ne prouvent pas une traversée de combat.
 
 Les tests antérieurs de démarrage direct ont été adaptés à l'introduction Atlas déjà présente dans le dépôt. Les tests de fin de campagne ont été étendus du 08 au 12, sans changer les règles de calcul des points.
 

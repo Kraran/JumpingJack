@@ -7,8 +7,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game,Hero
-import tower_level as tower
+from jumpingjack.main import Game,Hero
+from jumpingjack import tower_level as tower
 
 
 def preview():

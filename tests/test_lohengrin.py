@@ -2,11 +2,11 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
 import copy,json,math,unittest
 from unittest.mock import Mock
-from main import Game,Hero,Platform,STEP
-from lohengrin import Lohengrin,SUMMON_WARNING,SUMMON_INTERVAL,geometry
-from sobek import Sobek,platforms
-from solar import SolarRay
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.lohengrin import Lohengrin,SUMMON_WARNING,SUMMON_INTERVAL,geometry
+from jumpingjack.sobek import Sobek,platforms
+from jumpingjack.solar import SolarRay
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
 
 class SwanKnightRules(unittest.TestCase):
@@ -64,7 +64,7 @@ class SwanKnightRules(unittest.TestCase):
         self.assertFalse(boss.vulture.alive);self.assertIn('air_burn',boss.events)
 
     def test_summoned_vulture_keeps_the_normal_committed_dive_speed(self):
-        from vulture import DIVE_SPEED
+        from jumpingjack.vulture import DIVE_SPEED
         boss=Lohengrin();bird=boss.create_vulture();hero=Hero(400,650)
         bird.change('warning');bird.timer=.70-STEP;bird.target=(400.,623.)
         bird.update(STEP,hero,[],can_attack=True)
@@ -82,14 +82,14 @@ class SwanKnightRules(unittest.TestCase):
         with self.assertRaises(ValueError):Lohengrin.from_document(bad)
 
     def test_labels_cover_every_existing_language(self):
-        from localization import CODES,translate
-        from lohengrin_catalog import TEXTS,ROWS
+        from jumpingjack.localization import CODES,translate
+        from jumpingjack.lohengrin_catalog import TEXTS,ROWS
         self.assertEqual(set(ROWS),set(CODES)-{'fr'})
         for language in ROWS:
             for text in TEXTS:self.assertTrue(translate(text,language))
 
     def test_head_follows_height_gently_and_returns_to_neutral_behind(self):
-        from lohengrin_animation import head_target,head_index
+        from jumpingjack.lohengrin_animation import head_target,head_index
         boss=Lohengrin();boss.state='idle'
         targets=[head_target(boss,Hero(180,y)) for y in (245,385,525,650)]
         self.assertEqual((targets[0],targets[-1]),(0,8))
@@ -107,7 +107,7 @@ class SwanKnightRules(unittest.TestCase):
         boss._head_pitch=boss._head_previous=8.
         self.assertEqual(boss.document(),saved)
         self.assertEqual(Lohengrin.from_document(saved)._head_pitch,0.)
-        from lohengrin_animation import head_data,posed_geometry
+        from jumpingjack.lohengrin_animation import head_data,posed_geometry
         x,y,w,h=head_data()['roi']
         for step in range(37):
             key=f'move-{step}';original=geometry()['frames'][key]
@@ -120,7 +120,7 @@ class SwanKnightRules(unittest.TestCase):
     def test_head_tiles_keep_original_guard_and_neck_at_neutral(self):
         import pygame as pg
         from pathlib import Path
-        from lohengrin_animation import head_data
+        from jumpingjack.lohengrin_animation import head_data
         root=Path(__file__).resolve().parents[1]/'assets/lohengrin'
         bank=pg.image.load(str(root/'atlas.png'));heads=pg.image.load(str(root/'head-atlas.png'))
         data=head_data();x,y,w,h=data['roi'];cols=data['columns']
@@ -157,8 +157,8 @@ class SwanKnightGame(unittest.TestCase):
         g.update(STEP,0,False,False)
         # Restore the level's ordinary actor collection before capturing: the
         # encounter attacker is independent of it and its index must stay local.
-        from campaign import CONFIGS
-        from vulture import Vulture
+        from jumpingjack.campaign import CONFIGS
+        from jumpingjack.vulture import Vulture
         g.vultures=[Vulture(i,CONFIGS[12].VULTURES) for i in range(len(CONFIGS[12].VULTURES))]
         data=json.loads(json.dumps(capture(g)));validate(data);restore(g,data)
         self.assertEqual(g.hero_death.kind,'vulture');self.assertEqual(g.sobek.hp,9)

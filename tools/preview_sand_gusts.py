@@ -8,8 +8,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game,Hero,VIEW_W
-from terrain import sand_height
+from jumpingjack.main import Game,Hero,VIEW_W
+from jumpingjack.terrain import sand_height
 
 
 def preview(interior=False):

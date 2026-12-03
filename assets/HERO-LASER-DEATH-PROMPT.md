@@ -8,7 +8,7 @@ Le projectile réel fournit le point de contact et sa direction. La collision re
 
 La manette reçoit un impact fort de 180 ms, puis une vibration plus légère jusqu’à la fin. La pause arrête la vibration ; la reprise relance la phase restante. Les sauvegardes conservent le recul, le temps d’atterrissage et le clip. Les anciennes sauvegardes reçoivent un temps d’atterrissage vide. Les morts par lames, feu ou chute gardent la priorité sur un projectile simultané. Les autres morts et les scorpions tués gardent leur comportement antérieur.
 
-Aperçu : `python preview_laser_death.py`.
+Aperçu : `python tools/preview_laser_death.py`.
 
 ## Prompt imagegen
 

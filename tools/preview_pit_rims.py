@@ -10,7 +10,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game,Hero,VIEW_W
+from jumpingjack.main import Game,Hero,VIEW_W
 
 
 def preview(video=False):

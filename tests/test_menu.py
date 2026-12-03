@@ -6,13 +6,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch,MagicMock
 import pygame as pg
-from main import Game
-from gamepad import ControllerPad,Gamepads,PadSnapshot
-from settings import Settings
+from jumpingjack.main import Game
+from jumpingjack.gamepad import ControllerPad,Gamepads,PadSnapshot
+from jumpingjack.settings import Settings
 
 
 class SettingsTests(unittest.TestCase):
-    @patch('settings.detect_system_language',return_value='fr')
+    @patch('jumpingjack.settings.detect_system_language',return_value='fr')
     def test_round_trip_and_bad_files_use_validated_defaults(self,detect):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'settings.json'
@@ -28,7 +28,7 @@ class SettingsTests(unittest.TestCase):
     def test_failed_save_preserves_previous_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'settings.json';Settings().save(path)
-            with patch('atomic_io.os.replace',side_effect=OSError('read only')):
+            with patch('jumpingjack.atomic_io.os.replace',side_effect=OSError('read only')):
                 self.assertFalse(Settings(sound=False).save(path))
             self.assertTrue(Settings.load(path).sound)
 
@@ -59,7 +59,7 @@ class MenuTests(unittest.TestCase):
     def run_events(self,events=(),pad=None,frames=1):
         g=self.g
         with patch.object(g,'close') as close,patch.object(g.pacer,'wait'),\
-             patch('main.pg.event.get',return_value=list(events)),\
+             patch('jumpingjack.main.pg.event.get',return_value=list(events)),\
              patch.object(g.gamepads,'poll',return_value=pad or PadSnapshot()):
             g.run(frames=frames)
             close.assert_called_once()
@@ -265,7 +265,7 @@ class MenuTests(unittest.TestCase):
                 g.enter_menu('pause')
                 g.pending_jump=g.pending_drop=g.pending_fire=True
                 keys=Keys() if key is None else Keys(key)
-                with patch('main.pg.key.get_pressed',return_value=keys),\
+                with patch('jumpingjack.main.pg.key.get_pressed',return_value=keys),\
                      patch.object(g,'resume_from_menu',wraps=g.resume_from_menu) as resume,\
                      patch.object(g,'update',wraps=g.update) as update:
                     self.run_events([pg.event.Event(pg.KEYDOWN,key=pg.K_ESCAPE)],pad=pad)
@@ -279,10 +279,10 @@ class MenuTests(unittest.TestCase):
                     self.assertFalse(g.hero.floating)
                     for call in update.call_args_list:
                         self.assertEqual(call.args[1:6],(0,False,False,False,False))
-                with patch('main.pg.key.get_pressed',return_value=Keys()):
+                with patch('jumpingjack.main.pg.key.get_pressed',return_value=Keys()):
                     self.run_events()
                 self.assertFalse(g.menu_gameplay_blocked)
-                with patch('main.pg.key.get_pressed',return_value=Keys(pg.K_RIGHT)):
+                with patch('jumpingjack.main.pg.key.get_pressed',return_value=Keys(pg.K_RIGHT)):
                     g.acc=2/120;self.run_events()
                 self.assertGreater(g.hero.x,160)
 
@@ -483,7 +483,7 @@ class MenuTests(unittest.TestCase):
     def test_menu_render_does_not_create_texts_or_advance_gameplay(self):
         g=self.g;g.prepare_rendering();texts=set(g.text_cache)
         before=(g.elapsed,g.lives,g.hero.x,g.hero.y)
-        with patch('main.pg.font.SysFont',side_effect=AssertionError('lazy font')):
+        with patch('jumpingjack.main.pg.font.SysFont',side_effect=AssertionError('lazy font')):
             for page in g.menu.selected:
                 g.state=page
                 for index in range(len(g.menu.rectangles(page))):

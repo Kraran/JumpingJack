@@ -5,11 +5,11 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import level
-from new_york_art import NewYorkArt
-from bavaria_art import BavariaArt
-from gpu_render import NativeCanvas
-from tower_art import VerticalCanvas
+from jumpingjack.main import level
+from jumpingjack.new_york_art import NewYorkArt
+from jumpingjack.bavaria_art import BavariaArt
+from jumpingjack.gpu_render import NativeCanvas
+from jumpingjack.tower_art import VerticalCanvas
 
 
 class TowerEdgeTests(unittest.TestCase):

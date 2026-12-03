@@ -4,7 +4,7 @@ Asset : `egyptian-vase-v1.png`, créé avec imagegen intégré, fond transparent
 
 Sept exemplaires dans le temple (niveau 03) : quatre au sol aux abscisses 820, 4060, 7840 et 11400, et trois sur des plateformes aux positions (1370, 450), (5800, 450) et (11240, 460). Les sauvegardes qui contiennent uniquement les quatre premiers vases conservent leur état et ajoutent les trois nouveaux vases intacts. Le héros peut sauter par-dessus ou se poser dessus. Le vase bloque les déplacements, la visibilité et les projectiles. Seul le rayon solaire le casse ; un tir sans énergie ne suffit pas et la pierre peut faire écran. La casse enlève immédiatement la collision et projette des tessons avec poussière, sans flammes ni explosion. Les fragments se déposent au sol et restent visibles. Les vases cassés le restent entre les vies et dans les sauvegardes ; les anciennes sauvegardes sont compatibles. Recommencer le niveau les rétablit.
 
-Les rotations de tessons et les 40 images de casse sont préparées au chargement. La démonstration native isole la poterie des ennemis pour montrer le blocage, le tir réel et le passage après destruction : `python preview_vase.py --native-check`. Sorties : `output/egyptian-vase-demo.mp4`, captures et `output/egyptian-vase-validation.json`.
+Les rotations de tessons et les 40 images de casse sont préparées au chargement. La démonstration native isole la poterie des ennemis pour montrer le blocage, le tir réel et le passage après destruction : `python tools/preview_vase.py --native-check`. Sorties : `output/egyptian-vase-demo.mp4`, captures et `output/egyptian-vase-validation.json`.
 
 ## Prompt exact
 

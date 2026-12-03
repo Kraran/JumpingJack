@@ -6,8 +6,8 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 def gpu(game,out,flames_only=False,chest_only=False,dais_only=False,high_flame=False):
     import pygame as pg
     import imageio_ffmpeg
-    from main import Hero,STEP
-    from pyroclaste import FLAME_WARNING,FLAME_DURATION
+    from jumpingjack.main import Hero,STEP
+    from jumpingjack.pyroclaste import FLAME_WARNING,FLAME_DURATION
     game.new_game();game.start_level(20);game.state='play';game.enter_sobek();game.sound_on=False;game.cheats=['INVI'];game.invuln=0
     b=game.sobek;game.draw(1,present=False)
     game.native_canvas.preload(list(game.native_canvas.primitives.values()));baseline=game.native_canvas.uploads
@@ -58,13 +58,13 @@ def gpu(game,out,flames_only=False,chest_only=False,dais_only=False,high_flame=F
 def main():
     p=argparse.ArgumentParser();p.add_argument('--gpu',action='store_true');p.add_argument('--combat',action='store_true');p.add_argument('--flames-only',action='store_true');p.add_argument('--chest-only',action='store_true');p.add_argument('--dais-only',action='store_true');p.add_argument('--high-flame',action='store_true');p.add_argument('--output',type=Path);args=p.parse_args()
     if not args.gpu:os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
-    from main import Game
+    from jumpingjack.main import Game
     from verify_sobek import geometry,combat
     out=args.output or ROOT/'output/pyroclaste/whole-poses-v3';out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jj-pyro-verify-') as d:
         private=Path(d);game=Game(not args.gpu,fullscreen=False,settings_path=private/'settings',saves_path=private/'saves',highscores_path=private/'scores')
         try:
-            from pyroclaste import Pyroclaste
+            from jumpingjack.pyroclaste import Pyroclaste
             report=gpu(game,out,args.flames_only,args.chest_only,args.dais_only,args.high_flame) if args.gpu else dict(geometry=geometry(Pyroclaste.arena_platforms))
             if args.combat:
                 report['seed']=20201202;report['combat']=[]

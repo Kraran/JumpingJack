@@ -9,9 +9,9 @@ import sys
 from collections import deque
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from main import Hero,STEP,level,ROOT,PLATFORM_WIDTHS
-from desert_level import water_hits
-from terrain import surface_height,overlaps_rect
+from jumpingjack.main import Hero,STEP,level,ROOT,PLATFORM_WIDTHS
+from jumpingjack.desert_level import water_hits
+from jumpingjack.terrain import surface_height,overlaps_rect
 
 
 def verify(level_id=1):

@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json,hashlib,unittest
 from pathlib import Path
 import pygame as pg
-from ares import Ares,sword_fire_frame
-from ares_art import AresArt
-from ares_animation import head_target,head_index
-from sobek_shield import frame_key
-from main import Hero
+from jumpingjack.ares import Ares,sword_fire_frame
+from jumpingjack.ares_art import AresArt
+from jumpingjack.ares_animation import head_target,head_index
+from jumpingjack.sobek_shield import frame_key
+from jumpingjack.main import Hero
 from tools.export_ares_approved_reference import reference_geometry,reference_pixels
 
 ROOT=Path(__file__).resolve().parents[1]

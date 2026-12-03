@@ -5,11 +5,11 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-from desert_level import WATER_Y
-from water_death import AMBUSH_TIME
+from jumpingjack.desert_level import WATER_Y
+from jumpingjack.water_death import AMBUSH_TIME
 
 
 class WaterDeathTests(unittest.TestCase):

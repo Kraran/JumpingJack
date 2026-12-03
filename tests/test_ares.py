@@ -4,20 +4,20 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch,Mock
-from ares import Ares,create_minion,sword_fire_frame
-from sobek import Sobek,platforms
-from sobek_shield import frame_key
-from main import Game,Hero,Platform,STEP,EXIT_MARGIN
-from solar import SolarRay
-from scorpion import LaserBolt
-from savegame import capture,restore,validate
+from jumpingjack.ares import Ares,create_minion,sword_fire_frame
+from jumpingjack.sobek import Sobek,platforms
+from jumpingjack.sobek_shield import frame_key
+from jumpingjack.main import Game,Hero,Platform,STEP,EXIT_MARGIN
+from jumpingjack.solar import SolarRay
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
 
 
 class AresRules(unittest.TestCase):
     def test_fireballs_spawn_at_the_rendered_sword_tip_in_both_guards(self):
-        from gpu_render import SCALE
-        from sobek import BOSS_FOOT
+        from jumpingjack.gpu_render import SCALE
+        from jumpingjack.sobek import BOSS_FOOT
         for guard in ('low','high'):
             for cycle in (1,3):
                 boss=Ares();boss.state='volley';boss.guard=boss.guard_next=guard
@@ -53,8 +53,8 @@ class AresRules(unittest.TestCase):
             boss.state=state;self.assertIsNone(sword_fire_frame(boss))
 
     def test_captions_cover_the_existing_interface_languages(self):
-        from localization import CODES,translate
-        from ares_catalog import TEXTS,ROWS
+        from jumpingjack.localization import CODES,translate
+        from jumpingjack.ares_catalog import TEXTS,ROWS
         self.assertEqual(set(ROWS),set(CODES)-{'fr'})
         for language in ROWS:
             for text in TEXTS:self.assertNotEqual(translate(text,language),text)
@@ -103,8 +103,8 @@ class AresIntegration(unittest.TestCase):
         g.enter_sobek();g.sobek.state='idle'
 
     def test_both_painted_soles_meet_the_marble_in_every_standing_pose(self):
-        from gpu_render import SCALE
-        from sobek import BOSS_FOOT,DAIS
+        from jumpingjack.gpu_render import SCALE
+        from jumpingjack.sobek import BOSS_FOOT,DAIS
         art=self.g.ares_art;meta=art.shield_meta
         for key,frame in meta['frames'].items():
             if key.startswith('defeat-'):continue

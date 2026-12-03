@@ -83,7 +83,7 @@ Le chemin obligatoire reste possible sans énergie solaire. Les comportements d�
 
 ## Prévisualisation
 
-`python preview_greece.py` exporte trois captures et un rapport. `python preview_greece.py --native-check --video` vérifie le rendu GPU et exporte aussi une vidéo Full HD à 60 images/s. Échap ou la fermeture de la fenêtre interrompt l’essai.
+`python tools/preview_greece.py` exporte trois captures et un rapport. `python tools/preview_greece.py --native-check --video` vérifie le rendu GPU et exporte aussi une vidéo Full HD à 60 images/s. Échap ou la fermeture de la fenêtre interrompt l’essai.
 
 Le script fait avancer le héros avec la vraie physique à 120 Hz, la caméra amortie et l’interpolation existantes. Il ne crée pas de niveau de campagne : les niveaux 01 à 04 et main.py restent inchangés. Les préférences et cases de sauvegarde de l’essai utilisent un dossier temporaire. Le parcours de 4 800 unités comporte un sol continu, des plateformes et des cristaux ; il sert à juger les proportions et la lisibilité. Il ne valide pas encore les combats, la manette ou les sauvegardes du futur monde 2.
 

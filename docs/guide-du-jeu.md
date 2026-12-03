@@ -25,7 +25,7 @@ Après **Jouer**, choisissez **Un joueur** ou **Deux joueurs à tour de rôle**.
 
 Tous les contrôles restent disponibles à chaque tour : deux joueurs au clavier, deux manettes, clavier et manette, ou une seule manette à se passer. Aucune affectation n’est nécessaire. Les sauvegardes conservent les deux parcours ; **Recommencer** remet les deux joueurs à zéro. Chacun peut enregistrer ses initiales dans les High Score à la fin de son parcours.
 
-Double-cliquer sur **Lancer.bat**, puis choisir **Jouer** dans le menu. Au premier lancement, le jeu démarre en **plein écran Full HD 1 920 × 1 080 sur l’écran principal** ; les lancements suivants reprennent le réglage d’affichage choisi. F11 permet de revenir en fenêtre. Pour démarrer directement en fenêtre : `python main.py --windowed`.
+Double-cliquer sur **Lancer.bat**, puis choisir **Jouer** dans le menu. Au premier lancement, le jeu démarre en **plein écran Full HD 1 920 × 1 080 sur l’écran principal** ; les lancements suivants reprennent le réglage d’affichage choisi. F11 permet de revenir en fenêtre. Pour démarrer directement en fenêtre : `python -m jumpingjack --windowed`.
 
 Python 3.10 ou ultérieur et Pygame 2.6.1 sont nécessaires. Version vérifiée : Python 3.13 sur Windows. Depuis un terminal :
 
@@ -34,10 +34,10 @@ git clone https://github.com/Kraran/JumpingJack.git
 cd JumpingJack
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe main.py
+.venv\Scripts\python.exe -m jumpingjack
 ```
 
-Si Python et les dépendances sont déjà installés, `python main.py` ou **Lancer.bat** suffisent. Le lanceur utilise automatiquement l’environnement `.venv` s’il existe. Pour les scripts de prévisualisation vidéo, installer aussi les dépendances optionnelles avec `python -m pip install -r requirements-dev.txt`.
+Si Python et les dépendances sont déjà installés, `python -m jumpingjack` ou **Lancer.bat** suffisent. Le lanceur utilise automatiquement l’environnement `.venv` s’il existe. Pour les scripts de prévisualisation vidéo, installer aussi les dépendances optionnelles avec `python -m pip install -r tools/requirements-dev.txt`.
 
 ### Chargement au démarrage
 
@@ -45,7 +45,7 @@ La jauge solaire prépare un champ d'intensité commun à ses deux palettes et l
 
 Un écran Full HD s’affiche dès l’ouverture de la fenêtre, avant les décors et animations. La barre suit les étapes réelles de préparation : niveaux, héros, ennemis, collectibles, menus, sons, transfert des textures et préchauffage du rendu. Les textures sont envoyées par lots avec une mise à jour de la progression entre les lots. Le menu arrive quand le rendu est prêt, sans délai artificiel. Échap ou la fermeture de la fenêtre permet de quitter pendant le chargement ; les touches saisies pendant cette phase ne lancent pas une partie.
 
-Le mode de test sans écran conserve les étapes mais n’affiche aucune image de chargement. Les textures et images de cet écran sont libérées après démarrage. [Aperçu](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/loading-hero.png), régénérable avec `python preview_loading.py --native-check` ; le rapport `output/loading-validation.json` vérifie que le menu apparaît sans avoir fait avancer la simulation.
+Le mode de test sans écran conserve les étapes mais n’affiche aucune image de chargement. Les textures et images de cet écran sont libérées après démarrage. [Aperçu](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/loading-hero.png), régénérable avec `python tools/preview_loading.py --native-check` ; le rapport `output/loading-validation.json` vérifie que le menu apparaît sans avoir fait avancer la simulation.
 
 ### Menu et configuration
 
@@ -55,7 +55,7 @@ Dans la pause, **Recommencer** relance une partie au niveau 01 avec le score et 
 
 ### High Score
 
-Les **15 meilleurs scores locaux** sont conservés dans `highscores.json`, à côté du jeu,
+Les **15 meilleurs scores locaux** sont conservés dans `data/highscores.json`, dans le dossier du jeu,
 avec les trois initiales et le niveau atteint. Le fichier personnel est exclu de Git.
 Après un **Game Over**, valider le bilan propose
 la saisie des initiales si le score entre au classement. Les victoires de niveau
@@ -85,7 +85,7 @@ du classement dans un dossier temporaire, avec des scores d'exemple uniquement.
 
 Le curseur est masqué pendant la partie et sur les bilans. Dans les menus, seul un mouvement réel de la souris le fait apparaître ; il disparaît après **trois secondes sans mouvement**, même si la partie est en pause. Un clic ou une commande clavier/manette ne prolonge pas ce délai.
 
-La configuration permet de choisir **plein écran ou fenêtre**, d’activer ou couper les **effets sonores** et les **vibrations de manette**, et d’afficher un **compteur FPS discret** pendant le jeu. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. Les préférences sont enregistrées immédiatement et de façon atomique dans `settings.json`, à côté du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
+La configuration permet de choisir **plein écran ou fenêtre**, d’activer ou couper les **effets sonores** et les **vibrations de manette**, et d’afficher un **compteur FPS discret** pendant le jeu. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. Les préférences sont enregistrées immédiatement et de façon atomique dans `data/settings.json`, dans le dossier du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
 
 **Configuration → Commandes** permet de réaffecter les 20 actions dans trois onglets : **Jeu**, **Menus** et **Raccourcis**. Sélectionnez une case clavier ou manette puis appuyez sur la commande souhaitée. Les boutons, croix, directions des deux sticks et gâchettes sont pris en charge, y compris les manettes utilisées via le repli joystick. **Ajouter une commande** conserve les alternatives existantes ; **Effacer cette case** libère une affectation. Un conflit propose d’échanger les affectations (ou de transférer une commande ajoutée), avec annulation sélectionnée par défaut. Échap annule une capture clavier ; **Attribuer Échap** permet de choisir cette touche. Une capture expire après dix secondes et ne lance pas l’attract mode. L’éditeur garde sa navigation de secours par flèches, Entrée/Échap et A/B, indépendamment des affectations modifiées.
 
@@ -99,11 +99,11 @@ La pause propose **Reprendre**, **Configuration**, **Sauvegarder**, **Menu princ
 
 **Configuration → Langue** ouvre une grille de **20 langues**, chacune précédée d’un petit drapeau et affichée dans son écriture native : français, anglais, allemand, espagnol, italien, portugais, néerlandais, polonais, tchèque, roumain, hongrois, turc, suédois, danois, norvégien (bokmål), finnois, islandais, russe, bulgare et serbe. Les trois dernières utilisent le cyrillique. Les drapeaux sont dessinés dans un atlas préchargé et ne dépendent pas des emojis Windows.
 
-Utiliser les flèches ou le stick, A / Entrée ou un clic pour choisir. La ligne Langue de la configuration permet aussi de parcourir les langues avec ← / →. Le changement s’applique immédiatement aux menus, commandes, messages, HUD et résumés des sauvegardes. La langue est conservée dans `settings.json` et s’applique au prochain écran de chargement. Elle ne modifie ni la partie ni les fichiers de sauvegarde. Au premier démarrage, la langue d’affichage du système est détectée avant l’écran de chargement. Une traduction disponible est sélectionnée automatiquement ; sinon, le jeu utilise l’anglais. Les variantes régionales sont reconnues (par exemple fr-CA et pt-BR), et le norvégien no est associé au bokmål nb. Ce premier choix est enregistré : une langue déjà sélectionnée dans les options reste prioritaire. Un ancien fichier sans langue bénéficie de cette détection en conservant ses autres réglages ; une langue enregistrée mais indisponible revient à l’anglais.
+Utiliser les flèches ou le stick, A / Entrée ou un clic pour choisir. La ligne Langue de la configuration permet aussi de parcourir les langues avec ← / →. Le changement s’applique immédiatement aux menus, commandes, messages, HUD et résumés des sauvegardes. La langue est conservée dans `data/settings.json` et s’applique au prochain écran de chargement. Elle ne modifie ni la partie ni les fichiers de sauvegarde. Au premier démarrage, la langue d’affichage du système est détectée avant l’écran de chargement. Une traduction disponible est sélectionnée automatiquement ; sinon, le jeu utilise l’anglais. Les variantes régionales sont reconnues (par exemple fr-CA et pt-BR), et le norvégien no est associé au bokmål nb. Ce premier choix est enregistré : une langue déjà sélectionnée dans les options reste prioritaire. Un ancien fichier sans langue bénéficie de cette détection en conservant ses autres réglages ; une langue enregistrée mais indisponible revient à l’anglais.
 
 Les textes sont stockés hors du rendu dans `localization.py` (catalogues complets, libellés et résumés dynamiques). Les polices prennent en charge les caractères latins et cyrilliques ; les longs libellés sont ajustés à leur espace. Un changement de langue remplace les textures de texte puis les préchauffe pendant le menu pour préserver la fluidité en jeu. Les diagnostics techniques F3 restent destinés au développement.
 
-[Sélecteur de langue](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/languages-fr.png) · [Configuration en russe](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/language-settings-ru.png), régénérables avec `python preview_languages.py --native-check`. Cette vérification utilise des préférences et sauvegardes temporaires.
+[Sélecteur de langue](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/languages-fr.png) · [Configuration en russe](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/language-settings-ru.png), régénérables avec `python tools/preview_languages.py --native-check`. Cette vérification utilise des préférences et sauvegardes temporaires.
 
 ### Sauvegarder et charger une partie
 
@@ -111,13 +111,13 @@ Depuis **Pause → Sauvegarder**, choisir l’un des **cinq emplacements**. Chaq
 
 La reprise conserve la position et le mouvement du héros, les animations en cours, la réserve solaire, les collectibles, les points de reprise et l’état des ennemis, y compris ceux déjà éliminés. Le jeu reste figé dans les menus et le bouton de validation est consommé avant de reprendre les commandes.
 
-Les fichiers personnels `saves/slot-1.json` à `saves/slot-5.json` sont exclus de Git. Ils sont versionnés, validés avant chargement et remplacés atomiquement après écriture complète ; un échec conserve la sauvegarde précédente. Les cases vides, endommagées ou incompatibles sont signalées sans lancer de partie. Les tests sans écran utilisent des cases en mémoire, sauf dossier explicitement fourni.
+Les fichiers personnels `data/saves/slot-1.json` à `data/saves/slot-5.json` sont exclus de Git. Ils sont versionnés, validés avant chargement et remplacés atomiquement après écriture complète ; un échec conserve la sauvegarde précédente. Les cases vides, endommagées ou incompatibles sont signalées sans lancer de partie. Les tests sans écran utilisent des cases en mémoire, sauf dossier explicitement fourni.
 
-[Aperçu des cinq cases](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/savegame-load.png) · [Démonstration animée](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/savegame-demo.mp4), régénérable avec `python preview_savegame.py --native-check`. Cette démonstration utilise exclusivement un dossier temporaire.
+[Aperçu des cinq cases](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/savegame-load.png) · [Démonstration animée](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/savegame-demo.mp4), régénérable avec `python tools/preview_savegame.py --native-check`. Cette démonstration utilise exclusivement un dossier temporaire.
 
 ![Menu de démarrage](images/readme/menu-title.png)
 
-[Aperçu des menus et des réglages](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/menu-demo.mp4), régénérable avec `python preview_menu.py --native-check`. La vérification GPU couvre aussi l’aller-retour plein écran/fenêtre, l’ouverture de la configuration depuis la pause et le retour au jeu, sans nouveau transfert de texture pendant le rendu. Le cache GPU garde jusqu’à 4096 textures pour conserver les poses des personnages, les textes des menus et les ressources des douze niveaux préchargés.
+[Aperçu des menus et des réglages](https://github.com/Kraran/JumpingJack/releases/download/demos-v0.9.0/menu-demo.mp4), régénérable avec `python tools/preview_menu.py --native-check`. La vérification GPU couvre aussi l’aller-retour plein écran/fenêtre, l’ouverture de la configuration depuis la pause et le retour au jeu, sans nouveau transfert de texture pendant le rendu. Le cache GPU garde jusqu’à 4096 textures pour conserver les poses des personnages, les textes des menus et les ressources des douze niveaux préchargés.
 
 | Touche | Action |
 | --- | --- |
@@ -128,13 +128,13 @@ Les fichiers personnels `saves/slot-1.json` à `saves/slot-5.json` sont exclus d
 | Échap | Pause / reprise ; sélectionner Quitter depuis l’accueil |
 | R | Recommencer le niveau |
 | F11 | Plein écran / fenêtre |
-| F12 | Capture PNG de l’écran, bezel compris, dans le dossier `captures/` du jeu |
+| F12 | Capture PNG de l’écran, bezel compris, dans le dossier `data/captures/` du jeu |
 | F3 | FPS, cadence P95, écran, VSync et rapports des trois plans |
 | M | Activer / couper les effets sonores |
 | F | Tirer le rayon solaire |
 | Bas ou S maintenu | S’accroupir ; F tire plus bas dans cette position |
 
-**F12** fonctionne pendant le jeu, les animations et dans tous les menus. L’image enregistrée comprend toute la sortie affichée, avec le bezel éventuel. Le dossier `captures/` est créé automatiquement à la première capture ; les fichiers PNG portent un nom horodaté et ne remplacent jamais une capture précédente. Un bref message confirme l’enregistrement ou signale un échec d’écriture. L’encodage PNG s’effectue en arrière-plan et les captures restent locales, exclues de Git.
+**F12** fonctionne pendant le jeu, les animations et dans tous les menus. L’image enregistrée comprend toute la sortie affichée, avec le bezel éventuel. Le dossier `data/captures/` est créé automatiquement à la première capture ; les fichiers PNG portent un nom horodaté et ne remplacent jamais une capture précédente. Un bref message confirme l’enregistrement ou signale un échec d’écriture. L’encodage PNG s’effectue en arrière-plan et les captures restent locales, exclues de Git.
 
 Une manette reconnue par SDL (Xbox, PlayStation, Switch Pro et la plupart des manettes génériques) peut être branchée avant ou pendant la partie. Le stick gauche et la croix se combinent avec le clavier. Le bouton du bas suit le nom SDL **A** : A sur Xbox, Croix sur PlayStation.
 

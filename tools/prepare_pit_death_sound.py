@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 from prepare_pylon_sound import ROOT,RATE,run
-from hero_death import PIT_DURATION
+from jumpingjack.hero_death import PIT_DURATION
 
 
 def prepare(source):

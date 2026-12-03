@@ -4,8 +4,8 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import Mock
 import pygame as pg
-from tower_art import TowerArt
-from gpu_render import NativeCanvas
+from jumpingjack.tower_art import TowerArt
+from jumpingjack.gpu_render import NativeCanvas
 
 
 class TowerBackgroundTests(unittest.TestCase):

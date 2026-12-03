@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from screenshots import Screenshots,save_png
-from localization import CODES,translate
-from screenshots_catalog import TEXTS,ROWS
+from jumpingjack.screenshots import Screenshots,save_png
+from jumpingjack.localization import CODES,translate
+from jumpingjack.screenshots_catalog import TEXTS,ROWS
 
 
 class ScreenshotStoreTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class ScreenshotStoreTests(unittest.TestCase):
     def test_failed_encoding_removes_partial_file_and_reports_error(self):
         with tempfile.TemporaryDirectory() as directory:
             manager=Screenshots(directory)
-            with patch('screenshots.pg.image.save',side_effect=pg.error('encoder unavailable')):
+            with patch('jumpingjack.screenshots.pg.image.save',side_effect=pg.error('encoder unavailable')):
                 manager.submit(pg.Surface((12,8)));manager.close()
             self.assertEqual(list(Path(directory).iterdir()),[])
             self.assertIn('encoder unavailable',manager.error)
@@ -55,7 +55,7 @@ class ScreenshotStoreTests(unittest.TestCase):
 class ScreenshotGameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from main import Game
+        from jumpingjack.main import Game
         cls.game=Game(True)
     @classmethod
     def tearDownClass(cls):cls.game.close()
@@ -67,10 +67,10 @@ class ScreenshotGameTests(unittest.TestCase):
         self.game.screenshots.close();self.directory.cleanup()
 
     def frame(self,events=()):
-        from gamepad import PadSnapshot
+        from jumpingjack.gamepad import PadSnapshot
         g=self.game
         with patch.object(g,'close'),patch.object(g.pacer,'wait'),\
-             patch('main.pg.event.get',return_value=list(events)),\
+             patch('jumpingjack.main.pg.event.get',return_value=list(events)),\
              patch.object(g.gamepads,'poll',return_value=PadSnapshot()):g.run(frames=1)
 
     def test_f12_works_in_menus_play_death_and_results_without_starting_an_action(self):
@@ -89,7 +89,7 @@ class ScreenshotGameTests(unittest.TestCase):
                 if state=='play':self.assertTrue(g.rest.active)
 
     def test_full_output_png_contains_bezel_and_exact_game_pixels(self):
-        from rendering import integer_viewport
+        from jumpingjack.rendering import integer_viewport
         g=self.game;g.state='play';g.settings.bezel='solar'
         g.screen=pg.display.set_mode((2560,1080))
         try:

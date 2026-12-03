@@ -18,7 +18,7 @@ Patrouille à 36 unités/s. Détection jusqu’à 620 unités devant le casque, 
 
 Le rayon solaire provoque l’effondrement en os et rapporte 100 points une seule fois. Les ennemis détruits restent détruits après une mort du héros et dans les sauvegardes. La pause fige simulation et animation. Les anciennes sauvegardes ajoutent les gardiens dans leur état initial en conservant les autres éléments de la partie.
 
-`python preview_hoplite.py --native-check --video` exporte la démonstration et quatre captures, ainsi qu’un rapport GPU. Les scènes contrôlées utilisent la vraie géométrie du niveau 05, la vraie détection, les dégâts et l’énergie, sans invulnérabilité ; les autres ennemis sont omis pour isoler le gardien. Préférences et sauvegardes restent temporaires.
+`python tools/preview_hoplite.py --native-check --video` exporte la démonstration et quatre captures, ainsi qu’un rapport GPU. Les scènes contrôlées utilisent la vraie géométrie du niveau 05, la vraie détection, les dégâts et l’énergie, sans invulnérabilité ; les autres ennemis sont omis pour isoler le gardien. Préférences et sauvegardes restent temporaires.
 
 Vérifications : suite complète de 563 tests réussie, puis 13 tests ciblés des hoplites et 10 tests des sauvegardes après l’ajout de la protection de migration. Le rendu natif Direct3D 11 n’effectue aucun nouveau transfert de texture pendant les quatre séquences contrôlées. `output/hoplite-validation.json` consigne les états observés, le score et l’énergie.
 

@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from terrain import DuneGround,sand_height,overlaps_rect
-from hero_animation import HeroAnimator
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.terrain import DuneGround,sand_height,overlaps_rect
+from jumpingjack.hero_animation import HeroAnimator
 
 
 class DunePhysicsTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class DunePhysicsTests(unittest.TestCase):
         self.assertTrue(overlaps_rect(ground,pg.Rect(5470,340,30,80)))
 
     def test_jump_and_glide_receipts_never_pass_through_uphill_sand(self):
-        from main import level
+        from jumpingjack.main import level
         platforms,_=level(2)
         for start,direction,glide in ((4350,1,False),(4925,1,False),(5025,1,True),
                                       (5100,1,True),(5875,-1,False)):
@@ -149,7 +149,7 @@ class DuneAndCheatGameTests(unittest.TestCase):
         self.assertEqual((g.state,g.level_id),('play',2))
         g.new_game();g.enter_menu('title')
         events=[pg.event.Event(pg.KEYDOWN,key=pg.key.key_code(c.lower()),unicode=c) for c in 'LV02']
-        with patch('main.pg.event.get',return_value=events),patch.object(g,'close'),patch.object(g.pacer,'wait'):
+        with patch('jumpingjack.main.pg.event.get',return_value=events),patch.object(g,'close'),patch.object(g.pacer,'wait'):
             g.run(frames=1)
         self.assertEqual((g.state,g.level_id,g.lives),('play',2,3))
 

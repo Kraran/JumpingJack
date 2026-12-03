@@ -5,9 +5,9 @@ import json
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from castle_exit import CastleExit,ENTRY_X,CENTER_X,FLOOR_Y,APPROACH,DURATION
-from savegame import capture,restore
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.castle_exit import CastleExit,ENTRY_X,CENTER_X,FLOOR_Y,APPROACH,DURATION
+from jumpingjack.savegame import capture,restore
 
 
 class CastleExitTests(unittest.TestCase):

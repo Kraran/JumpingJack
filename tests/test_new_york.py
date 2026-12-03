@@ -7,12 +7,12 @@ import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP,SCALE
-from campaign import LAST_LEVEL,TOWERS,CONFIGS
-from new_york_levels import LEVELS,HUD_LABELS,PORTAL_X
-from balance import PROFILES,RESERVED_WORLD_ENDS
-from localization import CODES,translate
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP,SCALE
+from jumpingjack.campaign import LAST_LEVEL,TOWERS,CONFIGS
+from jumpingjack.new_york_levels import LEVELS,HUD_LABELS,PORTAL_X
+from jumpingjack.balance import PROFILES,RESERVED_WORLD_ENDS
+from jumpingjack.localization import CODES,translate
+from jumpingjack.savegame import capture,restore,validate
 from tools.verify_new_york import verify
 
 
@@ -111,7 +111,7 @@ class NewYorkIntegrationTests(unittest.TestCase):
                     if g.state=='win':break
                     g.update(STEP,0,False,False)
             if i==16:
-                from m16 import M16
+                from jumpingjack.m16 import M16
                 self.assertIsInstance(g.sobek,M16);self.assertFalse(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='done';g.sobek.timer=3.
                 g.update(STEP,0,False,False)

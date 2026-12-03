@@ -3,11 +3,11 @@ os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
 import copy,json,tempfile,unittest
 from unittest.mock import patch
 from pathlib import Path
-from main import Game,Hero,Platform,STEP
-from pyroclaste import Pyroclaste,FLAME_WARNING,SUMMON_WARNING,DEFEAT_DURATION
-from sobek import platforms
-from solar import SolarRay
-from savegame import capture,validate,restore
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.pyroclaste import Pyroclaste,FLAME_WARNING,SUMMON_WARNING,DEFEAT_DURATION
+from jumpingjack.sobek import platforms
+from jumpingjack.solar import SolarRay
+from jumpingjack.savegame import capture,validate,restore
 from support import finish_respawn
 
 class TitanRules(unittest.TestCase):
@@ -106,7 +106,7 @@ class TitanRules(unittest.TestCase):
     def test_exact_model_save_contains_head_guard_summon_and_shots(self):
         b=Pyroclaste();b.state='volley';b.hp=9;b.head_pitch=18.;b.timer=.4
         b.scorpions[0]=b.create_scorpion(0)
-        from scorpion import LaserBolt
+        from jumpingjack.scorpion import LaserBolt
         b.scorpion_bolts=[LaserBolt(700,600,-660,0)]
         doc=json.loads(json.dumps(b.document()));self.assertEqual(Pyroclaste.from_document(doc).document(),doc)
         for key,value in (('hp',16),('head_pitch',100),('scorpions',[None]*3)):
@@ -150,7 +150,7 @@ class TitanIntegration(unittest.TestCase):
         self.assertEqual(len(calls),1);self.assertEqual(calls[0].args[1],b.x)
 
     def test_dais_save_reference_stays_stable_with_corrected_physical_edges(self):
-        from savegame import platform_key
+        from jumpingjack.savegame import platform_key
         g=self.g;p=g.sobek_platforms[-1]
         self.assertEqual(platform_key(p),dict(x=680,y=550,w=520,kind='sobek_dais_top'))
         self.assertGreater(p.x,740);self.assertLess(p.x+p.w,1190)
@@ -159,7 +159,7 @@ class TitanIntegration(unittest.TestCase):
         self.assertIs(g.hero.drop_support,g.sobek_platforms[-1]);self.assertEqual(capture(g),data)
 
     def test_exact_save_during_flame_and_scorpion_laser_death(self):
-        from scorpion import LaserBolt
+        from jumpingjack.scorpion import LaserBolt
         g=self.g;g.sobek.state='volley';g.sobek.head_pitch=27;g.sobek.timer=.2
         g.sobek.scorpions[0]=g.sobek.create_scorpion(0);g.sobek.scorpion_bolts=[LaserBolt(700,600,-660,0)]
         data=json.loads(json.dumps(capture(g)));validate(data);restore(g,data);self.assertEqual(capture(g),data)
@@ -174,7 +174,7 @@ class TitanIntegration(unittest.TestCase):
         g.continue_or_restart();self.assertEqual(g.level_id,1);self.assertEqual(g.cycle,2);self.assertEqual(g.score,score)
 
     def test_real_level_twenty_exit_enters_boss_before_awarding_bonus(self):
-        from hollywood_levels import LEVELS
+        from jumpingjack.hollywood_levels import LEVELS
         g=self.g;g.start_level(20);g.state='play';g.invuln=100;before=g.score
         g.hero=Hero(LEVELS[20].LENGTH-100,420);g.hero.grounded=True
         g.update(STEP,0,False,False)

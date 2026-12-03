@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from prepare_pylon_sound import ROOT,prepare
-from scorpion import RECOIL
+from jumpingjack.scorpion import RECOIL
 
 
 if __name__=='__main__':

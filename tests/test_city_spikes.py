@@ -5,11 +5,11 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Platform,level
-from gpu_render import NativeCanvas,DesignCanvas
-from tower_art import VerticalCanvas
-from new_york_art import NewYorkArt
-from spikes import teeth,tooth_spans,SPIKE_PITCH,upward_contact,COLLISION_ALPHA
+from jumpingjack.main import Platform,level
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.tower_art import VerticalCanvas
+from jumpingjack.new_york_art import NewYorkArt
+from jumpingjack.spikes import teeth,tooth_spans,SPIKE_PITCH,upward_contact,COLLISION_ALPHA
 
 
 class CitySpikeTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class CitySpikeTests(unittest.TestCase):
     def test_hazard_density_increases_across_new_york_and_preserves_balconies(self):
         counts=[sum(p.spiked for p in level(i)[0]) for i in range(13,17)]
         self.assertEqual(counts,[5,7,9,18])
-        from new_york_tower import BRANCHES
+        from jumpingjack.new_york_tower import BRANCHES
         for x,y,w,row in BRANCHES:
             p=next(p for p in level(16)[0] if p.x==x and p.y==y and p.w==w)
             if row in (21,53,81):self.assertFalse(p.spiked)

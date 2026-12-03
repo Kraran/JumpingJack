@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def gpu(game,out):
     import pygame as pg
     import imageio_ffmpeg
-    from main import Hero,STEP
-    from m16 import LASER_DURATION
+    from jumpingjack.main import Hero,STEP
+    from jumpingjack.m16 import LASER_DURATION
     game.new_game();game.start_level(16);game.state='play';game.enter_sobek();game.sound_on=False
     boss=game.sobek;game.draw(1,present=False)
     game.native_canvas.preload(list(game.native_canvas.primitives.values()));baseline=game.native_canvas.uploads
@@ -63,7 +63,7 @@ def gpu(game,out):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--gpu',action='store_true');p.add_argument('--combat',action='store_true');args=p.parse_args()
     if not args.gpu:os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
-    from main import Game
+    from jumpingjack.main import Game
     from verify_sobek import geometry,combat
     out=ROOT/'output/m16';out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='jj-m16-verify-') as directory:

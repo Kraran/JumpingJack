@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from temple_exit import TempleExit,ENTRY_X,CENTER_X,APPROACH,TURN,CLIMB,DURATION,FOOT_Y
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.temple_exit import TempleExit,ENTRY_X,CENTER_X,APPROACH,TURN,CLIMB,DURATION,FOOT_Y
+from jumpingjack.savegame import capture,restore,validate
 
 
 class TempleExitTests(unittest.TestCase):

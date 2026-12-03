@@ -6,11 +6,11 @@ import math
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from gyrosphere import Gyrosphere,SPEED,RADIUS,DEATH_TIME
-from main import Game,Hero,Platform,STEP
-from savegame import capture,restore,validate
+from jumpingjack.gyrosphere import Gyrosphere,SPEED,RADIUS,DEATH_TIME
+from jumpingjack.main import Game,Hero,Platform,STEP
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-import tower_level as tower
+from jumpingjack import tower_level as tower
 
 
 class GyrosphereMotionTests(unittest.TestCase):
@@ -23,9 +23,9 @@ class GyrosphereMotionTests(unittest.TestCase):
         route=orb.plan(hero,(obstacle,),0,10000)
         self.assertTrue(route);self.assertTrue(all(x>9900 for x,y in route))
         orb.update(STEP,hero,(),0,12000);self.assertEqual(orb.state,'idle')
-        from main import level
-        from terrain import sand_height
-        import desert_level
+        from jumpingjack.main import level
+        from jumpingjack.terrain import sand_height
+        from jumpingjack import desert_level
         orb=Gyrosphere(0,desert_level.GYROSPHERES);hero=Hero(10590,sand_height(10590))
         platforms,_=level(2)
         for _ in range(1200):orb.update(STEP,hero,platforms,0,10078)
@@ -57,13 +57,13 @@ class GyrosphereMotionTests(unittest.TestCase):
     def test_swept_contact_and_three_clear_tower_spawns(self):
         orb=Gyrosphere(0,((150.,273.),));hero=Hero(300,300)
         orb.x=450;self.assertTrue(orb.hits(hero));orb.destroy();self.assertFalse(orb.hits(hero))
-        from main import level
+        from jumpingjack.main import level
         platforms,_=level(4)
         self.assertEqual(len(tower.GYROSPHERES),6)
         for position in tower.GYROSPHERES:
             self.assertFalse(any(p.rect.inflate(32,32).collidepoint(position) for p in platforms))
         self.assertGreater(tower.GYROSPHERES[0][1]-tower.GYROSPHERES[1][1],3500)
-        import desert_level,temple_level
+        from jumpingjack import desert_level;from jumpingjack import temple_level
         self.assertAlmostEqual(desert_level.GYROSPHERES[0][0]/desert_level.LENGTH,.75)
         for stage,config,count in ((2,desert_level,1),(3,temple_level,2),(4,tower,6)):
             platforms,_=level(stage);self.assertEqual(len(config.GYROSPHERES),count)
@@ -147,7 +147,7 @@ class GyrosphereGameTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate(bad)
 
     def test_contact_and_solar_score_in_horizontal_levels(self):
-        from terrain import sand_height
+        from jumpingjack.terrain import sand_height
         g=self.g
         for stage,x in ((2,10000.),(3,3000.)):
             g.new_game();g.start_level(stage);g.state='play';g.invuln=0

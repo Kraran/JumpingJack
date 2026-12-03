@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from prepare_pylon_sound import ROOT,prepare
-from hoplite import DEATH_TIME
+from jumpingjack.hoplite import DEATH_TIME
 
 
 if __name__=='__main__':

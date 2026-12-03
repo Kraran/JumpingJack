@@ -7,12 +7,12 @@ from unittest.mock import patch
 from unittest.mock import Mock
 import pygame as pg
 
-from main import Game, Hero, STEP
-from greece_levels import LEVELS, HUD_LABELS
-from savegame import capture, restore, validate
-from localization import CODES, translate
-from campaign import LAST_LEVEL
-from scorpion import LaserBolt
+from jumpingjack.main import Game, Hero, STEP
+from jumpingjack.greece_levels import LEVELS, HUD_LABELS
+from jumpingjack.savegame import capture, restore, validate
+from jumpingjack.localization import CODES, translate
+from jumpingjack.campaign import LAST_LEVEL
+from jumpingjack.scorpion import LaserBolt
 
 
 class GreeceTests(unittest.TestCase):

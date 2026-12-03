@@ -8,7 +8,7 @@ Quatre plateformes portent des dents orientées vers le bas : x = 5220, 6040, 69
 
 Seule la remontée de la tête depuis le dessous déclenche la mort. Le balayage vertical vérifie les arêtes triangulaires, pas le rectangle entier du décor, et prend en compte un obstacle solide pouvant intercepter le saut avant les pics. Les contacts latéraux, les mouvements descendants et la descente volontaire Bas + A ne tuent pas. La plateforme source reste ignorée pendant sa traversée, selon la règle déjà existante. Un choc mortel ne déclenche pas le « bong » : il utilise la mort et sa vibration habituelles, puis la reprise au point enregistré, même pendant la protection temporaire de réapparition.
 
-La recherche de trajet (`tools/verify_level_layout.py`) rejette les sauts mortels et confirme que les 28 supports restent atteignables sans ennemis. Aperçu : `python preview_spikes.py --native-check`, rapport `output/platform-spikes-validation.json`.
+La recherche de trajet (`tools/verify_level_layout.py`) rejette les sauts mortels et confirme que les 28 supports restent atteignables sans ennemis. Aperçu : `python tools/preview_spikes.py --native-check`, rapport `output/platform-spikes-validation.json`.
 
 ## Prompt exact
 

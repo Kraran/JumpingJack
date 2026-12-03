@@ -6,10 +6,10 @@ import json
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero
-from royal_barrel import CELL,ANCHOR
-from vase import BREAK_TIME,BREAK_FRAMES
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero
+from jumpingjack.royal_barrel import CELL,ANCHOR
+from jumpingjack.vase import BREAK_TIME,BREAK_FRAMES
+from jumpingjack.savegame import capture,restore,validate
 from tools.audit_royal_barrels import audit
 
 
@@ -75,7 +75,7 @@ class RoyalBarrelTests(unittest.TestCase):
             g.restart_level();self.assertFalse(any(v.broken for v in g.vases))
 
     def test_hotseat_keeps_each_players_breakage_separate(self):
-        from hotseat import HotSeat
+        from jumpingjack.hotseat import HotSeat
         g=self.g;baseline=capture(g,session=False);g.hotseat=HotSeat()
         g.hotseat.runs=[copy.deepcopy(baseline),copy.deepcopy(baseline)]
         g.vases[0].shatter();g.hotseat.next_turn(g)

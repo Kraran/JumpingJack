@@ -5,10 +5,10 @@ from types import SimpleNamespace as Platform
 from unittest.mock import Mock,patch
 import unittest
 import pygame as pg
-from contact_shadow import ContactShadow
-from gpu_render import NativeCanvas,DesignCanvas
-from tower_art import VerticalCanvas
-from terrain import DuneGround
+from jumpingjack.contact_shadow import ContactShadow
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.tower_art import VerticalCanvas
+from jumpingjack.terrain import DuneGround
 
 
 class ContactShadowTests(unittest.TestCase):
@@ -62,7 +62,7 @@ class ContactShadowTests(unittest.TestCase):
 
     def test_rendering_never_changes_or_allocates_shadow_images(self):
         original=pg.image.tobytes(self.shadow.image,'RGBA')
-        with patch('contact_shadow.pg.Surface',side_effect=AssertionError('runtime allocation')):
+        with patch('jumpingjack.contact_shadow.pg.Surface',side_effect=AssertionError('runtime allocation')):
             self.shadow.draw(Mock(),[Platform(x=0,y=300,w=200)],200,300,180,300)
         self.assertEqual(original,pg.image.tobytes(self.shadow.image,'RGBA'))
 

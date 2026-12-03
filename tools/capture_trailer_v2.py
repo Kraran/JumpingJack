@@ -8,14 +8,14 @@ import tempfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
-from main import Game,Hero,STEP,ROOT
-from terrain import sand_height
-from settings import Settings
-from scorpion import LaserBolt
-from greece_levels import LEVELS
+from jumpingjack.main import Game,Hero,STEP,ROOT
+from jumpingjack.terrain import sand_height
+from jumpingjack.settings import Settings
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.greece_levels import LEVELS
 from preview_hoplite import arena
 import imageio_ffmpeg
-import tower_level
+from jumpingjack import tower_level
 from preview_tower import controls as tower_controls
 
 WORK=ROOT/'output/trailer-work-v2'

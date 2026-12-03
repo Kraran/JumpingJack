@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock,patch
 import pygame as pg
-from main import Game,Platform,PLATFORM_WIDTHS,ROOT
-from platform_sprites import SacredPlatforms
-from gpu_render import SCALE,DesignCanvas
+from jumpingjack.main import Game,Platform,PLATFORM_WIDTHS,ROOT
+from jumpingjack.platform_sprites import SacredPlatforms
+from jumpingjack.gpu_render import SCALE,DesignCanvas
 
 
 class SacredPlatformTests(unittest.TestCase):

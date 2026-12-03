@@ -6,7 +6,7 @@ Asset : `assets/hero-water-death-v1.png`, créé avec l’outil imagegen intégr
 
 Durée : 2,6 s avant résurrection ou Game Over. Une seule vie consommée. Vibrations d’entrée dans l’eau, choc de la morsure puis vibration légère pendant la disparition. Pause et sauvegardes prises en charge. Le crocodile de la séquence est un effet local : les ennemis terrestres et leur état de destruction restent inchangés.
 
-Aperçu : `python preview_water_death.py`.
+Aperçu : `python tools/preview_water_death.py`.
 
 ## Prompt exact
 

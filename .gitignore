@@ -22,7 +22,9 @@ Thumbs.db
 /JumpingJack - The Lone Flyer.m4a
 /assets/crocodile-reference.webp
 
-# Fichiers locaux du joueur et captures ponctuelles.
+# Données du joueur (jeu portable : tout reste dans data/).
+/data/
+# Anciens emplacements à la racine, déplacés dans data/ au premier lancement.
 /capture.png
 /settings.json
 /settings.json.tmp

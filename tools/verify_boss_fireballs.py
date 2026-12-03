@@ -4,8 +4,8 @@ import json,sys,tempfile,subprocess
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
 import imageio_ffmpeg
-from main import Game,Hero,STEP
-from sobek import Fireball
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.sobek import Fireball
 
 ROOT=Path(__file__).resolve().parents[1]
 

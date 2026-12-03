@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,Mock
 import pygame as pg
-from gamepad import (
+from jumpingjack.gamepad import (
     ControllerPad, Gamepads, JoystickPad, PadButtons, PadSnapshot,
     merge_axis, stick_axis, trigger_held,MenuStick,
 )
-from main import Game, Hero, STEP
+from jumpingjack.main import Game, Hero, STEP
 
 
 class RumbleDurationTests(unittest.TestCase):
@@ -165,7 +165,7 @@ class DisconnectionTests(unittest.TestCase):
     def test_removal_event_survives_refresh_even_when_another_pad_is_connected(self):
         raw=_FakeController();pads=Gamepads(False);pads.devices={7:ControllerPad(raw)}
         self.assertTrue(pads.poll().connected)
-        with patch.object(pads,'_ensure',return_value=True),patch('gamepad.pg.joystick.get_count',return_value=0):
+        with patch.object(pads,'_ensure',return_value=True),patch('jumpingjack.gamepad.pg.joystick.get_count',return_value=0):
             pads.refresh()
         replacement=_FakeController();replacement.id=8;pads.devices={8:ControllerPad(replacement)}
         sample=pads.poll()
@@ -178,8 +178,8 @@ class DisconnectionTests(unittest.TestCase):
         replacement=_FakeController()
         probe=type('Probe',(),{'get_instance_id':lambda self:7})()
         with patch.object(pads,'_ensure',return_value=True),\
-             patch('gamepad.pg.joystick.get_count',return_value=1),\
-             patch('gamepad.pg.joystick.Joystick',return_value=probe),\
+             patch('jumpingjack.gamepad.pg.joystick.get_count',return_value=1),\
+             patch('jumpingjack.gamepad.pg.joystick.Joystick',return_value=probe),\
              patch.object(pads,'_open',return_value=ControllerPad(replacement)):
             pads.refresh();pads.refresh()
         sample=pads.poll()

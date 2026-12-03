@@ -5,14 +5,14 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 import pygame as pg
-from portability import sys_font
-from ui_catalog import ROWS
-from localization import CODES,translate
-from balance import CYCLE_MULTIPLIER_CAP
-from input_bindings import Bindings
-from controls_menu import ControlsMenu
-from game_help import HelpBook,localized
-from gpu_render import NativeCanvas,DesignCanvas
+from jumpingjack.portability import sys_font
+from jumpingjack.ui_catalog import ROWS
+from jumpingjack.localization import CODES,translate
+from jumpingjack.balance import CYCLE_MULTIPLIER_CAP
+from jumpingjack.input_bindings import Bindings
+from jumpingjack.controls_menu import ControlsMenu
+from jumpingjack.game_help import HelpBook,localized
+from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 
 
 class InterfaceCatalogTests(unittest.TestCase):

@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from unittest.mock import patch,Mock
 import pygame as pg
-from input_bindings import Bindings,defaults,validated
-from settings import Settings
-from gamepad import Gamepads,ControllerPad,JoystickPad,PadSnapshot
+from jumpingjack.input_bindings import Bindings,defaults,validated
+from jumpingjack.settings import Settings
+from jumpingjack.gamepad import Gamepads,ControllerPad,JoystickPad,PadSnapshot
 from tests.test_gamepad import _FakeController
-from main import Game,STEP
+from jumpingjack.main import Game,STEP
 
 
 class BindingTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class BindingTests(unittest.TestCase):
             path=Path(temporary)/'settings.json';settings=Settings();settings.controls['keyboard']['jump']=[pg.K_j]
             self.assertTrue(settings.save(path));self.assertEqual(Settings.load(path),settings)
             settings.controls['pad']['fire']=['a:4:+']
-            with patch('atomic_io.os.replace',side_effect=OSError('read only')):self.assertFalse(settings.save(path))
+            with patch('jumpingjack.atomic_io.os.replace',side_effect=OSError('read only')):self.assertFalse(settings.save(path))
             self.assertEqual(Settings.load(path).controls['pad']['fire'],defaults()['pad']['fire'])
 
     def test_configured_controller_buttons_axes_edges_and_menu_hysteresis(self):
@@ -79,7 +79,7 @@ class RebindingGameTests(unittest.TestCase):
         class Keys:
             def __getitem__(self,key):return key in (keys or ())
             def __iter__(self):return iter([bool(keys)])
-        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('main.pg.event.get',return_value=events),patch.object(g.gamepads,'poll',return_value=PadSnapshot()),patch('main.pg.key.get_pressed',return_value=Keys()):g.run(frames=1)
+        with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=events),patch.object(g.gamepads,'poll',return_value=PadSnapshot()),patch('jumpingjack.main.pg.key.get_pressed',return_value=Keys()):g.run(frames=1)
 
     def test_capture_function_key_is_consumed_and_conflict_can_swap(self):
         g=self.g;e=g.menu.controls;e.cell=(6,0);e.selected=15;e.begin(g)
@@ -121,10 +121,10 @@ class RebindingGameTests(unittest.TestCase):
 
     def test_all_editor_tabs_and_dialogs_draw_without_resource_creation(self):
         g=self.g;e=g.menu.controls
-        with patch('controls_menu.pg.transform.smoothscale',side_effect=AssertionError('runtime transform')):
+        with patch('jumpingjack.controls_menu.pg.transform.smoothscale',side_effect=AssertionError('runtime transform')):
             for tab in range(3):e.tab=tab;e.draw(g)
         e.tab=0;e.cell=(0,0);e.begin(g)
-        with patch('controls_menu.pg.transform.smoothscale',side_effect=AssertionError('runtime transform')):e.draw(g)
+        with patch('jumpingjack.controls_menu.pg.transform.smoothscale',side_effect=AssertionError('runtime transform')):e.draw(g)
         g.attract.update(30);self.assertFalse(g.attract.active)
 
     def test_separate_glide_and_single_key_drop_reach_real_physics(self):

@@ -6,7 +6,7 @@ Asset : `assets/hero-fire-death-v1.png`, généré avec l’outil imagegen inté
 
 Séquence : réaction de 0,6 s, chute sans planage, effondrement de 0,6 s après l’atterrissage, extinction de 0,4 s. Durée minimale 1,6 s. Une chute prolongée attend le sol ; une chute hors du niveau termine la séquence sans blocage. Les vibrations changent pendant la brûlure et s’atténuent pendant l’extinction. Pause, reprise, sauvegarde et dernière vie sont prises en charge.
 
-Régénérer l’aperçu : `python preview_fire_death.py`.
+Régénérer l’aperçu : `python tools/preview_fire_death.py`.
 
 ## Prompt exact
 

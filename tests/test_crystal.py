@@ -3,8 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import MagicMock,patch
-from main import Game,Hero,STEP
-from crystal import FRAMES,PERIOD
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.crystal import FRAMES,PERIOD
 
 
 class CrystalTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class CrystalTests(unittest.TestCase):
         self.assertGreater(draw.call_count,1)
         self.assertTrue(all(call.args[3]==1.25 for call in draw.call_args_list))
         g.state='pause';before=g.elapsed
-        with patch.object(g,'close'),patch('main.pg.event.get',return_value=[]):g.run(frames=2)
+        with patch.object(g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):g.run(frames=2)
         self.assertEqual(g.elapsed,before)
 
     def test_collection_still_recharges_ten_once_and_removes_the_crystal(self):

@@ -10,7 +10,7 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from obelisk import ACTIVATION_TIME
+from jumpingjack.obelisk import ACTIVATION_TIME
 
 RATE=48000
 

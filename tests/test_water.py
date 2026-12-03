@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 import pygame as pg
-from desert_art import DesertArt
-from desert_level import RIVER,WATER_Y
-from gpu_render import SCALE
-from rendering import pixel
+from jumpingjack.desert_art import DesertArt
+from jumpingjack.desert_level import RIVER,WATER_Y
+from jumpingjack.gpu_render import SCALE
+from jumpingjack.rendering import pixel
 
 
 class RiverReflectionTests(unittest.TestCase):

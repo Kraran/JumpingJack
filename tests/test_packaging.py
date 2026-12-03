@@ -38,7 +38,7 @@ class PackagingTests(unittest.TestCase):
 
     @unittest.skipIf(tomllib is None,'tomllib needs Python 3.11+')
     def test_pyproject_metadata(self):
-        from version import VERSION
+        from jumpingjack.version import VERSION
         meta=project()['project']
         self.assertEqual(meta['version'],VERSION)
         self.assertEqual(meta['license'],'MIT')
@@ -53,9 +53,20 @@ class PackagingTests(unittest.TestCase):
         script=ROOT/'lancer.sh'
         first=script.read_text(encoding='utf-8').splitlines()[0]
         self.assertEqual(first,'#!/usr/bin/env bash')
-        self.assertIn('main.py',script.read_text(encoding='utf-8'))
+        self.assertIn('-m jumpingjack',script.read_text(encoding='utf-8'))
+        self.assertIn('-m jumpingjack',(ROOT/'Lancer.bat').read_text(encoding='utf-8'))
         if os.name=='posix':self.assertTrue(os.access(script,os.X_OK))
-        self.assertEqual((ROOT/'main.py').read_text(encoding='utf-8').splitlines()[0],'#!/usr/bin/env python3')
+        self.assertTrue((ROOT/'jumpingjack'/'__main__.py').is_file())
+
+    def test_root_keeps_only_launchers_and_project_files(self):
+        try:
+            listed=subprocess.run(['git','ls-files'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.split('\n')
+        except (OSError,subprocess.CalledProcessError):
+            self.skipTest('git file list unavailable')
+        top={name.split('/',1)[0] for name in listed if name}
+        allowed={'.gitattributes','.github','.gitignore','LICENSE','Lancer.bat','README.md','lancer.sh','pyproject.toml',
+                 'requirements.txt','assets','docs','jumpingjack','tests','tools'}
+        self.assertEqual(top-allowed,set())
 
     def test_markdown_relative_links_resolve(self):
         try:

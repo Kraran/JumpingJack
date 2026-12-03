@@ -3,8 +3,8 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from crocodile import Crocodile,BURN_TIME
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.crocodile import Crocodile,BURN_TIME
 
 
 class CrocodileBurnTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class CrocodileBurnGameTests(unittest.TestCase):
     def test_pause_freezes_the_combustion(self):
         enemy=self.g.crocodiles[0];enemy.ignite();enemy.update(.4,self.g.hero)
         self.g.state='pause';before=enemy.death_timer
-        with patch.object(self.g,'close'),patch('main.pg.event.get',return_value=[]):self.g.run(frames=2)
+        with patch.object(self.g,'close'),patch('jumpingjack.main.pg.event.get',return_value=[]):self.g.run(frames=2)
         self.assertEqual(enemy.death_timer,before)
 
     def test_death_preserves_ashes_restart_restores_crocodiles(self):
@@ -77,7 +77,7 @@ class CrocodileBurnGameTests(unittest.TestCase):
 
     def test_dead_crocodile_is_drawn_without_live_body_shadow(self):
         enemy=self.g.crocodiles[0];enemy.ignite();self.g.cam=self.g.prev_cam=500
-        with patch('main.draw.ellipse') as shadow:
+        with patch('jumpingjack.main.draw.ellipse') as shadow:
             self.g.draw_crocodiles(500,1)
         # The other two living crocodiles are outside this viewport.
         shadow.assert_not_called()

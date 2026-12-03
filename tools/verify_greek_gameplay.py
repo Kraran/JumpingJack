@@ -5,8 +5,8 @@ import copy
 import argparse
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from main import Game,STEP,ROOT
-from greece_levels import LEVELS
+from jumpingjack.main import Game,STEP,ROOT
+from jumpingjack.greece_levels import LEVELS
 
 
 def next_jump(game,support):

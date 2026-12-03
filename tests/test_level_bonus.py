@@ -3,10 +3,10 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch,call
-from level_bonus import sample
-from main import Game
-from savegame import capture
-from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
+from jumpingjack.level_bonus import sample
+from jumpingjack.main import Game
+from jumpingjack.savegame import capture
+from jumpingjack.balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 
 class BonusTimingTests(unittest.TestCase):

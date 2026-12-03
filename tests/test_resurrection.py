@@ -4,10 +4,10 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from resurrection import FLASH_AT,REAPPEAR
-from lives import life_position
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.resurrection import FLASH_AT,REAPPEAR
+from jumpingjack.lives import life_position
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
 
 

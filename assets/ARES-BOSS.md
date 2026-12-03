@@ -88,7 +88,7 @@ GPU du jeu normal : `python tools/verify_ares_animation.py`, rapport
 
 L’original avant intégration est conservé dans
 `output/ares/integration-backup-20261201/`. Les branches locales de retour et
-le worktree d’essai restent intacts. Pour jouer normalement : `python main.py`.
+le worktree d’essai restent intacts. Pour jouer normalement : `python -m jumpingjack`.
 Pour atteindre directement le combat avec des données temporaires privées :
 `python tools/play_sobek.py --level 8`.
 

@@ -3,9 +3,9 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from campaign import PLAYABLE_LEVELS
-from gamepad import PadSnapshot
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.campaign import PLAYABLE_LEVELS
+from jumpingjack.gamepad import PadSnapshot
 from support import finish_respawn
 
 
@@ -22,7 +22,7 @@ class LivesTests(unittest.TestCase):
         finish_respawn(self.g)
 
     def test_death_clears_old_explosions_and_particles_without_reviving_beetles(self):
-        from beetle import BeetleDeath
+        from jumpingjack.beetle import BeetleDeath
         g=self.g
         for lives in (2,1):
             with self.subTest(lives=lives):
@@ -142,7 +142,7 @@ class LivesTests(unittest.TestCase):
                     self.assertFalse(g.pending_jump)
 
     def test_save_before_first_obelisk_retains_level_entrance_after_loading_and_death(self):
-        from savegame import capture,restore
+        from jumpingjack.savegame import capture,restore
         g=self.g
         for target in range(2,13):
             with self.subTest(level=target):
@@ -155,7 +155,7 @@ class LivesTests(unittest.TestCase):
                 self.assertEqual(g.level_id,target)
                 self.assertEqual((g.hero.x,g.hero.y),entrance)
     def test_all_three_enemy_types_stay_dead_between_lives_until_level_or_game_restart(self):
-        from beetle import BeetleDeath
+        from jumpingjack.beetle import BeetleDeath
         g=self.g
         for restart in (g.reset,g.new_game):
             g.new_game();g.state='play'

@@ -4,9 +4,9 @@ import sys
 from collections import deque
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from main import Hero, STEP, level, ROOT
-from greece_levels import LEVELS
-from terrain import overlaps_rect
+from jumpingjack.main import Hero, STEP, level, ROOT
+from jumpingjack.greece_levels import LEVELS
+from jumpingjack.terrain import overlaps_rect
 
 
 def verify(level_id):
@@ -34,7 +34,7 @@ def verify(level_id):
     config=LEVELS[level_id]
     # A rare reward must be reachable by a jump from a nearby support too.
     medal_reachable=False
-    from medallion import touches
+    from jumpingjack.medallion import touches
     for i in reachable:
         p=platforms[i]
         if not p.x-400<config.MEDALLION[0]<p.x+p.w+400:continue

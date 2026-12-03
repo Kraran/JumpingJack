@@ -5,9 +5,9 @@ import unittest
 from array import array
 import math
 from unittest.mock import Mock,patch
-from main import Game,Hero,STEP
-from solar import WINDUP
-from plasma_fx import FX_DURATION
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.solar import WINDUP
+from jumpingjack.plasma_fx import FX_DURATION
 
 
 class SolarWhooshTests(unittest.TestCase):

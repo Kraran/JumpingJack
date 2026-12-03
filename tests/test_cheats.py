@@ -5,10 +5,10 @@ import copy
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game,Hero,STEP
-from savegame import capture,restore,validate
-from scorpion import LaserBolt
-from campaign import PLAYABLE_LEVELS,LAST_LEVEL
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.campaign import PLAYABLE_LEVELS,LAST_LEVEL
 
 
 class CheatTests(unittest.TestCase):
@@ -23,12 +23,12 @@ class CheatTests(unittest.TestCase):
         for c in code:self.g.menu_key(pg.key.key_code(c.lower()),c)
 
     def test_boss_codes_enter_the_arena_with_normal_health_and_no_invincibility(self):
-        from sobek import Sobek,START
-        from ares import Ares
-        from lohengrin import Lohengrin
-        from m16 import M16
-        from pyroclaste import Pyroclaste
-        from cheat_codes import invincible
+        from jumpingjack.sobek import Sobek,START
+        from jumpingjack.ares import Ares
+        from jumpingjack.lohengrin import Lohengrin
+        from jumpingjack.m16 import M16
+        from jumpingjack.pyroclaste import Pyroclaste
+        from jumpingjack.cheat_codes import invincible
         g=self.g
         for code,level,kind in (('bos1',4,Sobek),('BoS2',8,Ares),('bos3',12,Lohengrin),('BOS4',16,M16),('BOS5',20,Pyroclaste)):
             g.enter_menu('title');self.type_code(code)
@@ -41,7 +41,7 @@ class CheatTests(unittest.TestCase):
             self.assertIn('CHEAT : '+code.upper(),[call.args[0] for call in text.call_args_list])
 
     def test_all_five_bosses_have_an_implemented_encounter(self):
-        from cheat_codes import BOSSES
+        from jumpingjack.cheat_codes import BOSSES
         self.assertEqual(BOSSES,{f'BOS{i}':4*i for i in range(1,6)})
         for _code,level in BOSSES.items():self.assertIsNotNone(self.g.encounter_class(level))
 
@@ -90,11 +90,11 @@ class CheatTests(unittest.TestCase):
         for code,level in ((code,level) for code in ('INVI','IN14') for level in (1,3,6,10,12,13,16)):
             g.new_game();g.start_level(level);g.state='play';g.invuln=0;g.cheats=[code]
             with patch.object(g,'enemy_positions',return_value=[(g.hero.x,g.hero.y-g.hero.body_height/2)]),\
-                 patch('crocodile.Crocodile.hits',return_value=True),\
-                 patch('vulture.Vulture.hits',return_value=True),\
-                 patch('scorpion.Scorpion.hits',return_value=True),\
-                 patch('gyrosphere.Gyrosphere.hits',return_value=True),\
-                 patch('hoplite.Hoplite.hits',return_value=True):
+                 patch('jumpingjack.crocodile.Crocodile.hits',return_value=True),\
+                 patch('jumpingjack.vulture.Vulture.hits',return_value=True),\
+                 patch('jumpingjack.scorpion.Scorpion.hits',return_value=True),\
+                 patch('jumpingjack.gyrosphere.Gyrosphere.hits',return_value=True),\
+                 patch('jumpingjack.hoplite.Hoplite.hits',return_value=True):
                 g.update(STEP,0,False,False)
             self.assertEqual((g.lives,g.deaths),(3,0),level)
         g.new_game();g.state='play';g.cheats=['LV02']
@@ -144,7 +144,7 @@ class CheatTests(unittest.TestCase):
         g.state='win';g.continue_or_restart()
         self.assertEqual((g.level_id,g.cheats),(15,['IN14']))
         g.invuln=0
-        with patch('hoplite.Hoplite.hits',return_value=True):g.update(STEP,0,False,False)
+        with patch('jumpingjack.hoplite.Hoplite.hits',return_value=True):g.update(STEP,0,False,False)
         self.assertEqual(g.deaths,0)
         g.new_game();self.assertEqual(g.cheats,[])
 

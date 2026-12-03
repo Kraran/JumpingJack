@@ -4,11 +4,11 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import copy
 import unittest
 from unittest.mock import patch
-from main import Game,Hero,STEP
-from scorpion import LaserBolt
-from savegame import capture,restore,validate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.scorpion import LaserBolt
+from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
-import tower_level
+from jumpingjack import tower_level
 
 
 class ScorpionContactDeathTests(unittest.TestCase):

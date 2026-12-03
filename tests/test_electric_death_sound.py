@@ -4,9 +4,9 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 from array import array
 import unittest
 from unittest.mock import patch
-from main import Game,STEP
-from hero_death import BEETLE_DURATION
-from savegame import capture,restore
+from jumpingjack.main import Game,STEP
+from jumpingjack.hero_death import BEETLE_DURATION
+from jumpingjack.savegame import capture,restore
 
 
 class ElectricDeathSoundTests(unittest.TestCase):

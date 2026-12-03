@@ -6,11 +6,11 @@ import math
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from main import Game
-from world_journey import DESTINATIONS,WorldJourney,project,route,INTRO,TRACE,ZOOM,DURATION
-from world_atlas import MAP_SIZE
-from gamepad import PadSnapshot
-from savegame import capture,restore
+from jumpingjack.main import Game
+from jumpingjack.world_journey import DESTINATIONS,WorldJourney,project,route,INTRO,TRACE,ZOOM,DURATION
+from jumpingjack.world_atlas import MAP_SIZE
+from jumpingjack.gamepad import PadSnapshot
+from jumpingjack.savegame import capture,restore
 
 
 class JourneyGeometryTests(unittest.TestCase):

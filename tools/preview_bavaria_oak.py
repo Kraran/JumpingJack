@@ -9,9 +9,9 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 import pygame as pg
-from main import Game,Hero,STEP,VIEW_W
-from campaign import TOWERS,TERRACED,CONFIGS
-from bavaria_art import OAK_STYLE_BY_LEVEL
+from jumpingjack.main import Game,Hero,STEP,VIEW_W
+from jumpingjack.campaign import TOWERS,TERRACED,CONFIGS
+from jumpingjack.bavaria_art import OAK_STYLE_BY_LEVEL
 
 
 def preview(native=False,video=False):

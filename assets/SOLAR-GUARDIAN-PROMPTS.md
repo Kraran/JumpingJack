@@ -17,7 +17,7 @@ Trois patrouilles aériennes dans la seconde moitié : centres (5950, 190), (752
 
 Le contact avec le corps est mortel, avec balayage relatif continu pendant le piqué. Le rayon solaire élimine immédiatement le robot ; ses débris sont inoffensifs. La mort du héros conserve les gardiens détruits ; seuls les survivants reprennent leur patrouille. Un redémarrage du niveau ou une nouvelle partie restaure les trois gardiens. Les positions et les animations suivent la simulation à 120 Hz et son interpolation ; la pause les fige.
 
-Aperçu : `python preview_vulture.py --native-check` ; vidéo `output/solar-guardian-demo.mp4`, rapport `output/solar-guardian-validation.json`. Tests ciblés : `python -m unittest discover -s tests -p test_vulture.py -v`.
+Aperçu : `python tools/preview_vulture.py --native-check` ; vidéo `output/solar-guardian-demo.mp4`, rapport `output/solar-guardian-validation.json`. Tests ciblés : `python -m unittest discover -s tests -p test_vulture.py -v`.
 
 ## Prompts exacts
 

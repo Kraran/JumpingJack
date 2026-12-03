@@ -1,6 +1,6 @@
 import math
 import unittest
-from menu_audio import PROFILES,samples
+from jumpingjack.menu_audio import PROFILES,samples
 
 
 class MenuPaletteTests(unittest.TestCase):

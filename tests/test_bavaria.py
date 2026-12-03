@@ -4,12 +4,12 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import json
 import unittest
 from unittest.mock import Mock,patch
-from main import Game,Hero,STEP
-from campaign import CONFIGS,TOWERS,LAST_LEVEL
-from bavaria_levels import LEVELS,HUD_LABELS
-from balance import PROFILES,RESERVED_WORLD_ENDS
-from savegame import capture,restore,validate
-from localization import CODES,translate
+from jumpingjack.main import Game,Hero,STEP
+from jumpingjack.campaign import CONFIGS,TOWERS,LAST_LEVEL
+from jumpingjack.bavaria_levels import LEVELS,HUD_LABELS
+from jumpingjack.balance import PROFILES,RESERVED_WORLD_ENDS
+from jumpingjack.savegame import capture,restore,validate
+from jumpingjack.localization import CODES,translate
 from tools.audit_balance import audit_level,audit_balconies
 import tools.verify_tower as tower_verifier
 
@@ -166,7 +166,7 @@ class BavarianGameTests(unittest.TestCase):
                     if g.state=='win':break
                     g.update(STEP,0,False,False)
             if level==12:
-                from lohengrin import Lohengrin
+                from jumpingjack.lohengrin import Lohengrin
                 self.assertIsInstance(g.sobek,Lohengrin);self.assertFalse(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='done';g.sobek.timer=3.
                 g.update(STEP,0,False,False)
