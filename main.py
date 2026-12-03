@@ -12,6 +12,7 @@ from collections import deque
 from pathlib import Path
 from dataclasses import dataclass
 import pygame as pg
+from portability import desktop_size,sys_font
 from gpu_render import NativeCanvas, DesignCanvas, DESIGN, SCALE, draw,TEXT_CACHE_LIMIT
 from hero_animation import load_bank, HeroAnimator, landing_clip, LAND_DURATIONS, DROP_TIME, DROP_RELEASE,CROUCH_TIME
 from crocodile import Crocodile,CrocodileSprites, create_crocodiles
@@ -387,7 +388,7 @@ class Game(SobekGame):
             self.fullscreen = False
             self.display_flags=pg.RESIZABLE | (0 if headless else pg.SCALED)
             self.preferred_renderer='direct3d11' if os.name=='nt' and not headless and not os.environ.get('SDL_RENDER_DRIVER') else None
-            self.desktop_size=pg.display.get_desktop_sizes()[0]
+            self.desktop_size=desktop_size()
             self.presentation=DisplayStatus(desktop_bounds=(0,0,*self.desktop_size))
             initial_fullscreen=self.settings.fullscreen and not headless if fullscreen is None else fullscreen
             self.screen = self.create_display(initial_fullscreen)
@@ -1009,7 +1010,7 @@ class Game(SobekGame):
     def font(self,size,serif=False):
         key=(size,serif)
         if key not in self.fonts:
-            self.fonts[key]=pg.font.SysFont('Georgia' if serif else 'Segoe UI',pixel(size*SCALE))
+            self.fonts[key]=sys_font(pixel(size*SCALE),serif)
         return self.fonts[key]
 
     def cache_text(self,txt,size=20,color=(246,236,210),serif=False,outlined=False):

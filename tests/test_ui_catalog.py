@@ -5,6 +5,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 import pygame as pg
+from portability import sys_font
 from ui_catalog import ROWS,INDEX
 from localization import CODES,translate
 from balance import CYCLE_MULTIPLIER_CAP
@@ -42,7 +43,7 @@ class InterfaceCatalogTests(unittest.TestCase):
     def test_all_help_panels_and_input_dialogs_fit_in_every_language(self):
         pg.init();pg.display.set_mode((1,1));fonts={}
         def font(size):
-            if size not in fonts:fonts[size]=pg.font.SysFont('Segoe UI',round(size*1.5))
+            if size not in fonts:fonts[size]=sys_font(round(size*1.5))
             return fonts[size]
         native=NativeCanvas()
         rendered=[]
