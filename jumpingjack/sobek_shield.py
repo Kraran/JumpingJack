@@ -1,9 +1,9 @@
 """Physical shield geometry baked from the same painted frames as rendering."""
+from jumpingjack.portable_data import ASSETS_DIR
 import json
 import math
 import pygame as pg
 from functools import lru_cache
-from pathlib import Path
 from jumpingjack.gpu_render import SCALE
 
 
@@ -20,7 +20,7 @@ def frame_key(boss):
 
 @lru_cache(maxsize=2)
 def geometry(filename='sobek-shield-geometry-v3.json'):
-    return json.loads((Path(__file__).resolve().parents[1]/'assets'/filename).read_text(encoding='utf-8'))
+    return json.loads((ASSETS_DIR/filename).read_text(encoding='utf-8'))
 
 
 class ShieldSurface:

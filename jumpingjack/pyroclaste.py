@@ -1,8 +1,8 @@
 """Hollywood finale: rigid living guards, committed flame breath and robot scorpions."""
+from jumpingjack.portable_data import ASSETS_DIR
 import copy,json,math
 from dataclasses import replace
 from functools import lru_cache
-from pathlib import Path
 import pygame as pg
 from jumpingjack.sobek import Sobek,BOSS_FOOT,FLOOR
 from jumpingjack.scorpion import Scorpion,LaserBolt,DEATH_TIME,segment_fraction
@@ -21,7 +21,7 @@ MAX_SCORPIONS=2
 DEFEAT_DURATION=5.2
 
 @lru_cache(maxsize=1)
-def geometry():return json.loads((Path(__file__).resolve().parents[1]/'assets/pyroclaste/whole-poses-v3/geometry.json').read_text(encoding='utf-8'))
+def geometry():return json.loads((ASSETS_DIR/'pyroclaste/whole-poses-v3/geometry.json').read_text(encoding='utf-8'))
 
 @lru_cache(maxsize=256)
 def posed_geometry(guard,head):
@@ -46,7 +46,7 @@ class Pyroclaste(Sobek):
     def arena_platforms(kind):
         from jumpingjack.sobek import platforms
         result=platforms(kind);dais=result[-1]
-        data=json.loads((Path(__file__).resolve().parents[1]/'assets/pyroclaste/dais-geometry-v1.json').read_text(encoding='utf-8'))
+        data=json.loads((ASSETS_DIR/'pyroclaste/dais-geometry-v1.json').read_text(encoding='utf-8'))
         left,right=data['native_support'];scale=data['scale'];margin=data['hero_half_width']
         # Keep the existing logical platform reference in saves and hot seat.
         # Its collision span can then follow the artwork without a save migration.

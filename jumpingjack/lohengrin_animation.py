@@ -1,12 +1,12 @@
 """Baked head tiles and matching physical silhouette; Ares tracking rules."""
+from jumpingjack.portable_data import ASSETS_DIR
 import json
 from functools import lru_cache
-from pathlib import Path
 from jumpingjack.ares_animation import head_target as head_target,head_index as head_index,MAX_SPEED as MAX_SPEED
 
 @lru_cache(maxsize=1)
 def head_data():
-    return json.loads((Path(__file__).resolve().parents[1]/'assets/lohengrin/head-geometry.json').read_text(encoding='utf-8'))
+    return json.loads((ASSETS_DIR/'lohengrin/head-geometry.json').read_text(encoding='utf-8'))
 
 @lru_cache(maxsize=1024)
 def posed_geometry(key,index):

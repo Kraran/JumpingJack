@@ -37,14 +37,26 @@ Puis, selon le système :
 
 Au premier lancement, le jeu démarre en plein écran Full HD ; **F11** bascule en fenêtre. Les commandes sont configurables dans le menu. Le détail des menus, des options et des codes est dans le [guide du jeu](docs/guide-du-jeu.md).
 
+## Compiler (Windows)
+
+Pour obtenir un `JumpingJack.exe` autonome, qui se lance sans Python :
+
+1. Prérequis : Python **3.10 à 3.13** dans le `PATH` (ou le lanceur `py`) et une connexion Internet pour la première compilation.
+2. Double-cliquer sur **`Compiler.bat`** (ou `Compiler.bat --skip-checks` pour sauter les vérifications, `--no-zip`, `--console`, `--help`).
+3. Le résultat est dans `dist\` : le dossier `dist\JumpingJack\` (avec `JumpingJack.exe`) et l’archive `dist\JumpingJack-<version>-windows.zip`.
+
+Le dossier compilé reste portable : copiez-le où vous voulez, hors de `dist\` qui est recréé à chaque compilation. Détails et mises en garde dans [Distribution](docs/distribution.md#compiler-pour-windows).
+
 ## Organisation du dossier
 
 | Emplacement | Contenu |
 | --- | --- |
 | `Lancer.bat`, `lancer.sh` | lanceurs Windows et Linux / macOS |
+| `Compiler.bat` | compilation de la version Windows autonome (`tools/build/`) |
 | `jumpingjack/` | le code du jeu (paquet Python, lancé par `python -m jumpingjack`) |
 | `assets/` | images, sons, vidéos et traductions |
 | `data/` | données du joueur, créé au premier lancement |
+| `dist/`, `build/`, `.venv-build/` | résultat et fichiers de travail de `Compiler.bat` (ignorés par Git) |
 | `tools/` | outils de développement, aperçus (`preview_*.py`) et vérifications |
 | `tests/` | tests automatiques |
 | `docs/` | documentation et historique des versions |

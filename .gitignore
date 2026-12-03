@@ -33,3 +33,8 @@ Thumbs.db
 
 # Artefacts générés (démos, captures, rapports) : publiés dans les Releases GitHub, pas dans Git.
 /output/
+
+# Compilation Windows (Compiler.bat) : environnement isolé, fichiers de travail, résultat.
+/.venv-build/
+/build/
+/dist/

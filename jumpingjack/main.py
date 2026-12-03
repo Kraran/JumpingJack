@@ -100,7 +100,7 @@ from jumpingjack.level_bonus import sample as sample_life_bonus
 from jumpingjack import hud_layout as hud_layout
 from jumpingjack.medallion import MedallionInventory,MedallionSprites,POSITION as FIRST_MEDALLION,position as medallion_position,touches as touches_medallion,tune as medallion_tune
 from jumpingjack.beetle import BeetleSprites, BeetleMotion, BeetleDeath, SPAWNS, DEATH_TIME
-from jumpingjack.portable_data import GAME_DIR,DATA_DIR,migrate_legacy_data
+from jumpingjack.portable_data import GAME_DIR,DATA_DIR,migrate_legacy_data,open_frozen_log,write_crash_report
 from jumpingjack.rendering import DisplayStatus, FramePacer, ParallaxLayer, configure_display, pixel,integer_viewport
 
 ROOT = GAME_DIR  # Dossier du jeu : assets/ et data/ y sont rangés.
@@ -2743,6 +2743,15 @@ def create_game(*args,**kwargs):
 
 
 def run_cli(argv=None):
+    open_frozen_log()
+    try:_run_cli(argv)
+    except (SystemExit,KeyboardInterrupt):raise
+    except BaseException as error:
+        write_crash_report(error)
+        raise
+
+
+def _run_cli(argv=None):
     ap=argparse.ArgumentParser(prog='jumpingjack');ap.add_argument('--headless',action='store_true');ap.add_argument('--frames',type=int,default=0);ap.add_argument('--screenshot');ap.add_argument('--play',action='store_true');ap.add_argument('--windowed',action='store_true')
     ap.add_argument('--level',type=int,choices=PLAYABLE_LEVELS,default=1)
     args=ap.parse_args(argv)

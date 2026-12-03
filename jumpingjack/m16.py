@@ -1,6 +1,6 @@
 """M-16: physical high/low guard, committed twin eye lasers and drone synthesis."""
+from jumpingjack.portable_data import ASSETS_DIR
 import copy,json,math
-from pathlib import Path
 from functools import lru_cache
 from types import SimpleNamespace
 import pygame as pg
@@ -28,7 +28,7 @@ SPARK_DURATION=.46
 
 @lru_cache(maxsize=1)
 def geometry():
-    return json.loads((Path(__file__).resolve().parents[1]/'assets/m16/geometry.json').read_text(encoding='utf-8'))
+    return json.loads((ASSETS_DIR/'m16/geometry.json').read_text(encoding='utf-8'))
 
 class M16(Sobek):
     save_key='m16';name='M-16'

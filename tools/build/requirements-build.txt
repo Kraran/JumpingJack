@@ -1,0 +1,4 @@
+# Outils de compilation Windows (Compiler.bat). Versions figées pour des builds reproductibles.
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+ruff==0.17.6

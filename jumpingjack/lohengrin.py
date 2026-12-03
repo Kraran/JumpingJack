@@ -1,8 +1,8 @@
 """The fallen Swan Knight: physical guards and bounded, announced summons."""
+from jumpingjack.portable_data import ASSETS_DIR
 import copy,json,math
 from dataclasses import replace
 from functools import lru_cache
-from pathlib import Path
 import pygame as pg
 from jumpingjack.sobek import Sobek,FLOOR,ARENA_LEFT,ARENA_RIGHT
 from jumpingjack.hoplite import Hoplite,DEATH_TIME as KNIGHT_DEATH
@@ -22,7 +22,7 @@ def create_knight(x):
 
 @lru_cache(maxsize=1)
 def geometry():
-    return json.loads((Path(__file__).resolve().parents[1]/'assets/lohengrin/geometry.json').read_text(encoding='utf-8'))
+    return json.loads((ASSETS_DIR/'lohengrin/geometry.json').read_text(encoding='utf-8'))
 
 class Lohengrin(Sobek):
     save_key='lohengrin'
