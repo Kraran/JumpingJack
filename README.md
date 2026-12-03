@@ -54,7 +54,7 @@ Le dossier compilé reste portable : copiez-le où vous voulez, hors de `dist\` 
 | `Lancer.bat`, `lancer.sh` | lanceurs Windows et Linux / macOS |
 | `Compiler.bat` | compilation de la version Windows autonome (`tools/build/`) |
 | `jumpingjack/` | le code du jeu (paquet Python, lancé par `python -m jumpingjack`) |
-| `assets/` | images, sons, vidéos et traductions |
+| `assets/` | images, sons, vidéos, polices et traductions |
 | `data/` | données du joueur, créé au premier lancement |
 | `dist/`, `build/`, `.venv-build/` | résultat et fichiers de travail de `Compiler.bat` (ignorés par Git) |
 | `tools/` | outils de développement, aperçus (`preview_*.py`) et vérifications |
@@ -97,4 +97,4 @@ Tout le reste (guide du jeu, niveaux, mécaniques, équilibrage, rendu, notes de
 
 ## Licence
 
-Distribué sous licence **MIT**, voir [LICENSE](LICENSE). © 2026 Franck Fornasari. La musique *The Lone Flyer* a été créée avec Suno pour le projet ; les prompts et la provenance des images figurent dans [`assets/`](assets/PROMPTS.md).
+Distribué sous licence **MIT**, voir [LICENSE](LICENSE). © 2026 Franck Fornasari. La musique *The Lone Flyer* a été créée avec Suno pour le projet ; les prompts et la provenance des images figurent dans [`assets/`](assets/PROMPTS.md). Les polices DejaVu fournies dans [`assets/fonts/`](assets/fonts/) servent de secours pour les glyphes manquants (flèches, alphabets) ; leur licence est dans [`assets/fonts/LICENSE.txt`](assets/fonts/LICENSE.txt).
