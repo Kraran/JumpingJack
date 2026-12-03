@@ -16,6 +16,14 @@ class Encounters:
 
 
 DEFAULT=Encounters()
+CYCLE_MULTIPLIER_CAP=10  # Cycle n applies ×n to ordinary enemies and new score gains, up to this factor.
+
+
+def cycle_multiplier(cycle):
+    """Linear factor for enemy speed and new score gains; the cycle number itself stays uncapped."""
+    return max(1,min(CYCLE_MULTIPLIER_CAP,cycle))
+
+
 WORLD_COUNT=5
 LEVELS_PER_WORLD=4
 PLANNED_LEVELS=WORLD_COUNT*LEVELS_PER_WORLD

@@ -7,9 +7,10 @@ from unittest.mock import patch
 import pygame as pg
 from ui_catalog import ROWS,INDEX
 from localization import CODES,translate
+from balance import CYCLE_MULTIPLIER_CAP
 from input_bindings import Bindings
 from controls_menu import ControlsMenu
-from game_help import HelpBook
+from game_help import HelpBook,localized
 from gpu_render import NativeCanvas,DesignCanvas
 
 
@@ -22,6 +23,12 @@ class InterfaceCatalogTests(unittest.TestCase):
                 self.assertEqual(len(values),len(ROWS['fr'][group]),(language,group))
                 self.assertTrue(all(isinstance(value,str) and value.strip() for value in values))
             self.assertIn('(4000+300)×2=8600',groups['score'][10].replace(' ','').replace(',',''))
+            self.assertIn('{cap}',groups['help'][18]);self.assertIn('{cap}',groups['score'][10])
+            for source,group,index in ((ROWS['fr']['help'][18],'help',18),(ROWS['fr']['score'][10],'score',10)):
+                shown=localized(source,language)
+                self.assertIn(f'×{CYCLE_MULTIPLIER_CAP}',shown)
+                self.assertNotIn('{cap}',shown)
+                self.assertEqual(shown,groups[group][index].format(cap=CYCLE_MULTIPLIER_CAP))
             for group,i in (('ui',0),('help',3),('about',5),('notice',0)):
                 self.assertEqual(translate(ROWS['fr'][group][i],language),groups[group][i])
 

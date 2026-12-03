@@ -1,6 +1,7 @@
 """Titanium scarab animation, shared GPU atlas and fixed-step flight clock."""
 import math
 from dataclasses import dataclass
+from types import SimpleNamespace
 import pygame as pg
 from terrain import DuneGround,obstacle_boxes
 from balance import DEFAULT
@@ -17,6 +18,8 @@ LOSE_RANGE=720.
 CHASE_SPEED=300.
 CHASE_ACCEL=850.
 REARM_TIME=1.5
+CONTACT_HALF_WIDTH=32.
+CONTACT_MARGIN=6.
 
 
 def position(index,t,spawns=SPAWNS):
@@ -117,6 +120,15 @@ class BeetleMotion:
     def position(self,alpha=1.):
         alpha=max(0.,min(1.,alpha))
         return self.px+(self.x-self.px)*alpha,self.py+(self.y-self.py)*alpha
+
+    def hits(self,hero):
+        """Swept contact in the hero's frame: a fast scarab cannot cross the body between two steps."""
+        from scorpion import segment_fraction
+        half=hero.body_height/2;shrink=1e-6  # Same open box as the point test.
+        body=SimpleNamespace(left=hero.x-CONTACT_HALF_WIDTH+shrink,right=hero.x+CONTACT_HALF_WIDTH-shrink,
+                             top=hero.y-half-(half+CONTACT_MARGIN)+shrink,bottom=hero.y-half+(half+CONTACT_MARGIN)-shrink)
+        start=(self.px+(hero.x-hero.px),self.py+(hero.y-hero.py))
+        return segment_fraction(start,(self.x,self.y),body) is not None
 
     def sample(self,alpha=1.):
         alpha=max(0.,min(1.,alpha))

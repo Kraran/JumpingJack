@@ -2,11 +2,14 @@
 
 ## Score multiplié par le numéro de cycle
 
-Chaque gain utilise son barème de cycle 1 multiplié par le cycle courant :
-éclat 10/20/30/40…, médaillon 500/1000/1500/2000…, ennemis et objets selon
-leur valeur de base. Le bonus de fin de niveau entier suit la même règle,
-y compris les 100 points par vie restante. Le HUD, le bilan du niveau et
-l'animation de décompte des vies affichent ces montants multipliés.
+Chaque gain utilise son barème de cycle 1 multiplié par le facteur de cycle :
+éclat 10/20/30/40… jusqu’à 100 au cycle 10 et au-delà, médaillon
+500/1000/1500… jusqu’à 5 000, ennemis et objets selon leur valeur de base.
+Le bonus de fin de niveau entier suit la même règle, y compris les 100 points
+par vie restante. Ce facteur est linéaire jusqu’au cycle 10, puis plafonné à
+×10 (`balance.cycle_multiplier`). Le numéro de cycle lui-même n’est pas
+plafonné. Le HUD, le bilan du niveau et l'animation de décompte des vies
+affichent ces montants plafonnés ; le libellé de cycle du HUD garde le numéro réel.
 
 Le multiplicateur est appliqué une seule fois à l'attribution, dans
 `Game.award_points`. Les points déjà acquis ne sont jamais remultipliés lors
@@ -23,6 +26,8 @@ L'arène de Sobek possède une cadence distincte : boss et crocodile invoqué re
 Après le bilan du niveau 20, Continuer ramène au niveau 01 par l'introduction Atlas de Gizeh. La même partie poursuit son parcours : cycle 1 à vitesse normale, cycle 2 à ×2, cycle 3 à ×3, etc. Le multiplicateur est linéaire, sans multiplication composée entre cycles ni remise à zéro lors d'un changement de monde.
 
 Le temps de simulation des ennemis vivants et de leurs projectiles est multiplié par le numéro du cycle : déplacements, rotations, animations, préparations d'attaque et recharges suivent ce rythme. Exception demandée pour les vautours : leur piqué garde sa vitesse, sa durée et son animation normales, quel que soit le cycle. Leur patrouille, préparation et retour restent accélérés. Les patrouilles paramétrées des scarabées utilisent également ce temps accéléré. Leurs profils de niveau restent inchangés. Le héros, ses sauts, le rayon, l'énergie, les dangers fixes, la caméra, le chronomètre, les décors, les bruitages et les animations de mort conservent leur rythme normal.
+
+Le facteur appliqué à la vitesse des ennemis ordinaires et aux nouveaux gains de score est linéaire jusqu’au cycle 10, puis plafonné à ×10 (`balance.cycle_multiplier`). Le numéro de cycle, le libellé de cycle du HUD et les sauvegardes conservent la valeur réelle ; le « × » du HUD et le décompte des vies affichent le facteur plafonné. Les points déjà acquis ne sont jamais remultipliés. Le contact des scarabées est balayé (`BeetleMotion.hits`, mouvement relatif au héros) comme celui des crocodiles, hoplites et gyrosphères : un scarabée rapide ne peut plus traverser le héros entre deux pas de simulation. Tests : `tests/test_beetle_sweep.py`, `tests/test_score.py`.
 
 Le score, les vies restantes, l'énergie, l'identifiant de partie, les statistiques cumulées et les codes actifs sont conservés. Les bonus du niveau 20 restent attribués une seule fois. Les médaillons déjà pris dans le cycle redeviennent disponibles ; le reliquat de médaillons pour une vie supplémentaire est conservé. Les éclats, ennemis et checkpoints repartent avec le niveau 01 normal. Le Game Over reste définitif pour la partie ; le classement est alors proposé, pas à la fin de chaque cycle. Les parties utilisant des codes restent exclues des High Scores.
 

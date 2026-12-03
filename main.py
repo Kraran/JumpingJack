@@ -84,7 +84,7 @@ from menu_audio import load_sounds as load_menu_sounds
 from high_scores import HighScores,Initials
 from hotseat import HotSeat
 import about
-from balance import configure as configure_encounters
+from balance import configure as configure_encounters,cycle_multiplier
 from world_journey import WorldJourney
 from world_atlas import WorldAtlas
 from attract import AttractMode,NOTICE as ATTRACT_NOTICE,input_event as attract_input,pad_activity as attract_pad
@@ -1275,13 +1275,13 @@ class Game(SobekGame):
             return
         self.previous_elapsed=self.elapsed
         self.elapsed+=dt
-        enemy_dt=dt*self.cycle
+        speed_factor=cycle_multiplier(self.cycle);enemy_dt=dt*speed_factor
         self.extra_life_notice=max(0.,self.extra_life_notice-dt)
         solids=self.collision_platforms()
         for vase in self.vases:vase.update(dt)
         for motion in self.beetle_motions:
             if motion.index not in self.dead_beetles:
-                motion.update(enemy_dt,self.elapsed*self.cycle,self.hero,solids,can_attack=self.invuln<=0)
+                motion.update(enemy_dt,self.elapsed*speed_factor,self.hero,solids,can_attack=self.invuln<=0)
         for death in self.beetle_deaths:death.update(dt)
         self.beetle_deaths=[death for death in self.beetle_deaths if death.age<DEATH_TIME]
         was_resting=self.rest.active
@@ -1393,6 +1393,12 @@ class Game(SobekGame):
                     beetle_hit=next((m for m in self.beetle_motions if m.index not in self.dead_beetles
                                      and abs(m.x-x)<.01 and abs(m.y-y)<.01),None)
                 break
+        if enemy_vulnerable and beetle_hit is None:
+            # Fast scarabs (high cycles) can cross the hero between two steps.
+            swept=next((m for m in self.beetle_motions if m.index not in self.dead_beetles and m.hits(self.hero)),None)
+            if swept is not None:
+                hit=True
+                if not environmental_hit:beetle_hit=swept
         crocodile_hit=next((enemy for enemy in self.crocodiles if enemy.hits(self.hero)),None) if enemy_vulnerable else None
         killer=crocodile_hit if not hit else None
         if crocodile_hit is not None:hit=True
@@ -1429,7 +1435,7 @@ class Game(SobekGame):
         self.energy.update_display(dt)
 
     def award_points(self,points):
-        points*=self.cycle
+        points*=cycle_multiplier(self.cycle)
         self.score+=points
         self.level_score+=points
 
@@ -2055,12 +2061,13 @@ class Game(SobekGame):
         self.text(label,hud_layout.LEVEL,11,(198,209,199),center=True,max_width=432,outlined=True)
         self.text('CYCLE',(968,70),12,GOLD,max_width=60,outlined=True)
         self.text('×',(1110,70),12,GOLD,outlined=True)
-        for start in (1032,1130):
-            for index,digit in enumerate(str(self.cycle)):
+        factor=cycle_multiplier(self.cycle)
+        for start,value in ((1032,self.cycle),(1130,factor)):
+            for index,digit in enumerate(str(value)):
                 self.text(digit,(start+index*8,70),12,GOLD,outlined=True)
         shown_score=self.score
         if self.state=='win' and self.victory_started is not None:
-            shown_score-=self.victory_lives*100*self.cycle-sample_life_bonus(self.time-self.victory_started,self.victory_lives,self.cycle).points
+            shown_score-=self.victory_lives*100*factor-sample_life_bonus(self.time-self.victory_started,self.victory_lives,factor).points
         digits=f'{shown_score:,}'.replace(',',' ')
         label_width=min(100,self.cache_text('SCORE  ',20,GOLD).get_width()/SCALE)
         score_x=hud_layout.SCORE[0]-(label_width+sum(6 if digit==' ' else 12 for digit in digits))/2
@@ -2459,11 +2466,12 @@ class Game(SobekGame):
                       (VIEW_W/2,375),16,GOLD,center=True,max_width=VIEW_W-100)
         self.text(self.game_over_results() if self.level_id==LAST_LEVEL else f'{len(self.taken)} / {len(self.gems)} éclats solaires   ·   {int(self.elapsed)//60:02}:{int(self.elapsed)%60:02}   ·   {self.deaths} morts',
                   (VIEW_W/2,405),16,center=True,max_width=VIEW_W-100)
-        bonus=sample_life_bonus(self.time-self.victory_started,self.victory_lives,self.cycle) if self.victory_started is not None else None
+        factor=cycle_multiplier(self.cycle)
+        bonus=sample_life_bonus(self.time-self.victory_started,self.victory_lives,factor) if self.victory_started is not None else None
         if bonus and bonus.counted>self.victory_lives_sounded:
             for _ in range(bonus.counted-self.victory_lives_sounded):self.sound('life')
             self.victory_lives_sounded=bonus.counted
-        pending=self.victory_lives*100*self.cycle-bonus.points if bonus else 0
+        pending=self.victory_lives*100*factor-bonus.points if bonus else 0
         self.text(f'Score total : {self.score-pending:,}'.replace(',',' '),
                   (VIEW_W/2,445),22,GOLD,center=True,max_width=VIEW_W-100)
         self.text(f'Points du niveau : {self.level_score-pending:,}'.replace(',',' '),
@@ -2481,7 +2489,7 @@ class Game(SobekGame):
                 y=520-75*p-math.sin(p*math.pi)*24
                 width,height=self.life_symbol.get_size();zoom=1+.55*math.sin(p*math.pi)
                 self.native_canvas.blit(self.life_symbol,(pixel(x*SCALE),pixel(y*SCALE),pixel(width*zoom),pixel(height*zoom)))
-            self.text(f'× {100*self.cycle}    +{bonus.points}',(VIEW_W/2,565),18,GOLD,center=True)
+            self.text(f'× {100*factor}    +{bonus.points}',(VIEW_W/2,565),18,GOLD,center=True)
 
     def game_over_results(self):
         shards=self.run_totals['shards']+len(self.taken)

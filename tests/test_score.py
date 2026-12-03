@@ -11,6 +11,7 @@ from medallion import position
 from savegame import capture,restore,validate
 from support import finish_respawn
 from localization import CODES,translate
+from balance import CYCLE_MULTIPLIER_CAP,cycle_multiplier
 
 
 class ScoreTests(unittest.TestCase):
@@ -34,13 +35,36 @@ class ScoreTests(unittest.TestCase):
 
     def test_cycle_multiplier_applies_once_to_collectibles_and_not_energy(self):
         g=self.g
-        for cycle in (1,2,3,4,17):
+        for cycle in (1,2,3,4,10,11,17,20,10**6):
+            factor=cycle_multiplier(cycle)
             g.new_game();g.state='play';g.invuln=100;g.cycle=cycle;g.energy.value=60
             x,y=g.gems[0];g.hero=Hero(x,y+28);g.update(STEP,0,False,False)
-            self.assertEqual((g.score,g.level_score,g.energy.value),(10*cycle,10*cycle,70))
-            g.update(STEP,0,False,False);self.assertEqual(g.score,10*cycle)
+            self.assertEqual((g.score,g.level_score,g.energy.value,g.cycle),(10*factor,10*factor,70,cycle))
+            g.update(STEP,0,False,False);self.assertEqual(g.score,10*factor)
             x,y=position(g.elapsed,g.medallion_anchor);g.hero=Hero(x,y+28);g.update(STEP,0,False,False)
-            self.assertEqual(g.score,510*cycle)
+            self.assertEqual(g.score,510*factor)
+
+    def test_cycle_score_multiplier_is_capped_on_awards_hud_and_level_bonus(self):
+        g=self.g
+        for cycle in (3,10,11,20,10**6):
+            with self.subTest(cycle=cycle):
+                factor=cycle_multiplier(cycle)
+                self.assertEqual(factor,min(cycle,CYCLE_MULTIPLIER_CAP))
+                g.new_game();g.state='play';g.invuln=100;g.cycle=cycle;g.lives=3
+                g.award_points(10);self.assertEqual((g.score,g.level_score,g.cycle),(10*factor,10*factor,cycle))
+                g.complete_level();self.assertEqual(g.score,(10+1000+300)*factor)
+                with patch.object(g,'text',wraps=g.text) as text:g.hud()
+                cycle_digits,factor_digits=[],[]
+                for args,kwargs in text.call_args_list:
+                    if len(args)<2:continue
+                    label,pos=args[0],args[1]
+                    if not (isinstance(label,str) and label.isdigit() and isinstance(pos,tuple) and pos[1]==70):continue
+                    (cycle_digits if pos[0]<1110 else factor_digits).append((pos[0],label))
+                self.assertEqual(''.join(d for _,d in cycle_digits),str(cycle))
+                self.assertEqual(''.join(d for _,d in factor_digits),str(factor))
+                with patch.object(g,'text',wraps=g.text) as text:g.draw_victory()
+                labels=[call.args[0] for call in text.call_args_list]
+                self.assertTrue(any(label.startswith(f'× {100*factor}    +') for label in labels))
 
     def test_cycle_multiplier_covers_every_ray_target_and_breakable(self):
         g=self.g
