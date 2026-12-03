@@ -41,12 +41,26 @@ jobs:
           if (Test-Path 'dist\JumpingJack\_internal\assets') { throw 'assets\ ne doit pas être dans _internal' }
           $exeSize = (Get-Item $exe).Length / 1MB
           $dirSize = (Get-ChildItem -Recurse -File 'dist\JumpingJack' | Measure-Object Length -Sum).Sum / 1MB
-          $zip = Get-ChildItem 'dist\JumpingJack-*-windows.zip'
-          "| Élément | Taille |`n| --- | --- |`n| JumpingJack.exe | {0:N1} Mo |`n| dist\JumpingJack | {1:N0} Mo |`n| {2} | {3:N0} Mo |" -f $exeSize, $dirSize, $zip.Name, ($zip.Length / 1MB) | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          $zip = Get-Item 'dist\JumpingJack-*-windows.zip'
+          $sum = Get-Item 'dist\JumpingJack-*-windows.zip.sha256'
+          $line = (Get-Content -LiteralPath $sum.FullName -Raw).Trim()
+          if ($line -notmatch '^(?<hash>[0-9a-f]{64})  (?<name>\S+)$') { throw "Format SHA-256 inattendu : $line" }
+          if ($Matches.name -ne $zip.Name) { throw "Le fichier d'empreinte nomme $($Matches.name) au lieu de $($zip.Name)" }
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip.FullName).Hash.ToLowerInvariant()
+          if ($actual -ne $Matches.hash) { throw "Empreinte differente : attendu $($Matches.hash), obtenu $actual" }
+          Write-Host "SHA-256 verifie : $line"
+          "| Élément | Taille |`n| --- | --- |`n| JumpingJack.exe | {0:N1} Mo |`n| dist\JumpingJack | {1:N0} Mo |`n| {2} | {3:N0} Mo |`n| {4} | {5} |" -f $exeSize, $dirSize, $zip.Name, ($zip.Length / 1MB), $sum.Name, $actual | Out-File -Append $env:GITHUB_STEP_SUMMARY
       - name: Publier l'archive
         uses: actions/upload-artifact@v7.0.2
         with:
           path: dist/JumpingJack-*-windows.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publier l'empreinte SHA-256
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: dist/JumpingJack-*-windows.zip.sha256
           archive: false
           if-no-files-found: error
           retention-days: 14
