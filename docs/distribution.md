@@ -33,7 +33,7 @@ Le jeu n’écrit pas lui-même en dehors de son dossier. Des bibliothèques sys
 
 ### Utilisation
 
-Prérequis : Windows 10 ou 11, Python **3.10 ou ultérieur** (lanceur `py` ou `python` dans le `PATH`) et Internet lors de la première compilation. Puis, depuis le dossier du jeu :
+Prérequis : Windows 10 ou 11, Python **3.10 à 3.13** (`python` dans le `PATH` ou lanceur `py` ; pygame 2.6.1 n’a pas de paquet précompilé pour les versions plus récentes, `Compiler.bat` choisit donc une version compatible si plusieurs sont installées) et Internet lors de la première compilation. Puis, depuis le dossier du jeu :
 
 ```bat
 Compiler.bat                 :: tout : vérifications, compilation, essai, archive

@@ -23,6 +23,8 @@ set "JJ_BUILD_CONSOLE="
 set "VENV=%CD%\.venv-build"
 set "PY=%VENV%\Scripts\python.exe"
 set "APP=dist\JumpingJack"
+set "SUPPORTED=import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 13) else 1)"
+set "RECENT=import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
 
 :parse
 if "%~1"=="" goto :parsed
@@ -57,21 +59,27 @@ echo.
 rem --- 1. Environnement Python isole -----------------------------------------
 if exist "%PY%" goto :venv_ready
 echo [1/6] Creation de l'environnement isole .venv-build ...
+rem pygame 2.6.1 fournit des paquets precompiles pour Python 3.10 a 3.13 :
+rem on prefere ces versions, sinon pip tenterait de compiler pygame.
 set "BASE_PY="
-py -3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1 && set "BASE_PY=py -3"
-if not defined BASE_PY python -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1 && set "BASE_PY=python"
+for %%C in ("python" "py -3.13" "py -3.12" "py -3.11" "py -3.10") do if not defined BASE_PY %%~C -c "%SUPPORTED%" >nul 2>&1 && set "BASE_PY=%%~C"
+for %%C in ("python" "py -3") do if not defined BASE_PY %%~C -c "%RECENT%" >nul 2>&1 && set "BASE_PY=%%~C"
 if not defined BASE_PY (
-    set "FAIL_MSG=Python 3.10 ou plus recent est introuvable. Installez-le depuis https://www.python.org/downloads/ en cochant Add python.exe to PATH."
+    set "FAIL_MSG=Python 3.10 a 3.13 est introuvable. Installez-le depuis https://www.python.org/downloads/ en cochant Add python.exe to PATH."
     goto :fail
 )
+echo Python utilise :
+%BASE_PY% --version
 %BASE_PY% -m venv "%VENV%"
 if errorlevel 1 (set "FAIL_MSG=Impossible de creer .venv-build." & goto :fail)
 goto :venv_check
 :venv_ready
 echo [1/6] Environnement isole existant : .venv-build
 :venv_check
-"%PY%" -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
+"%PY%" -c "%RECENT%"
 if errorlevel 1 (set "FAIL_MSG=.venv-build n'utilise pas Python 3.10+ : supprimez le dossier .venv-build puis relancez." & goto :fail)
+"%PY%" -c "%SUPPORTED%"
+if errorlevel 1 echo [ATTENTION] .venv-build utilise une version de Python plus recente que 3.13 : pygame risque de ne pas s'installer.
 
 rem --- 2. Dependances -----------------------------------------------------------
 echo.
@@ -79,7 +87,7 @@ echo [2/6] Installation des dependances (jeu + outils de compilation) ...
 "%PY%" -m pip install --disable-pip-version-check --quiet --upgrade pip
 if errorlevel 1 (set "FAIL_MSG=Mise a jour de pip impossible (connexion Internet ?)." & goto :fail)
 "%PY%" -m pip install --disable-pip-version-check --quiet -r requirements.txt -r tools\build\requirements-build.txt
-if errorlevel 1 (set "FAIL_MSG=Installation des dependances impossible (connexion Internet ?)." & goto :fail)
+if errorlevel 1 (set "FAIL_MSG=Installation des dependances impossible : connexion Internet ? Python 3.10 a 3.13 requis pour pygame (supprimez .venv-build pour changer de version)." & goto :fail)
 
 for /f "usebackq delims=" %%V in (`call "%PY%" -c "from jumpingjack.version import VERSION; print(VERSION)"`) do set "VERSION=%%V"
 if not defined VERSION (set "FAIL_MSG=Version du jeu illisible (jumpingjack\version.py)." & goto :fail)

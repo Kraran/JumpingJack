@@ -41,7 +41,7 @@ Au premier lancement, le jeu démarre en plein écran Full HD ; **F11** bascule 
 
 Pour obtenir un `JumpingJack.exe` autonome, qui se lance sans Python :
 
-1. Prérequis : Python **3.10 ou ultérieur** dans le `PATH` (ou le lanceur `py`) et une connexion Internet pour la première compilation.
+1. Prérequis : Python **3.10 à 3.13** dans le `PATH` (ou le lanceur `py`) et une connexion Internet pour la première compilation.
 2. Double-cliquer sur **`Compiler.bat`** (ou `Compiler.bat --skip-checks` pour sauter les vérifications, `--no-zip`, `--console`, `--help`).
 3. Le résultat est dans `dist\` : le dossier `dist\JumpingJack\` (avec `JumpingJack.exe`) et l’archive `dist\JumpingJack-<version>-windows.zip`.
 
