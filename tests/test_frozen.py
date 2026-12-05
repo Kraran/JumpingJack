@@ -130,6 +130,21 @@ class BuildRecipeTests(unittest.TestCase):
         self.assertIn("collect_data_files('imageio_ffmpeg'",spec)
         self.assertIn("'assets'",spec);self.assertIn("'README.md'",spec);self.assertIn("'LICENSE'",spec)
 
+
+    def test_spec_copies_bundled_fonts_and_keeps_their_license(self):
+        from jumpingjack.portability import FONT_FILES
+        fonts=ROOT/'assets'/'fonts'
+        self.assertTrue((fonts/'LICENSE.txt').is_file())
+        self.assertFalse((fonts/'LICENSE.md').exists())
+        for name in FONT_FILES.values():self.assertTrue((fonts/name).is_file(),name)
+        spec=(BUILD/'JumpingJack.spec').read_text(encoding='utf-8')
+        self.assertIn("ignore_patterns('*.md')",spec)
+        self.assertIn("shutil.copytree(ROOT / 'assets'",spec)
+        workflow=(ROOT/'.github'/'workflows'/'build-windows.yml').read_text(encoding='utf-8')
+        self.assertIn('assets/fonts/**',workflow)
+        self.assertIn('assets\\fonts\\DejaVuSans.ttf',workflow)
+        self.assertIn('assets/fonts/LICENSE.txt',workflow)
+
     def test_compiler_bat_drives_the_whole_build(self):
         raw=(ROOT/'Compiler.bat').read_bytes()
         self.assertNotIn(b'\n',raw.replace(b'\r\n',b''),'Compiler.bat must use CRLF line endings')

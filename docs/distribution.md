@@ -27,7 +27,7 @@ Les versions précédentes écrivaient ces fichiers à la racine : au premier la
 
 Python peut aussi créer des dossiers `__pycache__/` à côté des modules, toujours dans le dossier du jeu. Les scripts de prévisualisation et les tests, eux, peuvent utiliser le dossier temporaire du système : ce n’est pas le cas du jeu.
 
-Le jeu n’écrit pas lui-même en dehors de son dossier. Des bibliothèques système peuvent toutefois tenir un cache ailleurs, hors de son contrôle : par exemple fontconfig (`~/.cache/fontconfig`) lors de la recherche de polices sous Linux, ou le pilote graphique (cache de shaders). Ce n’est pas de la donnée joueur, et ça ne voyage pas avec une copie du dossier.
+Le jeu n’écrit pas lui-même en dehors de son dossier. Des bibliothèques système peuvent toutefois tenir un cache ailleurs, hors de son contrôle : par exemple fontconfig (`~/.cache/fontconfig`) lors de la recherche de polices sous Linux, ou le pilote graphique (cache de shaders). Ce n’est pas de la donnée joueur, et ça ne voyage pas avec une copie du dossier. Les textes d’interface s’affichent d’abord avec une police du système, puis les caractères absents (flèches, certains alphabets) sont pris dans les polices DejaVu livrées dans `assets/fonts/`, donc à l’intérieur du dossier du jeu. Leur licence est dans `assets/fonts/LICENSE.txt`.
 
 ## Compiler pour Windows
 

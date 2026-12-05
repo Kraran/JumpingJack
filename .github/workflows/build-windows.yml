@@ -10,7 +10,9 @@ on:
       - tools/build/**
       - .github/workflows/build-windows.yml
       - jumpingjack/portable_data.py
+      - jumpingjack/portability.py
       - jumpingjack/main.py
+      - assets/fonts/**
       - requirements.txt
 
 permissions:
@@ -38,6 +40,8 @@ jobs:
           Get-ChildItem -Recurse -Path 'dist\JumpingJack\data\logs' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName }
           if ($run.ExitCode -ne 0) { throw "JumpingJack.exe a quitté avec le code $($run.ExitCode)" }
           if (-not (Test-Path 'dist\JumpingJack\assets\i18n')) { throw 'assets\ absent à côté de l''exe' }
+          if (-not (Test-Path 'dist\JumpingJack\assets\fonts\DejaVuSans.ttf')) { throw 'assets\fonts\ absent à côté de l''exe' }
+          if (-not (Test-Path 'dist\JumpingJack\assets\fonts\LICENSE.txt')) { throw 'assets\fonts\LICENSE.txt absent à côté de l''exe' }
           if (Test-Path 'dist\JumpingJack\_internal\assets') { throw 'assets\ ne doit pas être dans _internal' }
           $exeSize = (Get-Item $exe).Length / 1MB
           $dirSize = (Get-ChildItem -Recurse -File 'dist\JumpingJack' | Measure-Object Length -Sum).Sum / 1MB
@@ -81,6 +85,8 @@ jobs:
       - name: Lancer l'exécutable (2 images, sans fenêtre)
         run: |
           test -d dist/JumpingJack/assets/i18n && test ! -e dist/JumpingJack/_internal/assets
+          test -f dist/JumpingJack/assets/fonts/DejaVuSans.ttf
+          test -f dist/JumpingJack/assets/fonts/LICENSE.txt
           ls dist/JumpingJack/_internal/imageio_ffmpeg/binaries/ | grep -q ffmpeg
           cd /tmp && ${{ github.workspace }}/dist/JumpingJack/JumpingJack --headless --frames 2
           du -sh ${{ github.workspace }}/dist/JumpingJack

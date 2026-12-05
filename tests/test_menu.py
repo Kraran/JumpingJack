@@ -299,6 +299,49 @@ class MenuTests(unittest.TestCase):
         g.update_menu_hold(.8,{},mouse_down=True)
         self.assertTrue(g.quit_requested)
 
+    def test_pause_main_menu_requires_the_same_hold_as_quit_and_restart(self):
+        g=self.g
+        self.assertTrue(g.menu.needs_hold('pause',3))
+        self.assertTrue(g.menu.needs_hold('pause',4))
+        self.assertTrue(g.menu.needs_hold('pause',6))
+        self.assertFalse(g.menu.needs_hold('pause',0))
+        self.assertFalse(g.menu.needs_hold('pause',2))
+        self.assertFalse(g.menu.needs_hold('title',0))
+        self.assertTrue(g.menu.needs_hold('title',6))
+        self.assertFalse(g.menu.needs_hold('matchover',0))
+        g.new_game();g.start_level(1);g.score=1250;g.lives=2;g.elapsed=12.
+        g.enter_menu('pause');g.menu.selected['pause']=4
+        g.menu_key(pg.K_RETURN)
+        self.assertEqual(g.state,'pause');self.assertIsNotNone(g.menu.hold.target)
+        g.update_menu_hold(.4,{pg.K_RETURN:True})
+        self.assertEqual(g.state,'pause');self.assertAlmostEqual(g.menu.hold.progress,.5)
+        g.update_menu_hold(.4,{pg.K_RETURN:False})
+        self.assertEqual(g.state,'pause');self.assertIsNone(g.menu.hold.target)
+        g.menu_key(pg.K_RETURN);g.update_menu_hold(.79,{pg.K_RETURN:True})
+        self.assertEqual(g.state,'pause')
+        g.update_menu_hold(.01,{pg.K_RETURN:True})
+        self.assertEqual(g.state,'title');self.assertEqual(g.menu.selected['title'],0)
+        self.assertIsNone(g.menu.hold.target)
+
+    def test_pause_main_menu_hold_works_with_mouse_and_controller(self):
+        g=self.g
+        for device in ('mouse','controller'):
+            with self.subTest(device=device):
+                g.new_game();g.start_level(2);g.state='play';g.score=10
+                g.enter_menu('pause');g.menu.selected['pause']=4
+                if device=='mouse':
+                    self.assertTrue(g.menu.pointer('pause',g.menu.rectangles('pause')[4].center))
+                    g.menu_action('activate',source=('mouse',0))
+                    g.update_menu_hold(.4,{},mouse_down=True)
+                    self.assertEqual(g.state,'pause')
+                    g.update_menu_hold(.4,{},mouse_down=True)
+                else:
+                    g.handle_pad(PadSnapshot(confirm_pressed=True,confirm_held=True,jump_held=True))
+                    g.update_menu_hold(.4,{})
+                    self.assertEqual(g.state,'pause')
+                    g.update_menu_hold(.4,{})
+                self.assertEqual(g.state,'title');self.assertEqual(g.menu.selected['title'],0)
+
     def test_quit_requires_continuous_hold_and_escape_only_selects_quit(self):
         g=self.g
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.menu.selected['title'],6)

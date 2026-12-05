@@ -173,7 +173,7 @@ class StartMenu:
 
     def needs_hold(self,page,index=None):
         index=self.selected[page] if index is None else index
-        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Recommencer')
+        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Recommencer','Menu principal')
 
     def initials_boxes(self):return [pg.Rect(474+i*116,310,100,110) for i in range(3)]
 
