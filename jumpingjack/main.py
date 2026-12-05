@@ -403,6 +403,7 @@ class Game(SobekGame):
             self.menu_music=MenuMusic(ROOT/'assets'/'audio'/'menu-the-lone-flyer.ogg',enabled=not headless)
             if self.settings.music:self.menu_music.start_loading(self.settings.music_volume/100)
             self.pacer=FramePacer()
+            self.vsync_pending=False
             self.frame_intervals=deque(maxlen=240)
             self.submission_times=deque(maxlen=240)
             self.last_present=None
@@ -783,7 +784,7 @@ class Game(SobekGame):
             if scaled:flags |= pg.SCALED
             if driver:os.environ['SDL_RENDER_DRIVER']=driver
             try:
-                screen=pg.display.set_mode(size,flags,vsync=1 if scaled else 0)
+                screen=pg.display.set_mode(size,flags,vsync=1 if scaled and getattr(self.settings,'vsync',True) else 0)
                 from pygame._sdl2.video import Window
                 # SDL events borrow this Python object: keep it alive for the window.
                 self.sdl_window=Window.from_display_module()
@@ -826,11 +827,47 @@ class Game(SobekGame):
         if hasattr(self,'menu'):self.save_settings()
 
     def refresh_display_status(self):
-        self.presentation=configure_display((W,H),self.sdl_window.id)
+        self.presentation=configure_display((W,H),self.sdl_window.id,vsync=getattr(self.settings,'vsync',True))
+        if self.presentation.vsync==bool(getattr(self.settings,'vsync',True)):self.vsync_pending=False
         if hasattr(self,'pacer'):self.pacer.reset()
         if hasattr(self,'frame_intervals'):self.frame_intervals.clear()
         self.last_present=None
         self.diagnostic_time=-1.
+
+    def output_size(self):
+        """Visible window or desktop size, then the SDL surface as a last resort."""
+        if self.fullscreen:
+            bounds=getattr(self.presentation,'desktop_bounds',None)
+            if bounds and bounds[2]>0 and bounds[3]>0:return int(bounds[2]),int(bounds[3])
+            if self.desktop_size[0]>0 and self.desktop_size[1]>0:return tuple(self.desktop_size)
+        window=getattr(self,'sdl_window',None)
+        if window is not None:
+            try:
+                size=tuple(window.size)
+                if size[0]>0 and size[1]>0:return int(size[0]),int(size[1])
+            except (AttributeError,TypeError,pg.error,ValueError):pass
+        try:
+            size=tuple(pg.display.get_window_size())
+            if size[0]>0 and size[1]>0:return int(size[0]),int(size[1])
+        except (AttributeError,TypeError,pg.error,ValueError):pass
+        surface=getattr(self,'screen',None) or pg.display.get_surface()
+        if surface is not None:return surface.get_size()
+        return (W,H)
+
+    def toggle_vsync(self):
+        self.settings.vsync=not self.settings.vsync
+        self.vsync_pending=False
+        self.refresh_display_status()
+        if self.presentation.vsync==self.settings.vsync:
+            self.save_settings();return
+        try:
+            self.screen=self.create_display(self.fullscreen)
+        except pg.error:
+            self.vsync_pending=True
+        else:
+            if self.settings.vsync and not self.presentation.vsync:self.vsync_pending=False
+        self.acc=0.
+        self.save_settings()
 
     def load_background_layers(self):
         layers=[]
@@ -2035,8 +2072,9 @@ class Game(SobekGame):
             p95=frames[min(len(frames)-1,int(len(frames)*.95))]*1000 if frames else 0
             hz=f'{status.refresh_hz} Hz' if status.refresh_known else '60 Hz (repli)'
             sync='VSync SDL active' if status.vsync else 'Cadence logicielle'
+            width,height=self.output_size()
             self.diagnostic_lines=(f'{fps:.1f} FPS  |  P95 {p95:.2f} ms  |  Écran {hz}',
-                f'{sync}  |  {status.renderer}  |  Full HD 1920 × 1080  |  Physique 120 Hz',
+                f'{sync}  |  {status.renderer}  |  {width} × {height}  |  Physique 120 Hz',
                 f'{"Composition GPU" if self.native_canvas.gpu else "Repli CPU"}  |  {len(self.native_canvas.textures)} textures  |  Pixels Full HD entiers  |  Héros {self.animation_bank.pose_count if self.animation_bank else 8} poses',
                 'Parallaxe : 0,08 / 0,24 / 0,48  |  Une caméra / une interpolation')
             self.diagnostic_time=now
@@ -2340,30 +2378,31 @@ class Game(SobekGame):
             return
         if page=='settings':
             if index==0:self.toggle_fullscreen()
-            elif index==1:
+            elif index==1:self.toggle_vsync()
+            elif index==2:
                 if action=='activate':self.toggle_sound()
                 else:self.adjust_volume('sound',-1 if action=='left' else 1)
-            elif index==2:
+            elif index==3:
                 self.gamepads.rumble_enabled=not self.gamepads.rumble_enabled
                 if not self.gamepads.rumble_enabled:self.gamepads.stop_rumble()
                 self.save_settings()
-            elif index==3:
+            elif index==4:
                 self.show_fps=not self.show_fps;self.save_settings()
-            elif action=='activate' and index==4:self.enter_menu('controls')
-            elif action=='activate' and index==5:
+            elif action=='activate' and index==5:self.enter_menu('controls')
+            elif action=='activate' and index==6:
                 self.menu.selected['languages']=CODES.index(self.settings.language);self.enter_menu('languages')
-            elif action in ('left','right') and index==5:
+            elif action in ('left','right') and index==6:
                 offset=-1 if action=='left' else 1
                 self.set_language(CODES[(CODES.index(self.settings.language)+offset)%len(CODES)])
-            elif index==6:
+            elif index==7:
                 if action=='activate':self.toggle_music()
                 else:self.adjust_volume('music',-1 if action=='left' else 1)
-            elif action=='activate' and index==7:
+            elif action=='activate' and index==8:
                 self.menu.selected['bezels']=BEZEL_MODES.index(self.settings.bezel);self.enter_menu('bezels')
-            elif action in ('left','right') and index==7:
+            elif action in ('left','right') and index==8:
                 offset=-1 if action=='left' else 1
                 self.set_bezel(BEZEL_MODES[(BEZEL_MODES.index(self.settings.bezel)+offset)%len(BEZEL_MODES)])
-            elif action=='activate' and index==8:self.enter_menu(self.menu.origin)
+            elif action=='activate' and index==9:self.enter_menu(self.menu.origin)
         elif action=='activate':
             if page=='title' and index==4 or page=='pause' and index==5:
                 self.menu.help_origin=page;self.menu.selected['help']=self.menu.help_tab;self.enter_menu('help')

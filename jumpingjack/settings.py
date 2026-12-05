@@ -54,6 +54,7 @@ class Settings:
     sound_volume:int=100
     music_volume:int=100
     bezel:str='auto'
+    vsync:bool=True
     controls:dict=field(default_factory=default_controls)
 
     @classmethod
@@ -63,7 +64,7 @@ class Settings:
             values=json.loads(Path(path).read_text(encoding='utf-8'))
             if not isinstance(values,dict):return cls(language='en')
             options={key:value for key,value in values.items()
-                     if key in ('fullscreen','sound','rumble','show_fps','music') and type(value) is bool}
+                     if key in ('fullscreen','sound','rumble','show_fps','music','vsync') and type(value) is bool}
             for key in ('sound_volume','music_volume'):
                 value=values.get(key)
                 if type(value) is int:options[key]=max(0,min(100,value))
