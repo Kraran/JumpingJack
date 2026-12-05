@@ -55,7 +55,7 @@ class LanguageMenuTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):
         g=self.g;g.settings_path=None;g.new_game();g.state='title';g.pad=PadSnapshot()
-        g.set_language('fr');g.menu.selected['settings']=5
+        g.set_language('fr');g.menu.selected['settings']=6
 
     def test_keyboard_mouse_and_controller_choose_language_and_return_to_settings(self):
         g=self.g;g.enter_menu('settings');g.menu_action('activate')
@@ -65,7 +65,7 @@ class LanguageMenuTests(unittest.TestCase):
         target=CODES.index('ru');g.menu.pointer('languages',g.menu.rectangles('languages')[target].center)
         g.menu_action('activate');self.assertEqual(g.settings.language,'ru')
         g.menu_action('back');self.assertEqual(g.state,'settings')
-        self.assertEqual(g.menu.values(g)[5],'Русский')
+        self.assertEqual(g.menu.values(g)[6],'Русский')
 
     def test_language_change_persists_without_changing_the_paused_game_or_save_payload(self):
         g=self.g;g.start_level(3);g.lives=2;g.medallions.collect(1);g.energy.value=41
@@ -126,7 +126,7 @@ class LanguageMenuTests(unittest.TestCase):
             g.state='play';g.extra_life_notice=1;g.energy.warning=1;g.draw(1,present=False)
             g.state='pause';g.controller_lost=True;g.draw(1,present=False)
             sources={call.args[0] for call in text.call_args_list}
-        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FULL HD','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran'}
+        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran'}
         for source in sources:
             # "Score" has the same spelling in French and English.
             if source in ('CYCLE','Score') or source.startswith(('SCORE  ','Python ')):

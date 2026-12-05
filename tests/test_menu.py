@@ -39,8 +39,24 @@ class SettingsTests(unittest.TestCase):
             try:
                 self.assertFalse(game.fullscreen);self.assertFalse(game.sound_on)
                 self.assertFalse(game.gamepads.rumble_enabled);self.assertTrue(game.show_fps)
+                self.assertTrue(game.settings.vsync)
                 game.draw(1,present=False)
             finally:game.close()
+
+    def test_missing_vsync_key_defaults_to_on_and_round_trips(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'settings.json'
+            Settings(fullscreen=False,sound=False).save(path)
+            values=__import__('json').loads(path.read_text(encoding='utf-8'))
+            self.assertTrue(values['vsync'])
+            del values['vsync']
+            path.write_text(__import__('json').dumps(values),encoding='utf-8')
+            loaded=Settings.load(path)
+            self.assertTrue(loaded.vsync)
+            loaded.vsync=False
+            self.assertTrue(loaded.save(path))
+            self.assertFalse(Settings.load(path).vsync)
+            self.assertFalse(__import__('json').loads(path.read_text(encoding='utf-8'))['vsync'])
 
 
 class MenuTests(unittest.TestCase):
@@ -68,7 +84,7 @@ class MenuTests(unittest.TestCase):
         g=self.g;before=(g.elapsed,g.hero.x,g.hero.y)
         g.menu_key(pg.K_DOWN);g.menu_key(pg.K_RETURN)
         self.assertEqual(g.state,'settings')
-        for _ in range(4):g.menu_key(pg.K_DOWN)
+        for _ in range(5):g.menu_key(pg.K_DOWN)
         g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'controls')
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.state,'settings')
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.state,'title')
@@ -148,7 +164,7 @@ class MenuTests(unittest.TestCase):
             sound.assert_called_once_with('menu_denied')
 
     def test_holding_horizontal_changes_volume_only_once_until_released(self):
-        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=1
+        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=2
         for now in (0,.1,.5,1.):
             g.time=now;g.handle_pad(PadSnapshot(axis=-1))
             self.assertEqual(g.settings.sound_volume,90)
@@ -159,8 +175,8 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index in (1,2,3):
-                g.menu.selected['settings']=index;g.menu_action('activate' if index==1 else 'right')
+            for index in (2,3,4):
+                g.menu.selected['settings']=index;g.menu_action('activate' if index==2 else 'right')
             loaded=Settings.load(g.settings_path)
             self.assertFalse(g.sound_on);self.assertFalse(g.gamepads.rumble_enabled)
             self.assertTrue(g.show_fps);self.assertEqual((loaded.sound,loaded.rumble,loaded.show_fps),(False,False,True))
@@ -179,10 +195,10 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            g.menu.selected['settings']=1;g.menu_action('left')
+            g.menu.selected['settings']=2;g.menu_action('left')
             self.assertEqual(g.settings.sound_volume,90)
             self.assertAlmostEqual(g.sounds['jump'].get_volume(),.9,delta=.01)
-            g.menu.selected['settings']=6;g.menu_action('left')
+            g.menu.selected['settings']=7;g.menu_action('left')
             self.assertEqual(g.settings.music_volume,90)
             for _ in range(12):g.menu_action('left')
             self.assertEqual(g.settings.music_volume,0);self.assertFalse(g.settings.music)
@@ -193,7 +209,7 @@ class MenuTests(unittest.TestCase):
             self.assertEqual((loaded.sound_volume,loaded.music_volume),(90,10))
             g.adjust_volume('music',-1);g.toggle_music()
             self.assertEqual(g.settings.music_volume,100);self.assertTrue(g.settings.music)
-            g.menu.selected['settings']=1
+            g.menu.selected['settings']=2
             for _ in range(10):g.menu_action('left')
             self.assertFalse(g.sound_on)
             g.toggle_sound()
@@ -376,11 +392,47 @@ class MenuTests(unittest.TestCase):
         g.handle_pad(PadSnapshot(confirm_pressed=True,confirm_held=True))
         g.update_menu_hold(.8,{});self.assertTrue(g.quit_requested)
 
+    def test_settings_panel_shows_the_live_mode_and_vsync_toggles_and_persists(self):
+        g=self.g;g.fullscreen=False;g.enter_menu('settings')
+        self.assertEqual(g.menu.values(g)[0],'Fenêtre')
+        self.assertEqual(g.menu.values(g)[1],'Activée')
+        self.assertTrue(g.settings.vsync)
+        rendered=[]
+        with patch.object(g,'text',wraps=g.text) as text:
+            g.draw(1,present=False)
+            rendered=[call.args[0] for call in text.call_args_list]
+        self.assertIn('Fenêtre',rendered)
+        self.assertNotIn('FULL HD',rendered)
+        self.assertTrue(any(source=='1920 × 1080' or ' × ' in str(source) for source in rendered))
+        with tempfile.TemporaryDirectory() as directory:
+            g.settings_path=Path(directory)/'settings.json'
+            g.menu.selected['settings']=1;g.menu_action('activate')
+            self.assertFalse(g.settings.vsync)
+            self.assertEqual(g.menu.values(g)[1],'Coupée')
+            self.assertFalse(Settings.load(g.settings_path).vsync)
+            g.menu_action('right')
+            self.assertTrue(g.settings.vsync)
+            self.assertTrue(Settings.load(g.settings_path).vsync)
+            g.menu_action('left')
+            self.assertFalse(g.settings.vsync)
+            g.menu.selected['settings']=0
+            with patch.object(g,'toggle_fullscreen',wraps=g.toggle_fullscreen) as toggle:
+                # The side panel must follow a display change without leaving the page.
+                g.fullscreen=True;g.draw(1,present=False)
+                self.assertEqual(g.menu.values(g)[0],'Plein écran')
+                g.fullscreen=False
+                toggle.assert_not_called()
+        g.settings_path=None
+        g.enter_menu('settings')
+        self.assertEqual(g.menu.rectangles('settings')[-1],g.menu.rectangles('settings')[9])
+        self.assertLessEqual(g.menu.rectangles('settings')[-1].bottom,648)
+
     def test_clicking_each_volume_gauge_sets_exact_position_and_saves(self):
+
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index,kind in ((1,'sound'),(6,'music')):
+            for index,kind in ((2,'sound'),(7,'music')):
                 gauge=g.menu.volume_gauge(index)
                 other='music' if kind=='sound' else 'sound'
                 previous=getattr(g.settings,other+'_volume')
@@ -398,7 +450,7 @@ class MenuTests(unittest.TestCase):
 
     def test_gauge_hover_and_right_click_do_not_change_volume(self):
         g=self.g;g.enter_menu('settings');g.set_volume('sound',40)
-        gauge=g.menu.volume_gauge(1)
+        gauge=g.menu.volume_gauge(2)
         position=(round(gauge.centerx*1.5),round(gauge.centery*1.5))
         for event in (pg.event.Event(pg.MOUSEMOTION,pos=position,rel=(1,0)),
                       pg.event.Event(pg.MOUSEBUTTONDOWN,pos=position,button=3)):
@@ -408,7 +460,7 @@ class MenuTests(unittest.TestCase):
         g=self.g
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index,kind in ((1,'sound'),(6,'music')):
+            for index,kind in ((2,'sound'),(7,'music')):
                 g.enter_menu('settings');gauge=g.menu.volume_gauge(index)
                 def position(x,y=gauge.centery):return (round(x*1.5),round(y*1.5))
                 self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,button=1,pos=position(gauge.x+24))])
@@ -427,7 +479,7 @@ class MenuTests(unittest.TestCase):
         g.settings_path=None
 
     def test_focus_loss_stops_volume_drag(self):
-        g=self.g;g.enter_menu('settings');gauge=g.menu.volume_gauge(1)
+        g=self.g;g.enter_menu('settings');gauge=g.menu.volume_gauge(2)
         g.menu.click_volume(g,gauge.center)
         self.assertIsNotNone(g.menu.volume_drag)
         self.run_events([pg.event.Event(pg.WINDOWFOCUSLOST)])

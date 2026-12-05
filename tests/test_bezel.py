@@ -104,7 +104,7 @@ class BezelMenuTests(unittest.TestCase):
         game=self.game
         with tempfile.TemporaryDirectory() as directory:
             game.settings_path=Path(directory)/'settings.json'
-            game.enter_menu('settings');game.menu.selected['settings']=7
+            game.enter_menu('settings');game.menu.selected['settings']=8
             game.menu_key(pg.K_RETURN);self.assertEqual(game.state,'bezels')
             game.menu.selected['bezels']=MODES.index('solar');game.handle_pad(PadSnapshot(confirm_pressed=True))
             self.assertEqual(Settings.load(game.settings_path).bezel,'solar')

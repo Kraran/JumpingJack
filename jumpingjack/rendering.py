@@ -104,7 +104,7 @@ class _Rect(ctypes.Structure):
     _fields_=[('x',ctypes.c_int),('y',ctypes.c_int),('w',ctypes.c_int),('h',ctypes.c_int)]
 
 
-def configure_display(logical_size, window_id=None) -> DisplayStatus:
+def configure_display(logical_size, window_id=None, vsync=True) -> DisplayStatus:
     """Inspect the *current window's* SDL renderer and monitor on Windows.
 
     Use the SDL library bundled with pygame, never a different system SDL.
@@ -135,12 +135,14 @@ def configure_display(logical_size, window_id=None) -> DisplayStatus:
         desktop=(bounds.x,bounds.y,bounds.w,bounds.h) if found else (0,0,*logical_size)
         renderer=bind('SDL_GetRenderer',ptr,[ptr])(window)
         if not renderer:return DisplayStatus(refresh,known,desktop_bounds=desktop)
-        bind('SDL_RenderSetVSync',ctypes.c_int,[ptr,ctypes.c_int])(renderer,1)
+        applied=bind('SDL_RenderSetVSync',ctypes.c_int,[ptr,ctypes.c_int])(renderer,1 if vsync else 0)==0
         integer=bind('SDL_RenderSetIntegerScale',ctypes.c_int,[ptr,ctypes.c_int])(renderer,1)==0
         info=_RendererInfo()
         result=bind('SDL_GetRendererInfo',ctypes.c_int,[ptr,ctypes.POINTER(_RendererInfo)])(renderer,ctypes.byref(info))
-        if result!=0:return DisplayStatus(refresh,known,integer_scaling=integer,desktop_bounds=desktop)
-        return DisplayStatus(refresh,known,bool(info.flags & 0x4),integer,
+        active=bool(vsync) if applied else False
+        if result!=0:return DisplayStatus(refresh,known,active,integer,desktop_bounds=desktop)
+        if not applied:active=bool(info.flags & 0x4)
+        return DisplayStatus(refresh,known,active,integer,
                              info.name.decode('utf-8','replace') if info.name else 'SDL',desktop,bool(info.flags & 0x2))
     except (OSError,AttributeError,pg.error,ImportError):
         return DisplayStatus()

@@ -26,7 +26,7 @@ LABELS={
     'help':(*game_help.TABS,'Retour'),
     'about':about.LABELS,
     'pause':('Reprendre','Configuration','Sauvegarder','Recommencer','Menu principal','Aide','Quitter'),
-    'settings':('Affichage','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
+    'settings':('Affichage','Synchro verticale','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
     'bezels':(*BEZEL_LABELS,'Retour'),
     'controls':('Retour',),
     'save':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
@@ -139,7 +139,7 @@ class StartMenu:
         if page=='controls':return self.controls.rectangles()
         if page=='highscores':return [pg.Rect(108,622,280,42)]
         if page=='initials':return [pg.Rect(452,510,180,48),pg.Rect(648,510,180,48)]
-        if page=='settings':return [pg.Rect(108,270+i*42,760,38) for i in range(9)]
+        if page=='settings':return [pg.Rect(108,258+i*38,760,36) for i in range(len(LABELS[page]))]
         if page=='bezels':return [pg.Rect(108,268+i*42,760,38) for i in range(len(LABELS[page]))]
         if page in ('pause','title'):return [pg.Rect(108,300+i*46,460,42) for i in range(len(LABELS[page]))]
         start=322 if page=='pause' else 336 if page=='title' else 350
@@ -194,11 +194,11 @@ class StartMenu:
 
     def volume_gauge(self,index):
         rect=self.rectangles('settings')[index]
-        return pg.Rect(rect.x+580,rect.y+19,96,5)
+        return pg.Rect(rect.x+580,rect.y+16,96,5)
 
     def click_volume(self,game,position):
         if game.state!='settings':return False
-        for index,kind in ((1,'sound'),(6,'music')):
+        for index,kind in ((2,'sound'),(7,'music')):
             gauge=self.volume_gauge(index)
             if gauge.inflate(2,30).collidepoint(position):
                 self.selected['settings']=index
@@ -211,7 +211,7 @@ class StartMenu:
         if self.volume_drag is None or game.state!='settings':return False
         index=self.volume_drag;gauge=self.volume_gauge(index)
         self.selected['settings']=index
-        kind='sound' if index==1 else 'music';before=getattr(game.settings,kind+'_volume')
+        kind='sound' if index==2 else 'music';before=getattr(game.settings,kind+'_volume')
         game.set_volume(kind,
                         round((position[0]-gauge.left)/gauge.width*100),persist=False)
         if before!=getattr(game.settings,kind+'_volume'):game.menu_sound('move')
@@ -238,6 +238,7 @@ class StartMenu:
 
     def values(self,game):
         return ('Plein écran' if game.fullscreen else 'Fenêtre',
+                'Activée' if game.settings.vsync else 'Coupée',
                 f'{game.settings.sound_volume if game.sound_on else 0} %',
                 'Activées' if game.gamepads.rumble_enabled else 'Coupées',
                 'Affiché' if game.show_fps else 'Masqué','',dict(LANGUAGES)[game.settings.language],
@@ -405,10 +406,19 @@ class StartMenu:
         elif page=='settings':
             game.text('CONFIGURATION',(108,156),42,WHITE,True)
             game.text('Réglez votre aventure.',(110,222),17,MUTED)
-            game.text('FULL HD',(988,306),23,GOLD,center=True)
-            game.text('1920 × 1080',(988,351),18,WHITE,center=True)
-            game.text('Les choix sont conservés',(988,415),13,MUTED,center=True)
-            game.text('au prochain lancement.',(988,438),13,MUTED,center=True)
+            width,height=game.output_size()
+            game.text('Plein écran' if game.fullscreen else 'Fenêtre',(988,298),23,GOLD,center=True)
+            game.text(f'{width} × {height}',(988,343),18,WHITE,center=True)
+            if (width,height)!=(1920,1080):
+                game.text('Rendu 1920 × 1080',(988,378),13,MUTED,center=True)
+                persist_y=428
+            else:
+                persist_y=398
+            game.text('Les choix sont conservés',(988,persist_y),13,MUTED,center=True)
+            game.text('au prochain lancement.',(988,persist_y+23),13,MUTED,center=True)
+            if game.settings.vsync and not game.presentation.vsync:
+                note='VSync au prochain changement' if getattr(game,'vsync_pending',False) else 'VSync : cadence logicielle'
+                game.text(note,(988,persist_y+52),13,GOLD,center=True)
         else:
             game.text('COMMANDES',(108,156),42,WHITE,True)
             game.text('CLAVIER',(498,233),12,GOLD)
@@ -438,12 +448,12 @@ class StartMenu:
                 draw.line(game.canvas,GOLD,(rect.right-38,rect.y+23),(rect.right-31,rect.y+30),3)
                 draw.line(game.canvas,GOLD,(rect.right-31,rect.y+30),(rect.right-19,rect.y+16),3)
             if values and values[index]:
-                if index in (1,6):
-                    amount=(game.settings.sound_volume if game.sound_on else 0) if index==1 else (game.settings.music_volume if game.settings.music else 0)
+                if index in (2,7):
+                    amount=(game.settings.sound_volume if game.sound_on else 0) if index==2 else (game.settings.music_volume if game.settings.music else 0)
                     gauge=self.volume_gauge(index)
                     draw.rect(game.canvas,(65,78,78),gauge)
                     if amount:draw.rect(game.canvas,GOLD,(gauge.x,gauge.y,round(gauge.width*amount/100),gauge.h))
-                if index==5:self.flags.draw(game.canvas,game.settings.language,(rect.x+456,rect.y+10))
+                if index==6:self.flags.draw(game.canvas,game.settings.language,(rect.x+456,rect.y+8))
                 game.text(values[index],(rect.x+500,rect.y+12),17,GOLD,max_width=185)
                 if selected:game.text('←  →',(rect.right-63,rect.y+14),17,GOLD)
         back='Quitter' if page=='title' else 'Reprendre' if page=='pause' else 'Retour'
