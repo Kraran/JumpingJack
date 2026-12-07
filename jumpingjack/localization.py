@@ -146,6 +146,9 @@ def translate(text,language='fr'):
     from jumpingjack.ui_catalog import translated as ui_text
     interface=ui_text(text,language)
     if interface is not None:return interface
+    match=re.fullmatch(r'Reprendre la case ([1-5]) et remplacer la partie en cours\.',text)
+    if match:
+        return ui_text('Reprendre la case {slot} et remplacer la partie en cours.',language).format(slot=match[1])
     if language!='fr' and text=='Sauter':return translate('Saut',language)
     if language!='fr' and text=='← → / Stick : rubriques · Échap / B : retour':
         return '← → · '+translate('Rubriques',language)+' · '+translate('Échap',language)+' / B · '+translate('Retour',language)

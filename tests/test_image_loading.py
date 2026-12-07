@@ -66,7 +66,7 @@ class ImagePrefetchTests(unittest.TestCase):
 
     def test_unsafe_plan_entries_never_prefetch_outside_assets(self):
         self.plan(['../private.png',str(self.root.parent/'private.png'),self.paths[0].name])
-        cache=self.create();self.assertEqual(set(cache.pending),{self.paths[0]})
+        cache=self.create();self.assertEqual(set(cache.pending),{self.paths[0].resolve()})
 
     def test_decode_failure_propagates_only_when_the_image_is_requested(self):
         def failure(path):raise pg.error('bad image')

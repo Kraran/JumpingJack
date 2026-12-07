@@ -17,6 +17,13 @@ from jumpingjack.version import VERSION
 
 
 class CatalogTests(unittest.TestCase):
+    def test_formatted_load_confirmation_translates_for_every_slot(self):
+        template='Reprendre la case {slot} et remplacer la partie en cours.'
+        for language in CODES:
+            for slot in range(1,6):
+                self.assertEqual(translate(template.format(slot=slot),language),
+                                 translate(template,language).format(slot=slot))
+
     def test_all_twenty_languages_have_complete_catalogs(self):
         self.assertEqual(len(CODES),20)
         self.assertNotIn('uk',CODES)
