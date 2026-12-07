@@ -90,9 +90,9 @@ class AttractTests(unittest.TestCase):
         g=self.g
         for origin in ('title','pause'):
             g.menu.origin=origin
-            for page in ('settings','controls','languages','bezels'):
+            for page in ('settings','controls','languages','bezels','load'):
                 g.state=page;self.assertEqual(startup_menu(g),origin=='title')
-        for page in ('pause','save','overwrite','handoff','matchover','initials','play','win','game_over'):
+        for page in ('pause','save','overwrite','load_confirm','handoff','matchover','initials','play','win','game_over'):
             g.state=page;g.attract.update(30);self.assertFalse(g.attract.active,page)
         g.state='highscores';g.score_origin='game_over';g.attract.update(30);self.assertFalse(g.attract.active)
         g.state='title';g.attract.start();g.state='pause';g.attract.update(.1);self.assertFalse(g.attract.active)

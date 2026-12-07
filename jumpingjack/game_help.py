@@ -49,7 +49,7 @@ FR=(
         'Les ennemis et leurs tirs ordinaires accélèrent avec les cycles. Le piqué des vautours garde sa vitesse normale ; les boss ont leurs réglages propres.',
         'Tous les nouveaux gains de score sont multipliés par le numéro du cycle, jusqu’à ×{cap}. Les points déjà acquis restent conservés.',
         'À deux joueurs, chacun conserve son score, ses vies, son niveau et son cycle. Une vie perdue passe la main à l’autre joueur.',
-        'Sauvegardez depuis la pause. À deux joueurs, les deux parcours sont enregistrés ensemble.',
+        'Sauvegardez uniquement depuis le bilan de fin de niveau. Le chargement reprend au niveau suivant. À deux joueurs, les deux parcours sont enregistrés ensemble.',
         'À la fin d’une partie, un score admissible peut entrer dans les 15 meilleurs scores.',
     ),
 )
@@ -88,7 +88,7 @@ EN=(
         'Ordinary enemies and their projectiles accelerate each cycle. Vulture dives retain their normal speed; bosses use their own settings.',
         'All new point awards are multiplied by the current cycle number, up to ×{cap}. Points already earned are preserved.',
         'In two-player mode, each player keeps their own score, lives, level and cycle. Losing a life passes control to the other player.',
-        'Save from the pause menu. In two-player mode, both journeys are saved together.',
+        'Save only from the end-of-level results. Loading resumes at the next level. In two-player mode, both runs are saved together.',
         'When a game ends, an eligible score can enter the top 15.',
     ),
 )

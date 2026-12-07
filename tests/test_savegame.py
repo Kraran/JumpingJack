@@ -128,34 +128,33 @@ class SaveGameTests(unittest.TestCase):
         self.assertEqual(g.saves.read(4).status,'empty')
         g.load_slot(4);self.assertEqual(g.state,'load')
 
-    def test_pause_save_overwrite_cancel_and_load_from_title_with_controller(self):
-        g=self.g;g.elapsed=87;g.enter_menu('pause');g.menu.selected['pause']=2
+    def test_results_save_overwrite_cancel_and_load_from_title_with_controller(self):
+        g=self.g;g.elapsed=87;g.complete_level();g.finish_results_reveal();g.menu.selected['win']=1
         g.handle_pad(PadSnapshot(confirm_pressed=True));self.assertEqual(g.state,'save')
-        g.handle_pad(PadSnapshot(confirm_pressed=True));self.assertEqual(g.state,'save')
+        g.handle_pad(PadSnapshot(confirm_pressed=True));self.assertEqual(g.state,'win')
         self.assertEqual(g.saves.read(0).status,'ready');previous=g.saves.path(0).read_bytes()
-        g.lives=1;g.menu_action('activate');self.assertEqual(g.state,'overwrite')
+        g.lives=1;g.enter_menu('save');g.menu_action('activate');self.assertEqual(g.state,'overwrite')
         self.assertEqual(g.menu.selected['overwrite'],1)
         g.menu_action('activate');self.assertEqual(g.state,'save')
         self.assertEqual(g.saves.path(0).read_bytes(),previous)
         g.menu_action('activate');g.menu.selected['overwrite']=0;g.menu_action('activate')
-        self.assertEqual(g.saves.read(0).data['lives'],1)
-        g.menu_action('back');self.assertEqual(g.state,'pause')
+        self.assertEqual(g.saves.read(0).data['lives'],1);self.assertEqual(g.state,'win')
         g.enter_menu('title');g.menu.selected['title']=2;g.menu_action('activate')
         self.assertEqual(g.state,'load')
         header,detail,date=g.menu.slot_text(0)
-        self.assertIn('Niveau 01',header);self.assertIn('01:27',detail);self.assertTrue(date)
+        self.assertIn('Niveau 02',header);self.assertIn('00:00',detail);self.assertTrue(date)
         g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'play');self.assertTrue(g.menu_gameplay_blocked)
-        self.assertFalse(g.pending_jump);self.assertEqual(g.lives,1)
+        self.assertFalse(g.pending_jump);self.assertEqual(g.lives,1);self.assertEqual(g.level_id,2)
 
     def test_failed_save_shows_error_and_keeps_run_paused(self):
-        g=self.g;g.enter_menu('save')
+        g=self.g;g.complete_level();g.enter_menu('save')
         with patch.object(g.saves,'write',side_effect=OSError('disk full')):g.menu_action('activate')
         self.assertEqual(g.state,'save');self.assertIn('Échec',g.menu.message)
         self.assertEqual(g.saves.read(0).status,'empty')
 
     def test_slot_screens_freeze_the_simulation_and_support_mouse_and_back(self):
-        g=self.g;g.enter_menu('pause');g.menu.selected['pause']=2;g.menu_action('activate')
+        g=self.g;g.complete_level();g.finish_results_reveal();g.menu.selected['win']=1;g.menu_action('activate')
         self.assertTrue(g.menu.pointer('save',g.menu.rectangles('save')[4].center))
         self.assertEqual(g.menu.selected['save'],4)
         before=canonical(capture(g))
@@ -163,4 +162,4 @@ class SaveGameTests(unittest.TestCase):
             g.enter_menu(page);g.draw(1,present=False)
             self.assertEqual(canonical(capture(g)),before)
             g.menu_key(pg.K_ESCAPE)
-            self.assertEqual(g.state,{'save':'pause','load':'title','overwrite':'save'}[page])
+            self.assertEqual(g.state,{'save':'win','load':'title','overwrite':'save'}[page])

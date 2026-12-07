@@ -54,7 +54,7 @@ class NativeCanvas:
             entry=(image,Texture.from_surface(self.renderer,image))
             self.uploads+=1
         self.textures[key]=entry
-        # Sixteen levels share resident animation banks, scenery variants and HUD counts.
+        # The twenty levels share resident animation banks, scenery variants and HUD counts.
         if len(self.textures)>MAX_RESIDENT_TEXTURES:self.textures.popitem(last=False)
         return entry[1]
 

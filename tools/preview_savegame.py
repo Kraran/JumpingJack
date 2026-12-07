@@ -24,7 +24,7 @@ def preview(native=False):
                 game.hero.grounded=True;game.lives=lives;game.elapsed=(index+1)*143.5
                 game.cam=max(0,x-500);game.taken=set(range(index*5+3));game.energy.value=100-index*18
                 game.medallions.count=int(level==2);game.medallions.claimed_levels={1} if level==2 else set()
-                game.saves.write(index,capture(game))
+                game.complete_level();game.saves.write(index,capture(game))
             game.new_game();game.state='title';game.sound_on=False
             command=[imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo',
                      '-pix_fmt','rgb24','-s','960x540','-r','60','-i','-','-an','-c:v','libx264',
@@ -37,11 +37,13 @@ def preview(native=False):
                 if frame==30:game.menu.selected['title']=2;game.menu_action('activate')
                 if frame==90:
                     game.menu.selected['load']=2;game.menu_action('activate')
-                    assert game.state=='play' and game.level_id==2 and game.lives==2
+                    assert game.state=='play' and game.level_id==3 and game.lives==2
                 if frame==125:game.enter_menu('pause')
-                if frame==155:game.menu.selected['pause']=2;game.menu_action('activate')
+                if frame==155:
+                    game.complete_level();game.finish_results_reveal();game.menu.selected['win']=1;game.results_action('activate')
                 if frame==200:game.menu.selected['save']=3;game.menu_action('activate')
-                if frame==230:game.menu_action('activate')
+                if frame==230:
+                    game.results_action('activate');game.menu.selected['save']=3;game.menu_action('activate')
                 if frame==270:game.menu_action('back')
                 for _ in range(2):
                     game.time+=STEP
@@ -49,7 +51,7 @@ def preview(native=False):
                 before=game.native_canvas.uploads;game.draw(1)
                 if game.state=='play':uploads+=game.native_canvas.uploads-before
                 image=game.capture()
-                for at,name in ((15,'title'),(60,'load'),(140,'pause'),(215,'save'),(250,'overwrite')):
+                for at,name in ((15,'title'),(60,'load'),(140,'pause'),(175,'save'),(215,'results'),(250,'overwrite')):
                     if frame==at:pg.image.save(image,ROOT/'output'/f'savegame-{name}.png')
                 writer.stdin.write(pg.image.tobytes(pg.transform.smoothscale(image,(960,540)),'RGB'))
             writer.stdin.close();error=writer.stderr.read().decode(errors='replace');writer.wait()
@@ -59,7 +61,7 @@ def preview(native=False):
                 'gpu':game.native_canvas.gpu,'renderer':game.presentation.renderer,
                 'new_texture_uploads_during_gameplay':uploads,'slots':5,'loaded_level':game.level_id,
                 'lives':game.lives,'statuses':[slot.status for slot in game.saves.list()],
-                'scope':'Real disk writes in a temporary directory; title/load/play/pause/save/overwrite/back.'},indent=2),encoding='utf-8')
+                'scope':'Real disk writes in a temporary directory; title/load/play/pause/results/save/overwrite/back.'},indent=2),encoding='utf-8')
         finally:
             if writer is not None and writer.poll() is None:writer.kill();writer.wait()
             game.close()

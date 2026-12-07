@@ -26,7 +26,8 @@ LABELS={
     'title':('Jouer','Configuration','Charger une partie','High Score','Aide','À propos','Quitter'),
     'help':(*game_help.TABS,'Retour'),
     'about':about.LABELS,
-    'pause':('Reprendre','Configuration','Sauvegarder','Recommencer','Menu principal','Aide','Quitter'),
+    'pause':('Reprendre','Configuration','Charger une partie','Recommencer','Menu principal','Aide','Quitter'),
+    'win':('Continuer','Sauvegarder'),
     'settings':('Affichage','Synchro verticale','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
     'bezels':(*BEZEL_LABELS,'Retour'),
     'controls':('Retour',),
@@ -53,6 +54,8 @@ class StartMenu:
         self.author_portrait=about.load_portrait(assets)
         self.flags=LanguageFlags()
         self.selected={page:0 for page in PAGES}
+        self.selected['win']=0
+        self.results_boss=False
         self.origin='title';self.direction=(0,0);self.next_repeat=0.
         self.help_origin='title';self.help_tab=0;self.help=game_help.HelpBook()
         self.controls=ControlsMenu()
@@ -112,9 +115,15 @@ class StartMenu:
             progress=ascent_progress(data['hero']['y'])
         else:progress=max(0,min(100,round(data['hero']['x']/length*100)))
         header=f'Emplacement {index+1} · Niveau {level:02} · {data["lives"]} vies'
+        if data.get('between_levels',False):
+            next_level=1 if level==20 else level+1
+            header=f'Emplacement {index+1} · Niveau {next_level:02} · {data["lives"]} vies'
         if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
         detail=(f'Parcours {progress} % · Éclats {len(data["taken"])}/{total} · Médaillons {data["medallions"]["count"]}/3'
                 f' · Énergie {round(data["energy"]["value"])} % · Temps {duration//60:02}:{duration%60:02}')
+        if data.get('between_levels',False):
+            detail=(f'Parcours 0 % · Éclats 0/{len(geometry(next_level)[1])} · Médaillons {data["medallions"]["count"]}/3'
+                    f' · Énergie {round(data["energy"]["value"])} % · Temps 00:00')
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
         return header,detail,date
 
@@ -132,6 +141,9 @@ class StartMenu:
         return False
 
     def rectangles(self,page):
+        if page=='win':
+            from jumpingjack.results_art import buttons
+            return buttons(self.results_boss)
         if page=='help':return list(game_help.RECTANGLES)
         if page=='about':return list(about.RECTANGLES)
         if page in ('handoff','matchover'):return [pg.Rect(108,570,460,54)]
@@ -248,6 +260,7 @@ class StartMenu:
                 BEZEL_LABELS[BEZEL_MODES.index(game.settings.bezel)],'')
 
     def prepare(self,game):
+        game.prepare_results()
         self.help.prepare(game)
         self.controls.prepare(game)
         for player in (1,2):game.cache_text(f'JOUEUR {player}',23,GOLD,True,outlined=True)

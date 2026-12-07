@@ -78,7 +78,7 @@ from jumpingjack.scorpion import Scorpion,ScorpionSprites
 from jumpingjack.gyrosphere import Gyrosphere,GyrosphereSprites,DEATH_TIME as GYRO_DEATH_TIME,POINTS as GYRO_POINTS
 from jumpingjack.terrain import DuneGround,sand_height
 from jumpingjack.settings import Settings
-from jumpingjack.menu import StartMenu,PAGES as MENU_PAGES
+from jumpingjack.menu import StartMenu,PAGES as MENU_PAGES,LABELS
 from jumpingjack.menu_music import MenuMusic
 from jumpingjack.bezel import BezelArt
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES,theme_for
@@ -101,6 +101,7 @@ from jumpingjack.savegame import SaveSlots,capture as capture_save,restore as re
 from jumpingjack.lives import STARTING_LIVES,load_life_symbol,game_over_tune,life_tune,life_position
 from jumpingjack.resurrection import Resurrection,ResurrectionSprites,REAPPEAR
 from jumpingjack.level_bonus import sample as sample_life_bonus
+from jumpingjack.level_results import LevelResults,empty_stats
 from jumpingjack import hud_layout as hud_layout
 from jumpingjack.medallion import MedallionInventory,MedallionSprites,POSITION as FIRST_MEDALLION,position as medallion_position,touches as touches_medallion,tune as medallion_tune
 from jumpingjack.beetle import BeetleSprites, BeetleMotion, BeetleDeath, SPAWNS, DEATH_TIME
@@ -366,7 +367,7 @@ class Hero:
                 break
 
 
-class Game(SobekGame,SystemControls):
+class Game(SobekGame,SystemControls,LevelResults):
     @startup_images
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
         self._closed=False
@@ -382,6 +383,7 @@ class Game(SobekGame,SystemControls):
         self.run_id=uuid4().hex;self.run_score_handled=False;self.cheats=[]
         self.timeline=Timeline();self.time_assisted=False;self.assisted_runs=set()
         self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
+        self.pending_world_intro=False
         self.score_origin='title';self.score_highlight=None;self.pending_high_score=None;self.initials=Initials()
         self.quit_requested=False
         self.screenshots=Screenshots(DATA_DIR/'captures')
@@ -1000,6 +1002,8 @@ class Game(SobekGame,SystemControls):
         self.victory_lives_sounded=0
         self.level_score=0
         self.level_bonus_awarded=False
+        self.level_stats=empty_stats()
+        self.menu.results_boss=False
         self.gamepads.stop_rumble()
         if not preserve_energy:self.energy.reset()
         self.solar.reset()
@@ -1385,9 +1389,10 @@ class Game(SobekGame,SystemControls):
         if self.hero.floating or self.hero.landed_gliding:self.energy.drain_glide(dt)
         for i,(x,y) in enumerate(self.gems):
             if i not in self.taken and abs(self.hero.x-x)<31 and abs(self.hero.y-28-y)<42:
-                self.taken.add(i);self.award_points(10);self.energy.collect();self.burst(x,y,GOLD,12);self.sound('gem',x)
+                self.taken.add(i);self.level_stats['shards']+=1;self.award_points(10);self.energy.collect();self.burst(x,y,GOLD,12);self.sound('gem',x)
         if self.medallions.available(self.level_id) and touches_medallion(self.hero,self.elapsed,self.medallion_anchor):
             if self.medallions.collect(self.level_id):
+                self.level_stats['medallions']+=1
                 self.award_points(500)
                 x,y=medallion_position(self.elapsed,self.medallion_anchor);self.burst(x,y,GOLD,24);self.sound('medallion',x)
                 if self.medallions.redeem_extra_life():
@@ -1508,6 +1513,12 @@ class Game(SobekGame,SystemControls):
             self.victory_lives=self.lives
             self.award_points(self.level_id*1000+self.lives*100)
             self.level_bonus_awarded=True
+            if self.sobek is not None:self.level_stats['kills']+=1
+            self.menu.selected['win']=0;self.menu.message=''
+            self.menu.results_boss=self.level_id%4==0
+            self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
+            self.gamepads.stop_rumble()
+            self.prepare_results_labels()
         self.state='win';self.sound('win')
 
     def update_particles(self,dt):
@@ -1658,31 +1669,32 @@ class Game(SobekGame,SystemControls):
         contact=beam.inflate(2,2)
         for vase in self.vases:
             if not vase.broken and contact.colliderect(vase.rect):
-                vase.shatter();self.award_points(10)
+                vase.shatter();self.level_stats['props']+=1;self.award_points(10)
                 if self.level_id in BARREL_LEVELS:self.sound('barrel',vase.center)
                 elif self.level_id in PRESS_LEVELS:self.sound('press_break',vase.center)
                 elif self.level_id in BIN_LEVELS:self.sound('bin_break',vase.center)
         for guardian in self.vultures:
             if guardian.alive and beam.colliderect(guardian.hurtbox):
-                guardian.ignite();self.award_points(200);self.sound('robot_vulture',guardian.x)
+                guardian.ignite();self.level_stats['kills']+=1;self.award_points(200);self.sound('robot_vulture',guardian.x)
         for enemy in self.crocodiles:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
                 enemy.ignite()
+                self.level_stats['kills']+=1
                 self.award_points(100)
         for enemy in self.hoplites:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
-                enemy.ignite();self.award_points(100)
+                enemy.ignite();self.level_stats['kills']+=1;self.award_points(100)
                 self.sound('knight_destruction' if self.level_id>=9 else 'hoplite_destruction',enemy.x)
         for enemy in self.scorpions:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
-                enemy.ignite();self.award_points(300);self.sound('robot_scorpion',enemy.x)
+                enemy.ignite();self.level_stats['kills']+=1;self.award_points(300);self.sound('robot_scorpion',enemy.x)
         for enemy in self.gyrospheres:
             if enemy.alive and beam.colliderect(enemy.rect):
-                enemy.destroy();self.award_points(GYRO_POINTS);self.sound('robot_gyrosphere',enemy.x)
+                enemy.destroy();self.level_stats['kills']+=1;self.award_points(GYRO_POINTS);self.sound('robot_gyrosphere',enemy.x)
                 self.burst(enemy.x,enemy.y,(130,224,227),14)
         for i,x,y in self.beetles():
             if beam.colliderect(pg.Rect(round(x-30),round(y-20),60,40)):
-                self.dead_beetles.add(i);self.burst(x,y,GOLD,20)
+                self.dead_beetles.add(i);self.level_stats['kills']+=1;self.burst(x,y,GOLD,20)
                 self.sound('robot_beetle',x)
                 self.award_points(100)
                 motion=self.beetle_motions[i]
@@ -1922,7 +1934,7 @@ class Game(SobekGame,SystemControls):
             for x,y,_vx,_vy,life,color in self.particles:
                 if camera-30<y<camera+VIEW_H+30:draw.circle(self.canvas,color,(x,y),max(1,int(life*5)))
         finally:self.canvas=original
-        self.hud(alpha)
+        if self.state!='win':self.hud(alpha)
         self.resurrection_sprites.draw(self.canvas,self.resurrection,alpha)
         if self.state=='play':
             self.hud_notice(f'ASCENSION : {tower.progress(self.hero.y)} %',152,16)
@@ -2046,7 +2058,7 @@ class Game(SobekGame,SystemControls):
             draw.line(self.canvas,(231,202,146),(x,y),(x+3,y))
         self.pit_darkness.draw(self.canvas,self.pit_regions,self.level_id,cam)
         self.canvas=original
-        self.hud(alpha)
+        if self.state!='win':self.hud(alpha)
         self.resurrection_sprites.draw(self.canvas,self.resurrection,alpha)
         if self.state=='pause':self.menu.draw(self)
         elif self.state=='win':
@@ -2192,7 +2204,7 @@ class Game(SobekGame,SystemControls):
         paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','handoff','matchover','travel') or
                      self.state=='help' and self.menu.help_origin=='pause' or
                      self.state=='highscores' and self.score_origin in ('win','game_over') or
-                     self.state in ('settings','controls','languages','bezels') and self.menu.origin=='pause')
+                     self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause')
         if self.music_ready:self.menu_music.update(self.settings.music and (attract_music or self.state in MENU_PAGES or self.state in ('win','game_over','travel')),
                                                   volume=self.settings.music_volume/100*(.7 if paused_menu else 1.))
 
@@ -2226,7 +2238,7 @@ class Game(SobekGame,SystemControls):
         if page in ('highscores','initials'):self.menu.prepare_scores(self)
 
     def update_cursor(self,now,moved=False):
-        if self.state not in MENU_PAGES:self.mouse_last_motion=None
+        if self.state not in (*MENU_PAGES,'win'):self.mouse_last_motion=None
         elif moved:self.mouse_last_motion=now
         visible=self.mouse_last_motion is not None and now-self.mouse_last_motion<3.
         if pg.mouse.get_visible()!=visible:pg.mouse.set_visible(visible)
@@ -2302,6 +2314,7 @@ class Game(SobekGame,SystemControls):
         self.menu_sound('move')
 
     def menu_action(self,action,source=None,confirmed=False):
+        if self.state=='win':return self.results_action(action)
         if self.state not in MENU_PAGES:return
         page=self.state
         if page=='initials':
@@ -2340,8 +2353,8 @@ class Game(SobekGame,SystemControls):
             elif page=='highscores':self.leave_score_page()
             elif page=='controls':self.enter_menu('settings')
             elif page=='settings':self.enter_menu(self.menu.origin)
-            elif page=='save':self.enter_menu('pause')
-            elif page=='load':self.enter_menu('title')
+            elif page=='save':self.enter_menu('win')
+            elif page=='load':self.enter_menu(self.menu.origin)
             elif page=='overwrite':self.enter_menu('save')
             elif page=='languages':self.enter_menu('settings')
             elif page=='bezels':self.enter_menu('settings')
@@ -2349,6 +2362,16 @@ class Game(SobekGame,SystemControls):
             else:self.quit_requested=True
             return
         index=self.menu.selected[page]
+        if page=='pause' and action=='activate':
+            label=LABELS[page][index]
+            if label=='Reprendre':self.resume_from_menu()
+            elif label=='Configuration':self.menu.origin=page;self.enter_menu('settings')
+            elif label=='Charger une partie':self.enter_menu('load')
+            elif label=='Recommencer':self.resume_from_menu(new_game=True)
+            elif label=='Menu principal':self.menu.selected['title']=0;self.enter_menu('title')
+            elif label=='Aide':self.menu.help_origin=page;self.enter_menu('help')
+            else:self.quit_requested=True
+            return
         if page=='help':
             if action in ('left','right'):
                 self.menu.help_tab=(self.menu.help_tab+(-1 if action=='left' else 1))%5
@@ -2396,12 +2419,16 @@ class Game(SobekGame,SystemControls):
             if page=='overwrite':
                 if index==0:return self.save_slot(self.menu.slot_index)
                 else:self.enter_menu('save')
-            elif index==5:self.enter_menu('pause' if page=='save' else 'title')
+            elif index==5:self.enter_menu('win' if page=='save' else self.menu.origin)
             elif page=='save':
                 self.menu.slot_index=index
                 if self.menu.slots[index].status!='empty':
                     self.menu.selected['overwrite']=1;self.enter_menu('overwrite')
                 else:return self.save_slot(index)
+            elif self.menu.origin=='pause' and self.menu.slots[index].status=='ready':
+                self.quick_operation='quick_load';self.quick_return='load'
+                self.menu.slot_index=index;self.menu.selected['load_confirm']=1
+                self.enter_menu('load_confirm')
             else:return self.load_slot(index)
             return
         if page=='settings':
@@ -2432,7 +2459,7 @@ class Game(SobekGame,SystemControls):
                 self.set_bezel(BEZEL_MODES[(BEZEL_MODES.index(self.settings.bezel)+offset)%len(BEZEL_MODES)])
             elif action=='activate' and index==9:self.enter_menu(self.menu.origin)
         elif action=='activate':
-            if page=='title' and index==4 or page=='pause' and index==5:
+            if page=='title' and index==4:
                 self.menu.help_origin=page;self.menu.selected['help']=self.menu.help_tab;self.enter_menu('help')
             elif page=='highscores':self.leave_score_page()
             elif page=='controls':self.enter_menu('settings')
@@ -2441,11 +2468,7 @@ class Game(SobekGame,SystemControls):
                 else:self.resume_from_menu()
             elif index==1:
                 self.menu.origin=page;self.enter_menu('settings')
-            elif index==2:self.enter_menu('save' if page=='pause' else 'load')
-            elif page=='pause' and index==3:
-                self.resume_from_menu(new_game=True)
-            elif page=='pause' and index==4:
-                self.menu.selected['title']=0;self.enter_menu('title')
+            elif index==2:self.enter_menu('load')
             elif page=='title' and index==3:
                 self.score_origin='title';self.score_highlight=None;self.enter_menu('highscores')
             elif page=='title' and index==5:
@@ -2453,13 +2476,16 @@ class Game(SobekGame,SystemControls):
             else:self.quit_requested=True
 
     def save_slot(self,index):
+        if not self.can_save():return False
         try:self.saves.write(index,capture_save(self))
         except (OSError,ValueError,TypeError):
             self.enter_menu('save');self.menu.message='Échec de la sauvegarde. La case précédente est conservée.'
             return False
         else:
             self.settings.quick_slot=index;self.save_settings()
-            self.enter_menu('save');self.menu.message=f'Partie sauvegardée dans l’emplacement {index+1}.'
+            self.menu.refresh_slots(self)
+            self.menu.selected['win']=0;self.finish_results_reveal()
+            self.enter_menu('win');self.menu.message=f'Partie sauvegardée dans l’emplacement {index+1}.'
             return True
 
     def load_slot(self,index):
@@ -2472,13 +2498,20 @@ class Game(SobekGame,SystemControls):
         except (ValueError,TypeError,KeyError):
             self.menu.message='Impossible de charger cette sauvegarde.'
             return False
+        self.pending_world_intro=False
         self.settings.quick_slot=index
         self.save_settings()
-        self.resume_from_menu()
+        if slot.data.get('between_levels',False):
+            self.state='win';self.continue_or_restart()
+        else:self.resume_from_menu()
         return True
 
     def menu_key(self,key,text='',mods=0):
         if self.system_key(key,mods):return
+        if self.state=='win':
+            for binding,action in (('menu_left','left'),('menu_right','right'),('menu_up','up'),('menu_down','down'),('confirm','activate'),('cancel','back')):
+                if self.bindings.key(binding,key,mods):self.results_action(action);break
+            return
         if self.state=='controls':self.menu.controls.key(self,key,mods=mods);return
         if self.state=='initials':
             if key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_SPACE):self.initials_action('submit')
@@ -2519,59 +2552,6 @@ class Game(SobekGame,SystemControls):
         size,offset=integer_viewport(self.screen.get_size(),(W,H))
         factor=size[0]/W*SCALE
         return (position[0]-offset[0])/factor,(position[1]-offset[1])/factor
-
-    def draw_victory(self):
-        title,subtitle=(('LE SEUIL EST FRANCHI','NIVEAU 02 · LE DÉSERT'),
-                        ('LE TEMPLE EST ATTEINT','NIVEAU 03 · LE TEMPLE'),
-                        ('LE SANCTUAIRE EST ATTEINT','NIVEAU 04 · LA TOUR'),
-                        ('LE SOMMET EST ATTEINT','NIVEAU 05 · LES RIVAGES D’HÉLIOS'),
-                        ('LE RIVAGE EST FRANCHI','NIVEAU 06 · LA VOIE DES STATUES'),
-                        ('LA VOIE EST FRANCHIE','NIVEAU 07 · LES GALERIES DU MARBRE'),
-                        ('LES GALERIES SONT FRANCHIES','NIVEAU 08 · L’ACROPOLE DU SOLEIL'),
-                        ('L’ACROPOLE EST ATTEINTE','NIVEAU 09 · LES SENTIERS DE BAVIÈRE'),
-                        ('LE BELVÉDÈRE EST ATTEINT','NIVEAU 10 · LA ROUTE DES HAUTES PORTES'),
-                        ('LES PORTES SONT FRANCHIES','NIVEAU 11 · LES SALLES DU ROI'),
-                        ('LES SALLES SONT FRANCHIES','NIVEAU 12 · LA TOUR DES CIMES'),
-                        ('LES CIMES SONT ATTEINTES','NIVEAU 13 · LES QUAIS DE L’EAST RIVER'),
-                        ('LES QUAIS SONT FRANCHIS','NIVEAU 14 · SOUS LES RAILS DE MANHATTAN'),
-                        ('LA VILLE EST TRAVERSÉE','NIVEAU 15 · LES PORTES DU CIEL'),
-                        ('LE HALL EST FRANCHI','NIVEAU 16 · LA COURONNE DE MANHATTAN'),
-                        ('MANHATTAN EST À VOS PIEDS','NIVEAU 17 · LE BOULEVARD DES PREMIÈRES'),
-                        ('LE BOULEVARD EST FRANCHI','NIVEAU 18 · L’ENVERS DES DÉCORS'),
-                        ('LES STUDIOS SONT TRAVERSÉS','NIVEAU 19 · SOUS LES PROJECTEURS'),
-                        ('LE PLATEAU EST FRANCHI','NIVEAU 20 · LE DERNIER PLAN'),
-                        ('LE DERNIER PLAN EST DANS LA BOÎTE','LE VOYAGE DES CINQ MONDES EST ACCOMPLI'))[self.level_id-1]
-        helptext='Entrée, Start ou A pour le cycle suivant' if self.level_id==LAST_LEVEL else 'Entrée, Start ou A pour continuer'
-        self.overlay(title,subtitle,helptext,subtitle_y=345 if self.level_id==LAST_LEVEL else 365)
-        if self.level_id==LAST_LEVEL:
-            self.text(f'{translate("Médaillons",self.settings.language)} : {len(self.medallions.claimed_levels)} / {LAST_LEVEL}',
-                      (VIEW_W/2,375),16,GOLD,center=True,max_width=VIEW_W-100)
-        self.text(self.game_over_results() if self.level_id==LAST_LEVEL else f'{len(self.taken)} / {len(self.gems)} éclats solaires   ·   {int(self.elapsed)//60:02}:{int(self.elapsed)%60:02}   ·   {self.deaths} morts',
-                  (VIEW_W/2,405),16,center=True,max_width=VIEW_W-100)
-        factor=cycle_multiplier(self.cycle)
-        bonus=sample_life_bonus(self.time-self.victory_started,self.victory_lives,factor) if self.victory_started is not None else None
-        if bonus and bonus.counted>self.victory_lives_sounded:
-            for _ in range(bonus.counted-self.victory_lives_sounded):self.sound('life')
-            self.victory_lives_sounded=bonus.counted
-        pending=self.victory_lives*100*factor-bonus.points if bonus else 0
-        self.text(f'Score total : {self.score-pending:,}'.replace(',',' '),
-                  (VIEW_W/2,445),22,GOLD,center=True,max_width=VIEW_W-100)
-        self.text(f'Points du niveau : {self.level_score-pending:,}'.replace(',',' '),
-                  (VIEW_W/2,480),18,center=True,max_width=VIEW_W-100)
-        if bonus:
-            self.text('VIES',(VIEW_W/2-170,520),14,GOLD)
-            self.text(str(bonus.remaining),(VIEW_W/2-125,520),14,GOLD)
-            icons=min(6,bonus.remaining-int(bonus.flying))
-            for index in range(icons):
-                self.canvas.blit_native(self.life_symbol,(VIEW_W/2-95+index*34,520))
-            if bonus.flying:
-                p=min(1.,bonus.progress/.8);p=p*p*(3-2*p)
-                x=VIEW_W/2-95+min(5,bonus.remaining-1)*34
-                x+=(VIEW_W/2-210-x)*p
-                y=520-75*p-math.sin(p*math.pi)*24
-                width,height=self.life_symbol.get_size();zoom=1+.55*math.sin(p*math.pi)
-                self.native_canvas.blit(self.life_symbol,(pixel(x*SCALE),pixel(y*SCALE),pixel(width*zoom),pixel(height*zoom)))
-            self.text(f'× {100*factor}    +{bonus.points}',(VIEW_W/2,565),18,GOLD,center=True)
 
     def game_over_results(self):
         shards=self.run_totals['shards']+len(self.taken)
@@ -2654,7 +2634,7 @@ class Game(SobekGame,SystemControls):
                 self.initials_action(('down' if direction[0]>0 else 'up') if direction[0] else ('right' if direction[1]>0 else 'left'))
             self.initials.direction=direction
             return
-        if self.state in MENU_PAGES:
+        if self.state in (*MENU_PAGES,'win'):
             if pad.cancel_pressed or (pad.back_pressed and not pad.mapped) or (pad.start_pressed and self.state=='pause'):
                 self.menu_action('back');return
             horizontal=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal
@@ -2741,7 +2721,7 @@ class Game(SobekGame,SystemControls):
                     self.menu.end_volume_drag(self)
                 elif e.type==pg.MOUSEMOTION and self.menu.drag_volume(self,self.menu_pointer(e.pos)):
                     pass
-                elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.state in MENU_PAGES:
+                elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.state in (*MENU_PAGES,'win'):
                     if self.state=='initials' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                         for index,rect in enumerate(self.menu.initials_boxes()):
                             if rect.collidepoint(self.menu_pointer(e.pos)):
@@ -2778,7 +2758,7 @@ class Game(SobekGame,SystemControls):
                     elif self.bindings.key('stats',e.key,mods):self.shortcut('stats')
                     elif self.bindings.key('fps',e.key,mods):self.shortcut('fps')
                     elif self.bindings.key('sound',e.key,mods):self.toggle_sound()
-                    elif self.state in MENU_PAGES:self.menu_key(e.key,getattr(e,'unicode',''),mods)
+                    elif self.state in (*MENU_PAGES,'win'):self.menu_key(e.key,getattr(e,'unicode',''),mods)
                     elif self.bindings.key('fire',e.key,mods) and self.state=='play':self.pending_fire=True
                     elif self.bindings.key('pause',e.key,mods):
                         if self.state=='play':

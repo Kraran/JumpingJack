@@ -18,7 +18,7 @@ def audit():
         path=ROOT/name;size=path.stat().st_size
         if size>=100*1024*1024:errors.append(f'GitHub file size limit: {name}')
         largest.append((size,name))
-        if name.startswith(('saves/','reference/','.env')) or Path(name).name in ('settings.json','highscores.json'):
+        if name.startswith(('data/','saves/','reference/','.env','build/','dist/','.venv')) or Path(name).name in ('settings.json','highscores.json'):
             errors.append(f'Private data in publication inventory: {name}')
         if path.suffix=='.py':
             source=path.read_text(encoding='utf-8-sig');ast.parse(source,filename=name);compile(source,name,'exec')
@@ -31,13 +31,31 @@ def audit():
     from jumpingjack.ui_catalog import ROWS
     from jumpingjack.localization import CODES
     if set(ROWS)!=set(CODES):errors.append('UI language coverage mismatch')
+    fields=lambda text:set(re.findall(r'\{([A-Za-z_][A-Za-z_0-9]*)\}',text))
+    checked=0
+    for language,groups in ROWS.items():
+        for group,values in groups.items():
+            for index,value in enumerate(values):
+                checked+=1
+                if fields(value)!=fields(ROWS['fr'][group][index]):
+                    errors.append(f'UI placeholders: {language}/{group}/{index}')
+    from jumpingjack.level_results_catalog import ROWS as RESULTS,EXTRA,SOURCES,EXTRA_SOURCES
+    for name,catalog,sources in (('results',RESULTS,SOURCES),('results_extra',EXTRA,EXTRA_SOURCES)):
+        if set(catalog)!=set(CODES):errors.append(f'{name}: language coverage mismatch')
+        for language,values in catalog.items():
+            if len(values)!=len(sources):errors.append(f'{name}: incomplete {language}');continue
+            for index,value in enumerate(values):
+                checked+=1
+                if not value.strip() or fields(value)!=fields(sources[index]):
+                    errors.append(f'{name}: empty text or placeholders: {language}/{index}')
     from jumpingjack.version import VERSION
-    result=dict(version=VERSION,python_files=python_files,comment_lines=comments,verified_images=assets,languages=len(ROWS),
+    result=dict(version=VERSION,python_files=python_files,comment_lines=comments,verified_images=assets,languages=len(ROWS),translation_entries=checked,
                 largest_files=[dict(path=name,bytes=size) for size,name in sorted(largest,reverse=True)[:8]],errors=errors)
     return result
 
 
 if __name__=='__main__':
-    report=audit();destination=ROOT/'output/release-0.9.0/static-audit.json';destination.parent.mkdir(parents=True,exist_ok=True)
+    from jumpingjack.version import VERSION
+    report=audit();destination=ROOT/f'output/release-{VERSION}/static-audit.json';destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report),flush=True)
     if report['errors']:raise SystemExit(1)

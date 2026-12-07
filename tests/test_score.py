@@ -62,9 +62,9 @@ class ScoreTests(unittest.TestCase):
                     (cycle_digits if pos[0]<1110 else factor_digits).append((pos[0],label))
                 self.assertEqual(''.join(d for _,d in cycle_digits),str(cycle))
                 self.assertEqual(''.join(d for _,d in factor_digits),str(factor))
-                with patch.object(g,'text',wraps=g.text) as text:g.draw_victory()
-                labels=[call.args[0] for call in text.call_args_list]
-                self.assertTrue(any(label.startswith(f'× {100*factor}    +') for label in labels))
+                with patch.object(g.results_art,'number',wraps=g.results_art.number) as number:g.draw_victory()
+                values=[call.args[1] for call in number.call_args_list]
+                self.assertTrue(any(str(value).startswith(f'3 × {100*factor} = +') for value in values))
 
     def test_cycle_multiplier_covers_every_ray_target_and_breakable(self):
         g=self.g
@@ -170,14 +170,15 @@ class ScoreTests(unittest.TestCase):
     def test_hud_and_both_summaries_show_total_without_changing_it(self):
         g=self.g;g.award_points(12340)
         for draw in (g.hud,g.draw_victory,g.draw_game_over):
-            with patch.object(g,'text',wraps=g.text) as text:draw()
+            with patch.object(g,'text',wraps=g.text) as text,patch.object(g.results_art,'number',wraps=g.results_art.number) as number:draw()
             labels=[call.args[0] for call in text.call_args_list]
             if draw==g.hud:
                 self.assertIn('SCORE  ',labels)
                 for digit in '12340':self.assertIn(digit,labels)
             elif draw==g.draw_victory:
-                self.assertIn('Score total : 12 340',labels)
-                self.assertIn('Points du niveau : 12 340',labels)
+                self.assertIn('Score total : ',labels)
+                self.assertIn('POINTS DU NIVEAU',labels)
+                self.assertEqual(sum(call.args[1]=='12 340' for call in number.call_args_list),2)
             else:self.assertTrue(any('SCORE  12 340' in label for label in labels))
             self.assertEqual(g.score,12340)
 

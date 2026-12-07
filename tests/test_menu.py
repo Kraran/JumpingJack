@@ -489,10 +489,10 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.settings.music_volume=80
         for origin in ('title','pause'):
             g.menu.origin=origin
-            for page in ('title','pause','save','overwrite','settings','controls','languages','load'):
+            for page in ('title','pause','save','overwrite','settings','controls','languages','load','load_confirm'):
                 with self.subTest(origin=origin,page=page):
                     g.state=page
-                    paused=page in ('pause','save','overwrite') or origin=='pause' and page in ('settings','controls','languages')
+                    paused=page in ('pause','save','overwrite') or origin=='pause' and page in ('settings','controls','languages','load','load_confirm')
                     with patch.object(g.menu_music,'update') as update:g.sync_menu_music()
                     self.assertAlmostEqual(update.call_args.kwargs['volume'],.8*(.7 if paused else 1.))
                     self.assertEqual(g.settings.music_volume,80)
@@ -513,7 +513,7 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.state='title';g.update_cursor(10,moved=True)
         self.assertTrue(pg.mouse.get_visible())
         g.resume_from_menu();self.assertFalse(pg.mouse.get_visible())
-        for page in ('play','win','game_over'):
+        for page in ('play','game_over'):
             g.state=page;g.update_cursor(20,moved=True)
             self.assertFalse(pg.mouse.get_visible());self.assertIsNone(g.mouse_last_motion)
         g.enter_menu('pause');g.update_cursor(21);self.assertFalse(pg.mouse.get_visible())
@@ -580,6 +580,7 @@ class MenuTests(unittest.TestCase):
         before=(g.elapsed,g.lives,g.hero.x,g.hero.y)
         with patch('jumpingjack.main.pg.font.SysFont',side_effect=AssertionError('lazy font')):
             for page in g.menu.selected:
+                if page=='win':continue  # Results include dynamic counters, unlike static menu pages.
                 g.state=page
                 for index in range(len(g.menu.rectangles(page))):
                     g.menu.selected[page]=index;g.draw(1,present=False)

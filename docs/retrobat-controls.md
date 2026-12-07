@@ -33,7 +33,7 @@ LB/RB et Page précédente/suivante changent les rubriques de l’aide et les on
 
 ## Sauvegardes et protections
 
-Les raccourcis utilisent les **cinq cases existantes**, avec une sélection commune pour sauvegarder et charger. La sélection est conservée dans les préférences et apparaît brièvement à l’écran quand elle change. Une sauvegarde dans une case vide est immédiate ; une case occupée demande confirmation. Charger une case demande confirmation avant de remplacer la partie en cours. Annuler reprend la partie précédente. Une case vide, corrompue ou un échec d’écriture ne détruit pas la partie active.
+Les raccourcis utilisent les **cinq cases existantes**, avec une sélection commune pour sauvegarder et charger. **Sauvegarder fonctionne uniquement depuis le bilan de fin de niveau** ; le chargement reprend au niveau suivant. La sélection est conservée dans les préférences et apparaît brièvement à l’écran quand elle change. Une sauvegarde dans une case vide est immédiate ; une case occupée demande confirmation. Charger une case demande confirmation avant de remplacer la partie en cours. Annuler revient à l’écran précédent. Une case vide, corrompue ou un échec d’écriture ne détruit pas la partie active. [Bilan et sauvegardes](level-results.md).
 
 En hot seat, une sauvegarde enregistre toujours les deux parcours. Le Rewind et l’avance rapide conservent leur exclusion des High Scores, indépendamment pour chaque joueur, sauvegarde/reprise comprise. Les autres raccourcis ne changent pas cette règle.
 

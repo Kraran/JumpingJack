@@ -38,7 +38,8 @@ class SystemControls:
             if self.quick_operation:self.finish_quick_action(cancel=True)
             if self.state=='play':self.menu.selected['pause']=0;self.enter_menu('pause')
             elif self.state=='pause':self.resume_from_menu()
-            elif self.state in ('win','game_over'):self.continue_or_restart()
+            elif self.state=='win':self.results_action('activate')
+            elif self.state=='game_over':self.continue_or_restart()
             elif self.state in PAGES:
                 self.enter_menu('pause' if self.menu.origin=='pause' else 'title')
         elif action=='pause':
@@ -57,13 +58,15 @@ class SystemControls:
                 self.menu.selected[self.state]=max(0,min(len(LABELS[self.state])-1,self.menu.selected[self.state]+offset*5))
             else:return False
         elif action in ('slot_previous','slot_next'):
-            if self.state not in ('play','pause','save','load','title'):return False
+            if self.state not in ('play','pause','win','save','load','title'):return False
             self.settings.quick_slot=(self.settings.quick_slot+(-1 if action=='slot_previous' else 1))%5
             for page in ('save','load'):self.menu.selected[page]=self.settings.quick_slot
             self.save_settings()
             self.control_notice('Case de sauvegarde : {slot}/5',slot=self.settings.quick_slot+1)
         elif action in ('quick_save','quick_load'):
-            if self.state not in ('play','pause','title') or action=='quick_save' and self.state=='title':return False
+            if action=='quick_save':
+                if not self.can_save():return True
+            elif self.state not in ('play','pause','title','win'):return False
             slot=self.settings.quick_slot;status=self.saves.read(slot).status
             if action=='quick_load' and status!='ready':
                 self.control_notice('Cette case est vide ou ne peut pas être chargée.');return True
@@ -87,12 +90,11 @@ class SystemControls:
         success=self.save_slot(slot) if operation=='quick_save' else self.load_slot(slot)
         if success:
             if operation=='quick_save':
-                if origin=='play':self.resume_from_menu()
-                else:self.enter_menu(origin)
+                self.enter_menu('win')
             self.control_notice('Sauvegarde : case {slot}' if operation=='quick_save' else 'Chargement : case {slot}',slot=slot+1)
         elif operation=='quick_load':
             message=self.menu.message
-            self.enter_menu('pause' if origin in ('play','pause') else 'title');self.menu.message=message
+            self.enter_menu(origin if origin in ('win','load') else 'pause' if origin in ('play','pause') else 'title');self.menu.message=message
         return success
 
     def system_key(self,key,mods=0,repeat=False):

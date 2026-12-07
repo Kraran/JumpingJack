@@ -16,7 +16,8 @@ SEQUENCES=tuple(('level',level) for level in PLAYABLE_LEVELS)+tuple(('boss',leve
 
 def startup_menu(game):
     if game.state=='controls' and game.menu.controls.mode:return False
-    if game.state in ('title','players','about','load'):return True
+    if game.state in ('title','players','about'):return True
+    if game.state=='load':return game.menu.origin=='title'
     if game.state=='highscores':return game.score_origin=='title'
     return game.state in ('settings','controls','languages','bezels') and game.menu.origin=='title'
 

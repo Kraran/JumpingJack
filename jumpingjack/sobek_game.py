@@ -1,4 +1,4 @@
-"""Game integration for the isolated level-04 arena; tower entities stay intact."""
+"""Shared integration for the five boss arenas; level entities stay intact."""
 from jumpingjack.gpu_render import draw
 from jumpingjack.cheat_codes import invincible
 from jumpingjack.sobek import START,FLOOR
@@ -76,6 +76,7 @@ class SobekGame:
         boss.update(dt,self.hero,self.cycle,self.solar.active)
         if boss.save_key=='m16':boss.update_laser_sparks(dt,solids);self.play_m16_spark_sounds()
         for x,y in boss.collect(self.hero,self.energy):
+            self.level_stats['shards']+=1
             self.sound('gem',x);self.burst(x,y,(240,189,76),8)
         boss.ray(self.solar,self.hero,solids)
         vulnerable=self.invuln<=0 and not invincible(self.cheats)
@@ -119,6 +120,7 @@ class SobekGame:
                 self.kill_hero(fire=(bolt.x,bolt.y));boss.bolts.clear();return
         boss.bolts=[b for b in boss.bolts if b.alive]
         for event in boss.events:
+            if event in ('minion_burn','air_burn','gyro_burn','robot_burn'):self.level_stats['kills']+=1
             sound={'guard':'sobek_guard','parry':'sobek_parry','aim':'sobek_aim','shot':'sobek_shot',
                    'summon':'sobek_summon','spawn':'crocodile','hit':'sobek_hit',
                    'phase':'sobek_phase','defeat':'sobek_defeat','minion_burn':'sobek_hit'}.get(event)
@@ -153,6 +155,12 @@ class SobekGame:
         self.update_particles(dt);self.energy.update_display(dt)
 
     def draw_sobek(self,alpha,started,present):
+        if self.state=='win':
+            self.draw_victory()
+            if self.show_fps:self.draw_fps()
+            if self.show_stats:self.draw_diagnostics()
+            if present:self.present_frame(started)
+            return
         boss=self.sobek;art=self.pyroclaste_art if boss.save_key=='pyroclaste' else self.m16_art if boss.save_key=='m16' else self.lohengrin_art if boss.save_key=='lohengrin' else self.ares_art if boss.save_key=='ares' else self.sobek_art
         art.background(self.canvas)
         art.draw(self.canvas,boss,alpha)
@@ -201,11 +209,12 @@ class SobekGame:
         self.solar.draw(self.canvas,self.hero,self.collision_platforms()+targets+([shield] if shield is not None else []),0,alpha)
         for x,y,_vx,_vy,_life,color in self.particles:draw.rect(self.canvas,color,(x,y,2,2))
         self.hud(alpha)
-        art.health(self.canvas,boss.hp)
-        self.text(boss.name,(640,164),19,center=True,outlined=True)
-        if boss.state=='intro':self.text(boss.intro_title,(640,190),22,center=True,outlined=True)
-        elif boss.state=='phase':self.text(boss.phase_title,(640,190),22,center=True,outlined=True)
-        elif boss.state in ('defeat','done'):self.text(boss.defeat_title,(640,190),22,center=True,outlined=True)
+        if self.state!='win':
+            art.health(self.canvas,boss.hp)
+            self.text(boss.name,(640,164),19,center=True,outlined=True)
+            if boss.state=='intro':self.text(boss.intro_title,(640,190),22,center=True,outlined=True)
+            elif boss.state=='phase':self.text(boss.phase_title,(640,190),22,center=True,outlined=True)
+            elif boss.state in ('defeat','done'):self.text(boss.defeat_title,(640,190),22,center=True,outlined=True)
         self.resurrection_sprites.draw(self.canvas,self.resurrection,alpha)
         if self.state=='pause':self.menu.draw(self)
         elif self.state=='win':self.draw_victory()

@@ -30,7 +30,7 @@ a = Analysis(
     binaries=[],
     # FFmpeg fourni par imageio-ffmpeg (introduction vidéo).
     datas=collect_data_files('imageio_ffmpeg', subdir='binaries'),
-    # Les 140 modules du jeu, y compris ceux importés à l'intérieur des fonctions.
+    # Tous les modules du jeu, y compris ceux importés à l'intérieur des fonctions.
     hiddenimports=collect_submodules('jumpingjack'),
     excludes=['tkinter', 'numpy', 'PIL'],
     noarchive=False,

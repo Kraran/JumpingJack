@@ -143,6 +143,24 @@ GREEK_ROWS = {
 
 @lru_cache(maxsize=8192)
 def translate(text,language='fr'):
+    from jumpingjack.level_results_catalog import translated as results_text
+    results=results_text(text,language)
+    if results is not None:return results
+    if text=='POINTS DU NIVEAU':return translate('Points du niveau : ',language).split(' : ')[0].upper()
+    match=re.fullmatch(r'NIVEAU (\d{2}) TERMINÉ(.*)',text)
+    if match:
+        return translate('NIVEAU {level} TERMINÉ',language).format(level=match[1])+translate(match[2],language)
+    match=re.fullmatch(r'(Prochaine étape|Cycle suivant) : (?:(\d+) · )?(.+) · Niveau (\d{2})',text)
+    if match:
+        label,cycle,city,level=match.groups()
+        return translate(label,language)+' : '+(cycle+' · ' if cycle else '')+translate(city,language)+' · '+translate('Niveau',language)+' '+level
+    match=re.fullmatch(r'(GIZEH|ATHÈNES|NEUSCHWANSTEIN|NEW YORK|HOLLYWOOD) · CYCLE (\d+)',text)
+    if match:return translate(match[1],language)+' · '+translate('CYCLE',language)+' '+match[2]
+    match=re.fullmatch(r'Niveau (\d{2}) · CYCLE (\d+)(.*)',text)
+    if match:
+        return f'{translate("Niveau",language)} {match[1]} · {translate("CYCLE",language)} {match[2]}'+translate(match[3],language)
+    for label in ('Objets brisés','Bonus de vies'):
+        if text.startswith(label+' : '):return translate(label,language)+text[len(label):]
     from jumpingjack.ui_catalog import translated as ui_text
     interface=ui_text(text,language)
     if interface is not None:return interface

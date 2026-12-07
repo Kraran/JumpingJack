@@ -17,7 +17,7 @@ def preview():
             game.new_game();game.state='play';game.award_points(2340)
             game.cam=game.prev_cam=1200;game.hero.x=1700
             game.draw(1);pg.image.save(game.capture(),ROOT/'output'/'score-hud.png')
-            game.complete_level();game.draw(1)
+            game.complete_level();game.finish_results_reveal();game.draw(1)
             pg.image.save(game.capture(),ROOT/'output'/'score-victory.png')
             game.state='game_over';game.lives=0;game.deaths=3;game.draw(1)
             pg.image.save(game.capture(),ROOT/'output'/'score-game-over.png')

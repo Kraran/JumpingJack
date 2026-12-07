@@ -129,29 +129,31 @@ class RetroBatGameTests(unittest.TestCase):
         screenshot.assert_called_once()
 
     def test_quick_save_load_confirmations_and_shared_slot(self):
-        g=self.g;g.score=123
+        g=self.g;g.complete_level();g.score=g.level_score=123
         g.system_key(pg.K_F7);self.assertEqual(g.settings.quick_slot,1)
-        g.system_key(pg.K_F2);self.assertEqual(g.state,'play');self.assertEqual(g.saves.read(1).data['score'],123)
-        g.score=456;g.system_key(pg.K_F2)
+        g.system_key(pg.K_F2);self.assertEqual(g.state,'win');self.assertEqual(g.saves.read(1).data['score'],123)
+        g.score=g.level_score=456;g.system_key(pg.K_F2)
         self.assertEqual(g.state,'overwrite');self.assertEqual(g.menu.selected['overwrite'],1)
-        g.menu_action('back');self.assertEqual(g.state,'play');self.assertEqual(g.saves.read(1).data['score'],123)
+        g.menu_action('back');self.assertEqual(g.state,'win');self.assertEqual(g.saves.read(1).data['score'],123)
         g.system_key(pg.K_F2);g.menu.selected['overwrite']=0;g.menu_action('activate')
-        self.assertEqual(g.state,'play');self.assertEqual(g.saves.read(1).data['score'],456)
+        self.assertEqual(g.state,'win');self.assertEqual(g.saves.read(1).data['score'],456)
         g.score=999;g.system_key(pg.K_F4);self.assertEqual(g.state,'load_confirm')
-        g.menu_action('back');self.assertEqual(g.score,999);self.assertEqual(g.state,'play')
+        g.menu_action('back');self.assertEqual(g.score,999);self.assertEqual(g.state,'win')
         g.system_key(pg.K_F4);g.menu.selected['load_confirm']=0;g.menu_action('activate')
-        self.assertEqual(g.score,456);self.assertEqual(g.state,'play')
+        self.assertEqual(g.score,456);self.assertEqual((g.state,g.level_id),('play',2))
         self.assertIsNone(g.quick_operation);self.assertEqual(g.settings.quick_slot,1)
+        g.system_key(pg.K_F2);self.assertEqual(g.state,'play');self.assertEqual(g.saves.read(1).data['level'],1)
 
     def test_save_failure_empty_load_and_disappearing_slot_preserve_run(self):
         g=self.g;g.score=567;g.system_key(pg.K_F4)
         self.assertEqual(g.state,'play');self.assertEqual(g.score,567)
+        g.complete_level();score=g.score
         with patch.object(g.saves,'write',side_effect=OSError('read only')):g.system_key(pg.K_F2)
-        self.assertEqual(g.state,'save');self.assertEqual(g.score,567);self.assertIsNone(g.quick_operation)
-        g.resume_from_menu();g.system_key(pg.K_F2);g.system_key(pg.K_F4)
+        self.assertEqual(g.state,'save');self.assertEqual(g.score,score);self.assertIsNone(g.quick_operation)
+        g.enter_menu('win');g.system_key(pg.K_F2);g.system_key(pg.K_F4)
         self.assertEqual(g.state,'load_confirm');g.saves.memory.clear()
         g.menu.selected['load_confirm']=0;g.menu_action('activate')
-        self.assertEqual(g.state,'pause');self.assertEqual(g.score,567);self.assertIsNone(g.quick_operation)
+        self.assertEqual(g.state,'win');self.assertEqual(g.score,score);self.assertIsNone(g.quick_operation)
 
     def test_main_menu_configuration_and_keyboard_navigation(self):
         g=self.g;g.system_key(pg.K_RETURN);self.assertEqual(g.state,'pause')
@@ -187,7 +189,7 @@ class RetroBatGameTests(unittest.TestCase):
         g.advance_simulation(.05);self.assertLess(g.hero.x,before);self.assertTrue(g.time_assisted)
         g.keyboard_time_direction=1;start=g.elapsed;g.advance_simulation(.05)
         self.assertAlmostEqual(g.elapsed-start,.15)
-        g.system_key(pg.K_F2);self.assertTrue(g.saves.read(0).data['time_assisted'])
+        g.complete_level();g.system_key(pg.K_F2);self.assertTrue(g.saves.read(0).data['time_assisted'])
 
     def test_profile_application_requires_confirmation_and_preserves_run_and_volumes(self):
         g=self.g;g.bindings=Bindings();g.bindings.data['keyboard']['jump']=[pg.K_j]
@@ -229,7 +231,7 @@ class RetroBatGameTests(unittest.TestCase):
 
     def test_hotseat_quick_save_preserves_both_runs_and_assistance(self):
         g=self.g;g.new_game(2);g.state='play';g.time_assisted=True;g.assisted_runs.add(g.run_id)
-        g.system_key(pg.K_F2);data=g.saves.read(0).data
+        g.complete_level();g.system_key(pg.K_F2);data=g.saves.read(0).data
         self.assertTrue(data['time_assisted']);self.assertFalse(data['hotseat']['runs'][1]['time_assisted'])
         g.hotseat.next_turn(g);g.resume_from_menu();g.system_key(pg.K_F4)
         g.menu.selected['load_confirm']=0;g.menu_action('activate')

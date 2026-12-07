@@ -88,6 +88,7 @@ def capture(game,session=True):
         'cheats':list(game.cheats),
         'time_assisted':game.time_assisted,
         'score':game.score,'level_score':game.level_score,'level_bonus_awarded':game.level_bonus_awarded,
+        'between_levels':game.level_bonus_awarded,'level_stats':copy.deepcopy(game.level_stats),
         'camera':game.cam,'camera_y':game.cam_y,'invuln':game.invuln,'checkpoint':list(game.checkpoint),'check_index':game.check_index,
         'medallions':{'count':game.medallions.count,'claimed':sorted(game.medallions.claimed_levels)},
         'taken':sorted(game.taken),'dead_beetles':sorted(game.dead_beetles),'platform_refs':references,
@@ -242,11 +243,18 @@ def validate(data):
         data['vases']=[record(Vase(i),'vases') for i in range(len(VASE_SPAWNS))] if data.get('level')==3 else []
     if isinstance(data,dict) and 'temple_exit' not in data:
         data=copy.deepcopy(data);data['temple_exit']=record(TempleExit(),'temple_exit')
-    if isinstance(data,dict) and data.keys()-{'cycle'}==required-{'scorpions','laser_bolts'}:
+    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats'}==required-{'scorpions','laser_bolts'}:
         data=copy.deepcopy(data)
         data['scorpions']=[record(Scorpion(i),'scorpions') for i in range(len(SCORPION_SPAWNS))] if data['level']==3 else []
         data['laser_bolts']=[]
-    if not isinstance(data,dict) or data.keys()-{'cycle'}!=required:raise ValueError('Sauvegarde incomplète')
+    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats'}!=required:raise ValueError('Sauvegarde incomplète')
+    if 'between_levels' in data:
+        if type(data['between_levels']) is not bool:raise ValueError('Fin de niveau invalide')
+    if 'level_stats' in data:
+        from jumpingjack.level_results import STAT_KEYS
+        stats=data['level_stats']
+        if not isinstance(stats,dict) or set(stats)!=set(STAT_KEYS):raise ValueError('Bilan invalide')
+        for value in stats.values():number(value,0,10**9,integer=True)
     number(data.get('cycle',1),1,integer=True)
     if not valid_run_id(data['run_id']):raise ValueError('Identifiant de partie invalide')
     # The first pottery revision had four ground vases. Preserve their state
@@ -299,6 +307,7 @@ def validate(data):
     number(data['score'],0,10**12,integer=True)
     number(data['level_score'],0,data['score'],integer=True)
     if type(data['level_bonus_awarded']) is not bool:raise ValueError('Bonus invalide')
+    if data.get('between_levels',False) and (not data['level_bonus_awarded'] or data['lives']<1):raise ValueError('Niveau non terminé')
     totals=data['run_totals']
     if not isinstance(totals,dict) or totals.keys()!={'shards','elapsed','deaths'}:raise ValueError('Bilan invalide')
     number(totals['shards'],0,100000,integer=True);number(totals['deaths'],0,100000,integer=True)
@@ -505,6 +514,13 @@ def restore(game,data,restore_session=True):
     game.checkpoint=tuple(data['checkpoint']);game.check_index=data['check_index']
     game.medallions.count=data['medallions']['count'];game.medallions.claimed_levels=set(data['medallions']['claimed'])
     game.taken=set(data['taken']);game.dead_beetles=set(data['dead_beetles'])
+    if 'level_stats' in data:game.level_stats=copy.deepcopy(data['level_stats'])
+    else:
+        # Existing slots keep their progress; reconstruct counters already represented in them.
+        game.level_stats.update(shards=len(game.taken),medallions=int(game.level_id in game.medallions.claimed_levels),
+                                kills=len(game.dead_beetles)+sum(not enemy.alive for enemies in
+                                    (game.vultures,game.crocodiles,game.hoplites,game.scorpions,game.gyrospheres) for enemy in enemies),
+                                props=sum(v.broken for v in game.vases))
 
 
 @dataclass

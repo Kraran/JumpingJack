@@ -16,6 +16,18 @@ from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 
 
 class InterfaceCatalogTests(unittest.TestCase):
+    def test_results_help_and_english_aliases_follow_the_selected_language(self):
+        from jumpingjack.level_results_catalog import SOURCES,ROWS as RESULTS,EXTRA_SOURCES,EXTRA
+        for language in CODES:
+            for index,source in enumerate(RESULTS['en']):
+                self.assertEqual(translate(source,language),RESULTS[language][index])
+            for index,source in enumerate(EXTRA['en']):
+                self.assertEqual(translate(source,language),EXTRA[language][index])
+            self.assertEqual(localized(RESULTS['en'][-1],language),RESULTS[language][-1])
+            self.assertIn(RESULTS[language][-1],ROWS[language]['help'])
+            self.assertEqual(len(SOURCES),len(RESULTS[language]))
+            self.assertEqual(len(EXTRA_SOURCES),len(EXTRA[language]))
+
     def test_all_twenty_languages_cover_every_new_interface_text(self):
         self.assertEqual(set(ROWS),set(CODES))
         for language,groups in ROWS.items():
