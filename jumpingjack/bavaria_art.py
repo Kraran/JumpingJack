@@ -1,4 +1,5 @@
 """Preloaded Bavarian scenery; absolute parallax and supported deterministic variants."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from functools import lru_cache
 from jumpingjack.gpu_render import SCALE
@@ -51,9 +52,9 @@ class BavariaArt:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        def opaque(name):return pg.image.load(str(assets/name)).convert()
+        def opaque(name):return load_image(str(assets/name)).convert()
         def transparent(name):
-            image=pg.image.load(str(assets/name)).convert_alpha()
+            image=load_image(str(assets/name)).convert_alpha()
             if image.get_at((0,0)).a>8:raise ValueError(f'{name}: transparent background required')
             return image
         self.far={9:pg.transform.smoothscale(opaque('bavaria-alps-v1.png'),(4160,1080)),

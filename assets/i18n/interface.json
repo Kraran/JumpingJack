@@ -117,6 +117,37 @@
     ],
     "notice": [
       "DÉMONSTRATION · Clavier, manette ou souris pour revenir au menu"
+    ],
+    "time_control": [
+      "SCORE HORS CLASSEMENT",
+      "REWIND",
+      "FAST FORWARD ×3",
+      "Guide + croix ← : Rewind · Guide + croix → : avance ×3 · Score hors classement"
+    ],
+    "retrobat": [
+      "Rubrique précédente",
+      "Rubrique suivante",
+      "Menu principal / pause",
+      "Rewind",
+      "Avance rapide (maintenir)",
+      "Sauvegarde rapide",
+      "Chargement rapide",
+      "Case précédente",
+      "Case suivante",
+      "Quitter (maintenir)",
+      "Profil RetroBat",
+      "Appliquer le profil RetroBat ?",
+      "Pour une combinaison : maintenez HOTKEY puis pressez le second bouton.",
+      "CHARGER LA SAUVEGARDE ?",
+      "Charger cette sauvegarde",
+      "Reprendre la case {slot} et remplacer la partie en cours.",
+      "Case de sauvegarde : {slot}/5",
+      "Sauvegarde : case {slot}",
+      "Chargement : case {slot}",
+      "Appliquer"
+    ],
+    "retrobat_footer": [
+      "Valider : {confirm} · Retour : {cancel} · Tab : onglet."
     ]
   },
   "en": {
@@ -237,6 +268,37 @@
     ],
     "notice": [
       "DEMO · Press a key, use a controller or move the mouse to return to the menu"
+    ],
+    "time_control": [
+      "UNRANKED SCORE",
+      "REWIND",
+      "FAST FORWARD ×3",
+      "Guide + D-pad ←: Rewind · Guide + D-pad →: fast forward ×3 · Unranked score"
+    ],
+    "retrobat": [
+      "Previous section",
+      "Next section",
+      "Main menu / pause",
+      "Rewind",
+      "Fast forward (hold)",
+      "Quick save",
+      "Quick load",
+      "Previous slot",
+      "Next slot",
+      "Quit (hold)",
+      "RetroBat preset",
+      "Apply RetroBat preset?",
+      "For a combination: hold HOTKEY, then press the second button.",
+      "LOAD SAVED GAME?",
+      "Load this saved game",
+      "Resume slot {slot} and replace the current game.",
+      "Save slot: {slot}/5",
+      "Saved to slot {slot}",
+      "Loaded slot {slot}",
+      "Apply"
+    ],
+    "retrobat_footer": [
+      "Confirm: {confirm} · Back: {cancel} · Tab: section."
     ]
   }
 }

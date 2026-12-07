@@ -1,4 +1,5 @@
 """Long steel shaft piers with preloaded variants and inward contact shadows."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
@@ -11,7 +12,7 @@ class TowerEdges:
 
     def __init__(self,assets,faces=None):
         if faces is None:
-            source=pg.image.load(str(assets/'new-york-tower-piers-v1.png')).convert_alpha()
+            source=load_image(str(assets/'new-york-tower-piers-v1.png')).convert_alpha()
             faces=[]
             for i in range(3):
                 cell=source.subsurface((i*source.get_width()//3,0,source.get_width()//3,source.get_height()))

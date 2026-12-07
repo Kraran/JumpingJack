@@ -1,4 +1,5 @@
 """Hollywood scenery and blade atlases prepared before gameplay, never in draw."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
@@ -100,9 +101,9 @@ class HollywoodArt:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        def opaque(name):return pg.image.load(str(assets/name)).convert()
+        def opaque(name):return load_image(str(assets/name)).convert()
         def alpha(name):
-            image=pg.image.load(str(assets/name)).convert_alpha()
+            image=load_image(str(assets/name)).convert_alpha()
             if image.get_at((0,0)).a>8:raise ValueError(f'{name}: expected alpha transparency')
             return image
         self.day=pg.transform.smoothscale(opaque('hollywood-hills-v1.png'),(4160,1080))

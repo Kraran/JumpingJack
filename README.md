@@ -1,6 +1,12 @@
 # Jumping Jack — Les sables d’Horus
 
-Jeu de plateforme développé en **Python / Pygame**, version **0.9.0**. Il réunit **cinq mondes de quatre niveaux** et cinq boss, 20 langues, des commandes configurables, des sauvegardes, un mode deux joueurs à tour de rôle et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
+Jeu de plateforme développé en **Python / Pygame**, version **0.9.1**. Il réunit **cinq mondes de quatre niveaux** et cinq boss, 20 langues, des commandes configurables, des sauvegardes, un mode deux joueurs à tour de rôle et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
+
+[Nouveautés et vérifications de la v0.9.1](docs/RELEASE-0.9.1.md).
+
+**Commandes temporelles :** maintenir Guide + croix gauche pour le Rewind (15 secondes d’historique), ou Guide + croix droite pour l’avance rapide ×3. Leur utilisation exclut la partie des High Scores. [Fonctionnement et sauvegardes](docs/time-control.md).
+
+**Préréglage RetroBat :** dans Configuration → Commandes, choisir **Profil RetroBat** pour appliquer les raccourcis avec Guide, les touches clavier et la navigation correspondante. Les affectations existantes sont conservées tant que ce profil n’est pas appliqué. [Toutes les commandes](docs/retrobat-controls.md).
 
 ![Le héros dans le désert égyptien](docs/images/readme/hero-animation-game.png)
 ![Menu de démarrage](docs/images/readme/menu-title.png)

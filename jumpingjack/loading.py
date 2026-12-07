@@ -1,5 +1,6 @@
 """Immediate startup screen, independent of game assets and simulation."""
 import math
+import time
 import pygame as pg
 from jumpingjack.portability import sys_font
 from jumpingjack.localization import translate
@@ -15,6 +16,7 @@ class LoadingScreen:
     def __init__(self,enabled=True,language='fr'):
         self.enabled=enabled;self.active=True;self.progress=0.;self.labels={}
         self.language=language
+        self.minimum_interval=0.;self.last_present=-math.inf;self.last_label=None
         if not enabled:return
         self.background=pg.Surface((1920,1080)).convert()
         for y in range(1080):
@@ -55,6 +57,9 @@ class LoadingScreen:
         if not self.enabled or not self.active:return
         for event in pg.event.get([pg.QUIT,pg.KEYDOWN]):
             if event.type==pg.QUIT or event.key==pg.K_ESCAPE:raise LoadingCancelled()
+        now=time.perf_counter()
+        if label==self.last_label and self.progress<1 and now-self.last_present<self.minimum_interval:return
+        self.last_present=now;self.last_label=label
         key=(label,round(self.progress*100))
         if key not in self.labels:
             self.labels[key]=(self.font.render(translate(label,self.language),True,(231,206,153)),

@@ -1,4 +1,5 @@
 """Castle tower crown, aligned to the final stone coping at loading."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
@@ -9,7 +10,7 @@ class BavariaTowerRoof:
     FRONT_Y=620
 
     def __init__(self,assets):
-        source=pg.image.load(str(assets/'bavaria-tower-roof-v1.png')).convert_alpha()
+        source=load_image(str(assets/'bavaria-tower-roof-v1.png')).convert_alpha()
         bounds=source.get_bounding_rect(min_alpha=220)
         ratio=(ROOF_RIGHT-ROOF_LEFT)*SCALE/bounds.w
         self.image=pg.transform.smoothscale(source.subsurface(bounds),

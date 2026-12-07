@@ -1,4 +1,5 @@
 """Prebaked native-HD solar plasma, streamed from two persistent GPU textures."""
+from jumpingjack.image_loading import load_image
 import json
 import pygame as pg
 
@@ -32,7 +33,7 @@ class PlasmaEffect:
         expected={'fps':FX_FPS,'frames':FX_FRAMES,'frame_size':list(FRAME_SIZE),
                   'origin':list(ORIGIN),'columns':COLUMNS}
         if info!=expected:raise ValueError('solar-plasma.json: format incompatible')
-        sheet=pg.image.load(str(path))
+        sheet=load_image(str(path))
         sheet=sheet.convert_alpha() if path==colored else sheet.convert()
         rows=(FX_FRAMES+COLUMNS-1)//COLUMNS
         if sheet.get_size()!=(COLUMNS*FRAME_SIZE[0],rows*FRAME_SIZE[1]):

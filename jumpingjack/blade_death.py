@@ -1,4 +1,5 @@
 """Preloaded sharp-blade recoil, limp collapse and a brief blood trace."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.rendering import pixel
@@ -15,7 +16,7 @@ class BladeDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'hero-blade-death-v1.png')).convert_alpha()
+        sheet=load_image(str(assets/'hero-blade-death-v1.png')).convert_alpha()
         rows=(0,313,665,1020,sheet.get_height())
         scale=134/(sheet.get_width()/4);poses=[]
         for i in range(16):

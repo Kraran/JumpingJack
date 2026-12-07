@@ -1,4 +1,5 @@
 """Dedicated sword-hit recoil and grounded collapse, prepared for native GPU draw."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.hero_death import FRAMES,SWORD_LAND,SWORD_COLLAPSE
@@ -25,7 +26,7 @@ class SwordDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'hero-sword-death-v1.png')).convert_alpha()
+        sheet=load_image(str(assets/'hero-sword-death-v1.png')).convert_alpha()
         if sheet.get_at((0,0)).a>8:raise ValueError('Sword death: transparent background required')
         # Authored row gutters follow the shrinking silhouette, not equal quarters.
         rows=(0,370,716,1028,sheet.get_height())

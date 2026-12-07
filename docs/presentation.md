@@ -1,8 +1,10 @@
-# Présentation de la version 0.9.0
+# Présentation de la version 0.9.1
 
-Version actuelle : **0.9.0**. Le numéro est défini dans `version.py` et affiché au **chargement** et dans **À propos**.
+Version actuelle : **0.9.1**. Le numéro est défini dans `jumpingjack/version.py` et affiché au **chargement** et dans **À propos**.
 
-Cette version réunit les cinq mondes et leurs cinq boss, l’aide illustrée, les commandes configurables et les transitions du mode démonstration. [Nouveautés](CHANGELOG.md) · [Contrôles de publication](RELEASE-0.9.0.md).
+Cette version ajoute les commandes temporelles, un préréglage RetroBat et un chargement optimisé aux cinq mondes et à leurs cinq boss. [Nouveautés](CHANGELOG.md) · [Contrôles de publication](RELEASE-0.9.1.md).
+
+Le [Rewind et l’avance rapide](time-control.md) excluent la partie des High Scores dès leur utilisation. Le [profil RetroBat](retrobat-controls.md) s’active dans Configuration Commandes. Les gains mesurés et les comparaisons d’images figurent dans le [rapport de chargement](loading-optimization.md).
 
 L’entrée **Aide**, accessible depuis le menu principal et la pause, présente cinq rubriques : commandes, énergie et vies, boss, score illustré par les sprites du jeu, puis parties et cycles. La lecture suspend la simulation et ne déclenche pas la démonstration automatique. Les miniatures et les pages sont préparées au chargement.
 
@@ -10,7 +12,7 @@ Le chargement présente les cinq mondes, puis une introduction vidéo de 21 seco
 
 L'équilibrage prévoit **cinq mondes de quatre niveaux**. Les vingt niveaux disposent de poursuites et de délais d’attaque progressifs, jusqu’à la cible finale d’Hollywood. Les paramètres, l'audit des franchissements et les règles de conservation des sauvegardes sont détaillés dans [BALANCING.md](BALANCING.md).
 
-Après le niveau 20, la même partie reprend au niveau 01 : les ennemis et leurs tirs vont à **×2 au deuxième cycle, ×3 au troisième**, et ainsi de suite. **Tous les gains de score suivent aussi ce multiplicateur**, y compris les objets, ennemis, médaillons et bonus de fin de niveau : barème du cycle 1 × numéro du cycle. Les points déjà acquis, les vies restantes et les codes sont conservés ; le numéro de cycle apparaît sur le HUD et suit les sauvegardes ainsi que chaque joueur en hot seat. Le Game Over reste définitif. [Règles des cycles](CAMPAIGN-CYCLES.md).
+Après le niveau 20, la même partie reprend au niveau 01 : les ennemis et leurs tirs vont à **×2 au deuxième cycle, ×3 au troisième**, et ainsi de suite. **Tous les gains de score suivent aussi ce multiplicateur**, y compris les objets, ennemis, médaillons et bonus de fin de niveau : barème du cycle 1 × numéro du cycle. Les points déjà acquis, les vies restantes et les codes sont conservés ; le numéro de cycle apparaît sur le HUD et suit les sauvegardes ainsi que chaque joueur en hot seat. Valider le Game Over termine la partie ; avant validation, l’historique disponible peut encore être rembobiné. [Règles des cycles](CAMPAIGN-CYCLES.md).
 
 Jeu de plateforme développé en Python / Pygame. Le déplacement s’inspire du grand saut et du contrôle aérien de Mighty Bomb Jack ; la caméra amortie et le défilement continu recherchent la souplesse de Hollow Knight. Le jeu propose sa propre physique, sans prétendre reproduire exactement celle des références.
 

@@ -1,11 +1,12 @@
 """Sidewalk and retaining wall shared by New York street surfaces and cuts."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 
 
 @lru_cache(maxsize=1)
 def load_ground(assets):
-    source=pg.image.load(str(assets/'new-york-street-ground-v1.png')).convert()
+    source=load_image(str(assets/'new-york-street-ground-v1.png')).convert()
     source=pg.transform.smoothscale(source,(1536,240))
     band=96;period=source.get_width()-band
     tile=source.subsurface((0,0,period,source.get_height())).copy()

@@ -1,4 +1,5 @@
 """Rare Fragment of Ra: session inventory, animated reward and four-note chime."""
+from jumpingjack.image_loading import load_image
 import math
 from array import array
 from dataclasses import dataclass,field
@@ -59,7 +60,7 @@ def tune(rate,channels):
 
 class MedallionSprites:
     def __init__(self,path):
-        source=pg.image.load(str(path)).convert_alpha()
+        source=load_image(str(path)).convert_alpha()
         if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
         bounds=source.get_bounding_rect(min_alpha=64)
         if not bounds.w:raise ValueError(f'{path.name}: médaillon vide')

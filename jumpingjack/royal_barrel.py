@@ -1,6 +1,6 @@
 """Bavarian breakable obstacle using the established vase simulation/state."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
-import pygame as pg
 from jumpingjack.vase import Vase,BREAK_TIME,BREAK_FRAMES
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
@@ -21,8 +21,8 @@ class RoyalBarrelSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        self.intact=pg.image.load(str(assets/'bavaria-royal-barrel-intact-v1.png')).convert_alpha()
-        self.atlas=pg.image.load(str(assets/'bavaria-royal-barrel-break-v1.png')).convert_alpha()
+        self.intact=load_image(str(assets/'bavaria-royal-barrel-intact-v1.png')).convert_alpha()
+        self.atlas=load_image(str(assets/'bavaria-royal-barrel-break-v1.png')).convert_alpha()
         self.images=[self.intact,self.atlas]
 
     def draw(self,canvas,barrel,camera,alpha=1):

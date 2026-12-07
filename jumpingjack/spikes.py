@@ -1,4 +1,5 @@
 """Downward blades: upward sweeps against their opaque rendered contour."""
+from jumpingjack.image_loading import load_image
 from jumpingjack.portable_data import ASSETS_DIR
 import math
 import pygame as pg
@@ -26,7 +27,7 @@ def blade_profile(width):
     if width not in _blade_profiles:
         # Standalone geometry audits have no sprite loader. A running game has
         # already prepared every used width in its resident sprite atlases.
-        source=pg.image.load(str(ASSETS_DIR/'platform-spike-v1.png'))
+        source=load_image(str(ASSETS_DIR/'platform-spike-v1.png'))
         tooth=source.subsurface(source.get_bounding_rect(min_alpha=32))
         prepare_blade_profile(pg.transform.smoothscale(tooth,(width,round(SPIKE_DEPTH*SCALE))))
     return _blade_profiles[width]
@@ -45,12 +46,12 @@ def city_profile(kind,width):
         from jumpingjack.new_york_art import CityPlatforms
         assets=ASSETS_DIR
         if kind.startswith('film_'):
-            CityPlatforms(pg.image.load(str(assets/'hollywood-platforms-v1.png')),
-                          pg.image.load(str(assets/'platform-spike-v1.png')),
+            CityPlatforms(load_image(str(assets/'hollywood-platforms-v1.png')),
+                          load_image(str(assets/'platform-spike-v1.png')),
                           ('film_marquee','film_wood','film_catwalk'))
         else:
-            CityPlatforms(pg.image.load(str(assets/'new-york-platforms-v2.png')),
-                          pg.image.load(str(assets/'platform-spike-v1.png')))
+            CityPlatforms(load_image(str(assets/'new-york-platforms-v2.png')),
+                          load_image(str(assets/'platform-spike-v1.png')))
     return _city_profiles[kind,width]
 
 
@@ -104,7 +105,7 @@ def upward_contact(platform,x,old_top,new_top):
 
 class SpikeSprites:
     def __init__(self,path,widths):
-        source=pg.image.load(str(path)).convert_alpha()
+        source=load_image(str(path)).convert_alpha()
         if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
         bounds=source.get_bounding_rect(min_alpha=32)
         if not bounds.w:raise ValueError(f'{path.name}: pic vide')

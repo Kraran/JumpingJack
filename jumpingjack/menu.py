@@ -1,4 +1,5 @@
 """Egyptian start, pause and settings menus, with one navigation model."""
+from jumpingjack.image_loading import load_image
 from jumpingjack.campaign import PLAYABLE_LEVELS
 from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS
 import pygame as pg
@@ -17,7 +18,7 @@ from jumpingjack.controls_menu import ControlsMenu
 GOLD=(237,194,105)
 WHITE=(246,236,210)
 MUTED=(174,191,191)
-PAGES=('title','settings','controls','pause','save','load','overwrite','languages','bezels','highscores','initials','players','handoff','matchover','about','help')
+PAGES=('title','settings','controls','pause','save','load','overwrite','load_confirm','languages','bezels','highscores','initials','players','handoff','matchover','about','help')
 LABELS={
     'players':('Un joueur','Deux joueurs à tour de rôle','Retour'),
     'handoff':('Commencer mon tour',),
@@ -32,6 +33,7 @@ LABELS={
     'save':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
     'load':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
     'overwrite':('Écraser cette sauvegarde','Annuler'),
+    'load_confirm':('Charger cette sauvegarde','Annuler'),
     'languages':tuple(name for code,name in LANGUAGES)+('Retour',),
     'highscores':('Retour',),
     'initials':('Enregistrer','Ignorer'),
@@ -68,7 +70,7 @@ class StartMenu:
         for x in range(1920):
             alpha=round(235-140*min(1,x/1600))
             pg.draw.line(self.shade,(7,23,31,alpha),(x,0),(x,1080))
-        sheet=pg.image.load(str(assets/'hero-atlas-v2.png')).convert_alpha()
+        sheet=load_image(str(assets/'hero-atlas-v2.png')).convert_alpha()
         y=round(sheet.get_height()*.465)
         cell=sheet.subsurface((0,y,sheet.get_width()//4,sheet.get_height()-y))
         image=cell.subsurface(cell.get_bounding_rect(min_alpha=32))
@@ -256,6 +258,10 @@ class StartMenu:
         self.prepare_scores(game)
         # Preload both choices, all rows and both highlight colors before play.
         labels=[label for rows in LABELS.values() for label in rows]
+        game.cache_text('CHARGER LA SAUVEGARDE ?',34,WHITE,True)
+        from jumpingjack.localization import translate
+        for slot in range(1,6):
+            game.cache_text(translate('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language).format(slot=slot),18,MUTED)
         for label in labels:
             for color in (WHITE,GOLD):game.cache_text(label,22,color)
         for value in ('Plein écran','Fenêtre','Activés','Coupés','Activées','Coupées','Activée','Coupée','Affiché','Masqué'):
@@ -400,6 +406,10 @@ class StartMenu:
             game.text('REMPLACER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
             game.text(f'L’emplacement {self.slot_index+1} contient déjà une partie.',(110,238),18,MUTED)
             game.text('Cette action remplace uniquement cette case.',(110,274),16,MUTED)
+        elif page=='load_confirm':
+            game.text('CHARGER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
+            from jumpingjack.localization import translate
+            game.text(translate('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language).format(slot=self.slot_index+1),(110,238),18,MUTED,max_width=1060)
         elif page=='bezels':
             game.text('CADRE D’ÉCRAN',(108,156),42,WHITE,True,max_width=1040)
             game.text('Décor adapté aux marges de l’écran.',(110,222),17,MUTED,max_width=1040)

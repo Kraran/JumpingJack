@@ -6,6 +6,7 @@ from jumpingjack.sobek import START,FLOOR
 
 class SobekGame:
     def enter_sobek(self):
+        self.timeline.clear(self)
         from jumpingjack.main import Hero,Platform
         encounter=self.encounter_class()
         if encounter is None:raise ValueError(f'Boss indisponible au niveau {self.level_id}')

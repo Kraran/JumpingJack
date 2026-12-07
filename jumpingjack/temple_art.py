@@ -1,4 +1,5 @@
 """Preloaded three-plane temple interior and looping brazier flames."""
+from jumpingjack.image_loading import load_image
 import math
 from functools import lru_cache
 import pygame as pg
@@ -20,10 +21,10 @@ class TempleArt:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        far=pg.transform.smoothscale(pg.image.load(str(assets/'temple-interior-v1.png')).convert(),(3240,1080))
+        far=pg.transform.smoothscale(load_image(str(assets/'temple-interior-v1.png')).convert(),(3240,1080))
         far.fill((155,160,172),special_flags=pg.BLEND_RGB_MULT)
         self.ceiling=pg.transform.smoothscale(far.subsurface((1020,0,1024,90)),(1024,180))
-        sheet=pg.image.load(str(assets/'temple-props-v1.png')).convert_alpha()
+        sheet=load_image(str(assets/'temple-props-v1.png')).convert_alpha()
         cw,ch=sheet.get_width()//2,sheet.get_height()//2;sources=[]
         for index in range(4):
             cell=sheet.subsurface((index%2*cw,index//2*ch,cw,ch))
@@ -47,13 +48,13 @@ class TempleArt:
         self.brazier=pg.transform.smoothscale(sources[3],(86,94))
         self.gate=pg.transform.smoothscale(sources[2],(840,780))
         # Fill only the existing opening; keep the sculpted jambs intact.
-        stairs=pg.transform.smoothscale(pg.image.load(str(assets/'temple-sanctuary-stairs-v1.png')).convert(),(266,508))
+        stairs=pg.transform.smoothscale(load_image(str(assets/'temple-sanctuary-stairs-v1.png')).convert(),(266,508))
         self.gate.blit(stairs,(310,272))
-        self.stone=pg.transform.smoothscale(pg.image.load(str(assets/'sandstone.png')).convert(),(256,256))
+        self.stone=pg.transform.smoothscale(load_image(str(assets/'sandstone.png')).convert(),(256,256))
         self.stone.fill((165,151,126),special_flags=pg.BLEND_RGB_MULT)
         self.pit_walls={pixel((b-a)*SCALE):self.make_pit_wall(self.stone,pixel((b-a)*SCALE))
                        for (_,a),(b,_) in zip(FLOORS,FLOORS[1:])}
-        sheet=pg.image.load(str(assets/'temple-flames-v2.png')).convert_alpha()
+        sheet=load_image(str(assets/'temple-flames-v2.png')).convert_alpha()
         authored=[]
         for i in range(24):
             x0,x1=round(i%6*sheet.get_width()/6),round((i%6+1)*sheet.get_width()/6)

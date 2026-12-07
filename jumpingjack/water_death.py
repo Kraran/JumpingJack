@@ -1,4 +1,5 @@
 """River impact, submerged ambush and return to calm, all atlases preloaded."""
+from jumpingjack.image_loading import load_image
 import math
 from functools import lru_cache
 import pygame as pg
@@ -25,7 +26,7 @@ class WaterDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'hero-water-death-v1.png')).convert_alpha();poses=[]
+        sheet=load_image(str(assets/'hero-water-death-v1.png')).convert_alpha();poses=[]
         for i in range(16):
             x0,x1=round(i%4*sheet.get_width()/4),round((i%4+1)*sheet.get_width()/4)
             y0,y1=round(i//4*sheet.get_height()/4),round((i//4+1)*sheet.get_height()/4)

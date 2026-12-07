@@ -1,5 +1,6 @@
 """Jumping Jack: Les sables d'Horus. Python 3.10+, pygame 2.6+."""
 from __future__ import annotations
+from jumpingjack.image_loading import load_image
 import argparse
 import gc
 import math
@@ -18,6 +19,9 @@ from jumpingjack.hero_animation import load_bank, HeroAnimator, landing_clip, LA
 from jumpingjack.crocodile import Crocodile,CrocodileSprites, create_crocodiles
 from jumpingjack.hoplite import Hoplite,HopliteSprites,DEATH_TIME as HOPLITE_DEATH_TIME,ATTACK_TIME as HOPLITE_ATTACK_TIME
 from jumpingjack.gamepad import Gamepads, PadSnapshot, merge_axis
+from jumpingjack.time_control import Timeline,SPEED as TIME_SPEED
+from jumpingjack.system_controls import SystemControls
+from jumpingjack.image_loading import startup_images,start_image_prefetch,close_image_prefetch
 from jumpingjack.input_bindings import Bindings
 from jumpingjack.solar import SolarRay
 from jumpingjack.sobek_game import SobekGame
@@ -362,7 +366,8 @@ class Hero:
                 break
 
 
-class Game(SobekGame):
+class Game(SobekGame,SystemControls):
+    @startup_images
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
         self._closed=False
         if not headless and settings_path is None:migrate_legacy_data()
@@ -375,6 +380,8 @@ class Game(SobekGame):
         self.saves=SaveSlots(saves_path if saves_path is not None else (None if headless else DATA_DIR/'saves'))
         self.high_scores=HighScores(highscores_path if highscores_path is not None else (None if headless else DATA_DIR/'highscores.json'))
         self.run_id=uuid4().hex;self.run_score_handled=False;self.cheats=[]
+        self.timeline=Timeline();self.time_assisted=False;self.assisted_runs=set()
+        self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
         self.score_origin='title';self.score_highlight=None;self.pending_high_score=None;self.initials=Initials()
         self.quit_requested=False
         self.screenshots=Screenshots(DATA_DIR/'captures')
@@ -397,8 +404,10 @@ class Game(SobekGame):
             self.install_canvas()
             pg.mouse.set_visible(False)
             self.loading=LoadingScreen(enabled=not headless,language=self.settings.language)
+            self.loading.minimum_interval=.05
             self.headless=headless
             self.loading_stage(0.,'Ouverture des cinq mondes…')
+            start_image_prefetch()
             self.music_ready=False
             self.menu_music=MenuMusic(ROOT/'assets'/'audio'/'menu-the-lone-flyer.ogg',enabled=not headless)
             if self.settings.music:self.menu_music.start_loading(self.settings.music_volume/100)
@@ -416,7 +425,7 @@ class Game(SobekGame):
             self.bg = None
             path = ROOT/'assets'/'egypt-panorama.png'
             if path.exists() and not (ROOT/'assets'/'parallax-far.png').exists():
-                im = pg.image.load(str(path)).convert()
+                im = load_image(str(path)).convert()
                 self.bg = pg.transform.smoothscale(im,(2160,720))
             self.sky = pg.Surface((VIEW_W,VIEW_H)).convert()
             for y in range(VIEW_H):
@@ -446,11 +455,11 @@ class Game(SobekGame):
             self.loading_stage(.35,'Assemblage du monde…')
             self.tiles = [self.make_tile(128,128,i) for i in range(4)]
             self.desert_sign=pg.transform.smoothscale(
-                pg.image.load(str(ROOT/'assets'/'desert-direction-sign-v1.png')).convert_alpha(),
+                load_image(str(ROOT/'assets'/'desert-direction-sign-v1.png')).convert_alpha(),
                 (pixel(111*SCALE),pixel(74*SCALE)))
             stone = ROOT/'assets'/'sandstone.png'
             if stone.exists():
-                texture = pg.transform.smoothscale(pg.image.load(str(stone)).convert(), (512,512))
+                texture = pg.transform.smoothscale(load_image(str(stone)).convert(), (512,512))
                 self.tiles = [texture.subsurface((i*128,0,128,128)).copy() for i in range(4)]
             self.haze=pg.Surface((VIEW_W,120),pg.SRCALPHA)
             for y in range(120):
@@ -750,6 +759,7 @@ class Game(SobekGame):
     def capture(self):return self.native_canvas.capture()
 
     def close(self):
+        close_image_prefetch()
         if getattr(self,'_closed',False):return
         self._closed=True
         canvas=getattr(self,'native_canvas',None)
@@ -874,7 +884,7 @@ class Game(SobekGame):
         for name,num,repeat in [('far',2,False),('middle',6,True),('near',12,True)]:
             path=ROOT/'assets'/f'parallax-{name}.png'
             if path.exists():
-                im=pg.image.load(str(path))
+                im=load_image(str(path))
                 im=im.convert_alpha() if repeat else im.convert()
                 im=pg.transform.smoothscale(im,(3240,H))
                 if repeat:im.set_alpha(255,pg.RLEACCEL)
@@ -886,6 +896,9 @@ class Game(SobekGame):
         return tuple(layers)
 
     def new_game(self,players=1):
+        self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
+        self.timeline.set_mode(self,0)
+        self.timeline=Timeline();self.time_assisted=False
         self.world_journey.cancel()
         self.pending_world_intro=False
         self.hotseat=None
@@ -928,7 +941,7 @@ class Game(SobekGame):
             self.sound('menu_confirm')
             return
         if self.state=='game_over':
-            if not self.cheats and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
+            if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
                 self.score_origin=self.state
                 self.pending_high_score=dict(score=self.score,level=self.level_id,outcome=self.state,run_id=self.run_id)
                 self.initials=Initials();self.menu.selected['initials']=0
@@ -976,6 +989,7 @@ class Game(SobekGame):
         self.reset()
 
     def reset(self,preserve_energy=False):
+        self.timeline.clear(self)
         self.sobek=None
         self.sobek_platforms=[]
         self.spatial_audio.stop()
@@ -1112,7 +1126,7 @@ class Game(SobekGame):
     def load_hero(self):
         path=ROOT/'assets'/'hero-atlas-v2.png'
         if not path.exists():return []
-        sheet=pg.image.load(str(path)).convert_alpha()
+        sheet=load_image(str(path)).convert_alpha()
         if sheet.get_at((0,0)).a>32:return []
         cw=sheet.get_width()//4
         # The legacy atlas's second row starts above its mathematical midpoint.
@@ -1198,7 +1212,7 @@ class Game(SobekGame):
         except (pg.error,ImportError): pass
 
     def sound(self,name,x=None):
-        if self.sound_on and name in self.sounds:
+        if not self.timeline.mode and self.sound_on and name in self.sounds:
             source=self.solar.sound_pan if name=='solar' else x
             return self.spatial_audio.play(self.sounds[name],source,self.hero.x)
 
@@ -1215,6 +1229,7 @@ class Game(SobekGame):
             self.particles.append([x,y,math.cos(a)*v,math.sin(a)*v,self.rng.uniform(.3,.7),color])
 
     def update(self,dt,axis,held,pressed,drop=False,fire=False,activity=False,down=False):
+        self.timeline.record(self,dt)
         self.update_sound_positions()
         if self.state in ('game_over','win'):return
         if self.sobek is not None and self.state=='play':self.sobek.update_impacts(dt)
@@ -2046,6 +2061,7 @@ class Game(SobekGame):
         self.present_frame(started)
 
     def present_frame(self,started):
+        if self.state!='play':self.draw_control_notice()
         self.screenshots.poll()
         capture=self.screenshots.requested
         if self.screenshots.notice and not capture:
@@ -2096,10 +2112,16 @@ class Game(SobekGame):
 
     def hud(self,alpha=1.):
         self.canvas.blit_native(self.hud_panel,(0,0))
+        self.draw_control_notice()
         if self.hotseat is not None:
             self.text(f'JOUEUR {self.hotseat.active+1}',(180,108),23,GOLD,True,True,max_width=300,outlined=True)
         if self.cheats:
             self.text('CHEAT : '+', '.join(self.cheats),(180,140),12,GOLD,center=True,max_width=330,outlined=True)
+        if self.time_assisted:
+            self.text('SCORE HORS CLASSEMENT',(180,160),12,GOLD,center=True,max_width=330,outlined=True)
+        if self.timeline.mode:
+            self.text('REWIND' if self.timeline.mode<0 else 'FAST FORWARD ×3',
+                      (180,184),14,GOLD,center=True,max_width=330,outlined=True)
         self.text('VIES',hud_layout.LIVES_LABEL,11,GOLD,max_width=45,outlined=True)
         visible=self.lives+(1 if self.hero_death.active and self.lives else 0)
         for index in range(6):
@@ -2192,6 +2214,7 @@ class Game(SobekGame):
         self.save_settings();self.sync_menu_music()
 
     def enter_menu(self,page):
+        if page in ('pause','title'):self.menu.origin=page
         self.menu.end_volume_drag(self)
         self.gamepads.stop_rumble()
         self.state=page;self.acc=0.
@@ -2240,7 +2263,9 @@ class Game(SobekGame):
         if self.state not in MENU_PAGES:self.menu.hold.cancel();return
         source,button=self.menu.hold.source
         if source=='keyboard':held=bool(keys[button])
+        elif source=='keyboard-shortcut':held=self.bindings.held('quit',keys)
         elif source=='mouse':held=mouse_down
+        elif button=='quit':held='quit' in self.pad.actions_held
         elif button=='start':held=self.pad.start_held
         else:held=self.pad.jump_held if self.pad.confirm_held is None else self.pad.confirm_held
         if self.menu.hold.update(dt,self.state,self.menu.selected[self.state],held):
@@ -2253,7 +2278,7 @@ class Game(SobekGame):
         else:self.enter_menu('title')
 
     def submit_high_score(self):
-        if self.cheats:
+        if self.cheats or self.time_assisted:
             self.pending_high_score=None;self.run_score_handled=True;self.leave_score_page();return
         if self.pending_high_score is None:return
         try:
@@ -2302,6 +2327,9 @@ class Game(SobekGame):
     def _menu_action(self,action):
         page=self.state
         if page not in MENU_PAGES:return
+        if self.quick_operation and page in ('overwrite','load_confirm'):
+            if action=='back':return self.finish_quick_action(cancel=True)
+            if action=='activate':return self.finish_quick_action(cancel=self.menu.selected[page]!=0)
         if page=='controls':self.menu.controls.action(self,action);return
         if action in ('up','down'):
             self.menu.move(page,-1 if action=='up' else 1);return
@@ -2430,6 +2458,7 @@ class Game(SobekGame):
             self.enter_menu('save');self.menu.message='Échec de la sauvegarde. La case précédente est conservée.'
             return False
         else:
+            self.settings.quick_slot=index;self.save_settings()
             self.enter_menu('save');self.menu.message=f'Partie sauvegardée dans l’emplacement {index+1}.'
             return True
 
@@ -2443,11 +2472,14 @@ class Game(SobekGame):
         except (ValueError,TypeError,KeyError):
             self.menu.message='Impossible de charger cette sauvegarde.'
             return False
+        self.settings.quick_slot=index
+        self.save_settings()
         self.resume_from_menu()
         return True
 
-    def menu_key(self,key,text=''):
-        if self.state=='controls':self.menu.controls.key(self,key);return
+    def menu_key(self,key,text='',mods=0):
+        if self.system_key(key,mods):return
+        if self.state=='controls':self.menu.controls.key(self,key,mods=mods);return
         if self.state=='initials':
             if key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_SPACE):self.initials_action('submit')
             elif key==pg.K_ESCAPE:self.leave_score_page();self.menu_sound('back')
@@ -2473,14 +2505,14 @@ class Game(SobekGame):
                 if code in BOSS_CODES:self.enter_sobek()
                 self.resume_from_menu()
                 return
-            if typed and self.menu.code and not any(self.bindings.key(action,key) for action in ('menu_up','menu_down','menu_left','menu_right','confirm','cancel')):return
-        if self.bindings.key('menu_up',key):self.menu_action('up')
-        elif self.bindings.key('menu_down',key):self.menu_action('down')
-        elif self.bindings.key('menu_left',key):self.menu_action('left')
-        elif self.bindings.key('menu_right',key):self.menu_action('right')
-        elif self.bindings.key('confirm',key):self.menu_action('activate',source=('keyboard',key))
-        elif self.bindings.key('cancel',key) or self.state=='pause' and self.bindings.key('pause',key):self.menu_action('back')
-        elif self.bindings.key('restart',key) and self.state=='pause' and not (self.hero_death.active or self.resurrection.active):self.restart_level();self.state='play'
+            if typed and self.menu.code and not any(self.bindings.key(action,key,mods) for action in ('menu_up','menu_down','menu_left','menu_right','confirm','cancel')):return
+        if self.bindings.key('menu_up',key,mods):self.menu_action('up')
+        elif self.bindings.key('menu_down',key,mods):self.menu_action('down')
+        elif self.bindings.key('menu_left',key,mods):self.menu_action('left')
+        elif self.bindings.key('menu_right',key,mods):self.menu_action('right')
+        elif self.bindings.key('confirm',key,mods):self.menu_action('activate',source=('keyboard',key))
+        elif self.bindings.key('cancel',key,mods) or self.state=='pause' and self.bindings.key('pause',key,mods):self.menu_action('back')
+        elif self.bindings.key('restart',key,mods) and self.state=='pause' and not (self.hero_death.active or self.resurrection.active):self.restart_level();self.state='play'
 
     def menu_pointer(self,position):
         if self.display_flags & pg.SCALED:return position[0]/SCALE,position[1]/SCALE
@@ -2570,7 +2602,9 @@ class Game(SobekGame):
             if attract.wake(fade=True):
                 self.pad=pad;return
         if self.state=='controls':
-            self.pad=pad;self.menu.controls.pad(self,pad);return
+            self.pad=pad
+            if not self.menu.controls.mode and self.system_pad(pad):return
+            self.menu.controls.pad(self,pad);return
         lost=pad.disconnected or (self.pad.connected and not pad.connected)
         if lost:self.menu.hold.cancel()
         reconnected=pad.connected and not self.pad.connected and self.controller_lost
@@ -2582,6 +2616,12 @@ class Game(SobekGame):
         if self.state=='play' and lost:
             self.menu.selected['pause']=0;self.enter_menu('pause')
             self.controller_lost=True
+            return
+        if self.system_pad(pad):return
+        if pad.time_direction and self.state in ('play','win','game_over') and (pad.time_direction<0 or self.state!='play'):
+            # A temporal chord must not also move, restart, pause or acknowledge
+            # a death/victory screen through a configurable button binding.
+            self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             return
         if pad.activity or pad.axis or pad.jump_held or pad.jump_pressed or pad.down_held or pad.fire_pressed or pad.sound_pressed or pad.start_pressed or pad.back_pressed:
             self.pending_activity=True
@@ -2640,6 +2680,23 @@ class Game(SobekGame):
         elif action=='stats':self.show_stats=not self.show_stats
         elif action=='fps':self.show_fps=not self.show_fps;self.save_settings()
 
+    def advance_simulation(self,dt,axis=0,held=False,down=False,activity=False):
+        mode=self.timeline.requested_mode(self)
+        self.timeline.set_mode(self,mode)
+        if mode<0:
+            self.timeline.rewind(self,dt)
+        elif self.state=='play' and not self.attract.active:
+            self.acc+=dt*(TIME_SPEED if mode>0 else 1)
+            if mode>0:self.time+=dt*(TIME_SPEED-1)
+            while self.acc>=STEP:
+                was_dying=self.hero_death.active or self.resurrection.active
+                self.update(STEP,axis,held,self.pending_jump,self.pending_drop,self.pending_fire,
+                            self.pending_activity or activity or self.pad.activity,down=down)
+                self.pending_jump=False;self.pending_drop=False;self.pending_fire=False;self.pending_activity=False;self.acc=max(0.,self.acc-STEP)
+                if was_dying and not (self.hero_death.active or self.resurrection.active):self.acc=0.;break
+                if self.state!='play':break
+        return mode
+
     def run(self,frames=0,screenshot=None):
         if getattr(self,'startup_intro',None) is not None:
             if self.state=='title' and self.level_id==1 and not frames:self.startup_intro.play(self)
@@ -2697,40 +2754,45 @@ class Game(SobekGame):
                             self.menu_action('activate',source=('mouse',0))
                         else:self.menu_sound('move')
                 elif e.type==pg.KEYDOWN:
+                    mods=getattr(e,'mod',0)
+                    if self.system_key(e.key,mods,getattr(e,'repeat',False)):continue
+                    if self.code_key(e.key,mods):
+                        if not getattr(e,'repeat',False):self.menu_key(e.key,getattr(e,'unicode',''),mods)
+                        continue
                     if (getattr(e,'repeat',False) and (self.state in MENU_PAGES or self.state in ('win','game_over','travel'))
-                            and any(self.bindings.key(a,e.key) for a in ('confirm','cancel','pause'))):continue
-                    if getattr(e,'repeat',False) and any(self.bindings.key(a,e.key) for a in ('fullscreen','sound','capture','fps','stats','restart')):continue
+                            and any(self.bindings.key(a,e.key,mods) for a in ('confirm','cancel','pause'))):continue
+                    if getattr(e,'repeat',False) and any(self.bindings.key(a,e.key,mods) for a in ('fullscreen','sound','capture','fps','stats','restart')):continue
                     if (self.state=='initials' and getattr(e,'repeat',False)
                             and e.key not in (pg.K_LEFT,pg.K_RIGHT,pg.K_UP,pg.K_DOWN,pg.K_BACKSPACE)):continue
-                    if self.bindings.key('capture',e.key):
+                    if self.bindings.key('capture',e.key,mods):
                         if not getattr(e,'repeat',False):self.screenshots.request()
                         continue
-                    if self.state=='travel' and (self.bindings.key('confirm',e.key) or self.bindings.key('cancel',e.key)):
+                    if self.state=='travel' and (self.bindings.key('confirm',e.key,mods) or self.bindings.key('cancel',e.key,mods)):
                         if self.world_journey.can_skip:self.finish_world_journey()
                         continue
                     self.pending_activity=True
                     if self.state=='play' and (self.rest.active or self.wake_blocked):continue
-                    if self.state=='initials':self.menu_key(e.key,getattr(e,'unicode',''))
-                    elif self.bindings.key('fullscreen',e.key):
+                    if self.state=='initials':self.menu_key(e.key,getattr(e,'unicode',''),mods)
+                    elif self.bindings.key('fullscreen',e.key,mods):
                         self.toggle_fullscreen()
-                    elif self.bindings.key('stats',e.key):self.shortcut('stats')
-                    elif self.bindings.key('fps',e.key):self.shortcut('fps')
-                    elif self.bindings.key('sound',e.key):self.toggle_sound()
-                    elif self.state in MENU_PAGES:self.menu_key(e.key,getattr(e,'unicode',''))
-                    elif self.bindings.key('fire',e.key) and self.state=='play':self.pending_fire=True
-                    elif self.bindings.key('pause',e.key):
+                    elif self.bindings.key('stats',e.key,mods):self.shortcut('stats')
+                    elif self.bindings.key('fps',e.key,mods):self.shortcut('fps')
+                    elif self.bindings.key('sound',e.key,mods):self.toggle_sound()
+                    elif self.state in MENU_PAGES:self.menu_key(e.key,getattr(e,'unicode',''),mods)
+                    elif self.bindings.key('fire',e.key,mods) and self.state=='play':self.pending_fire=True
+                    elif self.bindings.key('pause',e.key,mods):
                         if self.state=='play':
                             self.menu.selected['pause']=0;self.enter_menu('pause')
                         elif self.state=='pause':self.resume_from_menu()
                         else:running=False
                         self.acc=0
-                    elif self.bindings.key('confirm',e.key) and self.state in ('win','game_over'):
+                    elif self.bindings.key('confirm',e.key,mods) and self.state in ('win','game_over'):
                         self.continue_or_restart()
-                    elif self.bindings.key('restart',e.key) and self.state in ('play','pause') and not (self.hero_death.active or self.resurrection.active):
+                    elif self.bindings.key('restart',e.key,mods) and self.state in ('play','pause') and not (self.hero_death.active or self.resurrection.active):
                         self.restart_level();self.state='play'
-                    elif self.bindings.key('drop',e.key) and self.state=='play':
+                    elif self.bindings.key('drop',e.key,mods) and self.state=='play':
                         self.pending_jump=self.pending_drop=True
-                    elif (self.bindings.key('jump',e.key) or self.bindings.key('glide',e.key) and not self.hero.grounded) and self.state=='play':
+                    elif (self.bindings.key('jump',e.key,mods) or self.bindings.key('glide',e.key,mods) and not self.hero.grounded) and self.state=='play':
                         self.pending_jump=True
                         keys=pg.key.get_pressed()
                         self.pending_drop=self.bindings.held('down',keys) and 'combo' in self.bindings.data['keyboard']['drop']
@@ -2741,32 +2803,26 @@ class Game(SobekGame):
             if attract_woke:self.pad=polled
             else:self.handle_pad(polled)
             keys=pg.key.get_pressed()
+            keyboard_actions=self.bindings.keyboard_actions(keys)
+            self.keyboard_time_direction=int('fast_forward' in keyboard_actions)-int('rewind' in keyboard_actions)
             attract_activity=attract_activity or any(keys) or any(pg.mouse.get_pressed())
             self.attract.update(wall_dt,activity=attract_activity,simulation_dt=dt)
             if self.state=='controls':self.menu.controls.update(self,dt)
             if self.state=='travel' and self.attract.focused and self.world_journey.update(dt):
                 self.finish_world_journey()
             self.update_menu_hold(dt,keys,pg.mouse.get_pressed()[0])
-            axis=merge_axis(int(self.bindings.held('right',keys))-int(self.bindings.held('left',keys)),self.pad.axis)
-            held=self.bindings.held('glide',keys) or ('glide' in self.pad.actions_held if self.pad.mapped else self.pad.jump_held)
-            down=self.bindings.held('down',keys) or self.pad.down_held
+            axis=merge_axis(int('right' in keyboard_actions)-int('left' in keyboard_actions),self.pad.axis)
+            held='glide' in keyboard_actions or ('glide' in self.pad.actions_held if self.pad.mapped else self.pad.jump_held)
+            down='down' in keyboard_actions or self.pad.down_held
             if getattr(self,'menu_gameplay_blocked',False):
                 if not (axis or held or down or any(keys) or self.pad.activity or self.pad.jump_held):
                     self.menu_gameplay_blocked=False
                 axis=0;held=False;down=False
                 self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             if self.quit_requested:running=False
-            if self.state=='play' and not self.attract.active:
-                self.acc+=dt
-                while self.acc>=STEP:
-                    was_dying=self.hero_death.active or self.resurrection.active
-                    self.update(STEP,axis,held,self.pending_jump,self.pending_drop,self.pending_fire,
-                                self.pending_activity or any(keys) or self.pad.activity,down=down)
-                    self.pending_jump=False;self.pending_drop=False;self.pending_fire=False;self.pending_activity=False;self.acc-=STEP
-                    if was_dying and not (self.hero_death.active or self.resurrection.active):self.acc=0.;break
-                    if self.state!='play':break
+            mode=self.advance_simulation(dt,axis,held,down,any(keys))
             self.update_cursor(time.perf_counter())
-            self.draw(self.acc/STEP if self.state=='play' else 1)
+            self.draw(self.acc/STEP if self.state=='play' and mode>=0 else 1)
             count+=1
             if frames and count>=frames:running=False
         if screenshot:pg.image.save(self.capture(),str(screenshot))

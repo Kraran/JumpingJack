@@ -1,4 +1,5 @@
 """Absolute vertical parallax and a translated gameplay canvas, all preloaded."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE,DesignCanvas
@@ -31,11 +32,11 @@ class TowerArt:
     @lru_cache(maxsize=2)
     def load(cls,assets):return cls(assets)
     def __init__(self,assets):
-        stone=pg.transform.smoothscale(pg.image.load(str(assets/'sandstone.png')).convert(),(256,256))
+        stone=pg.transform.smoothscale(load_image(str(assets/'sandstone.png')).convert(),(256,256))
         sources=[]
         for name in self.FAR_NAMES:
             filename='tower-interior-v1.png' if name=='original' else f'tower-interior-{name}-v1.png'
-            source=pg.image.load(str(assets/filename)).convert()
+            source=load_image(str(assets/filename)).convert()
             # Uniformly fit each wall in a shorter register so all five
             # compositions are visible during the actual 14,400-unit ascent.
             scale=min(1920/source.get_width(),1120/source.get_height())
@@ -70,7 +71,7 @@ class TowerArt:
 
     @staticmethod
     def make_side_piers(assets):
-        source=pg.image.load(str(assets/'tower-interior-v1.png')).convert()
+        source=load_image(str(assets/'tower-interior-v1.png')).convert()
         width=180;full_height=960;band=72;period=full_height-band
         middle=pg.Surface((1920,period),pg.SRCALPHA).convert_alpha()
         for side,left in enumerate((84,1656)):

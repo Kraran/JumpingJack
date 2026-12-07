@@ -1,4 +1,5 @@
 """Bronze Guardian: slow patrol, directional sight and a bounded fast pursuit."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 import statistics
 from functools import lru_cache
@@ -199,7 +200,7 @@ class HopliteSprites:
         self.clips={};index=0
         for name,columns,rows,height in specifications:
             version=2 if (name,prefix) in (('death','hoplite'),('walk','new-york-guard')) else 1
-            source=pg.image.load(str(directory/f'{prefix}-{name}-v{version}.png')).convert_alpha()
+            source=load_image(str(directory/f'{prefix}-{name}-v{version}.png')).convert_alpha()
             if source.get_at((0,0)).a>8:raise ValueError(f'Hoplite {name}: transparent background required')
             row_edges=death_sheet_rows(source,rows) if name=='death' else tuple(round(row*source.get_height()/rows) for row in range(rows+1))
             cells=[];bounds=[]

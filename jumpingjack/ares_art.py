@@ -1,4 +1,5 @@
 """Approved bronze strategist artwork, all transforms performed before play."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
@@ -18,19 +19,19 @@ class AresArt(SobekArt):
         common=SobekArt.load(assets)
         self.effects=common.effects;self.fireballs=common.fireballs
         self.fire_impacts=common.fire_impacts;self.health_images=common.health_images
-        self.plate=pg.transform.smoothscale(pg.image.load(str(assets/'ares-arena-v1.png')).convert(),(1920,1080))
+        self.plate=pg.transform.smoothscale(load_image(str(assets/'ares-arena-v1.png')).convert(),(1920,1080))
         def fit(name,size):
-            source=pg.image.load(str(assets/name)).convert_alpha()
+            source=load_image(str(assets/name)).convert_alpha()
             component=max(pg.mask.from_surface(source,24).connected_components(100),key=lambda mask:mask.count())
             boxes=component.get_bounding_rects();bounds=boxes[0].unionall(boxes[1:])
             return pg.transform.smoothscale(source.subsurface(bounds),size)
         self.dais=fit('ares-dais-v2.png',(780,150))
         self.console=fit('ares-console-v1.png',(270,90))
-        self.shield_bank=pg.image.load(str(assets/'ares-animation/sword-atlas.png')).convert_alpha()
-        self.guard_bank=pg.image.load(str(assets/'ares-animation/guard-atlas.png')).convert_alpha()
-        self.head_bank=pg.image.load(str(assets/'ares-animation/head-atlas.png')).convert_alpha()
+        self.shield_bank=load_image(str(assets/'ares-animation/sword-atlas.png')).convert_alpha()
+        self.guard_bank=load_image(str(assets/'ares-animation/guard-atlas.png')).convert_alpha()
+        self.head_bank=load_image(str(assets/'ares-animation/head-atlas.png')).convert_alpha()
         self.shield_meta=base_geometry()
-        self.sword_fire=pg.image.load(str(assets/'ares-sword-fire-v1.png')).convert_alpha()
+        self.sword_fire=load_image(str(assets/'ares-sword-fire-v1.png')).convert_alpha()
         self.images=[self.plate,self.dais,self.console,self.shield_bank,self.guard_bank,self.head_bank,self.sword_fire]
 
     def platform(self,canvas,p,greek):

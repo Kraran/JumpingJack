@@ -1,4 +1,5 @@
 """Screen-space life emblem flight, GPU zoom and a flash masking respawn."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 import pygame as pg
 from jumpingjack.gpu_render import SCALE,FULL_HD
@@ -41,7 +42,7 @@ class ResurrectionSprites:
     def __init__(self,symbol,path):
         self.symbol_size=symbol.get_size()
         self.symbol=symbol
-        emblem=pg.image.load(str(path)).convert_alpha()
+        emblem=load_image(str(path)).convert_alpha()
         emblem=emblem.subsurface(emblem.get_bounding_rect(min_alpha=64))
         self.emblem=pg.transform.smoothscale(emblem,(1240,pixel(1240*self.symbol_size[1]/self.symbol_size[0])))
         self.halo=pg.Surface((256,256),pg.SRCALPHA).convert_alpha()

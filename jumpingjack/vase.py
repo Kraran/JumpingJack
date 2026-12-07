@@ -1,4 +1,5 @@
 """Solid Egyptian pottery, shattered by the solar ray and kept across lives."""
+from jumpingjack.image_loading import load_image
 import random
 from functools import lru_cache
 import pygame as pg
@@ -37,7 +38,7 @@ class VaseSprites:
     @lru_cache(maxsize=2)
     def load(cls,assets):return cls(assets)
     def __init__(self,assets):
-        image=pg.image.load(str(assets/'egyptian-vase-v1.png')).convert_alpha()
+        image=load_image(str(assets/'egyptian-vase-v1.png')).convert_alpha()
         image=image.subsurface(image.get_bounding_rect(min_alpha=64))
         height=pixel(HEIGHT*SCALE);width=round(image.get_width()*height/image.get_height())
         self.intact=pg.transform.smoothscale(image,(width,height))

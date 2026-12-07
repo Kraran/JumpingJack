@@ -1,4 +1,5 @@
 """Prebaked explorer atlas with separate geographic pins and GPU camera crop."""
+from jumpingjack.image_loading import load_image
 import json
 import math
 from functools import lru_cache
@@ -25,8 +26,8 @@ def translated(text,code):
 class WorldAtlas:
     def __init__(self,assets):
         directory=assets/'world-map'
-        self.paper=pg.transform.smoothscale(pg.image.load(str(directory/'explorer-paper-v1.png')).convert(),(1920,1080))
-        sheet=pg.image.load(str(directory/'explorer-landmarks-v1.png')).convert_alpha()
+        self.paper=pg.transform.smoothscale(load_image(str(directory/'explorer-paper-v1.png')).convert(),(1920,1080))
+        sheet=load_image(str(directory/'explorer-landmarks-v1.png')).convert_alpha()
         cw,ch=sheet.get_width()//3,sheet.get_height()//2
         self.landmarks=[]
         for index in range(5):

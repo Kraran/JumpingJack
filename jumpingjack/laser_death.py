@@ -1,4 +1,5 @@
 """Laser scorch, recoil and ground-aware collapse, all poses preloaded."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import math
 import pygame as pg
@@ -25,7 +26,7 @@ class LaserDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/self.ASSET)).convert_alpha()
+        sheet=load_image(str(assets/self.ASSET)).convert_alpha()
         rows=(*self.ROWS,sheet.get_height());poses=[];scale=None
         for i in range(16):
             left,right=round(i%4*sheet.get_width()/4),round((i%4+1)*sheet.get_width()/4)

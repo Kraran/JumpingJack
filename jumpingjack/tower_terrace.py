@@ -1,4 +1,5 @@
 """Roof terrace anchored to the final landing, prepared entirely at loading."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
@@ -7,7 +8,7 @@ from jumpingjack.new_york_tower import SUMMIT,TERRACE_LEFT,TERRACE_RIGHT
 
 class TowerTerrace:
     def __init__(self,assets):
-        source=pg.image.load(str(assets/'new-york-terrace-v1.png')).convert_alpha()
+        source=load_image(str(assets/'new-york-terrace-v1.png')).convert_alpha()
         # The front coping, not the rear perspective edge, is the walk line.
         bounds=source.get_bounding_rect(min_alpha=220)
         ratio=(TERRACE_RIGHT-TERRACE_LEFT)*SCALE/bounds.w

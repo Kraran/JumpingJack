@@ -1,4 +1,5 @@
 """Preloaded hero poses, sampled on the same fixed-step timeline as movement."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 import json
 import math
@@ -50,7 +51,7 @@ class AnimationBank:
 
 
 def load_sheet(path,columns,rows,pivot=(.53,.96),pivots=None,align_floor=False):
-    image=pg.image.load(str(path)).convert_alpha()
+    image=load_image(str(path)).convert_alpha()
     if image.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
     poses=[]
     for i in range(columns*rows):
@@ -119,7 +120,7 @@ def load_bank(directory: Path):
 
 def load_rest_sheet(path,scale=1.):
     """The authored row gutters vary; keep one common source scale per atlas."""
-    sheet=pg.image.load(str(path)).convert_alpha();poses=[]
+    sheet=load_image(str(path)).convert_alpha();poses=[]
     rows=(0,304,586,840,sheet.get_height())
     source_scale=CELL/(sheet.get_width()/6)*scale
     for row in range(4):

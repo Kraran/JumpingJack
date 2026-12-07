@@ -1,4 +1,5 @@
 """Deterministic chipped pit faces, preloaded once and independent of collisions."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 from functools import lru_cache
 import random
@@ -33,7 +34,7 @@ class PitRims:
     def load(cls,assets,build):return cls(assets,build)
 
     def __init__(self,assets,build):
-        source=pg.image.load(str(assets/'sandstone.png')).convert()
+        source=load_image(str(assets/'sandstone.png')).convert()
         stone=pg.transform.smoothscale(source,(256,256))
         temple=stone.copy();temple.fill((165,151,126),special_flags=pg.BLEND_RGB_MULT)
         egypt=pg.transform.smoothscale(source,(512,512)).subsurface((0,0,128,128))
@@ -45,21 +46,21 @@ class PitRims:
                 shade=(row*7+column*3)%13
                 pg.draw.rect(marble,(218-shade,211-shade,190-shade),rect.inflate(-2,-2))
                 pg.draw.line(marble,(236,229,207),rect.topleft,rect.topright)
-        materials=pg.image.load(str(assets/'bavaria-materials-v1.png')).convert()
+        materials=load_image(str(assets/'bavaria-materials-v1.png')).convert()
         w=materials.get_width()/3;h=materials.get_height()/2
         rock=load_ground(assets)
         castle=pg.transform.smoothscale(materials.subsurface((round(w),0,round(w),round(h))),(360,180))
-        city=pg.image.load(str(assets/'new-york-materials-v1.png')).convert()
+        city=load_image(str(assets/'new-york-materials-v1.png')).convert()
         city_tiles=[pg.transform.smoothscale(city.subsurface((round(i*city.get_width()/3),0,
                     round((i+1)*city.get_width()/3)-round(i*city.get_width()/3),city.get_height())),(360,180)) for i in range(3)]
         city_tiles[1]=load_street_ground(assets)
-        quay=pg.image.load(str(assets/'new-york-quay-wall-v1.png')).convert()
+        quay=load_image(str(assets/'new-york-quay-wall-v1.png')).convert()
         split=round(quay.get_height()*.16)
         quay_body=pg.transform.smoothscale(quay.subsurface((0,split,quay.get_width(),quay.get_height()-split)),(720,168))
         sources={'egypt':egypt,'temple':temple,'marble':marble,'rock':rock,'castle':castle,
                  'quay':quay_body,'concrete':city_tiles[1],'city_stone':city_tiles[2],
                  'castle_approach':load_approach_ground(assets),'royal_hall':load_hall_ground(assets)}
-        film=pg.image.load(str(assets/'hollywood-materials-v1.png')).convert()
+        film=load_image(str(assets/'hollywood-materials-v1.png')).convert()
         for i in range(4):
             a=round(i*film.get_width()/4);b=round((i+1)*film.get_width()/4)
             tile=film.subsurface((a,round(film.get_height()*.24),b-a,round(film.get_height()*.76)))

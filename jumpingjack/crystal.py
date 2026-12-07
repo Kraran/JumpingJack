@@ -1,4 +1,5 @@
 """Stable solar shard, pre-baked light pulse and embers in one native-HD atlas."""
+from jumpingjack.image_loading import load_image
 import math
 import pygame as pg
 
@@ -13,7 +14,7 @@ def phase(time,index=0):return (time/PERIOD+index*.137)%1.
 
 class SolarCrystals:
     def __init__(self,path):
-        source=pg.image.load(str(path)).convert_alpha()
+        source=load_image(str(path)).convert_alpha()
         if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
         bounds=source.get_bounding_rect(min_alpha=64)
         if not bounds.w:raise ValueError(f'{path.name}: cristal vide')

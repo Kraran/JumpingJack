@@ -1,4 +1,5 @@
 """Prebaked parts and fire; draw calls only use resident GPU textures."""
+from jumpingjack.image_loading import load_image
 import math,json
 from functools import lru_cache
 import pygame as pg
@@ -15,15 +16,15 @@ class PyroclasteArt(SobekArt):
     def __init__(self,assets):
         common=SobekArt.load(assets);root=assets/'pyroclaste';poses=root/'whole-poses-v3'
         self.fire_impacts=common.fire_impacts;self.effects=common.effects
-        self.plate=pg.image.load(str(root/'arena-grounded-v1.png')).convert()
-        self.dais=pg.image.load(str(root/'dais.png')).convert_alpha()
-        self.guards=pg.image.load(str(poses/'guard-atlas.png')).convert_alpha()
-        self.heads=pg.image.load(str(poses/'head-atlas.png')).convert_alpha()
-        self.glow=pg.image.load(str(poses/'chest-glow-readable-v3.png')).convert_alpha()
+        self.plate=load_image(str(root/'arena-grounded-v1.png')).convert()
+        self.dais=load_image(str(root/'dais.png')).convert_alpha()
+        self.guards=load_image(str(poses/'guard-atlas.png')).convert_alpha()
+        self.heads=load_image(str(poses/'head-atlas.png')).convert_alpha()
+        self.glow=load_image(str(poses/'chest-glow-readable-v3.png')).convert_alpha()
         self.glow_meta=json.loads((poses/'chest-glow-readable-v3.json').read_text(encoding='utf-8'))
-        self.flames=pg.image.load(str(root/'flames-v4.png')).convert_alpha()
-        self.flame_tips=pg.image.load(str(root/'flame-tips-v4.png')).convert_alpha()
-        self.inferno=[pg.image.load(str(root/f'inferno-{i}.png')).convert_alpha() for i in range(4)]
+        self.flames=load_image(str(root/'flames-v4.png')).convert_alpha()
+        self.flame_tips=load_image(str(root/'flame-tips-v4.png')).convert_alpha()
+        self.inferno=[load_image(str(root/f'inferno-{i}.png')).convert_alpha() for i in range(4)]
         self.health_images=[]
         for hp in range(16):
             image=pg.Surface((744,30),pg.SRCALPHA);image.fill((24,26,21,235));pg.draw.rect(image,(198,151,73),image.get_rect(),2)

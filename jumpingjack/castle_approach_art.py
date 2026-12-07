@@ -1,4 +1,5 @@
 """Rocky castle approach: a distinct walk line and rooted parallax scenery."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import math
 import pygame as pg
@@ -6,7 +7,7 @@ import pygame as pg
 
 @lru_cache(maxsize=1)
 def load_ground(assets):
-    source=pg.image.load(str(assets/'bavaria-castle-approach-ground-v1.png')).convert()
+    source=load_image(str(assets/'bavaria-castle-approach-ground-v1.png')).convert()
     source=pg.transform.smoothscale(source,(1536,240))
     tile=source.subsurface((0,0,1440,240)).copy()
     for x in range(96):
@@ -20,7 +21,7 @@ class CastleApproach:
         self.ground=load_ground(assets)
         self.lip=self.ground.subsurface((0,0,1440,32)).copy()
         self.backing=pg.transform.smoothscale(self.ground.subsurface((0,32,1440,208)),(720,180))
-        source=pg.image.load(str(assets/'bavaria-castle-foundations-v1.png')).convert_alpha()
+        source=load_image(str(assets/'bavaria-castle-foundations-v1.png')).convert_alpha()
         self.mounds=[]
         for index in range(3):
             top=round(index*source.get_height()/3);bottom=round((index+1)*source.get_height()/3)

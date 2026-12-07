@@ -1,4 +1,5 @@
 """Winged Horus HUD frame and preloaded, masked solar plasma textures."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import math
 import pygame as pg
@@ -15,7 +16,7 @@ class SolarGauge:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        source=pg.image.load(str(assets/'solar-gauge-horus-v1.png')).convert_alpha()
+        source=load_image(str(assets/'solar-gauge-horus-v1.png')).convert_alpha()
         mask=pg.mask.from_surface(source,96).connected_component()
         bounds=mask.get_bounding_rects()[0]
         clean=mask.to_surface(surface=pg.Surface(source.get_size(),pg.SRCALPHA),

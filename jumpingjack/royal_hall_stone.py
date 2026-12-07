@@ -1,4 +1,5 @@
 """Prebaked sculpted limestone for the royal hall's lower planes."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 
@@ -14,7 +15,7 @@ def seamless(source,size):
 
 @lru_cache(maxsize=1)
 def load_ground(assets):
-    source=pg.image.load(str(assets/'bavaria-hall-stone-ground-v1.png')).convert()
+    source=load_image(str(assets/'bavaria-hall-stone-ground-v1.png')).convert()
     source=pg.transform.smoothscale(source,(768,512))
     # Keep reliefs in proportion: crop the stone face rather than squeezing
     # the whole tall source into the shallow visible foreground strip.
@@ -28,7 +29,7 @@ class RoyalHallStone:
     def __init__(self,assets):
         self.ground=load_ground(assets)
         self.lip=self.ground.subsurface((0,0,720,16)).copy()
-        self.plinth=seamless(pg.image.load(str(assets/'bavaria-hall-stone-plinth-v1.png')).convert(),(1440,240))
+        self.plinth=seamless(load_image(str(assets/'bavaria-hall-stone-plinth-v1.png')).convert(),(1440,240))
         self.images=[self.ground,self.lip]
 
     def make_plane(self,source,numerator,fit):

@@ -1,4 +1,5 @@
 """HUD emblem taken directly from the hero's golden chest insignia."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.hud_layout import life_position as life_position
 
@@ -36,7 +37,7 @@ def game_over_tune(rate,channels):
 
 def load_life_symbol(path,size=(36,30)):
     # The frontal hovering pose exposes both wings of the original insignia.
-    source=pg.image.load(str(path)).convert_alpha().subsurface((1093,477,54,39))
+    source=load_image(str(path)).convert_alpha().subsurface((1093,477,54,39))
     mask=pg.mask.Mask(source.get_size())
     for y in range(source.get_height()):
         for x in range(source.get_width()):

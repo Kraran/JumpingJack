@@ -1,4 +1,5 @@
 """Level 02: preloaded native-HD scenery, footbridges, rocks, reeds and river."""
+from jumpingjack.image_loading import load_image
 import math
 import random
 from functools import lru_cache
@@ -24,11 +25,11 @@ class DesertArt:
     def __init__(self,assets):
         self.layers=[]
         for name,numerator,width in (('far',2,4080),('middle',6,3240),('near',12,3240)):
-            image=pg.image.load(str(assets/f'desert-{name}-v1.png'))
+            image=load_image(str(assets/f'desert-{name}-v1.png'))
             image=image.convert() if name=='far' else image.convert_alpha()
             image=pg.transform.smoothscale(image,(width,1080))
             self.layers.append(ParallaxLayer(name,image,numerator,25,name!='far'))
-        sheet=pg.image.load(str(assets/'desert-props-v1.png')).convert_alpha()
+        sheet=load_image(str(assets/'desert-props-v1.png')).convert_alpha()
         cw,ch=sheet.get_width()//2,sheet.get_height()//2
         sources=[]
         for index in range(4):
@@ -53,7 +54,7 @@ class DesertArt:
         self.props=pg.Surface((2048,y+row),pg.SRCALPHA).convert_alpha()
         for key,image in images.items():self.props.blit(image,placements[key])
         self.areas=placements
-        self.sand=pg.image.load(str(assets/'desert-sand-wind-v2.png')).convert()
+        self.sand=load_image(str(assets/'desert-sand-wind-v2.png')).convert()
         self.dunes=self.make_dunes()
         self.rock_sand={x:self.make_rock_sand(x,w) for x,_,w in ROCKS}
         self.sand_gusts=SandGusts()
@@ -61,7 +62,7 @@ class DesertArt:
         self.dune_shadow=DuneShadow()
         self.water=self.make_water(assets/'desert-water-v1.png')
         self.shore=self.make_shore()
-        source=pg.image.load(str(assets/'desert-temple-entrance-v1.png')).convert_alpha()
+        source=load_image(str(assets/'desert-temple-entrance-v1.png')).convert_alpha()
         size=(pixel(TEMPLE_WIDTH*SCALE),pixel(TEMPLE_WIDTH*SCALE*source.get_height()/source.get_width()))
         self.temple=pg.transform.smoothscale(source,size)
         # Authored floor baseline: y=968 in the 1536 x 1024 source.
@@ -228,7 +229,7 @@ class DesertArt:
         atlas=pg.Surface((width,128*48),pg.SRCALPHA).convert_alpha()
         padding=14
         vertical_padding=5
-        source=pg.image.load(str(path)).convert()
+        source=load_image(str(path)).convert()
         # Preserve the proportions of the waves instead of flattening the photo.
         band_height=max(1,round((128+vertical_padding*2)*source.get_width()/(width+padding*2)))
         band=source.subsurface((0,round(source.get_height()*.4),source.get_width(),band_height))

@@ -1,4 +1,5 @@
 """Prebaked electrocution poses and a cyan arc joining attacker to victim."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import math
 import random
@@ -17,7 +18,7 @@ class BeetleDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'hero-beetle-death-v1.png')).convert_alpha()
+        sheet=load_image(str(assets/'hero-beetle-death-v1.png')).convert_alpha()
         # Authored row gutters follow the crouching/lying height, rather than
         # equal cells. Keep a common body scale and align only the floor.
         rows=(0,321,604,897,sheet.get_height());poses=[];scale=None

@@ -4,5 +4,8 @@
   "score": "PUNKTY W CYKLU 1|Skarabeusz, krokodyl, strażnik|Robotyczny sęp|Żyrosfera|Robotyczny skorpion|Słoneczny odłamek|Obiekt do zniszczenia|Medalion|Życie na końcu poziomu|Koniec poziomu: numer poziomu × 1 000 oraz 100 za każde pozostałe życie.|Wszystkie nowe punkty × numer cyklu, maksymalnie ×{cap}. Poziom 04, 3 życia, cykl 2: (4 000 + 300) × 2 = 8 600.|Wcześniejsze punkty zostają; mnożone są tylko nowe nagrody.|Areny: odnawialne odłamki i przywołani wrogowie nie dają punktów. Pokonanie bossa daje premię za poziom.",
   "about": "O grze|O GRZE|Profil Kraran|Repozytorium GitHub|Platformy, wielkie skoki i słoneczne moce.|5 światów, 20 poziomów: od Gizy po światła Hollywood.|TWÓRCA|TECHNOLOGIA|ŚWIATY|Osobisty projekt stworzony z pasji.|Inspiracją były skoki z Mighty Bomb Jack|i płynność ruchu w Hollow Knight.|Kliknij, aby otworzyć profil|Nie udało się otworzyć przeglądarki.",
   "words": "Lewo|Prawo|Szybowanie (przytrzymaj)|Zejście przez platformę|Enter|Enter numeryczny|Prawy drążek|Przycisk|Panel dotykowy|Następny cykl|Nowa gra|Kontynuuj|Sekcje|Punkty",
-  "notice": "DEMONSTRACJA · Naciśnij klawisz, użyj pada lub porusz myszą, aby wrócić do menu"
+  "notice": "DEMONSTRACJA · Naciśnij klawisz, użyj pada lub porusz myszą, aby wrócić do menu",
+  "time_control": "WYNIK POZA RANKINGIEM|COFANIE|PRZEWIJANIE ×3|Guide + krzyżak ←: cofanie · Guide + krzyżak →: przewijanie ×3 · Poza rankingiem",
+  "retrobat": "Poprzednia sekcja|Następna sekcja|Menu główne / pauza|Cofanie|Przewijanie (przytrzymaj)|Szybki zapis|Szybkie wczytanie|Poprzednie miejsce|Następne miejsce|Wyjdź (przytrzymaj)|Profil RetroBat|Zastosować profil RetroBat?|Kombinacja: przytrzymaj HOTKEY, potem naciśnij drugi przycisk.|WCZYTAĆ ZAPIS?|Wczytaj ten zapis|Wczytaj miejsce {slot} i zastąp bieżącą grę.|Miejsce zapisu: {slot}/5|Zapisano w miejscu {slot}|Wczytano miejsce {slot}|Zastosuj",
+  "retrobat_footer": "Zatwierdź: {confirm} · Wstecz: {cancel} · Tab: sekcja."
 }

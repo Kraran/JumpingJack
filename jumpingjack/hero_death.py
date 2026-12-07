@@ -1,4 +1,5 @@
 """Hero defeat timelines and preloaded mirrored crocodile animation."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 from functools import lru_cache
 import math
@@ -162,7 +163,7 @@ class CrocodileDeathSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'hero-crocodile-death-v2.png')).convert_alpha()
+        sheet=load_image(str(assets/'hero-crocodile-death-v2.png')).convert_alpha()
         self.size=(480,200);self.pivot=(250,190);frames=[]
         for i in range(16):
             x0,x1=round(i%4*sheet.get_width()/4),round((i%4+1)*sheet.get_width()/4)

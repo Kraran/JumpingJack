@@ -1,4 +1,5 @@
 """Author credits and fixed public links, styled by the existing menu."""
+from jumpingjack.image_loading import load_image
 import sys
 import webbrowser
 import pygame as pg
@@ -30,7 +31,7 @@ def open_link(index):
 
 
 def load_portrait(assets):
-    image=pg.image.load(str(assets/'about-author.jpg')).convert()
+    image=load_image(str(assets/'about-author.jpg')).convert()
     # The source is already a 200×285 portrait: keep its aspect ratio.
     return pg.transform.smoothscale(image,(round(PORTRAIT.w*SCALE),round(PORTRAIT.h*SCALE)))
 

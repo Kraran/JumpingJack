@@ -1,4 +1,5 @@
 """Exécuteur: articulated 0–90° laser turret and swept lethal projectiles."""
+from jumpingjack.image_loading import load_image
 import math
 import random
 from dataclasses import dataclass
@@ -170,7 +171,7 @@ class ScorpionSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=pg.image.load(str(assets/'scorpion-executor-walk-v2.png')).convert_alpha()
+        sheet=load_image(str(assets/'scorpion-executor-walk-v2.png')).convert_alpha()
         cells=[];bounds=None
         for i in range(24):
             x0,x1=round(i%6*sheet.get_width()/6),round((i%6+1)*sheet.get_width()/6)
@@ -184,7 +185,7 @@ class ScorpionSprites:
             body.append((image,(round(234*.43),floor)))
         self.tail_roots=tuple(((sx-pivot[0])/SCALE,(sy-pivot[1])/SCALE)
                               for (sx,sy),(_,pivot) in zip(BODY_SOCKETS,body))
-        sheet=pg.image.load(str(assets/'scorpion-executor-parts-v1.png')).convert_alpha();sources=[]
+        sheet=load_image(str(assets/'scorpion-executor-parts-v1.png')).convert_alpha();sources=[]
         for i in range(4):
             x0,x1=round(i%2*sheet.get_width()/2),round((i%2+1)*sheet.get_width()/2)
             y0,y1=round(i//2*sheet.get_height()/2),round((i//2+1)*sheet.get_height()/2)
@@ -234,7 +235,7 @@ class ScorpionSprites:
             stamp(target,('gun',face,0,0),x+face*16*SCALE,y-52*SCALE)
         # Only the coherent right-to-front views are used. Mirror their order
         # for the other half, so the barrel and chassis cannot disagree in yaw.
-        sheet=pg.image.load(str(assets/'scorpion-executor-turn-v3.png')).convert_alpha()
+        sheet=load_image(str(assets/'scorpion-executor-turn-v3.png')).convert_alpha()
         cells=[]
         for i in (0,1,2,3,5):
             x0,x1=round(i*sheet.get_width()/6),round((i+1)*sheet.get_width()/6)

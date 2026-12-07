@@ -1,4 +1,5 @@
 """Single solar checkpoint; fixed-step activation and cached native-HD light atlas."""
+from jumpingjack.image_loading import load_image
 import math
 import random
 import pygame as pg
@@ -40,7 +41,7 @@ class ObeliskSprites:
     CELL=(160,256)
 
     def __init__(self,path):
-        source=pg.image.load(str(path)).convert_alpha()
+        source=load_image(str(path)).convert_alpha()
         # Keep the generated pyramidion, pedestal and their fixed common anchor.
         source=source.subsurface((150,65,724,1410))
         self.base=pg.Surface(self.CELL,pg.SRCALPHA).convert_alpha()

@@ -1,5 +1,5 @@
 """Manettes SDL, avec un repli joystick à la disposition Xbox."""
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 import pygame as pg
 
 try:
@@ -64,6 +64,7 @@ class PadSnapshot:
     raw_inputs: frozenset = frozenset()
     capture_inputs: frozenset = frozenset()
     mapped: bool = False
+    time_direction: int = 0
 
 
 class MenuStick:
@@ -256,6 +257,7 @@ class Gamepads:
         self._connected_ids=set()
         self._lost_ids=set()
         self.bindings=None;self._action_held=frozenset()
+        self._shortcut_latches={}
         if autodetect:
             self.refresh()
 
@@ -323,7 +325,7 @@ class Gamepads:
         connected = False
         activity = False
         name = ''
-        connected_ids=set();actions=set();raw_inputs=set();capture_inputs=set();mapped=False
+        connected_ids=set();actions=set();raw_inputs=set();capture_inputs=set();mapped=False;time_directions=set()
         for instance,device in list(self.devices.items()):
             try:
                 if not device.attached():
@@ -331,11 +333,21 @@ class Gamepads:
                     self.devices.pop(instance);self._close(device)
                     continue
                 sample = device.sample()
+                inputs=device.inputs() if isinstance(device,(ControllerPad,JoystickPad)) else None
+                if inputs is not None:
+                    raw,capture,menu=inputs
+                    from jumpingjack.input_bindings import Bindings
+                    bindings=self.bindings if self.bindings is not None else Bindings()
+                    blocked=self._shortcut_latches.get(instance,set())&raw
+                    held,consumed=bindings.pad_actions(raw,menu,blocked)
+                    self._shortcut_latches[instance]=consumed&raw
+                    direction=int('fast_forward' in held)-int('rewind' in held)
+                    if direction:time_directions.add(direction)
+                    if consumed:sample=replace(sample,axis=0,menu_horizontal=0)
                 if self.bindings is not None and isinstance(device,(ControllerPad,JoystickPad)):
-                    raw,capture,menu=device.inputs();raw_inputs.update(raw);capture_inputs.update(capture);mapped=True
-                    held={action for action in self.bindings.data['pad'] if self.bindings.pad(action,menu if action.startswith('menu_') else raw)}
+                    raw_inputs.update(raw);capture_inputs.update(capture);mapped=True
                     actions.update(held)
-                    sample=PadButtons(int('right' in held)-int('left' in held),'jump' in held,'pause' in held,'restart' in held,'sound' in held,
+                    sample=PadButtons(int('right' in held)-int('left' in held),'jump' in held,bool({'pause','main_menu'}&held),'restart' in held,'sound' in held,
                                       'down' in held,'fire' in held,sample.activity,int('menu_down' in held)-int('menu_up' in held),
                                       'confirm' in held,'cancel' in held,int('menu_right' in held)-int('menu_left' in held))
             except pg.error:
@@ -369,8 +381,10 @@ class Gamepads:
             menu_horizontal,
             confirm,start,
             frozenset(actions-self._action_held),frozenset(actions),frozenset(raw_inputs),frozenset(capture_inputs),mapped,
+            next(iter(time_directions)) if len(time_directions)==1 else 0,
         )
         self._connected_ids=connected_ids;self._lost_ids.clear()
+        self._shortcut_latches={i:tokens for i,tokens in self._shortcut_latches.items() if i in connected_ids}
         self._held.update(jump=jump, start=start, back=back, sound=sound, fire=fire,confirm=confirm,cancel=cancel)
         self._action_held=frozenset(actions)
         return snapshot

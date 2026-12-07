@@ -1,4 +1,5 @@
 """Greek world visual study: preloaded scenery, independent of campaign state."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 
 from jumpingjack.gpu_render import SCALE
@@ -30,12 +31,12 @@ class GreekNearLayer(ParallaxLayer):
 class GreeceArt:
     def __init__(self, assets):
         self.layers = []
-        soil = pg.image.load(str(assets / 'greece-ground-v1.png')).convert_alpha()
+        soil = load_image(str(assets / 'greece-ground-v1.png')).convert_alpha()
         for name, width, numerator, rise in (
             ('far', 2520, 2, 0), ('middle', 3240, 6, 175),
             ('near', 3240, 12, 40),
         ):
-            source = pg.image.load(str(assets / f'greece-{name}-v1.png'))
+            source = load_image(str(assets / f'greece-{name}-v1.png'))
             source = source.convert() if name == 'far' else source.convert_alpha()
             if name != 'far' and source.get_at((0, 0)).a > 8:
                 raise ValueError(f'Greek {name}: transparent background required')
@@ -59,7 +60,7 @@ class GreeceArt:
                 terrain=pg.transform.smoothscale(soil,(width,220))
                 for filename,limits in (('greece-olive-broad-v1.png',(880,720)),
                                          ('greece-olive-wind-v1.png',(830,800))):
-                    tree=pg.image.load(str(assets/filename)).convert_alpha()
+                    tree=load_image(str(assets/filename)).convert_alpha()
                     tree=tree.subsurface(tree.get_bounding_rect(min_alpha=32))
                     factor=min(limits[0]/tree.get_width(),limits[1]/tree.get_height())
                     tree=pg.transform.smoothscale(tree,(round(tree.get_width()*factor),round(tree.get_height()*factor)))
@@ -75,7 +76,7 @@ class GreeceArt:
                     variant.fill((0,0,0,0),(statue_left,0,statue_width,1080))
                     variant.blit(terrain,(statue_left,825),(statue_left,0,statue_width,220))
                 for god in ('zeus','poseidon','apollo'):
-                    statue=pg.image.load(str(assets/f'greece-statue-{god}-v1.png')).convert_alpha()
+                    statue=load_image(str(assets/f'greece-statue-{god}-v1.png')).convert_alpha()
                     statue=statue.subsurface(statue.get_bounding_rect(min_alpha=32))
                     factor=min(700/statue.get_width(),720/statue.get_height())
                     statue=pg.transform.smoothscale(statue,(round(statue.get_width()*factor),round(statue.get_height()*factor)))
@@ -140,8 +141,8 @@ class GreekWorldArt:
         outside=[ParallaxLayer('greek-far',far,2,25,False)] + self.coast.layers[1:]
         self.variants[5]=outside
         self.variants[6]=outside
-        gallery=pg.transform.smoothscale(pg.image.load(str(assets/'greece-gallery-v1.png')).convert(),(3840,1080))
-        props=pg.image.load(str(assets/'greece-gallery-props-v1.png')).convert_alpha()
+        gallery=pg.transform.smoothscale(load_image(str(assets/'greece-gallery-v1.png')).convert(),(3840,1080))
+        props=load_image(str(assets/'greece-gallery-props-v1.png')).convert_alpha()
         middle=pg.Surface((3240,1080),pg.SRCALPHA).convert_alpha()
         middle.blit(pg.transform.smoothscale(props,(2000,670)),(300,260))
         near=pg.Surface((3240,1080),pg.SRCALPHA).convert_alpha()
@@ -164,9 +165,9 @@ class GreekWorldArt:
         near=supported_plane(near)
         self.variants[7]=[ParallaxLayer(name,image,n,25,name!='gallery-far') for name,image,n in
                           (('gallery-far',gallery,2),('gallery-middle',middle,6),('gallery-near',near,12))]
-        acropolis=pg.transform.smoothscale(pg.image.load(str(assets/'greece-acropolis-v1.png')).convert(),(3840,1080))
+        acropolis=pg.transform.smoothscale(load_image(str(assets/'greece-acropolis-v1.png')).convert(),(3840,1080))
         self.variants[8]=[ParallaxLayer('acropolis-far',acropolis,2,25,False)] + self.coast.layers[1:]
-        temple=pg.image.load(str(assets/'greece-parthenon-v1.png')).convert_alpha()
+        temple=load_image(str(assets/'greece-parthenon-v1.png')).convert_alpha()
         bounds=temple.get_bounding_rect(min_alpha=32)
         self.parthenon=pg.transform.smoothscale(temple.subsurface(bounds),(1080,360))
         self.images=self.coast.images+[self.parthenon]

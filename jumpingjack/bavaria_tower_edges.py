@@ -1,11 +1,12 @@
 """World-anchored limestone pilasters for the two sides of the castle tower."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.tower_edges import TowerEdges
 
 
 class BavariaTowerEdges(TowerEdges):
     def __init__(self,assets):
-        source=pg.image.load(str(assets/'bavaria-tower-piers-v1.png')).convert_alpha()
+        source=load_image(str(assets/'bavaria-tower-piers-v1.png')).convert_alpha()
         faces=[]
         for i in range(3):
             left=round(i*source.get_width()/3);right=round((i+1)*source.get_width()/3)

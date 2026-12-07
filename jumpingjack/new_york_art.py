@@ -1,4 +1,5 @@
 """Preloaded New York layers, street doorway and native platform atlas."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
@@ -92,9 +93,9 @@ class NewYorkArt:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        def opaque(name):return pg.image.load(str(assets/name)).convert()
+        def opaque(name):return load_image(str(assets/name)).convert()
         def alpha(name):
-            image=pg.image.load(str(assets/name)).convert_alpha()
+            image=load_image(str(assets/name)).convert_alpha()
             if image.get_at((0,0)).a>8:raise ValueError(f'{name}: expected transparency')
             return image
         self.far={13:pg.transform.smoothscale(opaque('new-york-east-river-v1.png'),(4160,1080)),

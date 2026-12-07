@@ -1,6 +1,6 @@
 """Resident Swan Knight atlas, rigid guards and baked sword illumination."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
-import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.sobek import BOSS_FOOT,DAIS
 from jumpingjack.sobek_art import SobekArt
@@ -16,13 +16,13 @@ class LohengrinArt(SobekArt):
     def __init__(self,assets):
         common=SobekArt.load(assets);root=assets/'lohengrin'
         self.health_images=common.health_images
-        self.plate=pg.image.load(str(root/'arena.png')).convert()
-        self.dais=pg.image.load(str(root/'dais.png')).convert_alpha()
-        self.shield_bank=pg.image.load(str(root/'atlas.png')).convert_alpha()
+        self.plate=load_image(str(root/'arena.png')).convert()
+        self.dais=load_image(str(root/'dais.png')).convert_alpha()
+        self.shield_bank=load_image(str(root/'atlas.png')).convert_alpha()
         self.shield_meta=geometry()
-        self.invocation=pg.image.load(str(root/'invocation-glow.png')).convert_alpha()
-        self.effects=pg.image.load(str(root/'summon-effects.png')).convert_alpha()
-        self.head_bank=pg.image.load(str(root/'head-atlas.png')).convert_alpha()
+        self.invocation=load_image(str(root/'invocation-glow.png')).convert_alpha()
+        self.effects=load_image(str(root/'summon-effects.png')).convert_alpha()
+        self.head_bank=load_image(str(root/'head-atlas.png')).convert_alpha()
         self.fireballs=common.fireballs;self.fire_impacts=common.fire_impacts
         self.images=[self.plate,self.dais,self.shield_bank,self.invocation,self.effects,self.head_bank]
 

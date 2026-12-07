@@ -1,4 +1,5 @@
 """Screen-bound antigravity pursuit and a preloaded chrome rotation atlas."""
+from jumpingjack.image_loading import load_image
 import heapq
 import math
 from functools import lru_cache
@@ -131,7 +132,7 @@ class GyrosphereSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        self.atlas=pg.image.load(str(assets/'gyrosphere-rotation-v1.png')).convert_alpha()
+        self.atlas=load_image(str(assets/'gyrosphere-rotation-v1.png')).convert_alpha()
         self.images=[self.atlas]
 
     def draw(self,canvas,enemy,alpha,explosions,camera_x=0.):

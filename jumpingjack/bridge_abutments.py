@@ -1,4 +1,5 @@
 """Bake tapered rock-to-masonry shoulders into the fixed Bavarian bridge."""
+from jumpingjack.image_loading import load_image
 import math
 import pygame as pg
 
@@ -7,7 +8,7 @@ HEIGHT=150
 
 
 def load_abutments(assets,ground):
-    source=pg.image.load(str(assets/'bavaria-bridge-abutments-v1.png')).convert_alpha()
+    source=load_image(str(assets/'bavaria-bridge-abutments-v1.png')).convert_alpha()
     result=[]
     for index in range(2):
         cell=source.subsurface((index*source.get_width()//2,0,source.get_width()//2,source.get_height()))

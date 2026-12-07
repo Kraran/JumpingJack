@@ -1,4 +1,5 @@
 """The sanctuary ending: turn away, plant each foot, climb into darkness."""
+from jumpingjack.image_loading import load_image
 import math
 from dataclasses import dataclass
 from functools import lru_cache
@@ -66,7 +67,7 @@ class TempleExitSprites:
     def __init__(self,assets):
         TURN,STEP_TIME,CLIMB=self.turn_time,self.step_time,self.walk_time
         def load(name,columns,rows,turn=False):
-            sheet=pg.image.load(str(assets/name)).convert_alpha();cells=[];bounds=None
+            sheet=load_image(str(assets/name)).convert_alpha();cells=[];bounds=None
             for i in range(columns*rows):
                 x0,x1=round(i%columns*sheet.get_width()/columns),round((i%columns+1)*sheet.get_width()/columns)
                 y0,y1=round(i//columns*sheet.get_height()/rows),round((i//columns+1)*sheet.get_height()/rows)

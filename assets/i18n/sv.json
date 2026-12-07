@@ -4,5 +4,8 @@
   "score": "POÄNG I CYKEL 1|Skarabé, krokodil, väktare|Robotgam|Gyrosfär|Robotskorpion|Solskärva|Krossbart föremål|Medaljong|Liv kvar vid nivåslut|Nivåslut: nivånummer × 1 000, plus 100 per kvarvarande liv.|Alla nya poäng × cykelnummer, högst ×{cap}. Nivå 04, 3 liv, cykel 2: (4 000 + 300) × 2 = 8 600.|Redan intjänade poäng behålls; endast nya belöningar multipliceras.|Arenor: förnybara skärvor och frammanade fiender ger inga poäng. En besegrad boss ger nivåbonusen.",
   "about": "Om spelet|OM SPELET|Krarans profil|GitHub-arkiv|Plattformar, stora hopp och solkrafter.|5 världar, 20 nivåer: från Giza till Hollywoods ljus.|SKAPAT AV|TEKNIK|VÄRLDAR|Ett personligt projekt skapat av passion.|Inspirerat av hoppen i Mighty Bomb Jack|och rörelseflytet i Hollow Knight.|Klicka för att öppna profilen|Webbläsaren kunde inte öppnas.",
   "words": "Vänster|Höger|Glidflyg (håll inne)|Släpp genom plattform|Enter|Numerisk Enter|Höger spak|Knapp|Pekplatta|Nästa cykel|Nytt spel|Fortsätt|Avsnitt|Poäng",
-  "notice": "DEMONSTRATION · Tryck på en tangent, använd handkontrollen eller rör musen för att återgå till menyn"
+  "notice": "DEMONSTRATION · Tryck på en tangent, använd handkontrollen eller rör musen för att återgå till menyn",
+  "time_control": "POÄNG UTANFÖR TOPPLISTAN|SPOLA TILLBAKA|SNABBSPOLNING ×3|Guide + styrkors ←: spola tillbaka · Guide + styrkors →: snabbspola ×3 · Utanför topplistan",
+  "retrobat": "Föregående avsnitt|Nästa avsnitt|Huvudmeny / paus|Spola tillbaka|Snabbspolning (håll)|Snabbspara|Snabbladda|Föregående sparplats|Nästa sparplats|Avsluta (håll)|RetroBat-profil|Använd RetroBat-profilen?|För en kombination: håll HOTKEY och tryck på den andra knappen.|LADDA SPARAT SPEL?|Ladda detta sparade spel|Ladda plats {slot} och ersätt det pågående spelet.|Sparplats: {slot}/5|Sparat på plats {slot}|Plats {slot} laddad|Använd",
+  "retrobat_footer": "Bekräfta: {confirm} · Tillbaka: {cancel} · Tab: avsnitt."
 }

@@ -56,6 +56,7 @@ class Settings:
     bezel:str='auto'
     vsync:bool=True
     controls:dict=field(default_factory=default_controls)
+    quick_slot:int=0
 
     @classmethod
     def load(cls,path):
@@ -71,6 +72,7 @@ class Settings:
             bezel=values.get('bezel')
             if isinstance(bezel,str) and bezel in BEZEL_MODES:options['bezel']=bezel
             options['controls']=validated_controls(values.get('controls'))
+            if type(values.get('quick_slot')) is int and 0<=values['quick_slot']<5:options['quick_slot']=values['quick_slot']
             if 'language' not in values:return detected_settings(**options)
             options['language']=values['language'] if isinstance(values['language'],str) and values['language'] in CODES else 'en'
             return cls(**options)

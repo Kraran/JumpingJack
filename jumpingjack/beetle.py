@@ -1,4 +1,5 @@
 """Titanium scarab animation, shared GPU atlas and fixed-step flight clock."""
+from jumpingjack.image_loading import load_image
 import math
 from dataclasses import dataclass
 from types import SimpleNamespace
@@ -166,7 +167,7 @@ class BeetleDeath:
 
 
 def load_sheet(path,columns,rows,cutoff=8,fading=False):
-    sheet=pg.image.load(str(path)).convert_alpha();frames=[]
+    sheet=load_image(str(path)).convert_alpha();frames=[]
     if sheet.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
     for i in range(columns*rows):
         x0,x1=round(i%columns*sheet.get_width()/columns),round((i%columns+1)*sheet.get_width()/columns)

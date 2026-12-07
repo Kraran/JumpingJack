@@ -1,4 +1,5 @@
 """Nile crocodile: ground patrol, short warning, lethal committed lunge."""
+from jumpingjack.image_loading import load_image
 from dataclasses import dataclass
 import math
 from pathlib import Path
@@ -156,7 +157,7 @@ class CrocodileSprites:
         if not all(path.exists() for path in paths):return None
         clips=[]
         for path,columns,rows in [(paths[0],4,4),(paths[1],2,4),(paths[2],2,4)]:
-            sheet=pg.image.load(str(path)).convert_alpha()
+            sheet=load_image(str(path)).convert_alpha()
             if sheet.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
             poses=[]
             for i in range(columns*rows):
@@ -193,7 +194,7 @@ class CrocodileSprites:
 
 def load_burn(path):
     """Keep a common anatomical scale despite the source's variable row gutters."""
-    sheet=pg.image.load(str(path)).convert_alpha()
+    sheet=load_image(str(path)).convert_alpha()
     if sheet.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
     rows=(0,151,311,481,643,782,sheet.get_height())
     scale=384/(sheet.get_width()/4);poses=[]

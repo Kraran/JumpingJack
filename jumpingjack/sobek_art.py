@@ -1,4 +1,5 @@
 """Resident Sobek atlases: no image creation or transformation in draw calls."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
@@ -14,20 +15,18 @@ class SobekArt:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        self.plate=pg.image.load(str(assets/'sobek-arena-v1.png')).convert()
-        self.atlases=[pg.image.load(str(assets/f'sobek-atlas-{side}-v1.png')).convert_alpha() for side in ('left','right')]
+        self.plate=load_image(str(assets/'sobek-arena-v1.png')).convert()
         self.cell=tuple(round(v*ART_SCALE) for v in CELL)
-        prepared=[]
-        for original in self.atlases:
-            atlas=pg.Surface((self.cell[0]*6,self.cell[1]*6),pg.SRCALPHA).convert_alpha()
-            for pose in range(6):
-                for frame in range(6):
-                    source=original.subsurface((frame*CELL[0],pose*CELL[1],*CELL))
-                    atlas.blit(pg.transform.smoothscale(source,self.cell),(frame*self.cell[0],pose*self.cell[1]))
-            prepared.append(atlas)
-        self.atlases=prepared
-        self.effects=pg.image.load(str(assets/'sobek-effects-v1.png')).convert_alpha()
-        fire=pg.image.load(str(assets/'sobek-fireballs-v1.png')).convert_alpha()
+        original=load_image(str(assets/'sobek-atlas-left-v1.png')).convert_alpha()
+        # Current combat poses live in shield_bank. Only the six defeat frames
+        # from the original atlas are used; keep their exact previous scaling.
+        self.death_atlas=pg.Surface((self.cell[0]*6,self.cell[1]),pg.SRCALPHA).convert_alpha()
+        for frame in range(6):
+            source=original.subsurface((frame*CELL[0],5*CELL[1],*CELL))
+            self.death_atlas.blit(pg.transform.smoothscale(source,self.cell),(frame*self.cell[0],0))
+        del original
+        self.effects=load_image(str(assets/'sobek-effects-v1.png')).convert_alpha()
+        fire=load_image(str(assets/'sobek-fireballs-v1.png')).convert_alpha()
         fw,fh=fire.get_width()//4,fire.get_height()//2
         self.fireballs=pg.Surface((48*8,48),pg.SRCALPHA).convert_alpha()
         for i in range(8):
@@ -37,18 +36,18 @@ class SobekArt:
             square=pg.Surface((size,size),pg.SRCALPHA)
             square.blit(cell,((size-bounds.w)//2-bounds.x,(size-bounds.h)//2-bounds.y))
             self.fireballs.blit(pg.transform.smoothscale(square,(44,44)),(i*48+2,2))
-        impact=pg.image.load(str(assets/'sobek-fire-impact-v1.png')).convert_alpha()
+        impact=load_image(str(assets/'sobek-fire-impact-v1.png')).convert_alpha()
         iw,ih=impact.get_width()//4,impact.get_height()//3
         self.fire_impacts=pg.Surface((120*12,120),pg.SRCALPHA).convert_alpha()
         for i in range(12):
             cell=impact.subsurface((i%4*iw,i//4*ih,iw,ih))
             self.fire_impacts.blit(pg.transform.smoothscale(cell,(120,120)),(i*120,0))
-        self.door=pg.image.load(str(assets/'sobek-door-atlas-v1.png')).convert_alpha()
-        console=pg.image.load(str(assets/'sobek-console-v1.png')).convert_alpha()
+        self.door=load_image(str(assets/'sobek-door-atlas-v1.png')).convert_alpha()
+        console=load_image(str(assets/'sobek-console-v1.png')).convert_alpha()
         self.console=pg.transform.smoothscale(console.subsurface(console.get_bounding_rect(min_alpha=24)),(270,90))
-        dais=pg.image.load(str(assets/'sobek-dais-v2.png')).convert_alpha()
+        dais=load_image(str(assets/'sobek-dais-v2.png')).convert_alpha()
         self.dais=pg.transform.smoothscale(dais.subsurface(dais.get_bounding_rect(min_alpha=24)),(780,150))
-        self.shield_bank=pg.image.load(str(assets/'sobek-shield-animated-v3.png')).convert_alpha()
+        self.shield_bank=load_image(str(assets/'sobek-shield-animated-v3.png')).convert_alpha()
         self.shield_meta=shield_geometry()
         self.health_images=[]
         for hp in range(13):
@@ -56,7 +55,7 @@ class SobekArt:
             pg.draw.rect(image,(198,151,73),image.get_rect(),2)
             for i in range(hp):pg.draw.rect(image,(229,187,94),(5+i*61,5,57,20))
             self.health_images.append(image)
-        self.images=[self.plate,*self.atlases,self.effects,self.fireballs,self.fire_impacts,self.console,self.door,self.dais,self.shield_bank,*self.health_images]
+        self.images=[self.plate,self.death_atlas,self.effects,self.fireballs,self.fire_impacts,self.console,self.door,self.dais,self.shield_bank,*self.health_images]
 
     def background(self,canvas):
         canvas.blit_native(self.plate,(0,0))
@@ -70,7 +69,7 @@ class SobekArt:
             frame=int(boss.clock*7)%6
             x=round(boss.x*SCALE)-round(280*ART_SCALE)
             y=round(BOSS_FOOT*SCALE)-round(660*ART_SCALE)
-            canvas.native.blit(self.atlases[0],(x,y,*self.cell),(frame*self.cell[0],5*self.cell[1],*self.cell))
+            canvas.native.blit(self.death_atlas,(x,y,*self.cell),(frame*self.cell[0],0,*self.cell))
         else:
             frame=self.shield_meta['frames'][frame_key(boss)]
             x=round(boss.x*SCALE)-frame['anchor']

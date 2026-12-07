@@ -4,5 +4,8 @@
   "score": "POENG I SYKLUS 1|Skarabé, krokodille, vokter|Robotgribb|Gyrosfære|Robotskorpion|Solskår|Knusbar gjenstand|Medaljong|Liv igjen ved baneslutt|Baneslutt: banenummer × 1 000, pluss 100 per gjenværende liv.|Alle nye poeng × syklusnummer, høyst ×{cap}. Bane 04, 3 liv, syklus 2: (4 000 + 300) × 2 = 8 600.|Tidligere poeng beholdes; bare nye belønninger ganges opp.|Arenaer: fornybare skår og tilkalte fiender gir ingen poeng. En beseiret boss gir banebonusen.",
   "about": "Om spillet|OM SPILLET|Krarans profil|GitHub-repositorium|Plattformer, store hopp og solkrefter.|5 verdener, 20 baner: fra Giza til Hollywoods lys.|SKAPT AV|TEKNOLOGI|VERDENER|Et personlig prosjekt laget av lidenskap.|Inspirert av hoppene i Mighty Bomb Jack|og de flytende bevegelsene i Hollow Knight.|Klikk for å åpne profilen|Nettleseren kunne ikke åpnes.",
   "words": "Venstre|Høyre|Glidefly (hold inne)|Fall gjennom plattform|Enter|Numerisk Enter|Høyre spak|Knapp|Berøringsflate|Neste syklus|Nytt spill|Fortsett|Deler|Poeng",
-  "notice": "DEMONSTRASJON · Trykk på en tast, bruk kontrolleren eller beveg musen for å gå tilbake til menyen"
+  "notice": "DEMONSTRASJON · Trykk på en tast, bruk kontrolleren eller beveg musen for å gå tilbake til menyen",
+  "time_control": "POENG UTENFOR TOPPLISTEN|SPOL TILBAKE|SPOL FREM ×3|Guide + retningsknapp ←: spol tilbake · Guide + retningsknapp →: spol frem ×3 · Utenfor topplisten",
+  "retrobat": "Forrige del|Neste del|Hovedmeny / pause|Spol tilbake|Spol frem (hold)|Hurtiglagring|Hurtiglasting|Forrige lagringsplass|Neste lagringsplass|Avslutt (hold)|RetroBat-profil|Bruke RetroBat-profilen?|For en kombinasjon: hold HOTKEY og trykk på den andre knappen.|LASTE LAGRET SPILL?|Last dette lagrede spillet|Last plass {slot} og erstatt det pågående spillet.|Lagringsplass: {slot}/5|Lagret på plass {slot}|Plass {slot} lastet|Bruk",
+  "retrobat_footer": "Bekreft: {confirm} · Tilbake: {cancel} · Tab: del."
 }

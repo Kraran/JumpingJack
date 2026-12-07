@@ -86,6 +86,7 @@ def capture(game,session=True):
         'run_totals':copy.deepcopy(game.run_totals),
         'run_id':game.run_id,
         'cheats':list(game.cheats),
+        'time_assisted':game.time_assisted,
         'score':game.score,'level_score':game.level_score,'level_bonus_awarded':game.level_bonus_awarded,
         'camera':game.cam,'camera_y':game.cam_y,'invuln':game.invuln,'checkpoint':list(game.checkpoint),'check_index':game.check_index,
         'medallions':{'count':game.medallions.count,'claimed':sorted(game.medallions.claimed_levels)},
@@ -178,9 +179,13 @@ def validate(data):
     from jumpingjack.hero_death import CrocodileDeath,DURATION as DEATH_DURATION,BEETLE_DURATION,BLADE_DURATION,LASER_LIMIT,FIRE_REACTION,WATER_DURATION,PIT_DURATION
     from jumpingjack.resurrection import Resurrection,DURATION as RESURRECTION_DURATION,REAPPEAR
     from jumpingjack.vase import Vase,SPAWNS as VASE_SPAWNS,BREAK_TIME
-    required={'run_id','cheats','level','lives','deaths','elapsed','camera','invuln','checkpoint','check_index','medallions',
+    required={'run_id','cheats','time_assisted','level','lives','deaths','elapsed','camera','invuln','checkpoint','check_index','medallions',
               'taken','dead_beetles','platform_refs','camera_y','tower_layout','run_totals',
               'score','level_score','level_bonus_awarded',*SKIP}
+    if isinstance(data,dict):
+        if 'time_assisted' not in data:
+            data=copy.deepcopy(data);data['time_assisted']=False
+        if type(data['time_assisted']) is not bool:raise ValueError('Assistance temporelle invalide')
     if isinstance(data,dict) and 'cheats' not in data:
         data=copy.deepcopy(data);data['cheats']=[]
     if isinstance(data,dict):
@@ -465,6 +470,10 @@ def restore(game,data,restore_session=True):
         game.hotseat=None
         if 'hotseat' in data:
             game.hotseat=HotSeat();vars(game.hotseat).update(copy.deepcopy(data['hotseat']))
+            for run in game.hotseat.runs:
+                if run is None:continue
+                if run['time_assisted']:game.assisted_runs.add(run['run_id'])
+                if run['run_id'] in game.assisted_runs:run['time_assisted']=True
     game.cycle=data.get('cycle',1)
     game.start_level(data['level'])
     from jumpingjack.boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
@@ -473,6 +482,8 @@ def restore(game,data,restore_session=True):
         key=encounter_keys(data)[0]
         game.sobek=encounter_class(BOSS_LEVELS[key]).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)
     game.run_id=data['run_id'];game.run_score_handled=False
+    game.time_assisted=data['time_assisted'] or game.run_id in game.assisted_runs
+    if game.time_assisted:game.assisted_runs.add(game.run_id)
     game.cheats=list(data['cheats'])
     for kind,attr in (('hero','hero'),('energy','energy'),('solar','solar'),('rest','rest'),('animation','hero_animation'),('temple_exit','temple_exit'),('hero_death','hero_death'),('resurrection','resurrection')):
         vars(getattr(game,attr)).update(copy.deepcopy(data[kind]))

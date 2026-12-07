@@ -1,4 +1,5 @@
 """Solar guardian: visible windup, committed dive, curved pull-up and patrol."""
+from jumpingjack.image_loading import load_image
 import math
 import json
 import pygame as pg
@@ -170,7 +171,7 @@ class Vulture:
 
 
 def load_sheet(path,columns,rows,anchor=(.55,.57),flip=False,death=False,pivots=None):
-    source=pg.image.load(str(path)).convert_alpha()
+    source=load_image(str(path)).convert_alpha()
     if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
     frames=[]
     for index in range(columns*rows):

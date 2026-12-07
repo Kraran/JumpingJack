@@ -1,11 +1,12 @@
 """Shared alpine footing material, prepared once before gameplay."""
+from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import pygame as pg
 
 
 @lru_cache(maxsize=1)
 def load_ground(assets):
-    source=pg.image.load(str(assets/'bavaria-alpine-ground-v1.png')).convert()
+    source=load_image(str(assets/'bavaria-alpine-ground-v1.png')).convert()
     source=pg.transform.smoothscale(source,(1536,240))
     # Blend the wrap while retaining a wide, continuous geological face.
     band=96;period=source.get_width()-band

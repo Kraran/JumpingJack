@@ -4,5 +4,8 @@
   "score": "STIG Í 1. UMFERÐ|Skarabeus, krókódíll, vörður|Vélmennagamur|Snúningskúla|Vélmennasporðdreki|Sólarbrot|Brjótanlegur hlutur|Hálsmen|Líf eftir í lok borðs|Lok borðs: númer borðs × 1 000, auk 100 fyrir hvert líf sem er eftir.|Öll ný stig × númer umferðar, mest ×{cap}. Borð 04, 3 líf, umferð 2: (4 000 + 300) × 2 = 8 600.|Fyrri stig haldast; aðeins ný verðlaun margfaldast.|Bardagasvæði: endurnýjanleg brot og kallaðir óvinir gefa ekki stig. Sigur á endakalli gefur borðabónusinn.",
   "about": "Um leikinn|UM LEIKINN|Síða Kraran|GitHub-kóðasafn|Pallar, stór stökk og sólaröfl.|5 heimar, 20 borð: frá Gísa til ljósa Hollywood.|HÖFUNDUR|TÆKNI|HEIMAR|Persónulegt verkefni unnið af ástríðu.|Innblásið af stökkum í Mighty Bomb Jack|og liprum hreyfingum í Hollow Knight.|Smelltu til að opna síðuna|Ekki tókst að opna vafrann.",
   "words": "Vinstri|Hægri|Svífa (halda inni)|Fara niður um pall|Enter|Enter á talnaborði|Hægri stýripinni|Hnappur|Snertiflötur|Næsta umferð|Nýr leikur|Halda áfram|Hlutar|Stig",
-  "notice": "SÝNIKENNSLA · Ýttu á lykil, notaðu stýringu eða hreyfðu músina til að fara aftur í valmyndina"
+  "notice": "SÝNIKENNSLA · Ýttu á lykil, notaðu stýringu eða hreyfðu músina til að fara aftur í valmyndina",
+  "time_control": "STIG UTAN STIGATÖFLU|SPÓLA TIL BAKA|SPÓLA ÁFRAM ×3|Guide + stefnuhnappar ←: til baka · Guide + stefnuhnappar →: áfram ×3 · Utan stigatöflu",
+  "retrobat": "Fyrri hluti|Næsti hluti|Aðalvalmynd / hlé|Spóla til baka|Spóla áfram (halda)|Hraðvistun|Hraðhleðsla|Fyrra vistunarhólf|Næsta vistunarhólf|Hætta (halda)|RetroBat-snið|Nota RetroBat-sniðið?|Fyrir samsetningu: haltu HOTKEY og ýttu á seinni hnappinn.|HLAÐA VISTUÐUM LEIK?|Hlaða þessum leik|Hlaða hólfi {slot} og skipta út núverandi leik.|Vistunarhólf: {slot}/5|Vistað í hólfi {slot}|Hólf {slot} hlaðið|Nota",
+  "retrobat_footer": "Staðfesta: {confirm} · Til baka: {cancel} · Tab: hluti."
 }

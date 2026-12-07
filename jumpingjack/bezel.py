@@ -1,4 +1,5 @@
 """Static, aspect-preserving bezel crops outside the unchanged game viewport."""
+from jumpingjack.image_loading import load_image
 from collections import OrderedDict
 import pygame as pg
 
@@ -34,7 +35,7 @@ class BezelArt:
     def load(self,themes=None):
         for theme in self.THEMES if themes is None else themes:
             if theme in self.images or theme not in self.THEMES:continue
-            try:self.images[theme]=pg.image.load(str(self.assets/f'{theme}-v1.png')).convert()
+            try:self.images[theme]=load_image(str(self.assets/f'{theme}-v1.png')).convert()
             except (pg.error,OSError):pass
 
     def pieces(self,theme,output,game):

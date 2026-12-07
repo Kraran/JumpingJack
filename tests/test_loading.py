@@ -33,6 +33,19 @@ class LoadingScreenTests(unittest.TestCase):
             pg.event.post(event)
             with self.assertRaises(LoadingCancelled):self.loading.show(self.canvas,self.screen,0,'Chargement')
 
+    def test_throttled_progress_still_polls_cancellation_and_presents_new_stages(self):
+        self.loading.minimum_interval=.05
+        with patch('jumpingjack.loading.time.perf_counter',side_effect=(0.,.01,.02,.03)),\
+             patch.object(self.canvas,'present',wraps=self.canvas.present) as present:
+            self.loading.show(self.canvas,self.screen,.1,'Textures')
+            self.loading.show(self.canvas,self.screen,.2,'Textures')
+            self.assertEqual(self.loading.progress,.2);self.assertEqual(present.call_count,1)
+            self.loading.show(self.canvas,self.screen,.3,'Animations')
+            self.loading.show(self.canvas,self.screen,1.,'Animations')
+            self.assertEqual(present.call_count,3)
+        pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_ESCAPE))
+        with self.assertRaises(LoadingCancelled):self.loading.show(self.canvas,self.screen,1.,'Animations')
+
     def test_loading_consumes_keys_and_release_does_not_clear_game_textures(self):
         pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_RETURN))
         self.loading.show(self.canvas,self.screen,.8,'Préparation du menu')

@@ -1,4 +1,5 @@
 """Resident M-16 textures and native vector eye beams, no runtime image baking."""
+from jumpingjack.image_loading import load_image
 import math,json
 from functools import lru_cache
 import pygame as pg
@@ -16,16 +17,16 @@ class M16Art(SobekArt):
     def __init__(self,assets):
         common=SobekArt.load(assets);root=assets/'m16'
         self.health_images=common.health_images;self.fire_impacts=common.fire_impacts
-        self.plate=pg.image.load(str(root/'arena.png')).convert()
-        self.dais=pg.image.load(str(root/'dais.png')).convert_alpha()
-        self.bank=pg.image.load(str(root/'atlas.png')).convert_alpha()
-        self.synthesis=pg.image.load(str(root/'synthesis.png')).convert_alpha()
-        self.eyes=pg.image.load(str(root/'eye-charge.png')).convert_alpha()
-        self.laser_profile=pg.image.load(str(root/'laser-profile.png')).convert_alpha()
-        self.damage_arcs=pg.image.load(str(root/'damage-arcs.png')).convert_alpha()
+        self.plate=load_image(str(root/'arena.png')).convert()
+        self.dais=load_image(str(root/'dais.png')).convert_alpha()
+        self.bank=load_image(str(root/'atlas.png')).convert_alpha()
+        self.synthesis=load_image(str(root/'synthesis.png')).convert_alpha()
+        self.eyes=load_image(str(root/'eye-charge.png')).convert_alpha()
+        self.laser_profile=load_image(str(root/'laser-profile.png')).convert_alpha()
+        self.damage_arcs=load_image(str(root/'damage-arcs.png')).convert_alpha()
         self.fx_meta=json.loads((root/'damage-fx.json').read_text(encoding='utf-8'))
-        self.explosions=[pg.image.load(str(root/f'explosion-{i}.png')).convert_alpha() for i in range(self.fx_meta['pages'])]
-        self.spark_bank=pg.image.load(str(root/'laser-sparks.png')).convert_alpha()
+        self.explosions=[load_image(str(root/f'explosion-{i}.png')).convert_alpha() for i in range(self.fx_meta['pages'])]
+        self.spark_bank=load_image(str(root/'laser-sparks.png')).convert_alpha()
         self.spark_meta=json.loads((root/'laser-sparks.json').read_text(encoding='utf-8'))
         self.meta=geometry();self.images=[self.plate,self.dais,self.bank,self.synthesis,self.eyes,self.laser_profile,self.damage_arcs,self.spark_bank,*self.explosions]
 

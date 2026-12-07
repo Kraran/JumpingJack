@@ -4,5 +4,8 @@
   "score": "1. DÖNGÜ PUANLARI|Bokböceği, timsah, muhafız|Robot akbaba|Jirosfer|Robot akrep|Güneş parçası|Kırılabilir nesne|Madalyon|Bölüm sonunda kalan can|Bölüm sonu: bölüm numarası × 1 000, kalan her can için ayrıca 100.|Tüm yeni puanlar × döngü sayısı, en fazla ×{cap}. Bölüm 04, 3 can, döngü 2: (4 000 + 300) × 2 = 8 600.|Önceki puanlar korunur; yalnızca yeni kazançlar çarpılır.|Arenalar: yenilenen parçalar ve çağrılan düşmanlar puan vermez. Bölüm sonu düşmanını yenmek bölüm bonusu verir.",
   "about": "Hakkında|HAKKINDA|Kraran profili|GitHub deposu|Platformlar, büyük sıçrayışlar ve güneş güçleri.|5 dünya, 20 bölüm: Gize’den Hollywood ışıklarına.|YAPIM|TEKNOLOJİ|DÜNYALAR|Tutkuyla geliştirilmiş kişisel bir proje.|Mighty Bomb Jack’in sıçrayışlarından|ve Hollow Knight’ın akıcı hareketlerinden esinlendi.|Profili açmak için tıkla|Tarayıcı açılamadı.",
   "words": "Sol|Sağ|Süzül (basılı tut)|Platformdan aşağı in|Enter|Sayısal Enter|Sağ çubuk|Düğme|Dokunmatik yüzey|Sonraki döngü|Yeni oyun|Devam et|Bölümler|Puan",
-  "notice": "GÖSTERİ · Menüye dönmek için bir tuşa bas, kumandayı kullan veya fareyi hareket ettir"
+  "notice": "GÖSTERİ · Menüye dönmek için bir tuşa bas, kumandayı kullan veya fareyi hareket ettir",
+  "time_control": "SIRALAMA DIŞI PUAN|GERİ SAR|HIZLI İLERİ ×3|Guide + yön tuşu ←: geri sar · Guide + yön tuşu →: hızlı ileri ×3 · Sıralama dışı",
+  "retrobat": "Önceki bölüm|Sonraki bölüm|Ana menü / duraklat|Geri sar|Hızlı ileri (basılı tut)|Hızlı kaydet|Hızlı yükle|Önceki kayıt yuvası|Sonraki kayıt yuvası|Çık (basılı tut)|RetroBat profili|RetroBat profili uygulansın mı?|Birleşim için HOTKEY tuşunu tutup ikinci düğmeye basın.|KAYIT YÜKLENSİN Mİ?|Bu kaydı yükle|{slot}. yuvayı yükle ve mevcut oyunun yerine koy.|Kayıt yuvası: {slot}/5|{slot}. yuvaya kaydedildi|{slot}. yuva yüklendi|Uygula",
+  "retrobat_footer": "Onayla: {confirm} · Geri: {cancel} · Tab: bölüm."
 }

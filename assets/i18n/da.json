@@ -4,5 +4,8 @@
   "score": "POINT I CYKLUS 1|Skarabæ, krokodille, vogter|Robotgrib|Gyrosfære|Robotskorpion|Solskår|Ødelæggelig genstand|Medaljon|Liv tilbage ved baneslut|Baneslut: banenummer × 1 000 samt 100 pr. resterende liv.|Alle nye point × cyklusnummer, højst ×{cap}. Bane 04, 3 liv, cyklus 2: (4 000 + 300) × 2 = 8 600.|Optjente point bevares; kun nye belønninger ganges op.|Arenaer: fornyelige skår og tilkaldte fjender giver ingen point. En besejret boss giver banebonussen.",
   "about": "Om spillet|OM SPILLET|Krarans profil|GitHub-arkiv|Platforme, store hop og solkræfter.|5 verdener, 20 baner: fra Giza til Hollywoods lys.|SKABT AF|TEKNOLOGI|VERDENER|Et personligt projekt skabt af passion.|Inspireret af hoppene i Mighty Bomb Jack|og de flydende bevægelser i Hollow Knight.|Klik for at åbne profilen|Browseren kunne ikke åbnes.",
   "words": "Venstre|Højre|Svæv (hold inde)|Fald gennem platform|Enter|Numerisk Enter|Højre stick|Knap|Berøringsfelt|Næste cyklus|Nyt spil|Fortsæt|Afsnit|Point",
-  "notice": "DEMONSTRATION · Tryk på en tast, brug controlleren eller bevæg musen for at vende tilbage til menuen"
+  "notice": "DEMONSTRATION · Tryk på en tast, brug controlleren eller bevæg musen for at vende tilbage til menuen",
+  "time_control": "SCORE UDEN FOR HITLISTEN|SPOL TILBAGE|SPOL FREM ×3|Guide + retningsknap ←: spol tilbage · Guide + retningsknap →: spol frem ×3 · Uden for hitlisten",
+  "retrobat": "Forrige afsnit|Næste afsnit|Hovedmenu / pause|Spol tilbage|Spol frem (hold)|Hurtig gemning|Hurtig indlæsning|Forrige gemmeplads|Næste gemmeplads|Afslut (hold)|RetroBat-profil|Anvend RetroBat-profilen?|For en kombination: hold HOTKEY og tryk på den anden knap.|INDLÆS GEMT SPIL?|Indlæs dette gemte spil|Indlæs plads {slot} og erstat det igangværende spil.|Gemmeplads: {slot}/5|Gemt på plads {slot}|Plads {slot} indlæst|Anvend",
+  "retrobat_footer": "Bekræft: {confirm} · Tilbage: {cancel} · Tab: afsnit."
 }

@@ -1,11 +1,12 @@
 """Five sacred sandstone platforms, pre-sized in a single native-HD GPU atlas."""
+from jumpingjack.image_loading import load_image
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 
 
 class SacredPlatforms:
     def __init__(self,path,widths,source_rows=None):
-        source=pg.image.load(str(path)).convert_alpha()
+        source=load_image(str(path)).convert_alpha()
         if source.get_at((0,0)).a>8:raise ValueError(f'{path.name}: fond non transparent')
         height=round(32*SCALE)
         self.atlas=pg.Surface((round(max(widths)*SCALE),height*len(widths)),pg.SRCALPHA).convert_alpha()

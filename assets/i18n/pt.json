@@ -4,5 +4,8 @@
   "score": "PONTOS DO CICLO 1|Escaravelho, crocodilo, guardião|Abutre robô|Girosfera|Escorpião robô|Fragmento solar|Objeto destrutível|Medalhão|Vida restante no fim do nível|Fim de nível: número do nível × 1 000, mais 100 por vida restante.|Todos os novos pontos × número do ciclo, até ×{cap}. Nível 04, 3 vidas, ciclo 2: (4 000 + 300) × 2 = 8 600.|Os pontos já obtidos mantêm-se; só os novos ganhos são multiplicados.|Arenas: fragmentos renováveis e inimigos invocados não dão pontos. Vencer o chefe dá o bónus de fim de nível.",
   "about": "Sobre|SOBRE|Perfil de Kraran|Repositório GitHub|Plataformas, grandes saltos e poderes solares.|5 mundos, 20 níveis: de Gizé às luzes de Hollywood.|CRIAÇÃO|TECNOLOGIA|MUNDOS|Um projeto pessoal feito por paixão.|Inspirado nos saltos de Mighty Bomb Jack|e na fluidez de Hollow Knight.|Clique para abrir o perfil|Não foi possível abrir o navegador.",
   "words": "Esquerda|Direita|Planar (manter)|Descer através|Enter|Enter numérico|Analógico direito|Botão|Painel tátil|Ciclo seguinte|Nova partida|Continuar|Secções|Pontuação",
-  "notice": "DEMONSTRAÇÃO · Prima uma tecla, use o comando ou mova o rato para voltar ao menu"
+  "notice": "DEMONSTRAÇÃO · Prima uma tecla, use o comando ou mova o rato para voltar ao menu",
+  "time_control": "PONTUAÇÃO FORA DO RANKING|REBOBINAR|AVANÇO RÁPIDO ×3|Guide + direcional ←: rebobinar · Guide + direcional →: avanço ×3 · Fora do ranking",
+  "retrobat": "Secção anterior|Secção seguinte|Menu principal / pausa|Rebobinar|Avanço rápido (manter)|Gravação rápida|Carregamento rápido|Posição anterior|Posição seguinte|Sair (manter)|Perfil RetroBat|Aplicar o perfil RetroBat?|Para uma combinação: mantém HOTKEY e prime o segundo botão.|CARREGAR PARTIDA?|Carregar esta partida|Carregar a posição {slot} e substituir a partida atual.|Posição de gravação: {slot}/5|Gravado na posição {slot}|Carregada a posição {slot}|Aplicar",
+  "retrobat_footer": "Confirmar: {confirm} · Voltar: {cancel} · Tab: secção."
 }
