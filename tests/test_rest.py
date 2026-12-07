@@ -153,7 +153,8 @@ class RestGameTests(unittest.TestCase):
         self.assertGreater(self.g.hero.x,x)
 
     def test_pad_menu_and_sound_buttons_only_wake(self):
-        for command in (PadSnapshot(start_pressed=True),PadSnapshot(back_pressed=True),PadSnapshot(sound_pressed=True)):
+        for command in (PadSnapshot(start_pressed=True),PadSnapshot(back_pressed=True),PadSnapshot(sound_pressed=True),
+                        PadSnapshot(sound_pressed=True,actions_pressed=frozenset({'sound'}))):
             self.g.reset();self.seat();sound=self.g.sound_on
             self.g.handle_pad(command)
             self.assertEqual(self.g.state,'play')

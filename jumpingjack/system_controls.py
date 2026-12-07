@@ -104,6 +104,8 @@ class SystemControls:
                 return self.system_action(action,('keyboard-shortcut',key))
         for action in ('capture','fullscreen','sound','fps','stats'):
             if self.bindings.key(action,key,mods):
+                # The sound key only wakes a seated hero, like the legacy input path.
+                if action=='sound' and self.state=='play' and (self.rest.active or self.wake_blocked):return False
                 if not repeat:self.shortcut(action)
                 return True
         if self.state in ('play','win','game_over') and any(self.bindings.key(a,key,mods) for a in ('rewind','fast_forward')):return True
@@ -117,5 +119,6 @@ class SystemControls:
             if action in pad.actions_pressed and self.system_action(action,('pad','quit') if action=='quit' else None):return True
         if 'pause' in pad.actions_pressed and self.system_action('pause'):return True
         for action in ('fullscreen','capture','fps','stats','sound'):
+            if action=='sound' and self.state=='play' and (self.rest.active or self.wake_blocked):continue
             if action in pad.actions_pressed:self.shortcut(action);return True
         return False
