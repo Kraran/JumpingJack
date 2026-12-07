@@ -47,12 +47,12 @@ class BonusGameTests(unittest.TestCase):
             before=capture(g);score=g.score
             for elapsed in (0,.6,.9,1.4,2.15,4):
                 g.time=10+elapsed
-                with patch.object(g,'text',wraps=g.text) as text:g.draw_victory()
-                labels=[call.args[0] for call in text.call_args_list]
-                self.assertIn(f'× 100    +{sample(elapsed,3).points}',labels)
+                with patch.object(g.results_art,'number',wraps=g.results_art.number) as number:g.draw_victory()
+                values=[call.args[1] for call in number.call_args_list]
+                points=sample(elapsed*2,3).points
+                self.assertIn(f'+{points}' if level%4==0 else f'3 × 100 = +{points}',values)
                 self.assertEqual(capture(g),before);self.assertEqual(g.lives,3)
-            self.assertIn(f'Score total : {score:,}'.replace(',',' '),labels)
-            self.assertIn(f'Points du niveau : {score:,}'.replace(',',' '),labels)
+            self.assertGreaterEqual(values.count(f'{score:,}'.replace(',',' ')),2)
 
     def test_skipping_and_duplicate_completion_keep_the_full_bonus(self):
         g=self.g;g.new_game();g.time=5.;g.complete_level()
@@ -66,12 +66,14 @@ class BonusGameTests(unittest.TestCase):
         g=self.g;g.new_game();g.cycle=3;g.time=10;g.award_points(40);g.complete_level();score=g.score
         self.assertEqual(score,(40+1000+300)*3)
         for elapsed in (0,.9,1.4,4):
-            g.time=10+elapsed;bonus=sample(elapsed,3,3);shown=score-(900-bonus.points)
-            with patch.object(g,'text') as text:g.draw_victory()
-            labels=[call.args[0] for call in text.call_args_list]
-            self.assertIn(f'× 300    +{bonus.points}',labels)
-            self.assertIn(f'Score total : {shown:,}'.replace(',',' '),labels)
-            self.assertIn(f'Points du niveau : {shown:,}'.replace(',',' '),labels)
+            g.time=10+elapsed;bonus=sample(elapsed*2,3,3)
+            with patch.object(g.results_art,'number',wraps=g.results_art.number) as number:g.draw_victory()
+            values=[call.args[1] for call in number.call_args_list]
+            self.assertIn(f'3 × 300 = +{bonus.points}',values)
+            fraction=1-(1-min(1.,elapsed/1.25))**3
+            result_score=round((score-900)*fraction)+bonus.points
+            self.assertGreaterEqual(values.count(f'{result_score:,}'.replace(',',' ')),2)
+            shown=score-(900-sample(elapsed,3,3).points)
             with patch.object(g,'text') as text:g.hud()
             labels=[call.args[0] for call in text.call_args_list];start=labels.index('SCORE  ')+1
             self.assertEqual(labels[start:start+len(str(shown))],list(str(shown)))
@@ -84,12 +86,12 @@ class BonusGameTests(unittest.TestCase):
                 factor=cycle_multiplier(cycle);self.assertEqual(factor,CYCLE_MULTIPLIER_CAP)
                 g.new_game();g.cycle=cycle;g.time=10;g.award_points(40);g.complete_level();score=g.score
                 self.assertEqual(score,(40+1000+300)*factor)
-                elapsed=1.4;bonus=sample(elapsed,3,factor);shown=score-(300*factor-bonus.points)
+                elapsed=1.4;bonus=sample(elapsed*2,3,factor);shown=score-(300*factor-bonus.points)
                 g.time=10+elapsed
-                with patch.object(g,'text') as text:g.draw_victory()
-                labels=[call.args[0] for call in text.call_args_list]
-                self.assertIn(f'× {100*factor}    +{bonus.points}',labels)
-                self.assertIn(f'Score total : {shown:,}'.replace(',',' '),labels)
+                with patch.object(g.results_art,'number',wraps=g.results_art.number) as number:g.draw_victory()
+                values=[call.args[1] for call in number.call_args_list]
+                self.assertIn(f'3 × {100*factor} = +{bonus.points}',values)
+                self.assertIn(f'{shown:,}'.replace(',',' '),values)
                 self.assertEqual((g.score,g.cycle),(score,cycle))
 
     def test_each_counted_life_sounds_once_even_after_repeated_draws(self):
@@ -104,9 +106,9 @@ class BonusGameTests(unittest.TestCase):
     def test_muted_counter_does_not_replay_past_lives_on_unmute(self):
         g=self.g;g.new_game();g.time=0.;g.complete_level();g.sound_on=False
         with patch.object(g.spatial_audio,'play') as play:
-            g.time=1.6;g.draw_victory();play.assert_not_called()
+            g.time=.8;g.draw_victory();play.assert_not_called()
             g.sound_on=True;g.draw_victory();play.assert_not_called()
-            g.time=2.15;g.draw_victory();play.assert_called_once()
+            g.time=1.075;g.draw_victory();play.assert_called_once()
 
     def test_victory_music_uses_pause_gain_and_respects_music_setting(self):
         g=self.g;g.new_game();g.music_ready=True;g.settings.music=True

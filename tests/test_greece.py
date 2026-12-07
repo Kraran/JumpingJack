@@ -124,7 +124,7 @@ class GreeceTests(unittest.TestCase):
             g.complete_level();self.assertEqual(g.score,level_id*1000+300)
             with patch.object(g,'text',wraps=g.text) as text:g.draw(1,present=False)
             calls=[call.args[0] for call in text.call_args_list]
-            self.assertIn('Entrée, Start ou A pour continuer',calls)
+            self.assertIn('Continuer',calls);self.assertIn('Sauvegarder',calls)
             g.new_game()
 
     def test_new_titles_translate_and_keep_the_level_numbers(self):
