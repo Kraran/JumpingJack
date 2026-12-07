@@ -68,6 +68,8 @@ class DesertGameTests(unittest.TestCase):
         g.hero=Hero(WORLD+EXIT_MARGIN,620);g.hero.grounded=True
         g.update(STEP,0,False,False);self.assertEqual(g.state,'win')
         g.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'win');self.assertTrue(g.results_ready())
+        g.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True))
         self.assertEqual((g.level_id,g.state,g.world_length),(2,'play',14400))
         self.assertEqual((g.lives,g.medallions.count),(2,1))
         self.assertTrue(g.medallions.available(2));self.assertFalse(g.pending_jump)
@@ -143,6 +145,8 @@ class DesertGameTests(unittest.TestCase):
             self.assertEqual(g.hero.y,620);self.assertEqual(g.cam,desert.LENGTH-VIEW_W)
             if g.state=='win':break
         self.assertEqual(g.state,'win');g.draw(1,present=False)
+        g.handle_pad(PadSnapshot(start_pressed=True))
+        self.assertEqual(g.state,'win');self.assertTrue(g.results_ready())
         g.handle_pad(PadSnapshot(start_pressed=True))
         self.assertEqual((g.level_id,g.lives,g.state),(3,3,'play'))
 
