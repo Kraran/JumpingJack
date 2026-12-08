@@ -109,6 +109,7 @@ class LivesTests(unittest.TestCase):
                 g.new_game();g.start_level(target-1)
                 g.checkpoint=(g.obelisks[-1].x-60,g.obelisks[-1].y)
                 g.check_index=len(g.obelisks);g.obelisks[-1].active=True
+                if target in (5,9):g.enter_sobek()
                 g.state='win';g.continue_or_restart()
                 if target in (5,9):g.finish_world_journey()
                 entrance=(g.hero.x,g.hero.y)

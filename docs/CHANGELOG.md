@@ -7,6 +7,7 @@
 - Le Triomphe du Soleil conclut chaque cycle après le bilan du monde 5 : panorama des cinq mondes, soleil ailé, halo et poussières animés, statistiques du cycle et annonce du retour à Gizeh.
 - Sauvegardes avant boss, après boss et après le Triomphe reprenant à l’étape suivante ; vies, énergie, score total et multiplicateur réel conservés, sans gain supplémentaire. Les nouveaux compteurs suivent les sauvegardes, le hot seat et le Rewind.
 - Textes et marges des cadres vérifiés dans les vingt langues. Images, chiffres et effets préparés en amont ; rendu GPU contrôlé sans nouveaux transferts de textures pendant les animations.
+- Préparation du cache de texte corrigée : les anciens écrans de victoire ne prennent plus la place des compteurs du HUD, y compris après un changement de langue.
 - Sauvegardes existantes chargeables sans conversion ; un historique de monde ou de cycle absent n’est pas reconstitué.
 
 ## 1.0.0 — 7 décembre 2026

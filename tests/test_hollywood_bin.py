@@ -88,7 +88,8 @@ class HollywoodBinTests(unittest.TestCase):
 
     def test_cycle_transition_resets_bins_and_preserves_run_score(self):
         g=self.g;g.start_level(20);g.vases[0].shatter();g.score=321
-        identity=g.run_id;g.state='win';g.continue_or_restart()
+        identity=g.run_id;g.enter_sobek();g.state='win';g.continue_or_restart()
+        self.assertTrue(g.cycle_finale);g.continue_or_restart()
         self.assertEqual((g.level_id,g.cycle,g.score,g.run_id),(1,2,321,identity))
         self.assertEqual(g.vases,[])
         g.start_level(17);self.assertEqual(len(g.vases),8);self.assertFalse(any(v.broken for v in g.vases))

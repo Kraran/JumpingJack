@@ -107,6 +107,12 @@ class ScoreGameTests(unittest.TestCase):
         self.assertEqual((g.state,g.level_id),('play',6))
         g.new_game();g.state='game_over';g.continue_or_restart();self.assertEqual(g.state,'travel');g.finish_world_journey();self.assertEqual(g.state,'play')
         g.new_game();g.start_level(20);g.complete_level();g.continue_or_restart()
+        self.assertEqual((g.state,g.level_id),('play',20))
+        self.assertIsNotNone(g.sobek)
+        g.complete_level();g.continue_or_restart()
+        self.assertTrue(g.cycle_finale)
+        self.assertIsNone(g.pending_high_score)
+        g.continue_or_restart()
         self.assertEqual((g.state,g.level_id,g.cycle),('travel',1,2))
         self.assertIsNone(g.pending_high_score)
 

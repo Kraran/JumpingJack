@@ -701,27 +701,11 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.cache_text('CHEAT : '+code,12,GOLD,outlined=True)
             for label in (*greece_levels.HUD_LABELS.values(),*bavaria_levels.HUD_LABELS.values(),*new_york_levels.HUD_LABELS.values(),*hollywood_levels.HUD_LABELS.values()):
                 self.cache_text(label,11,(198,209,199),outlined=True)
-            self.cache_text('LE SEUIL EST FRANCHI',44,GOLD,True)
-            self.cache_text('NIVEAU 02 · LE DÉSERT',24)
-            self.cache_text('Entrée, Start ou A pour continuer',18)
-            self.cache_text('LE TEMPLE EST ATTEINT',44,GOLD,True)
-            self.cache_text('NIVEAU 03 · LE TEMPLE',24)
-            self.cache_text('LE SANCTUAIRE EST ATTEINT',44,GOLD,True)
-            self.cache_text('LE SOMMET EST ATTEINT',44,GOLD,True)
-            self.cache_text('NIVEAU 04 · LA TOUR',24)
-            self.cache_text('L’ASCENSION EST TERMINÉE',24)
-            from jumpingjack.new_york_catalog import VICTORIES
-            for title in VICTORIES:self.cache_text(title,44,GOLD,True)
-            for label in new_york_levels.HUD_LABELS.values():self.cache_text(label.replace('  /  ',' · '),24)
-            from jumpingjack.hollywood_catalog import VICTORIES as FILM_VICTORIES
-            for title in FILM_VICTORIES:self.cache_text(title,44,GOLD,True)
-            self.cache_text('LE VOYAGE DES CINQ MONDES EST ACCOMPLI',24)
-            self.cache_text('Entrée, Start ou A pour le cycle suivant',18)
+            # Illustrated results prepare their own labels; retired layouts waste HUD cache space.
             for label in ('CYCLE','×'):self.cache_text(label,12,GOLD,outlined=True)
             for digit in '0123456789':self.cache_text(digit,12,GOLD,outlined=True)
             for count in range(LAST_LEVEL+1):
                 self.cache_text(f'{translate("Médaillons",self.settings.language)} : {count} / {LAST_LEVEL}',16,GOLD)
-            for label in hollywood_levels.HUD_LABELS.values():self.cache_text(label.replace('  /  ',' · '),24)
             for percent in range(101):self.cache_text(f'ASCENSION : {percent} %',16,GOLD,outlined=True)
             for label,color in (('ÉNERGIE SOLAIRE',GOLD),('ÉNERGIE SOLAIRE',(247,144,65)),
                                 ('ÉNERGIE SOLAIRE ÉPUISÉE',(247,144,65)),
