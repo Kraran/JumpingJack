@@ -88,7 +88,10 @@ def capture(game,session=True):
         'cheats':list(game.cheats),
         'time_assisted':game.time_assisted,
         'score':game.score,'level_score':game.level_score,'level_bonus_awarded':game.level_bonus_awarded,
-        'between_levels':game.level_bonus_awarded,'level_stats':copy.deepcopy(game.level_stats),
+        'between_levels':game.level_bonus_awarded and (game.sobek is None or game.sobek.rewarded),
+        'level_stats':copy.deepcopy(game.level_stats),
+        'world_totals':copy.deepcopy(game.world_totals),
+        'cycle_totals':copy.deepcopy(game.cycle_totals),'cycle_finale':game.cycle_finale,
         'camera':game.cam,'camera_y':game.cam_y,'invuln':game.invuln,'checkpoint':list(game.checkpoint),'check_index':game.check_index,
         'medallions':{'count':game.medallions.count,'claimed':sorted(game.medallions.claimed_levels)},
         'taken':sorted(game.taken),'dead_beetles':sorted(game.dead_beetles),'platform_refs':references,
@@ -243,11 +246,22 @@ def validate(data):
         data['vases']=[record(Vase(i),'vases') for i in range(len(VASE_SPAWNS))] if data.get('level')==3 else []
     if isinstance(data,dict) and 'temple_exit' not in data:
         data=copy.deepcopy(data);data['temple_exit']=record(TempleExit(),'temple_exit')
-    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats'}==required-{'scorpions','laser_bolts'}:
+    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale'}==required-{'scorpions','laser_bolts'}:
         data=copy.deepcopy(data)
         data['scorpions']=[record(Scorpion(i),'scorpions') for i in range(len(SCORPION_SPAWNS))] if data['level']==3 else []
         data['laser_bolts']=[]
-    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats'}!=required:raise ValueError('Sauvegarde incomplète')
+    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale'}!=required:raise ValueError('Sauvegarde incomplète')
+    if 'cycle_finale' in data and type(data['cycle_finale']) is not bool:raise ValueError('Fin de cycle invalide')
+    if 'cycle_totals' in data:
+        from jumpingjack.level_results import empty_cycle_stats
+        totals=data['cycle_totals']
+        if not isinstance(totals,dict) or set(totals)!=set(empty_cycle_stats()):raise ValueError('Bilan du cycle invalide')
+        for key,value in totals.items():number(value,0,10**12,integer=key!='elapsed')
+    if 'world_totals' in data:
+        from jumpingjack.level_results import empty_world_stats
+        totals=data['world_totals']
+        if not isinstance(totals,dict) or set(totals)!=set(empty_world_stats()):raise ValueError('Bilan du monde invalide')
+        for key,value in totals.items():number(value,0,10**12,integer=key!='elapsed')
     if 'between_levels' in data:
         if type(data['between_levels']) is not bool:raise ValueError('Fin de niveau invalide')
     if 'level_stats' in data:
@@ -307,6 +321,8 @@ def validate(data):
     number(data['score'],0,10**12,integer=True)
     number(data['level_score'],0,data['score'],integer=True)
     if type(data['level_bonus_awarded']) is not bool:raise ValueError('Bonus invalide')
+    if data.get('cycle_finale',False) and (data['level']!=20 or encounter_key!='pyroclaste' or not data['level_bonus_awarded']):
+        raise ValueError('Cycle non terminé')
     if data.get('between_levels',False) and (not data['level_bonus_awarded'] or data['lives']<1):raise ValueError('Niveau non terminé')
     totals=data['run_totals']
     if not isinstance(totals,dict) or totals.keys()!={'shards','elapsed','deaths'}:raise ValueError('Bilan invalide')
@@ -509,6 +525,11 @@ def restore(game,data,restore_session=True):
     game.hero_animation.hero=game.hero;game.hero_animation.solar=game.solar;game.hero_animation.rest=game.rest
     game.lives=data['lives'];game.deaths=data['deaths'];game.elapsed=game.previous_elapsed=data['elapsed']
     game.run_totals=copy.deepcopy(data['run_totals'])
+    from jumpingjack.level_results import empty_world_stats
+    game.world_totals=copy.deepcopy(data.get('world_totals',empty_world_stats()))
+    from jumpingjack.level_results import empty_cycle_stats
+    game.cycle_totals=copy.deepcopy(data.get('cycle_totals',empty_cycle_stats()))
+    game.cycle_finale=data.get('cycle_finale',False);game.menu.results_cycle=game.cycle_finale
     game.score=data['score'];game.level_score=data['level_score'];game.level_bonus_awarded=data['level_bonus_awarded']
     game.cam=game.prev_cam=data['camera'];game.cam_y=game.prev_cam_y=data['camera_y'];game.invuln=data['invuln']
     game.checkpoint=tuple(data['checkpoint']);game.check_index=data['check_index']

@@ -69,7 +69,7 @@ class GreeceTests(unittest.TestCase):
                 self.assertEqual(draw.call_args.args[-1],phase)
 
     def test_campaign_preserves_energy_lives_score_and_medals_through_world_boundary(self):
-        g=self.g;g.start_level(4);g.lives=2;g.energy.value=17;g.score=1234
+        g=self.g;g.start_level(4);g.enter_sobek();g.lives=2;g.energy.value=17;g.score=1234
         g.medallions.collect(4)
         for target in range(5,9):
             g.state='win';g.continue_or_restart()
@@ -77,7 +77,7 @@ class GreeceTests(unittest.TestCase):
                 self.assertEqual(g.state,'travel');g.finish_world_journey()
             self.assertEqual((g.level_id,g.state,g.lives,g.energy.value,g.score),(target,'play',2,17,1234))
             self.assertEqual(g.medallions.claimed_levels,{4})
-        g.state='win';g.continue_or_restart()
+        g.enter_sobek();g.state='win';g.continue_or_restart()
         self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual((g.level_id,g.lives,g.score),(9,2,1234))
 
@@ -115,7 +115,8 @@ class GreeceTests(unittest.TestCase):
             g.hero=Hero(g.world_length+96,LEVELS[level_id].FLOORS[-1][2]);g.hero.grounded=True
             g.update(STEP,0,False,False)
             if level_id==8:
-                self.assertEqual(g.state,'play');self.assertEqual(g.score,0)
+                self.assertEqual(g.state,'win');self.assertIsNone(g.sobek)
+                g.continue_or_restart();self.assertEqual(g.state,'play')
                 self.assertEqual(g.sobek.save_key,'ares')
                 g.sobek.hp=0;g.sobek.state='done';g.sobek.timer=3.
                 g.update(STEP,0,False,False)

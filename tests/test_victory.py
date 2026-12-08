@@ -17,7 +17,6 @@ class VictoryTests(unittest.TestCase):
 
     def test_every_level_renders_its_actual_results_without_changing_the_game(self):
         g=self.g
-        from jumpingjack.boss_encounters import encounter_class
         for level_id in range(1,21):
             with self.subTest(level=level_id):
                 g.new_game();g.start_level(level_id)
@@ -30,10 +29,7 @@ class VictoryTests(unittest.TestCase):
                     g.draw(.5,present=False)
                 calls=[call.args[0] for call in text.call_args_list]
                 heading=f'NIVEAU {level_id:02} TERMINÉ'
-                if level_id%4==0:
-                    self.assertIn(encounter_class(level_id).defeat_title,calls)
-                    self.assertIn(f'{heading} · CYCLE 1',calls)
-                else:self.assertIn(heading,calls)
+                self.assertIn(heading,calls)
                 for label in ('Continuer','Sauvegarder','Éclats ramassés','Ennemis vaincus','Vies perdues','Temps'):
                     self.assertIn(label,calls)
                 values=[call.args[1] for call in number.call_args_list]

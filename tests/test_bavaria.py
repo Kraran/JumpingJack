@@ -66,7 +66,7 @@ class BavarianGameTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):self.g.new_game();self.g.settings.language='fr'
 
-    def test_castle_roof_landing_enters_the_boss_across_the_crown_without_a_door(self):
+    def test_castle_roof_landing_shows_results_across_the_crown_without_a_door(self):
         g=self.g;tower=TOWERS[12]
         for x in (200,640,800):
             g.start_level(12);g.state='play';g.invuln=100
@@ -78,10 +78,10 @@ class BavarianGameTests(unittest.TestCase):
             with patch.object(g,'enter_sobek') as enter:
                 for _ in range(120):
                     g.update(STEP,0,False,False)
-                    if enter.called:break
-                enter.assert_called_once()
-            self.assertEqual(g.state,'play',x)
-            self.assertFalse(g.level_bonus_awarded)
+                    if g.state=='win':break
+                enter.assert_not_called()
+            self.assertEqual(g.state,'win',x)
+            self.assertTrue(g.level_bonus_awarded)
             self.assertTrue(g.hero.grounded)
             self.assertAlmostEqual(g.hero.y,tower.SUMMIT[1])
             self.assertFalse(g.temple_exit.active)
@@ -96,14 +96,14 @@ class BavarianGameTests(unittest.TestCase):
                 error=tower.ROOF_RIGHT-80-(g.hero.x+g.hero.vx*abs(g.hero.vx)/3500)
                 axis=1 if error>2 else -1 if error<-2 else 0
                 g.update(STEP,axis,False,tick==0)
-                if enter.called:break
-            enter.assert_called_once()
-        self.assertEqual(g.state,'play')
+                if g.state=='win':break
+            enter.assert_not_called()
+        self.assertEqual(g.state,'win')
         self.assertAlmostEqual(g.hero.y,tower.SUMMIT[1])
 
     def test_atlas_eight_to_nine_keeps_run_and_banks_stats_once(self):
         g=self.g;g.start_level(8);g.lives=2;g.energy.value=17;g.score=1234;g.elapsed=45
-        g.medallions.collect(8);g.state='win';g.continue_or_restart()
+        g.medallions.collect(8);g.enter_sobek();g.state='win';g.continue_or_restart()
         self.assertEqual((g.state,g.level_id),('travel',8))
         self.assertEqual((g.world_journey.source,g.world_journey.target),(1,2))
         before=capture(g);g.continue_or_restart();self.assertEqual(capture(g),before)
@@ -167,7 +167,8 @@ class BavarianGameTests(unittest.TestCase):
                     g.update(STEP,0,False,False)
             if level==12:
                 from jumpingjack.lohengrin import Lohengrin
-                self.assertIsInstance(g.sobek,Lohengrin);self.assertFalse(g.level_bonus_awarded)
+                self.assertEqual(g.state,'win');self.assertIsNone(g.sobek);g.continue_or_restart()
+                self.assertIsInstance(g.sobek,Lohengrin);self.assertTrue(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='done';g.sobek.timer=3.
                 g.update(STEP,0,False,False)
             self.assertEqual(g.state,'win',level)
@@ -180,7 +181,7 @@ class BavarianGameTests(unittest.TestCase):
                 g.finish_world_journey();self.assertEqual((g.level_id,g.state),(13,'play'))
 
     def test_hotseat_atlas_and_new_level_saves_keep_both_runs(self):
-        g=self.g;g.start_players(2);g.start_level(8);g.state='win';g.continue_or_restart();g.finish_world_journey()
+        g=self.g;g.start_players(2);g.start_level(8);g.enter_sobek();g.state='win';g.continue_or_restart();g.finish_world_journey()
         self.assertEqual((g.level_id,g.hotseat.active),(9,0))
         document=json.loads(json.dumps(capture(g)));restore(g,document)
         self.assertEqual(json.loads(json.dumps(capture(g))),document)

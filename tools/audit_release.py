@@ -39,8 +39,9 @@ def audit():
                 checked+=1
                 if fields(value)!=fields(ROWS['fr'][group][index]):
                     errors.append(f'UI placeholders: {language}/{group}/{index}')
-    from jumpingjack.level_results_catalog import ROWS as RESULTS,EXTRA,SOURCES,EXTRA_SOURCES
-    for name,catalog,sources in (('results',RESULTS,SOURCES),('results_extra',EXTRA,EXTRA_SOURCES)):
+    from jumpingjack.level_results_catalog import ROWS as RESULTS,EXTRA,SOURCES,EXTRA_SOURCES,WORLD_ROWS,WORLD_SOURCES,CYCLE_ROWS,CYCLE_SOURCES
+    for name,catalog,sources in (('results',RESULTS,SOURCES),('results_extra',EXTRA,EXTRA_SOURCES),
+                                 ('world_results',WORLD_ROWS,WORLD_SOURCES),('cycle_results',CYCLE_ROWS,CYCLE_SOURCES)):
         if set(catalog)!=set(CODES):errors.append(f'{name}: language coverage mismatch')
         for language,values in catalog.items():
             if len(values)!=len(sources):errors.append(f'{name}: incomplete {language}');continue

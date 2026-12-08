@@ -77,7 +77,9 @@ class LevelResultsTests(unittest.TestCase):
     def test_render_uses_prepared_art_for_all_worlds_and_both_layouts(self):
         g=self.g
         for level in (1,4,5,8,9,12,13,16,17,20):
-            g.start_level(level);g.complete_level();g.finish_results_reveal()
+            g.start_level(level)
+            if level%4==0:g.enter_sobek();g.sobek.hp=0;g.sobek.state='done'
+            g.complete_level();g.finish_results_reveal()
             before=capture(g);g.draw(present=False)
             with patch('pygame.transform.smoothscale',side_effect=AssertionError('render transform')),\
                  patch('pygame.image.load',side_effect=AssertionError('render load')),\
@@ -94,14 +96,17 @@ class LevelResultsTests(unittest.TestCase):
         self.assertEqual((g.level_id,g.score,g.lives,g.run_id),(2,score,lives,run_id))
         self.assertEqual(g.energy.value,78);self.assertEqual(g.elapsed,0)
         self.assertEqual(g.level_stats,dict(shards=0,medallions=0,kills=0,props=0))
+        self.assertEqual((g.world_totals['shards'],g.world_totals['kills']),(12,4))
         self.assertFalse(g.can_save());self.assertEqual(g.state,'play')
 
     def test_world_and_cycle_boundaries_preserve_transitions(self):
         g=self.g
         for level,target in ((4,5),(8,9),(12,13),(16,17),(20,1)):
-            g.new_game();g.start_level(level);g.cycle=3;g.complete_level();score=g.score
+            g.new_game();g.start_level(level);g.cycle=3;g.enter_sobek();g.complete_level();score=g.score
             self.assertTrue(g.save_slot(0));self.assertIn(f'Niveau {target:02}',g.menu.slot_text(0)[0])
-            g.new_game();g.load_slot(0);self.assertEqual(g.state,'travel')
+            g.new_game();g.load_slot(0)
+            if level==20:self.assertTrue(g.cycle_finale);g.continue_or_restart()
+            self.assertEqual(g.state,'travel')
             g.finish_world_journey();self.assertEqual(g.level_id,target)
             self.assertEqual(g.cycle,4 if level==20 else 3);self.assertEqual(g.score,score)
 
@@ -115,6 +120,83 @@ class LevelResultsTests(unittest.TestCase):
         data=g.saves.read(0).data;validate(data);g.new_game();g.load_slot(0)
         self.assertEqual(g.hotseat.active,1);self.assertEqual(g.level_id,2)
         g.hotseat.next_turn(g);self.assertEqual(g.level_id,1);self.assertEqual(g.level_stats['kills'],7)
+
+    def test_each_preboss_boundary_is_a_normal_result_and_load_enters_that_boss(self):
+        g=self.g
+        from jumpingjack.results_view import next_stage
+        for level in (4,8,12,16,20):
+            with self.subTest(level=level):
+                g.new_game();g.start_level(level);g.state='play';g.complete_level()
+                self.assertIsNone(g.sobek);self.assertFalse(g.menu.results_boss)
+                self.assertTrue(g.can_save());self.assertIn(g.encounter_class().name,next_stage(g))
+                score=g.score;cycle=g.cycle
+                self.assertTrue(g.save_slot(0));self.assertIn(f'Niveau {level:02}',g.menu.slot_text(0)[0])
+                g.new_game();self.assertTrue(g.load_slot(0))
+                self.assertEqual((g.level_id,g.state,g.cycle,g.score),(level,'play',cycle,score))
+                self.assertIsNotNone(g.sobek);self.assertFalse(g.can_save())
+                self.assertFalse(capture(g)['between_levels'])
+                g.sobek.hp=0;g.sobek.state='done';g.complete_level()
+                self.assertTrue(g.menu.results_boss);self.assertEqual(g.score,score)
+                kills=g.level_stats['kills'];g.complete_level();self.assertEqual(g.level_stats['kills'],kills)
+
+    def test_boss_summary_adds_all_four_levels_and_the_fight_without_duplicate_bonus(self):
+        g=self.g
+        for world in range(5):
+            with self.subTest(world=world):
+                g.new_game();g.start_level(world*4+1);g.state='play'
+                for stage in range(1,5):
+                    g.level_stats.update(shards=stage,medallions=1,kills=stage*2,props=stage)
+                    g.elapsed=stage*10;g.deaths=stage-1;g.award_points(40);g.complete_level()
+                    g.continue_or_restart()
+                self.assertEqual(g.level_id,(world+1)*4);self.assertIsNotNone(g.sobek)
+                before=g.score;g.level_stats['shards']+=3;g.level_stats['kills']+=2
+                g.elapsed+=7;g.deaths+=1;g.lives=2;g.award_points(300)
+                g.sobek.hp=0;g.sobek.state='done';g.complete_level()
+                summary=g.results_summary()
+                self.assertEqual({key:summary[key] for key in ('shards','medallions','kills','props','elapsed','deaths')},
+                                 dict(shards=13,medallions=4,kills=23,props=10,elapsed=107,deaths=7))
+                self.assertEqual((summary['score'],g.score),(before+300,before+300))
+                self.assertEqual(g.results_bonus_lives(),12)
+                g.finish_results_reveal()
+                with patch.object(g,'text',wraps=g.text) as labels:g.draw_victory()
+                strings=[call.args[0] for call in labels.call_args_list]
+                self.assertIn('POINTS DU MONDE',strings)
+                self.assertTrue(any(f'MONDE {world+1} TERMINÉ' in value for value in strings))
+                g.continue_or_restart()
+                if world==4:self.assertTrue(g.cycle_finale);g.continue_or_restart()
+                g.finish_world_journey()
+                self.assertTrue(all(value==0 for value in g.world_totals.values()))
+
+    def test_world_stats_survive_boss_death_hotseat_save_and_rewind(self):
+        g=self.g;g.new_game(2);g.state='play'
+        g.level_stats['kills']=7;g.complete_level();g.continue_or_restart()
+        self.assertEqual(g.world_totals['kills'],7)
+        g.hotseat.next_turn(g);self.assertEqual(g.world_totals['kills'],0)
+        g.level_stats['kills']=2;g.complete_level();g.continue_or_restart()
+        g.hotseat.next_turn(g);self.assertEqual(g.world_totals['kills'],7)
+        g.resume_from_menu()
+        g.timeline.clear(g);g.timeline.record(g,.04);g.world_totals['kills']=9;g.timeline.record(g,.04)
+        g.timeline.set_mode(g,-1);g.timeline.rewind(g,1);g.timeline.set_mode(g,0)
+        self.assertEqual(g.world_totals['kills'],7)
+        g.start_level(4);g.complete_level();g.save_slot(0);g.new_game();g.load_slot(0)
+        self.assertEqual(g.world_totals['kills'],7)
+        g.sobek.hp=5;g.kill_hero();finish_respawn(g)
+        g.hotseat.next_turn(g)
+        self.assertEqual((g.world_totals['kills'],g.sobek.hp),(7,5))
+
+    def test_world_fields_validate_and_remain_optional_for_existing_slots(self):
+        data=capture(self.g);del data['world_totals'];restore(self.g,data)
+        self.assertTrue(all(value==0 for value in self.g.world_totals.values()))
+        data=capture(self.g)
+        for totals in (None,{},dict(data['world_totals'],kills=-1),dict(data['world_totals'],elapsed='bad')):
+            bad=copy.deepcopy(data);bad['world_totals']=totals
+            with self.assertRaises(ValueError):validate(bad)
+
+    def test_language_change_from_world_results_keeps_the_boss_and_totals(self):
+        g=self.g;g.start_level(20);g.enter_sobek();g.sobek.hp=0;g.sobek.state='done';g.complete_level()
+        before=capture(g);g.set_language('en');g.draw_victory()
+        self.assertEqual(capture(g),before);self.assertTrue(g.menu.results_boss)
+        g.set_language('fr');g.draw_victory();self.assertEqual(capture(g),before)
 
     def test_defeated_enemies_and_props_are_counted_once(self):
         g=self.g;g.start_level(4);g.solar.elapsed=.2;g.solar.powered=True
@@ -187,6 +269,11 @@ class LevelResultsTests(unittest.TestCase):
     def test_results_catalogs_cover_every_language(self):
         self.assertEqual(set(ROWS),set(CODES))
         self.assertEqual(set(EXTRA),set(CODES))
+        from jumpingjack.level_results_catalog import WORLD_ROWS,WORLD_SOURCES
+        self.assertEqual(set(WORLD_ROWS),set(CODES))
+        for code in CODES:
+            for source,localized in zip(WORLD_SOURCES,WORLD_ROWS[code]):
+                self.assertEqual(translate(source,code),localized)
         for code in CODES:
             self.assertEqual(len(ROWS[code]),len(SOURCES))
             self.assertEqual(len(EXTRA[code]),len(EXTRA_SOURCES))

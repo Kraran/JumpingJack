@@ -212,11 +212,13 @@ class SobekIntegration(unittest.TestCase):
         self.g.hotseat=None;self.g.new_game();self.g.start_level(4);self.g.state='play';self.g.sound_on=False
         self.g.enter_sobek();self.g.sobek.state='idle'
 
-    def test_summit_enters_arena_without_bonus_and_preserves_tower(self):
+    def test_summit_shows_results_then_enters_arena_without_duplicate_bonus(self):
         g=self.g;g.start_level(4);g.state='play';g.taken={0,1};g.vases[0].shatter()
         tower_platforms=g.platforms;g.hero=Hero(*tower_level.SUMMIT);g.hero.grounded=True
         g.invuln=100;before=g.score;g.update(STEP,0,False,False)
-        self.assertIsNotNone(g.sobek);self.assertEqual(g.state,'play');self.assertEqual(g.score,before)
+        self.assertIsNone(g.sobek);self.assertEqual(g.state,'win');self.assertEqual(g.score,before+4300)
+        g.continue_or_restart()
+        self.assertIsNotNone(g.sobek);self.assertEqual(g.state,'play');self.assertEqual(g.score,before+4300)
         self.assertIs(g.platforms,tower_platforms);self.assertEqual(g.taken,{0,1});self.assertTrue(g.vases[0].broken)
 
     def test_exact_save_resume_and_current_nonboss_save(self):

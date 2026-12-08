@@ -11,6 +11,8 @@ MUTED=(184,195,191)
 
 
 def next_stage(game):
+    if game.boss_pending():
+        return translate('Boss : {name}',game.settings.language).format(name=game.encounter_class().name)
     level=1 if game.level_id==20 else game.level_id+1
     language=game.settings.language
     place=translate(DESTINATIONS[(level-1)//4].city,language)
@@ -20,7 +22,8 @@ def next_stage(game):
 
 
 def draw_results(game):
-    boss_layout=game.level_id%4==0
+    game.menu.results_cycle=False
+    boss_layout=game.sobek is not None
     game.menu.results_boss=boss_layout
     art=game.results_art;world=(game.level_id-1)//4
     gold=THEMES[world][1];language=game.settings.language
@@ -40,29 +43,32 @@ def draw_results(game):
     elapsed=max(0.,game.time-game.victory_started) if game.victory_started is not None else 20.
     fraction=1-(1-min(1.,elapsed/1.25))**3
     factor=cycle_multiplier(game.cycle)
-    bonus=sample_life_bonus(elapsed*2,game.victory_lives,factor) if game.victory_started is not None else None
+    bonus_lives=game.results_bonus_lives()
+    bonus=sample_life_bonus(elapsed*2,bonus_lives,factor) if game.victory_started is not None else None
     if bonus and bonus.counted>game.victory_lives_sounded:
         for _ in range(bonus.counted-game.victory_lives_sounded):game.sound('life')
         game.victory_lives_sounded=bonus.counted
-    life_points=game.victory_lives*100*factor if bonus else 0
-    shown=round((game.level_score-life_points)*fraction)+(bonus.points if bonus else 0)
-    shown_total=game.score-game.level_score+shown
+    summary=game.results_summary()
+    life_points=bonus_lives*100*factor if bonus else 0
+    shown=round((summary['score']-life_points)*fraction)+(bonus.points if bonus else 0)
+    shown_total=game.score-summary['score']+shown
     heading=translate('NIVEAU {level} TERMINÉ',language).format(level=f'{game.level_id:02}')
     subtitle=f'{translate(DESTINATIONS[world].city,language)} · {translate("CYCLE",language)} {game.cycle}'
-    stats=game.level_stats
+    stats=summary
     counts=(game.lives,round(stats['shards']*fraction),round(stats['medallions']*fraction),
-            round(stats['kills']*fraction),game.deaths,f'{int(game.elapsed)//60:02}:{int(game.elapsed)%60:02}')
+            round(stats['kills']*fraction),stats['deaths'],f'{int(stats["elapsed"])//60:02}:{int(stats["elapsed"])%60:02}')
     enemy=('croc','hoplite','knight','guard','film')[world]
     props=('vase','vase','barrel','press','bin')[world]
     rows=(('Vies restantes','life',counts[0]),('Éclats ramassés','shard',counts[1]),
           ('Médaillons ramassés','medal',counts[2]),('Ennemis vaincus',enemy,counts[3]),
           ('Vies perdues','lost',counts[4]),('Temps','time',counts[5]))
-    points_label=translate('Points du niveau : ',language).split(' : ')[0].upper()
+    points_label=translate('Points du monde : ' if boss_layout else 'Points du niveau : ',language).split(' : ')[0].upper()
     if boss_layout:
         from jumpingjack.boss_encounters import encounter_class
         title=encounter_class(game.level_id).defeat_title
         text(title,(382,49),36,gold,center=True,serif=True,max_width=690)
-        text(f'{heading} · {translate("CYCLE",language)} {game.cycle}',(382,108),16,center=True,max_width=690)
+        world_heading=translate('MONDE {world} TERMINÉ',language).format(world=world+1)
+        text(f'{world_heading} · {subtitle}',(382,108),16,center=True,max_width=690)
         game.canvas.blit_native(art.wings,(382,154),'midtop')
         art.number(game,f'{shown:,}'.replace(',',' '),(1012,30),68,450)
         game.canvas.blit_native(art.small_wings,(1012,111),'midtop')
@@ -100,4 +106,4 @@ def draw_results(game):
         game.canvas.blit_native(art.frames[world][name],rect.topleft)
         text(label,rect.center,21,gold if active else WHITE,center=True,max_width=rect.w-24)
     if game.menu.message:
-        text(game.menu.message,(1012 if boss_layout else 640,696),12,gold,center=True,max_width=460 if boss_layout else 1080)
+        text(game.menu.message,(1012,687) if boss_layout else (640,696),12,gold,center=True,max_width=460 if boss_layout else 1080)

@@ -90,7 +90,7 @@ class HollywoodIntegrationTests(unittest.TestCase):
         self.assertEqual(grounded.get_at((0,baseline+100)).a,0)
 
     def test_atlas_sixteen_to_seventeen_banks_once(self):
-        g=self.g;g.start_level(16);g.state='win';g.score=1234;g.lives=2;g.energy.value=17
+        g=self.g;g.start_level(16);g.enter_sobek();g.state='win';g.score=1234;g.lives=2;g.energy.value=17
         g.cheats=['IN16'];g.elapsed=45;run_id=g.run_id
         g.continue_or_restart()
         self.assertEqual((g.state,g.world_journey.source,g.world_journey.target),('travel',3,4))
@@ -127,12 +127,14 @@ class HollywoodIntegrationTests(unittest.TestCase):
             g.update(STEP,0,False,False)
             if i==20:
                 from jumpingjack.pyroclaste import Pyroclaste,DEFEAT_DURATION
-                self.assertIsInstance(g.sobek,Pyroclaste);self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)
+                self.assertEqual(g.state,'win');self.assertIsNone(g.sobek);g.continue_or_restart()
+                self.assertIsInstance(g.sobek,Pyroclaste);self.assertEqual(g.state,'play');self.assertTrue(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='defeat';g.sobek.timer=DEFEAT_DURATION
                 g.update(STEP,0,False,False)
             self.assertEqual(g.state,'win',i)
             score=g.score;g.complete_level();self.assertEqual(g.score,score)
             g.run_score_handled=True;g.continue_or_restart()
+            if i==20:self.assertTrue(g.cycle_finale);g.continue_or_restart()
             self.assertEqual((g.level_id,g.state),(i+1,'play') if i<20 else (1,'travel'))
 
     def test_hotseat_codes_checkpoint_and_final_win_remain_independent(self):
@@ -142,7 +144,8 @@ class HollywoodIntegrationTests(unittest.TestCase):
         g.start_level(17);g.cheats=['LV17'];g.score=765
         data=json.loads(json.dumps(capture(g)));restore(g,data);g.hotseat.next_turn(g)
         self.assertEqual((g.level_id,g.cheats,g.score,g.checkpoint),(20,['IN20'],4321,(10010,420)))
-        g.state='win';g.run_score_handled=True;g.continue_or_restart()
+        g.enter_sobek();g.state='win';g.run_score_handled=True;g.continue_or_restart()
+        self.assertTrue(g.cycle_finale);g.continue_or_restart()
         self.assertEqual((g.level_id,g.cheats,g.score,g.cycle),(1,['IN20'],4321,2))
         self.assertEqual(g.hotseat.active,0)
         self.assertFalse(any(g.hotseat.finished))
@@ -196,10 +199,11 @@ class HollywoodIntegrationTests(unittest.TestCase):
         g.medallions.count=2;g.medallions.claimed_levels={1,20}
         identity=g.run_id
         for expected in (2,3):
-            g.start_level(20,preserve_energy=True);g.elapsed=12;g.deaths=1;g.complete_level()
+            g.start_level(20,preserve_energy=True);g.enter_sobek();g.elapsed=12;g.deaths=1;g.complete_level()
             score=g.score
             with patch.object(g.high_scores,'qualifies') as qualifies:
                 g.continue_or_restart();qualifies.assert_not_called()
+                self.assertTrue(g.cycle_finale);g.continue_or_restart();qualifies.assert_not_called()
             self.assertEqual((g.cycle,g.level_id,g.state),(expected,1,'travel'))
             self.assertEqual((g.run_id,g.score,g.lives,g.energy.value,g.cheats),(identity,score,5,17,['IN20']))
             self.assertEqual(g.medallions.count,2);self.assertTrue(g.medallions.available(1))

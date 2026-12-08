@@ -50,7 +50,7 @@ class BonusGameTests(unittest.TestCase):
                 with patch.object(g.results_art,'number',wraps=g.results_art.number) as number:g.draw_victory()
                 values=[call.args[1] for call in number.call_args_list]
                 points=sample(elapsed*2,3).points
-                self.assertIn(f'+{points}' if level%4==0 else f'3 × 100 = +{points}',values)
+                self.assertIn(f'3 × 100 = +{points}',values)
                 self.assertEqual(capture(g),before);self.assertEqual(g.lives,3)
             self.assertGreaterEqual(values.count(f'{score:,}'.replace(',',' ')),2)
 

@@ -57,7 +57,7 @@ class JourneyGameTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):
         g=self.g;g.new_game();g.start_level(4);g.score=1234;g.lives=2;g.energy.value=17;g.elapsed=45
-        g.medallions.collect(4);g.state='win';g.pad=PadSnapshot()
+        g.medallions.collect(4);g.enter_sobek();g.state='win';g.pad=PadSnapshot()
 
     def test_world_boundary_freezes_run_then_loads_greece_preserving_progress_once(self):
         g=self.g;before=json.loads(json.dumps(capture(g)))
@@ -74,7 +74,8 @@ class JourneyGameTests(unittest.TestCase):
         for level in (1,2,3,5,6,7):
             g.start_level(level);g.state='win';g.continue_or_restart()
             self.assertEqual((g.state,g.level_id),('play',level+1))
-        g.start_level(20);g.state='win';g.run_score_handled=True;g.continue_or_restart()
+        g.start_level(20);g.enter_sobek();g.state='win';g.run_score_handled=True;g.continue_or_restart()
+        self.assertTrue(g.cycle_finale);g.continue_or_restart()
         self.assertEqual((g.state,g.level_id),('travel',1))
         self.assertTrue(g.world_journey.introducing)
 
@@ -102,7 +103,7 @@ class JourneyGameTests(unittest.TestCase):
         self.assertEqual((g.level_id,g.state),(5,'pause'));self.assertTrue(g.controller_lost)
 
     def test_hotseat_keeps_the_same_player_and_music_uses_pause_volume(self):
-        g=self.g;g.start_players(2);g.start_level(4);g.state='win';g.continue_or_restart()
+        g=self.g;g.start_players(2);g.start_level(4);g.enter_sobek();g.state='win';g.continue_or_restart()
         self.assertEqual(g.hotseat.active,0)
         with patch.object(g.menu_music,'update') as update:
             g.settings.music=True;g.settings.music_volume=80;g.sync_menu_music()

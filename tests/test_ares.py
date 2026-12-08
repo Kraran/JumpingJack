@@ -123,12 +123,14 @@ class AresIntegration(unittest.TestCase):
                     self.assertGreaterEqual(sole,surface)
                     self.assertLessEqual(sole,surface+4)
 
-    def test_level_eight_enters_arena_before_reward_and_keeps_route_inventory(self):
+    def test_level_eight_results_then_arena_keep_route_inventory_and_one_bonus(self):
         g=self.g;g.start_level(8);g.state='play';g.taken={0,1};original=g.platforms
         g.hero=Hero(g.world_length+EXIT_MARGIN+2,380);g.invuln=100;score=g.score
         g.update(STEP,0,False,False)
+        self.assertIsNone(g.sobek);self.assertEqual(g.state,'win')
+        self.assertEqual(g.score,score+8300);g.continue_or_restart()
         self.assertIsInstance(g.sobek,Ares);self.assertEqual(g.state,'play')
-        self.assertEqual(g.score,score);self.assertEqual(g.taken,{0,1});self.assertIs(g.platforms,original)
+        self.assertEqual(g.score,score+8300);self.assertEqual(g.taken,{0,1});self.assertIs(g.platforms,original)
 
     def test_current_nonboss_save_stays_nonboss_and_arena_save_restores_exactly(self):
         g=self.g;g.start_level(8);data=capture(g);self.assertNotIn('ares',data)

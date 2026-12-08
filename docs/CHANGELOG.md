@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 1.0.1 — 8 décembre 2026
+
+- Bilan de niveau et sauvegarde avant chacun des cinq boss : niveaux 04, 08, 12, 16 et 20. Le bonus est attribué une seule fois.
+- Après les boss, les bilans résument les quatre niveaux du monde et le combat : points, objets, ennemis, vies perdues et durée. Le message de sauvegarde garde une marge dans le panneau.
+- Le Triomphe du Soleil conclut chaque cycle après le bilan du monde 5 : panorama des cinq mondes, soleil ailé, halo et poussières animés, statistiques du cycle et annonce du retour à Gizeh.
+- Sauvegardes avant boss, après boss et après le Triomphe reprenant à l’étape suivante ; vies, énergie, score total et multiplicateur réel conservés, sans gain supplémentaire. Les nouveaux compteurs suivent les sauvegardes, le hot seat et le Rewind.
+- Textes et marges des cadres vérifiés dans les vingt langues. Images, chiffres et effets préparés en amont ; rendu GPU contrôlé sans nouveaux transferts de textures pendant les animations.
+- Sauvegardes existantes chargeables sans conversion ; un historique de monde ou de cycle absent n’est pas reconstitué.
+
 ## 1.0.0 — 7 décembre 2026
 
 - Sauvegardes proposées uniquement dans le bilan de fin de niveau, après le boss lorsqu’il y en a un. Le chargement reprend au niveau suivant sans doubler les points ni le bonus.

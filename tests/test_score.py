@@ -80,10 +80,11 @@ class ScoreTests(unittest.TestCase):
     def test_cycle_bonus_and_next_cycle_never_multiply_the_existing_total(self):
         g=self.g
         for cycle in (1,2,3,4):
-            g.new_game();g.cycle=cycle;g.start_level(20);g.score=12345;g.lives=3
+            g.new_game();g.cycle=cycle;g.start_level(20);g.enter_sobek();g.score=12345;g.lives=3
             g.award_points(10);g.complete_level();expected=12345+(10+20000+300)*cycle
             g.complete_level();self.assertEqual(g.score,expected)
-            g.continue_or_restart();self.assertEqual((g.cycle,g.score,g.level_score),(cycle+1,expected,0))
+            g.continue_or_restart();self.assertTrue(g.cycle_finale);g.continue_or_restart()
+            self.assertEqual((g.cycle,g.score,g.level_score),(cycle+1,expected,0))
             if g.state=='travel':g.finish_world_journey()
             g.award_points(10);self.assertEqual(g.score,expected+10*(cycle+1))
 
@@ -119,6 +120,11 @@ class ScoreTests(unittest.TestCase):
                 g.update(STEP,0,False,False);self.assertEqual(g.score,expected)
                 if level==LAST_LEVEL:g.run_score_handled=True
                 g.continue_or_restart()
+                if level%4==0:
+                    self.assertIsNotNone(g.sobek);self.assertEqual(g.score,expected)
+                    g.sobek.hp=0;g.sobek.state='done';g.complete_level();g.complete_level()
+                    self.assertEqual(g.score,expected);g.continue_or_restart()
+                    if level==LAST_LEVEL:self.assertTrue(g.cycle_finale);g.continue_or_restart()
                 if g.state=='travel':g.finish_world_journey()
                 self.assertEqual(g.level_score,0)
                 self.assertEqual(g.score,expected)
@@ -140,7 +146,8 @@ class ScoreTests(unittest.TestCase):
                 path='jumpingjack.desert_level.temple_entered' if level==2 else 'jumpingjack.tower_level.completed'
                 with patch(path,return_value=True):g.update(STEP,0,False,False)
             if level==4:
-                self.assertEqual(g.state,'play');self.assertFalse(g.level_bonus_awarded)
+                self.assertEqual(g.state,'win');self.assertTrue(g.level_bonus_awarded)
+                self.assertIsNone(g.sobek);g.continue_or_restart()
                 self.assertIsNotNone(g.sobek)
                 g.sobek.hp=0;g.sobek.state='defeat';g.sobek.timer=3.
                 g.update(STEP,0,False,False)

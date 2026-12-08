@@ -53,7 +53,7 @@ class NewYorkIntegrationTests(unittest.TestCase):
     def setUp(self):self.g.new_game()
 
     def test_twelve_to_thirteen_atlas_keeps_run_and_banks_once(self):
-        g=self.g;g.start_level(12);g.state='win';g.score=1234;g.lives=2;g.energy.value=17
+        g=self.g;g.start_level(12);g.enter_sobek();g.state='win';g.score=1234;g.lives=2;g.energy.value=17
         g.cheats=['LV12'];g.elapsed=45
         before=g.run_id
         g.continue_or_restart()
@@ -112,7 +112,8 @@ class NewYorkIntegrationTests(unittest.TestCase):
                     g.update(STEP,0,False,False)
             if i==16:
                 from jumpingjack.m16 import M16
-                self.assertIsInstance(g.sobek,M16);self.assertFalse(g.level_bonus_awarded)
+                self.assertEqual(g.state,'win');self.assertIsNone(g.sobek);g.continue_or_restart()
+                self.assertIsInstance(g.sobek,M16);self.assertTrue(g.level_bonus_awarded)
                 g.sobek.hp=0;g.sobek.state='done';g.sobek.timer=3.
                 g.update(STEP,0,False,False)
             self.assertEqual(g.state,'win',i)

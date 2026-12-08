@@ -4,7 +4,7 @@ Retour au [README](../README.md).
 
 ## Jouer et comprendre le jeu
 
-- [Présentation de la version 1.0.0](presentation.md) : aide, chargement, équilibrage, cycles.
+- [Présentation de la version 1.0.1](presentation.md) : aide, chargement, équilibrage, cycles.
 - [Rewind et avance rapide](time-control.md) · [Préréglage et commandes RetroBat](retrobat-controls.md)
 - [Bilans et sauvegardes entre les niveaux](level-results.md)
 - [Guide du jeu](guide-du-jeu.md) : installation détaillée, menus, High Score, langues, sauvegardes, vibrations, cadres d’écran.
@@ -22,7 +22,7 @@ Retour au [README](../README.md).
 - [Rapport de fluidité au démarrage](RAPPORT_FLUIDITE_DEMARRAGE.md)
 - [Optimisation du chargement en v0.9.1](loading-optimization.md)
 - [Distribution et empaquetage](distribution.md) : état actuel, emplacement des données, travail à venir (paquet, PyInstaller).
-- [Contrôles de publication 1.0.0](RELEASE-1.0.0.md) · [Contrôles de publication 0.9.1](RELEASE-0.9.1.md) · [Contrôles de publication 0.9.0](RELEASE-0.9.0.md) · [Historique des versions](CHANGELOG.md)
+- [Contrôles de publication 1.0.1](RELEASE-1.0.1.md) · [1.0.0](RELEASE-1.0.0.md) · [0.9.1](RELEASE-0.9.1.md) · [0.9.0](RELEASE-0.9.0.md) · [Historique des versions](CHANGELOG.md)
 
 ## Ressources
 

@@ -151,7 +151,7 @@ class SobekGame:
         if self.hero.y>760:
             self.kill_hero(pit=True);return
         if boss.state=='done':
-            boss.rewarded=True;self.complete_level()
+            self.complete_level()
         self.update_particles(dt);self.energy.update_display(dt)
 
     def draw_sobek(self,alpha,started,present):

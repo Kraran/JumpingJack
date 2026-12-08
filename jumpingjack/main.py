@@ -554,6 +554,10 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.fps_count=0;self.fps_updated=-1.
             self.score=0
             self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
+            from jumpingjack.level_results import empty_world_stats
+            self.world_totals=empty_world_stats()
+            from jumpingjack.level_results import empty_cycle_stats
+            self.cycle_totals=empty_cycle_stats()
             self.reset()
             self.loading_stage(.86,'Transfert des textures vers le rendu…')
             self.preload_textures()
@@ -603,6 +607,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         if not hasattr(self,'background_layers'):return
         images=[p.image for p in self.background_layers]+self.tiles
         images += self.desert_art.images
+        if hasattr(self,'cycle_art'):images += self.cycle_art.images
         images += self.hero_shadow.images
         images += self.temple_art.images
         images += self.tower_art.images
@@ -909,6 +914,10 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.cycle=1
         self.score=0
         self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
+        from jumpingjack.level_results import empty_world_stats
+        self.world_totals=empty_world_stats()
+        from jumpingjack.level_results import empty_cycle_stats
+        self.cycle_totals=empty_cycle_stats()
         self.lives=STARTING_LIVES
         self.medallions=MedallionInventory()
         self.level_id=1
@@ -928,14 +937,25 @@ class Game(SobekGame,SystemControls,LevelResults):
 
     def start_level(self,level_id,preserve_energy=False):
         if level_id not in PLAYABLE_LEVELS:raise ValueError(f'Niveau inconnu : {level_id}')
+        if (level_id-1)//4!=(self.level_id-1)//4:
+            from jumpingjack.level_results import empty_world_stats
+            self.world_totals=empty_world_stats()
         self.level_id=level_id
         self.reset(preserve_energy=preserve_energy)
 
     def continue_or_restart(self):
         if self.state=='travel':return
+        if self.state=='win' and self.boss_pending():
+            self.enter_sobek()
+            self.resume_from_menu();self.sound('menu_confirm')
+            return
         if self.state=='win' and self.level_id==LAST_LEVEL:
+            if not self.cycle_finale:
+                self.show_cycle_finale();return
             self.bank_run_stats()
             self.cycle+=1
+            from jumpingjack.level_results import empty_cycle_stats
+            self.cycle_totals=empty_cycle_stats()
             self.medallions.claimed_levels.clear()
             self.start_level(1,preserve_energy=True)
             self.pending_world_intro=True
@@ -985,6 +1005,8 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.run_totals['shards']+=len(self.taken)
         self.run_totals['elapsed']+=self.elapsed
         self.run_totals['deaths']+=self.deaths
+        for key,value in self.level_summary().items():
+            self.world_totals[key]+=value;self.cycle_totals[key]+=value
 
     def restart_level(self):
         self.bank_run_stats()
@@ -1004,6 +1026,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.level_bonus_awarded=False
         self.level_stats=empty_stats()
         self.menu.results_boss=False
+        self.cycle_finale=False;self.menu.results_cycle=False
         self.gamepads.stop_rumble()
         if not preserve_energy:self.energy.reset()
         self.solar.reset()
@@ -1497,8 +1520,7 @@ class Game(SobekGame,SystemControls,LevelResults):
                   TOWERS[self.level_id].completed(self.hero) if self.level_id in TOWERS else
                   self.level_id not in (2,3,10,14,*TOWERS) and self.hero.x>=self.world_length+EXIT_MARGIN)
         if self.state=='play' and finished:
-            if self.encounter_class() is not None:self.enter_sobek()
-            else:self.complete_level()
+            self.complete_level()
         self.update_particles(dt)
         self.energy.update_display(dt)
 
@@ -1508,14 +1530,19 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.level_score+=points
 
     def complete_level(self):
+        first=not self.level_bonus_awarded
+        boss_finished=self.sobek is not None and not self.sobek.rewarded
         if not self.level_bonus_awarded:
-            self.victory_started=self.time
             self.victory_lives=self.lives
             self.award_points(self.level_id*1000+self.lives*100)
+            self.world_totals['life_bonus']+=self.lives*100*cycle_multiplier(self.cycle)
             self.level_bonus_awarded=True
-            if self.sobek is not None:self.level_stats['kills']+=1
+        if first or boss_finished:
+            self.victory_started=self.time;self.victory_lives_sounded=0
+            if boss_finished:
+                self.sobek.rewarded=True;self.level_stats['kills']+=1
             self.menu.selected['win']=0;self.menu.message=''
-            self.menu.results_boss=self.level_id%4==0
+            self.menu.results_boss=self.sobek is not None
             self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             self.gamepads.stop_rumble()
             self.prepare_results_labels()

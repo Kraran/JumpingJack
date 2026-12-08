@@ -142,7 +142,8 @@ class TowerTests(unittest.TestCase):
         for key in (pg.K_l,pg.K_v,pg.K_0,pg.K_4):g.menu_key(key)
         self.assertEqual((g.level_id,g.state),(4,'play'))
         g.hero=Hero(*tower.SUMMIT);g.hero.grounded=True;g.invuln=100;g.update(STEP,0,False,False)
-        self.assertEqual(g.state,'play');self.assertIsNotNone(g.sobek)
+        self.assertEqual(g.state,'win');self.assertIsNone(g.sobek)
+        g.continue_or_restart();self.assertEqual(g.state,'play');self.assertIsNotNone(g.sobek)
         g.sobek.hp=0;g.sobek.state='defeat';g.sobek.timer=3.
         g.update(STEP,0,False,False)
         self.assertEqual(g.state,'win');g.draw(1,present=False)

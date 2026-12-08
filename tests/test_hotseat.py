@@ -105,6 +105,7 @@ class HotSeatTests(unittest.TestCase):
     def test_final_victory_starts_next_cycle_without_finishing_players_turn(self):
         g=self.g;g.state='win';g.continue_or_restart()
         self.assertEqual((g.level_id,g.hotseat.active,g.state),(2,0,'play'))
-        g.start_level(20);g.state='win';g.continue_or_restart()
+        g.start_level(20);g.enter_sobek();g.state='win';g.continue_or_restart()
+        self.assertTrue(g.cycle_finale);g.continue_or_restart()
         self.assertEqual((g.hotseat.active,g.level_id,g.state,g.cycle),(0,1,'travel',2))
         self.assertFalse(any(g.hotseat.finished))

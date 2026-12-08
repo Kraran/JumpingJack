@@ -56,6 +56,7 @@ class StartMenu:
         self.selected={page:0 for page in PAGES}
         self.selected['win']=0
         self.results_boss=False
+        self.results_cycle=False
         self.origin='title';self.direction=(0,0);self.next_repeat=0.
         self.help_origin='title';self.help_tab=0;self.help=game_help.HelpBook()
         self.controls=ControlsMenu()
@@ -116,13 +117,16 @@ class StartMenu:
         else:progress=max(0,min(100,round(data['hero']['x']/length*100)))
         header=f'Emplacement {index+1} · Niveau {level:02} · {data["lives"]} vies'
         if data.get('between_levels',False):
-            next_level=1 if level==20 else level+1
+            from jumpingjack.boss_encounters import encounter_keys
+            pending_boss=level%4==0 and not encounter_keys(data)
+            next_level=level if pending_boss else 1 if level==20 else level+1
             header=f'Emplacement {index+1} · Niveau {next_level:02} · {data["lives"]} vies'
         if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
         detail=(f'Parcours {progress} % · Éclats {len(data["taken"])}/{total} · Médaillons {data["medallions"]["count"]}/3'
                 f' · Énergie {round(data["energy"]["value"])} % · Temps {duration//60:02}:{duration%60:02}')
         if data.get('between_levels',False):
-            detail=(f'Parcours 0 % · Éclats 0/{len(geometry(next_level)[1])} · Médaillons {data["medallions"]["count"]}/3'
+            total=3 if pending_boss else len(geometry(next_level)[1])
+            detail=(f'Parcours 0 % · Éclats 0/{total} · Médaillons {data["medallions"]["count"]}/3'
                     f' · Énergie {round(data["energy"]["value"])} % · Temps 00:00')
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
         return header,detail,date
@@ -142,6 +146,9 @@ class StartMenu:
 
     def rectangles(self,page):
         if page=='win':
+            if self.results_cycle:
+                from jumpingjack.cycle_finale import buttons
+                return buttons()
             from jumpingjack.results_art import buttons
             return buttons(self.results_boss)
         if page=='help':return list(game_help.RECTANGLES)

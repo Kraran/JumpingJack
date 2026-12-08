@@ -171,14 +171,17 @@ class TitanIntegration(unittest.TestCase):
         g.update(STEP,0,False,False);self.assertEqual(g.state,'play');self.assertEqual(g.score,before)
         g.sobek.timer=DEFEAT_DURATION;g.update(STEP,0,False,False);self.assertEqual(g.state,'win');score=g.score
         g.update(STEP,0,False,False);self.assertEqual(g.score,score)
-        g.continue_or_restart();self.assertEqual(g.level_id,1);self.assertEqual(g.cycle,2);self.assertEqual(g.score,score)
+        g.continue_or_restart();self.assertTrue(g.cycle_finale);g.continue_or_restart()
+        self.assertEqual(g.level_id,1);self.assertEqual(g.cycle,2);self.assertEqual(g.score,score)
 
-    def test_real_level_twenty_exit_enters_boss_before_awarding_bonus(self):
+    def test_real_level_twenty_exit_shows_results_then_enters_boss_without_duplicate_bonus(self):
         from jumpingjack.hollywood_levels import LEVELS
         g=self.g;g.start_level(20);g.state='play';g.invuln=100;before=g.score
         g.hero=Hero(LEVELS[20].LENGTH-100,420);g.hero.grounded=True
         g.update(STEP,0,False,False)
-        self.assertIsInstance(g.sobek,Pyroclaste);self.assertEqual(g.state,'play');self.assertEqual(g.score,before)
+        self.assertIsNone(g.sobek);self.assertEqual(g.state,'win');self.assertEqual(g.score,before+20300)
+        g.continue_or_restart()
+        self.assertIsInstance(g.sobek,Pyroclaste);self.assertEqual(g.state,'play');self.assertEqual(g.score,before+20300)
 
     def test_zero_energy_renewable_group_pays_one_ray(self):
         g=self.g;g.energy.reset(0);b=g.sobek

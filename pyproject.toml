@@ -1,7 +1,7 @@
 [project]
 name = "jumping-jack"
 # Garder cette version identique à VERSION dans jumpingjack/version.py (vérifié par tests/test_packaging.py).
-version = "1.0.0"
+version = "1.0.1"
 description = "Jumping Jack — Les sables d'Horus : jeu de plateforme en Python et Pygame."
 readme = "README.md"
 requires-python = ">=3.10"
