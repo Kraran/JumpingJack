@@ -4,6 +4,10 @@ Jeu de plateforme développé en **Python / Pygame**, version **1.0.1**. Il réu
 
 [Nouveautés et vérifications de la v1.0.1](docs/RELEASE-1.0.1.md).
 
+**Bande-annonce du jeu** — cliquez sur la vignette pour la regarder sur YouTube.
+
+[![Regarder la bande-annonce de Jumping Jack sur YouTube](https://img.youtube.com/vi/xNZpah8ibtU/hqdefault.jpg)](https://www.youtube.com/watch?v=xNZpah8ibtU)
+
 **Commandes temporelles :** maintenir Guide + croix gauche pour le Rewind (15 secondes d’historique), ou Guide + croix droite pour l’avance rapide ×3. Leur utilisation exclut la partie des High Scores. [Fonctionnement et sauvegardes](docs/time-control.md).
 
 **Bilans et sauvegardes :** chaque niveau possède son bilan, y compris avant les boss des niveaux 04, 08, 12, 16 et 20. Après le boss, le bilan résume le monde entier. Le chargement reprend à l’étape suivante. Après Pyroclaste, le **Triomphe du Soleil** célèbre le cycle accompli avant le retour à Gizeh. [Fonctionnement des bilans](docs/level-results.md).
