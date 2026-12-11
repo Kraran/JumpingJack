@@ -71,8 +71,13 @@ class PackagingTests(unittest.TestCase):
     def test_markdown_relative_links_resolve(self):
         try:
             listed=subprocess.run(['git','ls-files','*.md'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.split()
+            tracked=subprocess.run(['git','ls-files','-z'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.split('\0')
         except (OSError,subprocess.CalledProcessError):
             self.skipTest('git file list unavailable')
+        published=set()
+        for name in filter(None,tracked):
+            path=(ROOT/name).resolve();published.add(path)
+            published.update(parent for parent in path.parents if parent==ROOT or ROOT in parent.parents)
         broken=[]
         for name in listed:
             path=ROOT/name
@@ -80,7 +85,8 @@ class PackagingTests(unittest.TestCase):
             for target in LINK.findall(text):
                 if re.match(r'^[a-z][a-z0-9+.-]*:',target) or target.startswith('#'):continue
                 local=unquote(target.split('#')[0])
-                if local and not (path.parent/local).resolve().exists():broken.append(f'{name} -> {target}')
+                resolved=(path.parent/local).resolve()
+                if local and (not resolved.exists() or resolved not in published):broken.append(f'{name} -> {target}')
         self.assertEqual(broken,[])
 
 
