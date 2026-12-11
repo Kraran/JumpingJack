@@ -2,6 +2,8 @@
 
 ## Jouer
 
+Au lancement normal, le film d’introduction est suivi de **La Fresque solaire**, qui raconte la transformation du capitaine Jack Johnson en Captain Solar. Le récit reste affiché le temps de le lire ; une touche, un clic ou un bouton permet de rejoindre le menu. F12 conserve sa fonction de capture. Depuis le menu principal ou la pause, **Aide → Histoire**, le premier onglet, permet de relire ce récit dans **Le Journal de bord**. Les deux écrans suivent la langue choisie et ne font pas avancer la partie.
+
 La tour égyptienne du niveau 04 alterne désormais son mur d'origine et quatre compositions supplémentaires : reliefs royaux, niches à statues, scarabée ailé et ouvertures étoilées. Les panneaux se succèdent avec des raccords précalculés et conservent le défilement différentiel. [Ressources et fonctionnement](../assets/TOWER-BACKGROUNDS.md).
 
 Le premier plan du niveau 02 utilise un sable doré à rides fines, dont les motifs suivent les pentes. De petits éclats minéraux partiellement enfouis enrichissent le pied des rochers. Le matériau reste solidaire du sol pendant le défilement ; le profil des dunes et les collisions sont conservés. [Texture et préparation](../assets/DESERT-SAND.md) · aperçu : `python tools/preview_desert_sand.py`.

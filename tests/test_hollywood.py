@@ -7,7 +7,7 @@ import tempfile
 import unittest
 import pygame as pg
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch,Mock
 from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.hollywood_levels import LEVELS,HUD_LABELS,completed
 from jumpingjack.hollywood_catalog import VICTORIES,WORLD,ENDING
@@ -67,6 +67,62 @@ class HollywoodIntegrationTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close();cls.temporary.cleanup()
     def setUp(self):self.g.new_game()
+
+    def test_studio_landmarks_are_unique_fixed_and_resident(self):
+        art=self.g.hollywood_art;studios=art.studios
+        self.assertEqual([r[0] for r in studios.landmarks[18]],
+            ['saloon','western-pair','projector','flowered-facade','mediterranean-gate','reverse-workshop'])
+        self.assertEqual([r[0] for r in studios.landmarks[19]],
+            ['palace','starship','projector','miniature-city','service-rack'])
+        for stage in (18,19):
+            for layer in art.layers[stage]:
+                for image in layer.images:self.assertTrue(any(image is resident for resident in art.images))
+                target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+                target=Mock();layer.draw(target,6100.375);before=target.blit.call_args_list
+                layer.draw(Mock(),0);layer.draw(Mock(),13120)
+                target=Mock();layer.draw(target,6100.375)
+                self.assertEqual(before,target.blit.call_args_list)
+
+    def test_studio_aprons_cover_all_pits_on_their_own_plane(self):
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        for stage in (18,19):
+            studios=self.g.hollywood_art.studios
+            layer=studios.layers[stage][-1]
+            for image,_x,_y in studios.foundations[stage]:
+                self.assertEqual(image.get_at((100,0)).a,0)
+                self.assertEqual(image.get_at((100,22)).a,255)
+            for camera in range(0,LEVELS[stage].LENGTH-1280+1,350):
+                target.fill((0,0,0,0))
+                for image,x,y in studios.foundations[stage]:target.blit(image,(x-layer.offset(camera),y))
+                for x in range(0,1920,47):
+                    for y in (901,1000,1079):self.assertEqual(target.get_at((x,y)).a,255)
+
+    def test_soundstage_exterior_moves_only_inside_actual_openings(self):
+        from jumpingjack.gpu_render import NativeCanvas,SCALE
+        from jumpingjack.new_york_art import region_blit
+        from jumpingjack.rendering import pixel
+        art=self.g.hollywood_art;studios=art.studios
+        wall=studios.layers[19][0]
+        self.assertEqual((wall.ratio,studios.layers[19][1].ratio),(.24,.48))
+        self.assertEqual(len(studios.openings),1)
+        def render(camera):
+            native=NativeCanvas();native.begin()
+            region_blit(native,art.sunset,-pixel(camera*SCALE*.08))
+            wall.draw(native,camera)
+            return native.capture()
+        a=render(5000).subsurface((36,0,1884,1080)).copy()
+        b=render(5100).subsurface((0,0,1884,1080)).copy()
+        self.assertNotEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(b,'RGB'))
+        for _image,x,y in wall.objects:
+            for pane in studios.openings:
+                rect=pane.move(x-wall.offset(5100),y)
+                pg.draw.rect(a,(0,0,0),rect);pg.draw.rect(b,(0,0,0),rect)
+        self.assertEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(b,'RGB'))
+        before=pg.image.tobytes(render(5000),'RGB');render(12320);render(0)
+        self.assertEqual(before,pg.image.tobytes(render(5000),'RGB'))
+        raw=pg.image.tobytes(studios.wall,'RGBA')
+        self.assertFalse(any(raw[i]>180 and raw[i+1]<70 and raw[i+2]>180 and raw[i+3]>100
+                             for i in range(0,len(raw),4)))
 
     def test_foundations_continue_each_foot_without_filling_openings(self):
         image=pg.Surface((120,70),pg.SRCALPHA)

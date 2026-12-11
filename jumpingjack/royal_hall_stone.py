@@ -15,20 +15,21 @@ def seamless(source,size):
 
 @lru_cache(maxsize=1)
 def load_ground(assets):
-    source=load_image(str(assets/'bavaria-hall-stone-ground-v1.png')).convert()
-    source=pg.transform.smoothscale(source,(768,512))
-    # Keep reliefs in proportion: crop the stone face rather than squeezing
-    # the whole tall source into the shallow visible foreground strip.
-    band=pg.Surface((768,240)).convert()
-    band.blit(source,(0,0),(0,0,768,16))
-    band.blit(source,(0,16),(0,235,768,224))
-    return seamless(band,(720,240))
+    source=load_image(str(assets/'bavaria-halls-11/west-v2.png')).convert()
+    source=pg.transform.smoothscale(source,(1920,1080))
+    # One stone family for the background foundation, playable face and pit
+    # rims. The coping is separate from the calm, unornamented stone material.
+    band=pg.Surface((1536,240)).convert()
+    band.blit(pg.transform.smoothscale(source.subsurface((0,941,1920,16)),(1536,16)),(0,0))
+    face=pg.transform.smoothscale(source.subsurface((0,966,1920,110)),(1536,88))
+    for y in range(16,240,88):band.blit(face,(0,y))
+    return seamless(band,(1440,240))
 
 
 class RoyalHallStone:
     def __init__(self,assets):
         self.ground=load_ground(assets)
-        self.lip=self.ground.subsurface((0,0,720,16)).copy()
+        self.lip=self.ground.subsurface((0,0,self.ground.get_width(),16)).copy()
         self.plinth=seamless(load_image(str(assets/'bavaria-hall-stone-plinth-v1.png')).convert(),(1440,240))
         self.images=[self.ground,self.lip]
 

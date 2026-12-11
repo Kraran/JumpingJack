@@ -9,7 +9,7 @@ import pygame as pg
 from jumpingjack.main import Game
 from jumpingjack.gamepad import PadSnapshot
 from jumpingjack.attract import startup_menu
-from jumpingjack.game_help import FR,EN,RECTANGLES
+from jumpingjack.game_help import FR,EN,RECTANGLES,TABS
 
 
 class HelpTests(unittest.TestCase):
@@ -41,14 +41,14 @@ class HelpTests(unittest.TestCase):
     def test_keyboard_pointer_and_controller_select_all_tabs_and_return(self):
         g=self.g;self.open('title')
         g.menu.help_tab=0;g.menu.selected['help']=0
-        g.menu_key(pg.K_LEFT);self.assertEqual(g.menu.help_tab,4)
+        g.menu_key(pg.K_LEFT);self.assertEqual(g.menu.help_tab,len(TABS)-1)
         g.menu_key(pg.K_RIGHT);self.assertEqual(g.menu.help_tab,0)
         g.handle_pad(PadSnapshot(menu_axis=1));self.assertEqual(g.menu.help_tab,1)
         g.handle_pad(PadSnapshot())
-        for tab in range(5):
+        for tab in range(len(TABS)):
             self.assertTrue(g.menu.pointer('help',RECTANGLES[tab].center))
             g.menu_action('activate');self.assertEqual(g.menu.help_tab,tab)
-        g.menu.pointer('help',RECTANGLES[5].center);g.menu_action('activate')
+        g.menu.pointer('help',RECTANGLES[-1].center);g.menu_action('activate')
         self.assertEqual(g.state,'title')
 
     def test_reading_does_not_advance_simulation_or_change_progress(self):
@@ -67,7 +67,7 @@ class HelpTests(unittest.TestCase):
         self.assertEqual(len(g.menu.help.icons),16)
         self.assertEqual(len(g.menu.help.boss_icons),5)
         with patch('jumpingjack.game_help.pg.transform.smoothscale',side_effect=AssertionError('runtime transformation')):
-            for tab in range(5):
+            for tab in range(len(TABS)):
                 g.menu.help_tab=tab;g.menu.help.draw(g,tab,tab)
         text=' '.join(s for pages in (FR,EN) for page in pages for s in page).lower()
         for secret in ('cheat','invi','bos1','lv01','in01'):

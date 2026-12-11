@@ -1,5 +1,11 @@
 # Monde 3 — Les Cimes du Roi
 
+## Forêt du niveau 09 — 10 décembre 2026
+
+La direction « Les Sentiers du Roi » introduit un sous-bois de hêtres et de sapins, un vieux chêne, une clairière autour du pont et un balcon rocheux avec sapin et souche. Les grands groupes apparaissent une seule fois. Un terrain continu de calcaire, terre et mousse porte chaque plan ; une surface de feuilles et de terre rejoint doucement le bord jouable. Appuis à 0,24 et 0,48, panorama conservé à 0,08.
+
+Le couloir du torrent est dégagé selon les coordonnées réelles du pont, sans faire glisser la découpe avec les arbres. Eau animée, pont et culées conservés ; parcours, fosses, tonnelets et collisions inchangés. [Ressources, raccords et contrôles](../assets/bavaria-forest-09/README.md).
+
 ## Tonnelets royaux cassables
 
 Les niveaux 09 à 12 accueillent 33 tonnelets en chêne sculpté (8 / 8 / 9 / 8), avec cerclages bleu nuit et blason au cygne. Ils se brisent au rayon solaire en douelles, fragments de cerclage et sciure, avec un craquement de bois positionnel. Animation et textures préparées hors rendu ; état conservé entre les vies, les sauvegardes et séparément en hot seat. Les audits incluent tous les tonnelets intacts. [Ressources, placement et vérifications](../assets/BAVARIA-ROYAL-BARREL.md).
@@ -127,7 +133,9 @@ sa parallaxe à 0,08. Documentation et prompt : `assets/BAVARIA-TOWER-EDGES.md`.
 
 ## Plans inférieurs du 11 — pierre sculptée
 
-La direction A est intégrée : grandes pierres claires et rosaces espacées au
+Le 11 suit la direction approuvée **La Grande Galerie royale** : calcaire et dallage harmonisés, fresques du chevalier, du roi et du cygne, orgue et balcons intégrés aux murs. Les grands modules détachés ne masquent plus les salles. Les fenêtres révèlent un panorama alpin indépendant à 0,025 ; leurs meneaux et le mur restent à 0,08. Les plans 0,24 et 0,48 portent seulement le grain discret du dallage aux bords fondus. Géométrie et parcours conservés. Ressources, prompts et contrôles : `assets/bavaria-halls-11/README.md`.
+
+La première direction A utilisait de grandes pierres claires et rosaces espacées au
 premier plan, panneaux de soubassement sobres et supports continus sous les
 trois variantes d'arcades. Les plans conservent leurs vitesses de parallaxe,
 avec un contraste atténué dans le lointain. Les fosses et toute la géométrie
@@ -135,7 +143,9 @@ jouable restent identiques. Ressources et prompts : `assets/ROYAL-HALL-STONE.md`
 
 ## Plans inférieurs du 10 — roche et végétation
 
-La route des Hautes Portes (niveau 10) utilise désormais la direction A,
+La progression actuelle enchaîne quatre séquences uniques : soutènements, jardins en terrasse, écurie et atelier, puis courtine attachée à la grande porterie. Le château lointain est un repère unique à 0,08. Terrains continus aux plans 0,24 et 0,48, transition douce des feuilles et de la terre vers les pavés ; constructions et fondations solidaires de leur propre plan. Courtine et entrée partagent les deux axes de caméra à vitesse 1. Le sol jouable, les fosses, les plateformes et l'animation d'entrée sont conservés. Ressources et prompts : `assets/bavaria-approach-10/README.md`.
+
+La première amélioration de la route des Hautes Portes (niveau 10) utilisait la direction A,
 roche et végétation : sol calcaire à rebord clair, talus irréguliers et
 fondations rocheuses sous les arbres et les tours, liés à leurs plans de
 parallaxe respectifs. Les ressources, prompts et contrôles sont décrits dans

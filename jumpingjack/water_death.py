@@ -4,7 +4,7 @@ import math
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.desert_level import RIVER,WATER_Y
-from jumpingjack.hero_death import FRAMES,smooth
+from jumpingjack.hero_death import FRAMES,smooth,WATER_FALL_DEPTH
 from jumpingjack.rendering import pixel
 
 CELL=(288,224)
@@ -16,7 +16,8 @@ def water_position(death,hero,t):
     drift=hero.vx*.1*(1-math.exp(-t/.1))
     x=max(RIVER[0]+16,min(RIVER[1]-16,death.hero_x+drift))
     rate=max(5.,min(18.,5+abs(hero.vy)/100))
-    y=death.hero_y+(WATER_Y+31-death.hero_y)*(1-math.exp(-rate*t))
+    surface=WATER_Y+(WATER_FALL_DEPTH if death.kind=='water_fall' else 0)
+    y=death.hero_y+(surface+31-death.hero_y)*(1-math.exp(-rate*t))
     return x,y
 
 
@@ -71,14 +72,46 @@ class WaterDeathSprites:
                 pg.draw.ellipse(frame,(170,220,220,round(120*(1-age)*(1-t))),
                     (144-width/2,24-3-age*8,width,6+age*16),1)
             self.ripples.blit(frame,(i%8*288,i//8*48))
-        self.images=[*self.actors,self.splash,self.ripples]
+        # A heavier impact for an inert body, prepared once like the river's
+        # original splash. Its crown is visible from the first impact frame.
+        self.corpse_splash=pg.Surface((384*8,192*6),pg.SRCALPHA).convert_alpha()
+        for i in range(48):
+            t=i/47*.8;frame=pg.Surface((384,192),pg.SRCALPHA)
+            fade=max(0.,1-t/.8)
+            for j in range(40):
+                vx=(j-19.5)*7;vy=-170-(j*41%180)
+                x=192+vx*t;y=140+vy*t+380*t*t
+                if y<143:
+                    tail=(pixel(x-vx*.025),pixel(y-(vy+760*t)*.025))
+                    point=(pixel(x),pixel(y))
+                    pg.draw.line(frame,(70,150,173,round(150*fade)),tail,point,5)
+                    pg.draw.line(frame,(215,244,243,round(245*fade)),tail,point,2)
+                    pg.draw.circle(frame,(193,234,238,round(225*fade)),point,2+j%2)
+            radius=20+115*min(1,t/.5)
+            pg.draw.ellipse(frame,(147,208,221,round(175*fade)),(192-radius,135,radius*2,12),2)
+            pg.draw.ellipse(frame,(226,247,244,round(210*fade*fade)),(192-radius*.65,136,radius*1.3,8))
+            self.corpse_splash.blit(frame,(i%8*384,i//8*192))
+        self.images=[*self.actors,self.splash,self.ripples,self.corpse_splash]
 
-    def draw(self,canvas,death,hero,x,y,alpha,bank):
+    def draw(self,canvas,death,hero,x,y,alpha,bank,*,corpse=None):
         t=death.time(alpha)
         if t>=death.duration-1e-9:return
         world_x=hero.px+(hero.x-hero.px)*alpha
         cam=world_x-x;anchor=death.x-cam
-        wx,water=canvas.point((anchor,WATER_Y))
+        surface=WATER_Y+(WATER_FALL_DEPTH if death.kind=='water_fall' else 0)
+        wx,water=canvas.point((anchor,surface))
+        if death.kind=='water_fall':
+            # Use the already prepared, motionless final defeat pose. No
+            # underwater crocodile actor or delayed ambush splash is drawn.
+            from jumpingjack.beetle_death import CELL as BODY_CELL,PIVOT as BODY_PIVOT
+            face=death.hero_face;px,py=canvas.point((x,y))
+            pivot=BODY_PIVOT[0] if face>0 else BODY_CELL[0]-1-BODY_PIVOT[0]
+            top=py-BODY_PIVOT[1];height=max(0,min(BODY_CELL[1],water-top))
+            if height:
+                canvas.native.blit_faded(corpse.images[0 if face>0 else 1],(px-pivot,top),
+                    (7*BODY_CELL[0],7*BODY_CELL[1],BODY_CELL[0],height),255*(1-smooth(t/.7)))
+            self.draw_water_effects(canvas,wx,water,t,death.duration,(0.,),dead=True)
+            return
         if t<.42:
             pose=bank.clips['fall'][0];image=pose.images[0 if death.hero_face>0 else 1]
             ox,oy=pose.pivot
@@ -94,10 +127,15 @@ class WaterDeathSprites:
             opacity=255*smooth((t-.26)/.16)*(1-smooth((t-2.25)/.15))
             canvas.native.blit_faded(self.actors[0 if face>0 else 1],(wx-pivot,water-PIVOT[1]+sink),
                 (frame%8*CELL[0],frame//8*CELL[1],CELL[0],height),opacity)
-        for start in (0.,AMBUSH_TIME):
+        self.draw_water_effects(canvas,wx,water,t,death.duration,(0.,AMBUSH_TIME))
+
+    def draw_water_effects(self,canvas,wx,water,t,duration,starts,*,dead=False):
+        atlas=self.corpse_splash if dead else self.splash
+        width,height,waterline=(384,192,140) if dead else (288,128,100)
+        for start in starts:
             age=t-start
             if 0<=age<.8:
                 frame=min(47,int(age/.8*48))
-                canvas.native.blit(self.splash,(wx-144,water-100),(frame%8*288,frame//8*128,288,128))
-        ripple=min(63,int(t/death.duration*64))
+                canvas.native.blit(atlas,(wx-width//2,water-waterline),(frame%8*width,frame//8*height,width,height))
+        ripple=min(63,int(t/duration*64))
         canvas.native.blit(self.ripples,(wx-144,water-24),(ripple%8*288,ripple//8*48,288,48))

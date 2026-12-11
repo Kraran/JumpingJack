@@ -2,6 +2,8 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import json
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import Mock,patch
 from jumpingjack.main import Game,Hero,STEP
@@ -61,9 +63,12 @@ class BavarianGeometryTests(unittest.TestCase):
 
 class BavarianGameTests(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):cls.g=Game(True)
+    def setUpClass(cls):
+        cls.temporary=tempfile.TemporaryDirectory(prefix='jj-bavaria-tests-')
+        root=Path(cls.temporary.name)
+        cls.g=Game(True,settings_path=root/'settings.json',saves_path=root/'saves',highscores_path=root/'scores.json')
     @classmethod
-    def tearDownClass(cls):cls.g.close()
+    def tearDownClass(cls):cls.g.close();cls.temporary.cleanup()
     def setUp(self):self.g.new_game();self.g.settings.language='fr'
 
     def test_castle_roof_landing_shows_results_across_the_crown_without_a_door(self):
@@ -205,6 +210,7 @@ class BavarianGameTests(unittest.TestCase):
             end=(CONFIGS[level].LENGTH-1280)*1.5*.08+400+1920
             self.assertGreaterEqual(art.far[level].get_width(),end)
         for _level,layers in art.layers.items():
+            if _level in (9,10,11):continue  # Authored, non-repeating scenery.
             for layer in layers:
                 self.assertEqual(len(layer.images),3)
                 for tile in (0,1,2,3,2,1,0,-1):
@@ -212,6 +218,332 @@ class BavarianGameTests(unittest.TestCase):
                     layer.draw(target,tile*layer.image.get_width()*25/layer.numerator)
                     self.assertIs(target.blit.call_args_list[0].args[0],layer.images[tile%3])
                 for image in layer.images:self.assertTrue(any(image is resident for resident in art.images))
+
+    def test_castle_approach_is_unique_supported_resident_and_reversible(self):
+        art=self.g.bavaria_art;route=art.castle_route
+        self.assertEqual([row[0] for row in route.landmarks],
+            ['retained-firs','retained-oak','retaining-wall','terrace-garden','service-courtyard'])
+        self.assertEqual([layer.ratio for layer in route.layers],[.24,.48])
+        for image in route.images:self.assertTrue(any(image is resident for resident in art.images))
+        for layer,base in zip(route.layers,(875,905)):
+            for image,_x,top in route.terrain[layer.numerator]:
+                for x in range(0,image.get_width(),47):
+                    self.assertGreaterEqual(image.get_at((x,base-top)).a,240)
+            target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+            target=Mock();layer.draw(target,7500.375);before=target.blit.call_args_list
+            layer.draw(Mock(),0);layer.draw(Mock(),19680)
+            target=Mock();layer.draw(target,7500.375)
+            self.assertEqual(before,target.blit.call_args_list)
+
+    def test_castle_approach_aprons_have_no_gaps_and_gate_wall_tracks_both_axes(self):
+        import pygame as pg
+        from jumpingjack.castle_route_scenery import ApproachLayer
+        route=self.g.bavaria_art.castle_route
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        for layer in route.layers:
+            bank=ApproachLayer(route.terrain[layer.numerator],layer.numerator)
+            for camera in (0,1000,3500,4400,7000,8800,11300,13120):
+                target.fill((0,0,0,0));bank.draw(target,camera*1.5)
+                for x in range(0,1920,47):
+                    for y in (925,940,1079):self.assertEqual(target.get_at((x,y)).a,255)
+        a,b=Mock(),Mock();left=self.g.bavaria_art.gate_left
+        route.draw_entrance(a,12000,-120,left);route.draw_entrance(b,12040,-100,left)
+        ax,ay=a.blit.call_args.args[1];bx,by=b.blit.call_args.args[1]
+        self.assertEqual((bx-ax,by-ay),(-60,-30))
+
+    def test_castle_approach_render_never_builds_resources_or_changes_progress(self):
+        g=self.g;g.start_level(10);g.state='play'
+        geometry=[vars(p).copy() for p in g.platforms]
+        progress=(g.score,g.lives,g.energy.value)
+        with patch('pygame.image.load',side_effect=AssertionError('runtime load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scale')),\
+             patch('pygame.transform.flip',side_effect=AssertionError('runtime flip')),\
+             patch('pygame.Surface',side_effect=AssertionError('runtime surface')):
+            for camera in (0,1200,4400,8800,11300,13120,4400,0):
+                g.native_canvas.begin()
+                g.bavaria_art.background(g.canvas,camera,10,CONFIGS[10].floor_height(camera+480)-620)
+        self.assertEqual(geometry,[vars(p).copy() for p in g.platforms])
+        self.assertEqual(progress,(g.score,g.lives,g.energy.value))
+
+    def test_building_corners_and_gate_have_opaque_terrain_on_their_own_plane(self):
+        route=self.g.bavaria_art.castle_route
+        self.assertEqual(set(route.supports),
+            {'retaining-wall','terrace-garden','service-courtyard','entrance'})
+        for name,(image,profile,walkline,margin) in route.supports.items():
+            with self.subTest(building=name):
+                # The distant moving landscape cannot appear between any
+                # raised source corner and the local ground beneath it.
+                for x in range(0,len(profile),31):
+                    for y in range(profile[x]+1,min(image.get_height(),walkline+80),7):
+                        self.assertEqual(image.get_at((x+margin,y)).a,255,(name,x,y))
+        target=Mock();route.draw_entrance(target,13120,-180,self.g.bavaria_art.gate_left)
+        self.assertIs(target.blit.call_args_list[0].args[0],route.entrance)
+
+    def test_drain_water_moves_only_at_the_two_outlets_and_replays_exactly(self):
+        import pygame as pg
+        g=self.g;water=g.bavaria_art.castle_route.drain_water
+        self.assertEqual(len(water.outlets),2)
+        for atlas in water.images:self.assertTrue(any(atlas is image for image in g.bavaria_art.images))
+        areas=[pg.Rect(x,y,w,h) for _atlas,x,y,w,h,_delay in water.outlets]
+        def render(time):
+            g.native_canvas.begin();water.draw(g.canvas.native,0,time)
+            return g.capture()
+        with patch('pygame.Surface',side_effect=AssertionError('runtime surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('runtime image')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime transform')):
+            a,b=render(0),render(.4)
+            changed=[0,0]
+            for x in range(0,1920,5):
+                for y in range(0,1080,5):
+                    index=next((i for i,area in enumerate(areas) if area.collidepoint(x,y)),None)
+                    if index is None:self.assertEqual(a.get_at((x,y)),b.get_at((x,y)))
+                    else:changed[index]+=a.get_at((x,y))!=b.get_at((x,y))
+            self.assertTrue(all(count>5 for count in changed),changed)
+            self.assertEqual(pg.image.tobytes(a,'RGBA'),pg.image.tobytes(render(0),'RGBA'))
+
+    def test_drain_water_uses_interpolated_level_time_and_stops_in_pause(self):
+        g=self.g;g.start_level(10);g.state='play'
+        water=g.bavaria_art.castle_route.drain_water
+        g.previous_elapsed=.5;g.elapsed=.75;g.render_alpha=.5
+        route=g.bavaria_art.castle_route
+        with patch.object(water,'draw',wraps=water.draw) as draw,\
+             patch.object(route.leaves,'draw',wraps=route.leaves.draw) as plants,\
+             patch.object(route.birds,'draw',wraps=route.birds.draw) as birds:
+            g.background(0)
+            self.assertAlmostEqual(draw.call_args.args[-1],.625)
+            self.assertAlmostEqual(plants.call_args.args[2],.625)
+            self.assertAlmostEqual(birds.call_args.args[-1],.625)
+            draw.reset_mock();plants.reset_mock();birds.reset_mock();g.state='pause';before=g.elapsed
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(g.elapsed,before)
+            self.assertTrue(draw.call_args_list)
+            self.assertTrue(all(call.args[-1]==before for call in draw.call_args_list))
+            self.assertTrue(all(call.args[2]==before for call in plants.call_args_list))
+            self.assertTrue(all(call.args[-1]==before for call in birds.call_args_list))
+
+    def test_all_vegetation_is_static_when_loose_leaves_and_water_are_hidden(self):
+        import pygame as pg
+        route=self.g.bavaria_art.castle_route
+        def render(camera,time):
+            self.g.native_canvas.begin()
+            self.g.bavaria_art.background(self.g.canvas,camera,10,-180 if camera>11000 else 0,time)
+            return pg.image.tobytes(self.g.capture(),'RGBA')
+        with patch.object(route.leaves,'draw'),patch.object(route.drain_water,'draw'),\
+             patch.object(route.lights,'draw'),patch.object(route.birds,'draw'):
+            for camera in (0,4400,8800,12600):
+                self.assertEqual(render(camera,0),render(camera,4.2),camera)
+
+    def test_loose_leaves_are_sparse_camera_locked_and_deterministic(self):
+        from jumpingjack.castle_foliage_wind import CELL
+        leaves=self.g.bavaria_art.castle_route.leaves
+        for image in leaves.images:self.assertTrue(any(image is resident for resident in self.g.bavaria_art.images))
+        for camera in (0,4400,6200,8800,13120):
+            for step in range(192):
+                time=step/8;visible=0
+                for plane in (6,12):
+                    points=leaves.sample(camera*1.5,time,plane)
+                    visible+=sum(-CELL<x<1920 and -CELL<y<1080 and opacity>0
+                                 for x,y,_pose,_row,opacity in points)
+                    self.assertEqual(points,leaves.sample(camera*1.5,time,plane))
+                self.assertLessEqual(visible,2)
+        for plane in (6,12):
+            a=leaves.sample(0,1.3,plane);b=leaves.sample(600,1.3,plane)
+            self.assertTrue(a)
+            for before,after in zip(a,b):
+                self.assertEqual(before[0]-after[0],600*plane//25)
+                self.assertEqual(before[1:],after[1:])
+
+    def test_loose_leaves_need_no_runtime_preparation_and_rewind_exactly(self):
+        import pygame as pg
+        leaves=self.g.bavaria_art.castle_route.leaves
+        def render(time):
+            self.g.native_canvas.begin()
+            for plane in (6,12):leaves.draw(self.g.native_canvas,0,time,plane)
+            return pg.image.tobytes(self.g.capture(),'RGBA')
+        with patch('pygame.Surface',side_effect=AssertionError('runtime surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('runtime image')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scale')):
+            before=render(1.3)
+            self.assertNotEqual(before,render(3.1))
+            self.assertEqual(before,render(1.3))
+
+    def test_gate_lamps_change_only_their_local_glow_and_replay_exactly(self):
+        import pygame as pg
+        from jumpingjack.rendering import pixel
+        g=self.g;art=g.bavaria_art;lights=art.castle_route.lights
+        self.assertEqual(len(lights.lamps),4)
+        for image in lights.images:self.assertTrue(any(image is resident for resident in art.images))
+        left=pixel((art.gate_left-13120)*1.5)
+        top=pixel(620*1.5)-art.gateway.get_height()+8
+        areas=[area.move(left,top) for area in lights.areas]
+        def render(time):
+            g.native_canvas.begin();art.background(g.canvas,13120,10,-180,time)
+            return g.capture()
+        with patch('pygame.Surface',side_effect=AssertionError('runtime surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('runtime load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime transform')),\
+             patch.object(art.castle_route.birds,'draw'):
+            a,b=render(0),render(1.2);changed=0
+            for x in range(0,1920,5):
+                for y in range(0,1080,5):
+                    if any(area.collidepoint(x,y) for area in areas):changed+=a.get_at((x,y))!=b.get_at((x,y))
+                    else:self.assertEqual(a.get_at((x,y)),b.get_at((x,y)),(x,y))
+            self.assertGreater(changed,20)
+            self.assertEqual(pg.image.tobytes(a,'RGBA'),pg.image.tobytes(render(0),'RGBA'))
+
+    def test_gate_lamps_stop_in_pause_and_use_interpolated_level_time(self):
+        g=self.g;g.start_level(10);g.state='play'
+        g.cam=g.prev_cam=13120;g.cam_y=g.prev_cam_y=-180
+        g.previous_elapsed=.5;g.elapsed=.75;g.render_alpha=.5
+        lights=g.bavaria_art.castle_route.lights
+        with patch.object(lights,'draw',wraps=lights.draw) as draw:
+            g.background(g.cam)
+            self.assertAlmostEqual(draw.call_args.args[-1],.625)
+            draw.reset_mock();g.state='pause';before=g.elapsed
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(g.elapsed,before)
+            self.assertTrue(draw.call_args_list)
+            self.assertTrue(all(call.args[-1]==before for call in draw.call_args_list))
+
+    def test_sky_birds_are_sparse_and_have_their_own_distant_plane(self):
+        from jumpingjack.castle_sky_birds import CELL_W,POSES
+        birds=self.g.bavaria_art.castle_route.birds
+        self.assertEqual(birds.ratio,.12)
+        self.assertGreater(birds.ratio,.08)
+        self.assertLess(birds.ratio,.24)
+        for image in birds.images:self.assertTrue(any(image is resident for resident in self.g.bavaria_art.images))
+        for time in (0,1.3,17,70,600):
+            a,b=birds.sample(0,time),birds.sample(600,time)
+            self.assertEqual(len(a),5)
+            for before,after in zip(a,b):
+                self.assertEqual(before[0]-after[0],72)
+                self.assertEqual(before[1:],after[1:])
+                self.assertTrue(180<before[1]<290)
+                self.assertTrue(0<=before[2]<POSES)
+            self.assertLessEqual(sum(-CELL_W<x<1920 for x,_y,_pose,_row in a),5)
+            self.assertEqual(a,birds.sample(0,time))
+        for before,after in zip(birds.sample(0,0),birds.sample(0,4)):
+            self.assertGreaterEqual(abs(before[0]-after[0]),60,'Flight must remain visible with a stationary camera')
+
+    def test_sky_birds_move_during_real_forward_scrolling(self):
+        g=self.g;g.start_level(10);g.state='play';g.invuln=100
+        birds=g.bavaria_art.castle_route.birds
+        before=birds.sample(g.cam*1.5,g.elapsed)
+        # A protected walk on the first solid floor tests camera/time plumbing,
+        # not combat balance or a route through the level's pits.
+        for _ in range(360):g.update(STEP,1,False,False)
+        self.assertGreater(g.cam,0)
+        self.assertGreater(g.elapsed,2.9)
+        after=birds.sample(g.cam*1.5,g.elapsed)
+        self.assertLess(after[0][0],before[0][0]-60)
+        with patch.object(birds,'draw',wraps=birds.draw) as draw:
+            g.draw(1,present=False)
+            self.assertAlmostEqual(draw.call_args.args[-1],g.elapsed)
+
+    def test_sky_birds_animate_only_in_the_sky_without_runtime_preparation(self):
+        import pygame as pg
+        birds=self.g.bavaria_art.castle_route.birds
+        def render(time):
+            self.g.native_canvas.begin();birds.draw(self.g.native_canvas,0,time)
+            return self.g.capture()
+        with patch('pygame.Surface',side_effect=AssertionError('runtime surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('runtime image')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scale')):
+            a,b=render(1.3),render(2.7)
+            self.assertNotEqual(pg.image.tobytes(a,'RGBA'),pg.image.tobytes(b,'RGBA'))
+            for area in ((0,0,1920,180),(0,310,1920,770)):
+                self.assertEqual(pg.image.tobytes(a.subsurface(area),'RGBA'),pg.image.tobytes(b.subsurface(area),'RGBA'))
+            self.assertEqual(pg.image.tobytes(a,'RGBA'),pg.image.tobytes(render(1.3),'RGBA'))
+
+    def test_royal_rooms_are_unique_resident_and_non_repeating(self):
+        art=self.g.bavaria_art;hall=art.hall_scenery
+        self.assertEqual([name for name,_ in hall.rooms],['knights','music','swan','royal'])
+        self.assertEqual(len(hall.landmarks),4)
+        self.assertGreaterEqual(art.far[11].get_width(),(CONFIGS[11].LENGTH-1280)*1.5*.08+1920)
+        self.assertTrue(any(art.far[11] is resident for resident in art.images))
+        for layer in art.layers[11]:
+            for image,_x,y in layer.objects:
+                self.assertTrue(any(image is resident for resident in art.images))
+                self.assertGreaterEqual(y,880,'Near planes contain only discreet pavement')
+                self.assertLessEqual(y+image.get_height(),944)
+                self.assertEqual(image.get_at((100,0)).a,0)
+                self.assertEqual(image.get_at((100,image.get_height()-1)).a,0)
+            target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+            target=Mock();layer.draw(target,7500.375);before=target.blit.call_args_list
+            layer.draw(Mock(),0);target=Mock();layer.draw(target,7500.375)
+            self.assertEqual(before,target.blit.call_args_list)
+
+    def test_forest_landmarks_are_unique_rooted_and_resident(self):
+        art=self.g.bavaria_art;forest=art.forest
+        self.assertEqual([row[0] for row in forest.landmarks],
+            ['deep-grove','retained-firs','old-oak','clearing-beech','alpine-outcrop','retained-oak'])
+        self.assertEqual([layer.ratio for layer in forest.layers],[.24,.48])
+        for image in forest.images:self.assertTrue(any(image is resident for resident in art.images))
+        for layer,base in zip(forest.layers,(860,895)):
+            ground=forest.terrain[layer.numerator][0]
+            image,_x,top=ground
+            self.assertEqual(image.get_width(),1440)
+            for x in range(0,image.get_width(),47):
+                self.assertGreaterEqual(image.get_at((x,base-top)).a,240,
+                                        'Every root baseline must have solid support')
+            target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+            target=Mock();layer.draw(target,7500.375);before=target.blit.call_args_list
+            layer.draw(Mock(),0);layer.draw(Mock(),16080)
+            target=Mock();layer.draw(target,7500.375)
+            self.assertEqual(before,target.blit.call_args_list)
+
+    def test_forest_banks_are_continuous_and_the_real_river_stays_clear(self):
+        import pygame as pg
+        from jumpingjack.alpine_forest import ForestLayer
+        from jumpingjack.rendering import pixel
+        forest=self.g.bavaria_art.forest
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        for layer in forest.layers:
+            bank=ForestLayer(forest.terrain[layer.numerator],layer.numerator,layer.river)
+            for camera in (0,2500,3500,4155,5000,6000,10720):
+                native_camera=camera*1.5;target.fill((0,0,0,0));bank.draw(target,native_camera)
+                left=pixel(layer.river[0]-native_camera);right=pixel(layer.river[1]-native_camera)
+                for x in range(0,1920,47):
+                    self.assertEqual(target.get_at((x,925)).a,255,'Back bank must carry the scenery above the bridge')
+                    for y in (940,1000,1079):
+                        self.assertEqual(target.get_at((x,y)).a,0 if left<=x<right else 255,
+                                         'The river cut follows the actual bridge, independently of scenery parallax')
+
+    def test_forest_draw_never_prepares_images_or_changes_gameplay(self):
+        g=self.g;g.start_level(9);g.state='play'
+        geometry=[vars(p).copy() for p in g.platforms]
+        progress=(g.score,g.lives,g.energy.value)
+        with patch('pygame.image.load',side_effect=AssertionError('runtime load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scale')),\
+             patch('pygame.transform.flip',side_effect=AssertionError('runtime flip')),\
+             patch('pygame.Surface',side_effect=AssertionError('runtime surface')):
+            for camera in (0,3300,4155,5000,10720,4155,0):g.background(camera)
+        self.assertEqual(geometry,[vars(p).copy() for p in g.platforms])
+        self.assertEqual(progress,(g.score,g.lives,g.energy.value))
+
+    def test_royal_window_landscape_moves_only_behind_glass(self):
+        import pygame as pg
+        g=self.g;hall=g.bavaria_art.hall_scenery
+        self.assertGreater(len(hall.panes),8)
+        for image in hall.images:self.assertTrue(any(image is resident for resident in g.bavaria_art.images))
+        def render(offset):
+            g.native_canvas.begin();g.native_canvas.blit(hall.exterior,(-offset,0))
+            g.native_canvas.blit(hall.far,(0,0));return g.native_canvas.capture()
+        with patch('pygame.image.load',side_effect=AssertionError('late load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
+            a,b=render(0),render(180)
+            changed=0
+            for x in range(0,1920,23):
+                for y in range(0,1080,23):
+                    alpha=hall.far.get_at((x,y)).a
+                    if alpha==255:self.assertEqual(a.get_at((x,y)),b.get_at((x,y)))
+                    elif alpha==0:changed+=a.get_at((x,y))!=b.get_at((x,y))
+            self.assertGreater(changed,50)
+            self.assertEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(render(0),'RGB'))
+        target=Mock();hall.draw(target,1000)
+        self.assertEqual([call.args[1] for call in target.blit.call_args_list],[(-25,0),(-80,0)])
+        for x in range(0,hall.far.get_width(),47):
+            for y in (0,100,850,930,1079):self.assertEqual(hall.far.get_at((x,y)).a,255)
 
     def test_horizontal_blade_hazards_render_their_visible_warning(self):
         g=self.g

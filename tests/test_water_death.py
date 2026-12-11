@@ -10,6 +10,7 @@ from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
 from jumpingjack.desert_level import WATER_Y
 from jumpingjack.water_death import AMBUSH_TIME
+from jumpingjack.hero_death import WATER_FALL_DEPTH
 
 
 class WaterDeathTests(unittest.TestCase):
@@ -17,6 +18,70 @@ class WaterDeathTests(unittest.TestCase):
     def setUpClass(cls):cls.g=Game(True)
     @classmethod
     def tearDownClass(cls):cls.g.close()
+
+    def kill_above_river(self,x=1150,y=350,lives=3):
+        g=self.g;g.new_game();g.start_level(2);g.state='play';g.lives=lives
+        g.hero=Hero(x,y);enemy=g.beetle_motions[0]
+        enemy.x=enemy.px=x-25;enemy.y=enemy.py=y-27
+        with patch.object(enemy,'update'):g.update(STEP,0,False,False)
+        self.assertEqual(g.hero_death.kind,'beetle');self.assertTrue(g.hero_death.active)
+
+    def reach_dead_water(self):
+        g=self.g
+        for _ in range(500):
+            g.update(STEP,1,True,True,fire=True,down=True)
+            if g.hero_death.kind=='water_fall':return
+            self.assertTrue(g.hero_death.active,'Corpse disappeared before hitting water')
+        self.fail('Corpse never reached the river')
+
+    def test_dead_body_hits_water_once_without_ambush_or_second_life_cost(self):
+        g=self.g
+        for lives in (1,3):
+            with patch.object(g,'sound') as sound:
+                self.kill_above_river(lives=lives);self.reach_dead_water()
+                self.assertEqual((g.lives,g.deaths),(lives-1,1))
+                self.assertGreater(g.hero.y,WATER_Y+WATER_FALL_DEPTH)
+                self.assertLessEqual(g.hero.y,WATER_Y+WATER_FALL_DEPTH+35)
+                finish_respawn(g)
+            names=[call.args[0] for call in sound.call_args_list]
+            self.assertEqual(names.count('water_entry'),1)
+            self.assertNotIn('crocodile_death',names)
+            self.assertEqual((g.lives,g.deaths),(lives-1,1))
+            self.assertEqual(g.state,'game_over' if lives==1 else 'play')
+
+    def test_high_corpse_keeps_falling_and_bridge_landing_does_not_splash(self):
+        g=self.g;self.kill_above_river(y=-180)
+        for _ in range(145):g.update(STEP,0,False,False)
+        self.assertTrue(g.hero_death.active)
+        self.assertEqual(g.hero_death.kind,'beetle')
+        self.reach_dead_water()
+        self.kill_above_river(x=1380,y=350)
+        with patch.object(g,'sound') as sound:finish_respawn(g)
+        self.assertNotIn('water_entry',[call.args[0] for call in sound.call_args_list])
+        self.assertEqual((g.lives,g.deaths),(2,1))
+
+    def test_dead_water_pause_snapshot_and_rendering_never_replay_ambush(self):
+        g=self.g;self.kill_above_river();self.reach_dead_water()
+        g.update(STEP,0,False,False);g.enter_menu('pause');saved=copy.deepcopy(capture(g))
+        validate(saved)
+        with patch.object(g,'sound') as sound:
+            for _ in range(90):g.update(STEP,0,False,False)
+            self.assertEqual(capture(g),saved)
+            restore(g,saved);g.resume_from_menu()
+            with patch.object(g.native_canvas,'blit',wraps=g.native_canvas.blit) as blit,\
+                 patch.object(g.native_canvas,'blit_faded',wraps=g.native_canvas.blit_faded) as faded,\
+                 patch('pygame.transform.smoothscale',side_effect=AssertionError('late scale')):
+                for t in (0.,.4,.7,1.):
+                    g.hero_death.elapsed=g.hero_death.previous_elapsed=t
+                    g.water_death_sprites.draw(g.canvas,g.hero_death,g.hero,400,670,1,g.animation_bank,corpse=g.beetle_death_sprites)
+                self.assertFalse(any(c.args[0] is actor for c in faded.call_args_list for actor in g.water_death_sprites.actors))
+                # After the first splash fades, no second ambush splash exists.
+                g.hero_death.elapsed=g.hero_death.previous_elapsed=.9;blit.reset_mock()
+                g.draw_hero(400,670,1)
+                self.assertFalse(any(c.args[0] is splash for c in blit.call_args_list
+                                     for splash in (g.water_death_sprites.splash,g.water_death_sprites.corpse_splash)))
+            finish_respawn(g)
+        self.assertNotIn('crocodile_death',[call.args[0] for call in sound.call_args_list])
 
     def test_splash_then_scream_follow_entry_and_ambush_once(self):
         g=self.g;g.sound_on=True

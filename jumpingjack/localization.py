@@ -143,6 +143,9 @@ GREEK_ROWS = {
 
 @lru_cache(maxsize=8192)
 def translate(text,language='fr'):
+    from jumpingjack.story_catalog import translated as story_text
+    story=story_text(text,language)
+    if story is not None:return story
     from jumpingjack.level_results_catalog import translated as results_text
     results=results_text(text,language)
     if results is not None:return results

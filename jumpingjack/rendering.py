@@ -50,6 +50,23 @@ class ParallaxLayer:
             x+=width
 
 
+@dataclass(frozen=True)
+class SceneryLayer:
+    """Fixed native-pixel scenery objects on one absolute parallax plane."""
+    name: str
+    objects: tuple
+    numerator: int
+    denominator: int=25
+
+    def offset(self,camera):return pixel(camera*self.numerator/self.denominator)
+
+    def draw(self,native,camera):
+        offset=self.offset(camera)
+        for image,x,y in self.objects:
+            left=x-offset
+            if left<1920 and left+image.get_width()>0:native.blit(image,(left,y))
+
+
 class FramePacer:
     """Only pace in software when SDL has no synchronized presenter."""
     def __init__(self, clock=time.perf_counter, sleep=time.sleep):

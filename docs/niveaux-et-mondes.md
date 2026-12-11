@@ -78,8 +78,8 @@ La campagne se poursuit après la tour égyptienne vers la Grèce antique. Les t
 | --- | --- | ---: |
 | 05 · Les Rivages d’Hélios | Côte ouverte, oliviers et ruines, brèches côtières et premiers ennemis. | 12 000 |
 | 06 · La Voie des Statues | Portiques, statues monumentales, chemins en hauteur et gardes au sol. | 14 400 |
-| 07 · Les Galeries du Marbre | Galeries sous plafond, colonnes fissurées, scorpions et plateformes dangereuses. | 14 400 |
-| 08 · L’Acropole du Soleil | Montée extérieure par terrasses, caméra verticale amortie, arrivée devant le Parthénon. | 14 400 |
+| 07 · Les Galeries du Marbre | Vestibule, salle des offrandes, galerie des Muses et salle d’Hélios sous plafond ; scorpions et plateformes dangereuses. | 14 400 |
+| 08 · L’Acropole du Soleil | Montée extérieure par terrasses, caméra verticale amortie, arrivée devant le sanctuaire d’Athéna ; Parthénon dans le panorama. | 14 400 |
 
 Chaque niveau propose deux points de reprise et un fragment de Rê facultatif. L’énergie, les vies, l’inventaire et le score passent du 04 au 05 puis jusqu’au 08. Les bonus de fin prolongent le barème existant : 5 000, 6 000, 7 000 et 8 000 points, plus 100 par vie restante. Le bilan du 08 mène au monde bavarois en conservant la partie. Les cinq cases de sauvegarde prennent en charge les niveaux grecs, les ennemis éliminés, les points de reprise et la caméra des terrasses ; les sauvegardes égyptiennes restent lisibles.
 

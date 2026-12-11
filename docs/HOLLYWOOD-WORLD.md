@@ -1,5 +1,11 @@
 # Monde 5 — Hollywood, l'envers du rêve
 
+## Studios des niveaux 18 et 19 — 10 décembre 2026
+
+Le 18 alterne saloon unique, shérif et banque, façade méditerranéenne fleurie, porte cochère, revers des façades et atelier. Le 19 conserve un palais unique, puis présente un croiseur spatial de tournage et une ville miniature sur tréteaux, avant les chariots de service. Les décors ne bouclent plus sur les mêmes grandes façades.
+
+Cour en béton continu au 18, plancher de studio commun aux deux profondeurs au 19, raccords fondus et supports complets. Le paysage conserve sa parallaxe à 0,08 derrière l'arche et les portes ; paroi et cadre de studio à 0,24, décors et leurs châssis à 0,48. Parcours, collisions, objets, ennemis et sauvegardes conservés. [Ressources, prompts et contrôles](../assets/hollywood-studios/README.md).
+
 ## Boss final — Pyroclaste
 
 Le belvédère du niveau 20 mène au Titan des braises avant le bonus de fin de niveau. 15 PV, avant-bras écailleux en gardes haute/basse, souffle de feu annoncé par le torse lumineux et visé par la tête, scorpions robots invoqués. La défaite en grand brasier conclut le cycle avant le retour au niveau 01. Les PV restent acquis entre les vies et indépendants en hot seat. **BOS5** ouvre directement l'arène. [Description et vérifications](../assets/PYROCLASTE-BOSS.md).

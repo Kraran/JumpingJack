@@ -1,5 +1,13 @@
 # Niveau 13 — quai et fondations
 
+## Version intégrée — Le Quai de granit
+
+Le niveau utilise désormais les matières assorties `new-york-quays-13/granite-paving-v1.png` et `granite-facing-v1.png`. Les hauts socles décoratifs sont recoupés en appuis bas, puis raccordés à une esplanade pavée aux transitions fondues. Le sol et les côtés des fosses partagent le même granit ; la margelle claire reste à la hauteur de collision existante. Ressources, prompts et contrôles : [new-york-quays-13/README.md](new-york-quays-13/README.md).
+
+## Première révision — historique
+
+Les grands décors sont désormais placés une seule fois, avec une halle à toiture en sheds, un hangar métallique et une zone de manutention. Le matériau du quai et les appuis décrits ici sont conservés sur leurs plans respectifs. Ressources et contrôles : [new-york-quays-13/README.md](new-york-quays-13/README.md).
+
 La révision clarifie le sol jouable : margelle de granit claire de 24 pixels natifs, ombre de contact fine et grands blocs bleu-gris plus calmes en dessous. Une seule bande claire correspond à la hauteur réelle de collision. La géométrie, les checkpoints et les objets sont conservés.
 
 Les deux plans décoratifs du 13 conservent leurs rapports 0,24 / 0,48 et leurs supports, descendus à 900 / 938 pixels. Leur maçonnerie est atténuée par un lavis gris-bleu sans margelle. Les grandes bandes de briques identiques ne se superposent plus au quai jouable à 930 pixels.

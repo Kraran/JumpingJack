@@ -1,0 +1,52 @@
+{
+  "tool": "built-in image_gen",
+  "specs": [
+    {
+      "name": "natural-bank-v1",
+      "ref": "A-sous-bois",
+      "prompt": "Use case: stylized-concept. Production TRUE ALPHA transparent horizontal terrain strip 3:1 for JumpingJack Bavarian forest. Match approved reference's warm brown earth, pale gray naturally bedded limestone and bright green short moss/grass, realistic finely painted 2D game material. ONE CONTINUOUS natural bank across entire width to both edges, NOT separated rocky islands. Upper contour shallow gently irregular, first top 12% fully transparent, a few fine short grass blades and moss around 12%-22% height, ground surface is a shallow narrow earthy/grassy shoulder, NOT a tall hill. Lower 75% continuous solid limestone mixed with brown soil, rock half embedded, same gray mineral family as reference foreground. Interior from 30% down to bottom completely opaque, full width to all edges, no holes. Soft soil transitions, NO horizontal rectangular dark stripe or masonry blocks, no artificial retaining wall or individual pedestal. Left/right contour height equal for mirrored tiling, quiet varied geological grain. Genuine ALPHA above irregular grass contour, not a solid colored matte. No trees, shrubs taller than grass, big boulders, path in perspective, scenery, sky, shadows outside terrain, hero, platforms, text, labels or UI. Bottom cut intentionally extends solid material beyond canvas for supporting background terrain."
+    },
+    {
+      "name": "deep-grove-v1",
+      "ref": "A-sous-bois",
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Bavarian forest level09, precisely matching the approved reference's rich detailed realistic illustrated painted game art, sunny green foliage, pale gray limestone, warm brown earth, soft natural daylight. Orthographic FRONT ELEVATION for 2D sidescrolling, no isometric diorama or perspective path. TRUE ALPHA TRANSPARENCY outside silhouette and through all tree gaps. Full silhouette with complete rooted feet, 4% transparent margins, natural shallow low earth/limestone at contacts, no isolated tall pedestal or plinth, no cut rectangular soil base. No sky, mountains, castle, panorama wash, shadow outside silhouette, checkerboard, UI, text, hero, enemy, collectible or gameplay platform. Reference is STYLE and requested vegetation/rock design only, remove all gameplay. EXTRA WIDE 3:1 background group of several SLENDER young beech trunks and firs of varied heights, open airy woodland, cooler softer greens and bark than a near tree. Leafy upper canopy loosely connects a few trunks, enough open gaps through which the distant Alps can remain visible. Distinct asymmetrical trunks with natural roots at SAME low baseline, delicate ferns, tiny low soil contacts only. One small weathered fallen log far right, complete and resting on those contacts. No huge oak, no dense solid green foliage wall. All silhouettes and roots fully inside canvas. This group is for the intermediate parallax plane behind the giant foreground oak, not a full scene."
+    },
+    {
+      "name": "old-oak-v1",
+      "ref": "A-sous-bois",
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Bavarian forest level09, precisely matching the approved reference's rich detailed realistic illustrated painted game art, sunny green foliage, pale gray limestone, warm brown earth, soft natural daylight. Orthographic FRONT ELEVATION for 2D sidescrolling, no isometric diorama or perspective path. TRUE ALPHA TRANSPARENCY outside silhouette and through all tree gaps. Full silhouette with complete rooted feet, 4% transparent margins, natural shallow low earth/limestone at contacts, no isolated tall pedestal or plinth, no cut rectangular soil base. No sky, mountains, castle, panorama wash, shadow outside silhouette, checkerboard, UI, text, hero, enemy, collectible or gameplay platform. Reference is STYLE and requested vegetation/rock design only, remove all gameplay. ONE magnificent mature oak with broad irregular crown and thick curved branching trunk. Complete intricate ROOT FLARE integrated into shallow mossy limestone and leaf litter, not a tall raised root pedestal. Faithfully match the old tree framing LEFT of approved reference, but show WHOLE tree silhouette for cropping at placement later. Full spreading crown fits canvas, sunny ochre-green leaves, gnarled warm gray-brown bark, little ferns between roots. No neighboring trees, no fallen trunk. Roots visibly grow into low natural earth; do not make a floating root island or steep hill. Near-plane crisp detailed paint."
+    },
+    {
+      "name": "clearing-beech-v1",
+      "ref": "B-clairiere-du-pont",
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Bavarian forest level09, precisely matching the approved reference's rich detailed realistic illustrated painted game art, sunny green foliage, pale gray limestone, warm brown earth, soft natural daylight. Orthographic FRONT ELEVATION for 2D sidescrolling, no isometric diorama or perspective path. TRUE ALPHA TRANSPARENCY outside silhouette and through all tree gaps. Full silhouette with complete rooted feet, 4% transparent margins, natural shallow low earth/limestone at contacts, no isolated tall pedestal or plinth, no cut rectangular soil base. No sky, mountains, castle, panorama wash, shadow outside silhouette, checkerboard, UI, text, hero, enemy, collectible or gameplay platform. Reference is STYLE and requested vegetation/rock design only, remove all gameplay. ONE mature spreading beech for the sunlit bridge clearing: elegant light gray trunk, several graceful rising branches, broad but airy green crown with translucent-looking gaps in foliage (actual alpha gaps), complete buttress roots anchored into a LOW shallow earthy limestone contact and a few small ferns. Similar grandeur to the LEFT tree of approved clearing, but clearly different species and silhouette from the gnarled oak. Entire crown and feet fit image, no cutoff at sky or roots. No bridge or water in output; those are separate preserved assets. Keep near-ground earth low enough to blend into continuous bank. One tree only."
+    },
+    {
+      "name": "alpine-outcrop-v1",
+      "ref": "C-balcon-des-alpes",
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Bavarian forest level09, precisely matching the approved reference's rich detailed realistic illustrated painted game art, sunny green foliage, pale gray limestone, warm brown earth, soft natural daylight. Orthographic FRONT ELEVATION for 2D sidescrolling, no isometric diorama or perspective path. TRUE ALPHA TRANSPARENCY outside silhouette and through all tree gaps. Full silhouette with complete rooted feet, 4% transparent margins, natural shallow low earth/limestone at contacts, no isolated tall pedestal or plinth, no cut rectangular soil base. No sky, mountains, castle, panorama wash, shadow outside silhouette, checkerboard, UI, text, hero, enemy, collectible or gameplay platform. Reference is STYLE and requested vegetation/rock design only, remove all gameplay. WIDE 3:1 complete natural group from approved rocky heights: broad low horizontally bedded gray LIMESTONE shoulders half embedded into shallow earthy moss, delicate ferns and dwarf shrubs. At RIGHT one tall wind-shaped FIR with asymmetrical crown and visible roots anchored in a low soil pocket between rocks, whole tree silhouette fits canvas. At far LEFT one small weathered old stump, fully grounded, not another tree. A gently rolling low continuous contact line connects outcrops and roots, no isolated rocky pedestal under the fir, no floating rock terraces, no straight vertical cut ends. Full sides taper naturally into low grass/earth. Green sunny Bavarian look, no snow or autumn colors, no oak (separate asset). No distant landscape, all gaps between rocks/crown really transparent."
+    }
+  ],
+  "sources": [
+    {
+      "name": "natural-bank-v1",
+      "file": "exec-77c9964c-b40a-47f4-aad6-5b152a713a86.png"
+    },
+    {
+      "name": "deep-grove-v1",
+      "file": "exec-06febb11-8082-4409-9453-7a0e6a141a32.png"
+    },
+    {
+      "name": "old-oak-v1",
+      "file": "exec-28e6a9dc-43b1-4408-b1c1-325266c15d88.png"
+    },
+    {
+      "name": "clearing-beech-v1",
+      "file": "exec-af06c58f-98e6-4686-bc9f-2d6c513ec318.png"
+    },
+    {
+      "name": "alpine-outcrop-v1",
+      "file": "exec-c81e52d5-8a90-4daa-a913-605d44036317.png"
+    }
+  ]
+}

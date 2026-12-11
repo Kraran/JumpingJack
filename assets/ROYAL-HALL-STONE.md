@@ -1,5 +1,9 @@
 # Niveau 11 — Pierre sculptée
 
+La version actuelle utilise le calcaire de la Grande Galerie royale pour le sol, le rebord et les bords de fosses. Les ressources ci-dessous sont conservées comme historique ; les modules détachés ne sont plus dessinés devant les salles. Voir [bavaria-halls-11/README.md](bavaria-halls-11/README.md) pour la préparation actuelle et les fenêtres en parallaxe.
+
+## Première direction — historique
+
 La direction A est intégrée avec deux ressources créées par l’outil imagegen intégré, en prenant la maquette approuvée comme référence de style :
 
 - `assets/bavaria-hall-stone-ground-v1.png` : grandes pierres claires, arase fine et deux rosaces espacées.

@@ -66,3 +66,38 @@ class HallWindowTests(unittest.TestCase):
              patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scale')),\
              patch('pygame.Surface',side_effect=AssertionError('runtime surface')):
             self.art.horizontal(native,10500,15)
+
+    def test_authored_openings_leave_every_mullion_opaque_and_remove_the_key(self):
+        wall=self.art.far[15]
+        self.assertEqual(self.art.hall_windows.panes,self.art.hall_scenery.panes)
+        self.assertGreaterEqual(len(self.art.hall_windows.panes),30)
+        partial=pg.mask.from_surface(wall,254);partial.invert()
+        for pane in partial.get_bounding_rects():
+            if pane.w*pane.h>150:
+                self.assertTrue(any(region.contains(pane) for region in self.art.hall_windows.panes),
+                                'Exterior must back the entire antialiased glass edge')
+        # A completely different exterior must affect glazing only, including
+        # its antialiased edge; thin interior mullions must not move or vanish.
+        views=[]
+        for color in ((180,20,20),(20,20,180)):
+            exterior=self.art.hall_windows.image.copy();exterior.fill(color)
+            with patch.object(self.art.hall_windows,'image',exterior):views.append(self.render(10500))
+        self.assertNotEqual(pg.image.tobytes(views[0],'RGB'),pg.image.tobytes(views[1],'RGB'))
+        solid=pg.mask.from_surface(wall,254).to_surface(setcolor=(255,255,255,255),unsetcolor=(0,0,0,255))
+        screen=pg.Surface((1920,1080));screen.fill((0,0,0))
+        region_blit(screen,solid,-pixel(10500*SCALE*.08))
+        for view in views:view.blit(screen,(0,0),special_flags=pg.BLEND_RGB_MULT)
+        self.assertEqual(pg.image.tobytes(views[0],'RGB'),pg.image.tobytes(views[1],'RGB'))
+        # No magenta production matte survives the preparation, even on edges.
+        raw=pg.image.tobytes(wall,'RGBA')
+        self.assertFalse(any(raw[i]>180 and raw[i+1]<70 and raw[i+2]>180 and raw[i+3]>100
+                             for i in range(0,len(raw),4)))
+
+    def test_new_floor_is_shared_with_pit_faces_without_changing_other_levels(self):
+        from jumpingjack.art_deco_ground import load_ground
+        ground=load_ground(Path(__file__).resolve().parents[1]/'assets')
+        self.assertIs(self.art.material(15,'city_floor'),ground)
+        self.assertIs(self.art.material(15,'city_stone'),self.art.materials[2])
+        self.assertIs(self.art.material(16,'city_floor'),self.art.materials[2])
+        self.assertTrue(any(ground is image for image in self.art.images))
+        self.assertEqual(ground.get_size(),(1440,240))

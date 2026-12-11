@@ -71,6 +71,67 @@ def verify(output=None):
         finally:game.close()
 
 
+def verify_story(output=None):
+    """Check both approved paintings, real input and all six help tabs on the GPU."""
+    from jumpingjack.localization import CODES
+    from jumpingjack.game_help import TABS
+    output=Path(output) if output is not None else ROOT/'output/origin-story-review'
+    output.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='jj-story-review-') as folder:
+        folder=Path(folder)
+        game=Game(False,fullscreen=False,settings_path=folder/'settings.json',
+                  saves_path=folder/'saves',highscores_path=folder/'scores.json')
+        try:
+            assert game.native_canvas.gpu,'Native GPU required'
+            game.startup_intro.close(game.native_canvas)
+            game.screenshots=Screenshots(folder/'captures')
+            before=(game.state,game.time,game.elapsed,game.hero.x,game.hero.y,game.lives,game.energy.value,game.score)
+            frames=[]
+            def observe(art):
+                frames.append(1)
+                if len(frames)==1:
+                    pg.image.save(game.capture(),output/'introduction-fr.png')
+                    pg.event.post(pg.event.Event(pg.KEYDOWN,key=pg.K_F12))
+                else:pg.event.post(pg.event.Event(pg.MOUSEBUTTONDOWN,button=1,pos=(690,329)))
+            pg.event.clear();uploads=game.native_canvas.uploads
+            assert game.story_art.play(game,observe)=='skipped'
+            # PNG encoding is asynchronous; wait before inspecting the file.
+            game.screenshots.close()
+            assert game.native_canvas.uploads==uploads
+            assert before==(game.state,game.time,game.elapsed,game.hero.x,game.hero.y,game.lives,game.energy.value,game.score)
+            assert len(list((folder/'captures').glob('*.png')))==1
+            assert not pg.event.get(pg.MOUSEBUTTONDOWN)
+            with patch.object(game,'close'):game.run(frames=1)
+            assert game.state=='title'
+            game.menu.selected['title']=4;game.menu_action('activate');assert game.state=='help'
+            assert game.menu.help_tab==0
+            game.draw();pg.image.save(game.capture(),output/'journal-fr.png')
+            languages=[]
+            for language in CODES:
+                game.set_language(language)
+                uploads=game.native_canvas.uploads
+                with patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')),\
+                     patch('pygame.image.load',side_effect=AssertionError('late image')),\
+                     patch.object(game,'font',side_effect=AssertionError('late font')):
+                    game.native_canvas.begin();game.story_art.draw(game)
+                    if language in ('en','ru'):pg.image.save(game.native_canvas.capture(),output/f'introduction-{language}.png')
+                    for tab in range(len(TABS)):
+                        game.menu.help_tab=tab;game.menu.selected['help']=tab;game.draw(present=False)
+                    if language in ('en','ru'):
+                        game.menu.help_tab=0;game.menu.selected['help']=0;game.draw(present=False)
+                        pg.image.save(game.native_canvas.capture(),output/f'journal-{language}.png')
+                assert game.native_canvas.uploads==uploads,(language,'late texture upload')
+                languages.append(dict(language=language,checked_lines=len(game.story_art.bounds),new_texture_uploads=0))
+            report=dict(renderer=game.presentation.renderer,gpu=True,help_tabs=len(TABS),languages=languages,
+                        story_click_consumed=True,f12_capture=True,simulation_unchanged=True,temporary_user_data=True)
+            (output/'verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+            print(json.dumps(report,ensure_ascii=False),flush=True)
+        finally:game.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path)
-    verify(parser.parse_args().output)
+    parser.add_argument('--story-only',action='store_true')
+    args=parser.parse_args()
+    if args.story_only:verify_story(args.output)
+    else:verify(args.output)

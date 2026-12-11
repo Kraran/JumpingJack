@@ -1,0 +1,41 @@
+{
+  "tool": "Built-in image_gen",
+  "approved_concepts": [
+    "output/concepts/level11-grand-hall-v2/A-grande-galerie.png",
+    "output/concepts/level11-grand-hall-v2/B-salle-du-cygne.png"
+  ],
+  "preserved_source": "assets/bavaria-royal-hall-v1.png",
+  "prompts": [
+    {
+      "key": "west-v2",
+      "prompt": "Use case: stylized-concept. PRODUCTION GAME BACKGROUND, NOT a mockup: no HUD, labels, MAQUETTE badge, hero, monsters, shards, playable platforms, foreground pit, or text. Reference1 is the APPROVED new JumpingJack level11 concept: faithfully match its unified majestic Neuschwanstein castle interior, ivory warm honey limestone, soft late-afternoon light, royal blue and antique gold trim, integrated dark oak, coherent Romanesque/gothic grand hall, finely painted illustrated game art. Reference2 is the EXISTING mural panorama: preserve its beautiful painted murals (mounted knight, crowned king, white swan) as actual wall paintings rather than deleting them. Format ONE wide 16:9 OPAQUE full architectural room panel, side-view front elevation, never corridor perspective. Each panel represents a continuous chamber in the SAME hall. Layout at1920x1080: wall-foot and pillared bases at y840, a shallow receding paved limestone floor from y840 to y930, then a sober limestone foundation face filling y930..1080. All large pillars sit on complete visible bases at y840. At extreme left and right use matching broad ivory stone joining piers about100px wide spanning full height to foundation; no black exterior edge or cut furniture. Roof cornice at y0..100: quieter blue-gold ornament. Lower wall dado modest fine horizontal stonework; no huge repeating square rosettes at hero height, no fake raised podiums, no superimposed detached free-standing arches. Room bright enough to read but wall contrast softer than game characters. Attached galleries and reliefs are baked into the same wall, with real corbels/supports. Unified stone floor, block scale, seams and light throughout. Furniture sparse and recessed. No castle outside, no modern lights, no repetitive flowers. Keep route area y700..930 calm.\nCRITICAL TECHNICAL WINDOW MATTE: Every CLEAR window glass opening must be filled with PURE FLAT EXACT RGB(255,0,255) #FF00FF as a chroma matte, absolutely no scenery, gradient, glow or pink reflections. This magenta will be removed during asset preparation to reveal a separate alpine parallax panorama. Only glass has magenta. Opaque ivory stone frame, deep stone reveals, slender opaque mullions and dark lead lines remain completely intact. Do not make any other part of image magenta. Window openings should be simple tall pointed arches, easy to silhouette cleanly; NOT complex stained glass. Do not bake light shafts across the magenta. Stone can receive soft warm light at window edges. This is intentional production chroma key, not coloured glass.\nWESTERN CHAMBER, KNIGHTS AND MUSIC: Three tall arched wall bays. Left bay: a beautiful original-style narrative fresco with the mounted knight on his white horse, royal blue sky, gold border. Center bay: a tall CLEAR magenta-matte window with sturdy slender stone mullions. Right bay: modest carved oak pipe organ recessed in lower wall, fully visible, harps and musical carved reliefs beside it; above it a smaller beautiful standing crowned king mural faithful to reference2. One SMALL oak upper gallery genuinely attached to the wall on corbels above the organ, no separate giant balcony in front of it. One small harp in its own supported alcove. Include a second narrow clear magenta-matte window toward the left of the central bay if space permits. Original murals must be recognizable substantial hand-painted scenes with original blue/gold palette, not plain medallions. Vary bay widths asymmetrically but use one structural language.",
+      "references": [
+        "output/concepts/level11-grand-hall-v2/A-grande-galerie.png",
+        "assets/bavaria-royal-hall-v1.png"
+      ]
+    },
+    {
+      "key": "east-v2",
+      "prompt": "Use case: stylized-concept. PRODUCTION GAME BACKGROUND, NOT a mockup: no HUD, labels, MAQUETTE badge, hero, monsters, shards, playable platforms, foreground pit, or text. Reference1 is the APPROVED new JumpingJack level11 concept: faithfully match its unified majestic Neuschwanstein castle interior, ivory warm honey limestone, soft late-afternoon light, royal blue and antique gold trim, integrated dark oak, coherent Romanesque/gothic grand hall, finely painted illustrated game art. Reference2 is the EXISTING mural panorama: preserve its beautiful painted murals (mounted knight, crowned king, white swan) as actual wall paintings rather than deleting them. Format ONE wide 16:9 OPAQUE full architectural room panel, side-view front elevation, never corridor perspective. Each panel represents a continuous chamber in the SAME hall. Layout at1920x1080: wall-foot and pillared bases at y840, a shallow receding paved limestone floor from y840 to y930, then a sober limestone foundation face filling y930..1080. All large pillars sit on complete visible bases at y840. At extreme left and right use matching broad ivory stone joining piers about100px wide spanning full height to foundation; no black exterior edge or cut furniture. Roof cornice at y0..100: quieter blue-gold ornament. Lower wall dado modest fine horizontal stonework; no huge repeating square rosettes at hero height, no fake raised podiums, no superimposed detached free-standing arches. Room bright enough to read but wall contrast softer than game characters. Attached galleries and reliefs are baked into the same wall, with real corbels/supports. Unified stone floor, block scale, seams and light throughout. Furniture sparse and recessed. No castle outside, no modern lights, no repetitive flowers. Keep route area y700..930 calm.\nCRITICAL TECHNICAL WINDOW MATTE: Every CLEAR window glass opening must be filled with PURE FLAT EXACT RGB(255,0,255) #FF00FF as a chroma matte, absolutely no scenery, gradient, glow or pink reflections. This magenta will be removed during asset preparation to reveal a separate alpine parallax panorama. Only glass has magenta. Opaque ivory stone frame, deep stone reveals, slender opaque mullions and dark lead lines remain completely intact. Do not make any other part of image magenta. Window openings should be simple tall pointed arches, easy to silhouette cleanly; NOT complex stained glass. Do not bake light shafts across the magenta. Stone can receive soft warm light at window edges. This is intentional production chroma key, not coloured glass.\nEASTERN CHAMBER, SWAN AND ROYAL ANTECHAMBER: Same hall architecture and floor. Left bay: tall CLEAR magenta-matte window. Center bay: a substantial original-style arched mural of a white swan on an alpine lake, a small distant swan boat and medieval castle ONLY WITHIN THE PAINTING (this is a mural, never a real outdoor view). Keep this beautiful swan fresco, framed in blue/gold and ivory limestone. A second tall CLEAR magenta-matte window lies right of this fresco. At far right a modest recessed closed carved oak ceremonial door with a small crowned swan relief, a hanging blue embroidered tapestry and a pair of brass sconces. No oversized throne or separate front gateway; the actual playable tower exit will be drawn by game later. Quiet big stone wall sections between features. Clear windows and fresco must be unambiguously distinct. Preserve a small graceful king mural above the door if room remains.",
+      "references": [
+        "output/concepts/level11-grand-hall-v2/A-grande-galerie.png",
+        "assets/bavaria-royal-hall-v1.png"
+      ]
+    }
+  ],
+  "preparation": {
+    "source_size": [
+      1672,
+      941
+    ],
+    "wall_ratio": 0.08,
+    "exterior_ratio": 0.025,
+    "wall_join_x": 1800,
+    "walk_source_native": {
+      "west": 941,
+      "east": 931
+    },
+    "glass": "Dedicated magenta RGB(255,0,255) inside explicit glass regions only, removed and decontaminated during loading.",
+    "ground": "Shared limestone coping and face from west-v2.png; material scaled uniformly and repeated in courses."
+  }
+}

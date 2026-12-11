@@ -70,6 +70,7 @@ from jumpingjack.hero_death import SWORD_DURATION,SWORD_IMPACT,SWORD_LAND
 from jumpingjack.laser_death import LaserDeathSprites
 from jumpingjack.fire_death import FireDeathSprites
 from jumpingjack.water_death import WaterDeathSprites,water_position,AMBUSH_TIME as WATER_AMBUSH_TIME
+from jumpingjack.hero_death import WATER_FALL_DEPTH
 from jumpingjack.pit_death import PitDeathSprites,pit_position
 from jumpingjack.pit_darkness import PitDarkness,pit_regions
 from jumpingjack.pit_rims import PitRims
@@ -437,6 +438,8 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.bezel_art.load()
             self.native_canvas.preload(self.bezel_art.images.values())
             self.background_layers=self.load_background_layers()
+            from jumpingjack.egypt_scenery import EgyptScenery
+            self.egypt_scenery=EgyptScenery(ROOT/'assets',self.background_layers)
             self.loading_stage(.12,'Préparation : Gizeh…')
             self.desert_art=DesertArt.load(ROOT/'assets')
             self.loading_stage(.17,'Préparation de l’intérieur du temple…')
@@ -531,6 +534,8 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.resurrection_sprites=ResurrectionSprites(self.life_symbol,ROOT/'assets'/'life-symbol-hd-v1.png')
             self.loading_stage(.81,'Préparation des menus et des sons…')
             self.menu=StartMenu(ROOT/'assets')
+            from jumpingjack.origin_story import StoryScreens
+            self.story_art=StoryScreens(ROOT/'assets')
             self.world_atlas=WorldAtlas(ROOT/'assets')
             self.world_atlas.prepare(self.settings.language)
             self.world_journey=WorldJourney()
@@ -606,6 +611,7 @@ class Game(SobekGame,SystemControls,LevelResults):
     def preload_textures(self):
         if not hasattr(self,'background_layers'):return
         images=[p.image for p in self.background_layers]+self.tiles
+        images += self.egypt_scenery.images
         images += self.desert_art.images
         if hasattr(self,'cycle_art'):images += self.cycle_art.images
         images += self.hero_shadow.images
@@ -1266,12 +1272,12 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.hero.px,self.hero.py=self.hero.x,self.hero.y
                 self.hero.x,self.hero.y=pit_position(self.hero_death,self.hero,self.hero_death.elapsed)
                 self.prev_cam_y=self.cam_y
-            if self.hero_death.kind=='water':
-                if self.hero_death.previous_elapsed<WATER_AMBUSH_TIME<=self.hero_death.elapsed:
+            if self.hero_death.kind in ('water','water_fall'):
+                if self.hero_death.kind=='water' and self.hero_death.previous_elapsed<WATER_AMBUSH_TIME<=self.hero_death.elapsed:
                     self.sound('crocodile_death')
                 self.hero.px,self.hero.py=self.hero.x,self.hero.y
                 self.hero.x,self.hero.y=water_position(self.hero_death,self.hero,self.hero_death.elapsed)
-                for boundary in (.55,1.35):
+                for boundary in ((.55,1.35) if self.hero_death.kind=='water' else ()):
                     if self.hero_death.previous_elapsed<boundary<=self.hero_death.elapsed:self.rumble_death_animation()
             if self.hero_death.electrical or self.hero_death.kind in ('blade','laser','fire','sword'):
                 if self.hero_death.electrical:
@@ -1326,6 +1332,20 @@ class Game(SobekGame,SystemControls,LevelResults):
                 if self.hero_death.kind!='pit':
                     target=max(0,min(self.world_length-VIEW_W,self.hero_death.x-VIEW_W*.5))
                     self.cam+=(target-self.cam)*(1-math.exp(-5.8*dt))
+            if self.level_id==2 and self.hero_death.kind not in ('water','water_fall','crocodile') and not self.hero.grounded:
+                if desert_level.water_hits(self.hero) and self.hero.y>desert_level.WATER_Y+WATER_FALL_DEPTH:
+                    # The life was already deducted by the original attacker.
+                    # Continue with impact/submersion only, never a second kill.
+                    self.hero_death.begin_water(self.hero,dead=True)
+                    self.hero.x,self.hero.y=self.hero_death.hero_x,self.hero_death.hero_y
+                    self.hero.px,self.hero.py=self.hero.x,self.hero.y
+                    self.gamepads.stop_rumble()
+                    self.sound('water_entry',self.hero_death.x);self.rumble_death_animation()
+                    finished=False
+                elif self.hero.x+12>desert_level.RIVER[0] and self.hero.x-12<desert_level.RIVER[1]:
+                    # Short electrical/blade timelines may end before a high
+                    # corpse reaches the river. Keep its actual fall running.
+                    finished=False
             if self.sobek is not None:self.cam=self.prev_cam=self.cam_y=self.prev_cam_y=0.
             if finished:
                 final=self.lives==0
@@ -1598,6 +1618,10 @@ class Game(SobekGame,SystemControls,LevelResults):
 
     def rumble_death_animation(self):
         if self.hero_death.active and self.hero_death.elapsed<self.hero_death.duration:
+            if self.hero_death.kind=='water_fall':
+                remaining=.55-self.hero_death.elapsed
+                if remaining>0:self.gamepads.rumble('water_entry',duration=max(1,math.ceil(remaining*1000-1e-7)))
+                return
             if self.hero_death.kind=='water':
                 elapsed=self.hero_death.elapsed
                 event,end=('water_entry',.55) if elapsed<.55 else ('death',1.35) if elapsed<1.35 else ('laser_fall',self.hero_death.duration)
@@ -1724,10 +1748,14 @@ class Game(SobekGame,SystemControls,LevelResults):
                                          self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha)
             return
         if self.level_id in bavaria_levels.LEVELS and (self.state not in MENU_PAGES or self.state=='pause'):
-            self.bavaria_art.background(self.canvas,cam,self.level_id,self.prev_cam_y+(self.cam_y-self.prev_cam_y)*getattr(self,'render_alpha',1.))
+            alpha=getattr(self,'render_alpha',1.)
+            self.bavaria_art.background(self.canvas,cam,self.level_id,self.prev_cam_y+(self.cam_y-self.prev_cam_y)*alpha,
+                                       self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha)
             return
         if self.level_id>=5 and (self.state not in MENU_PAGES or self.state=='pause'):
-            self.greece_art.background(self.canvas,cam,self.level_id,self.prev_cam_y+(self.cam_y-self.prev_cam_y)*getattr(self,'render_alpha',1.))
+            alpha=getattr(self,'render_alpha',1.)
+            self.greece_art.background(self.canvas,cam,self.level_id,self.prev_cam_y+(self.cam_y-self.prev_cam_y)*alpha,
+                                       self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha)
             return
         if self.level_id==3 and (self.state not in MENU_PAGES or self.state=='pause'):
             self.temple_art.background(self.canvas,cam,self.elapsed)
@@ -1735,7 +1763,10 @@ class Game(SobekGame,SystemControls,LevelResults):
         if self.level_id==2 and self.state not in ('title','settings','controls'):
             self.desert_art.background(self.canvas,cam)
             return
-        for layer in self.background_layers:layer.draw(self.native_canvas,cam*SCALE)
+        if self.level_id==1 and (self.state not in MENU_PAGES or self.state=='pause'):
+            self.egypt_scenery.draw(self.native_canvas,cam*SCALE)
+        else:
+            for layer in self.background_layers:layer.draw(self.native_canvas,cam*SCALE)
         # Atmospheric haze is translucent, preserving the photographed stone.
         self.canvas.blit(self.haze,(0,500))
 
@@ -1799,8 +1830,9 @@ class Game(SobekGame,SystemControls,LevelResults):
                 clip='float' if self.hero_animation.state=='float' else 'fall'
                 self.pit_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank.clips[clip][0])
                 return
-            if self.hero_death.kind=='water':
-                self.water_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank)
+            if self.hero_death.kind in ('water','water_fall'):
+                self.water_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank,
+                                              corpse=self.beetle_death_sprites)
                 return
             if self.hero_death.kind in ('laser','fire'):
                 sprites=self.fire_death_sprites if self.hero_death.kind=='fire' else self.laser_death_sprites
@@ -2385,10 +2417,10 @@ class Game(SobekGame,SystemControls,LevelResults):
             return
         if page=='help':
             if action in ('left','right'):
-                self.menu.help_tab=(self.menu.help_tab+(-1 if action=='left' else 1))%5
+                self.menu.help_tab=(self.menu.help_tab+(-1 if action=='left' else 1))%len(self.menu.help_tabs)
                 self.menu.selected['help']=self.menu.help_tab
             elif action=='activate':
-                if index==5:self.enter_menu(self.menu.help_origin)
+                if index==len(self.menu.help_tabs):self.enter_menu(self.menu.help_origin)
                 else:self.menu.help_tab=index
             return
         if page=='about':
@@ -2690,8 +2722,8 @@ class Game(SobekGame,SystemControls,LevelResults):
 
     def run(self,frames=0,screenshot=None):
         if getattr(self,'startup_intro',None) is not None:
-            if self.state=='title' and self.level_id==1 and not frames:self.startup_intro.play(self)
-            else:self.startup_intro.close(self.native_canvas)
+            from jumpingjack.origin_story import play_startup
+            play_startup(self,frames)
         running=not self.quit_requested;count=0
         previous=time.perf_counter()
         while running:

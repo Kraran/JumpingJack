@@ -25,6 +25,8 @@ FIRE_REACTION=.6
 FIRE_COLLAPSE=.6
 FIRE_EXTINGUISH=.4
 WATER_DURATION=2.6
+WATER_FALL_DURATION=1.05
+WATER_FALL_DEPTH=32
 PIT_DURATION=.75
 
 
@@ -56,6 +58,7 @@ class HeroDeath:
     def duration(self):
         if self.kind=='pit':return PIT_DURATION
         if self.kind=='water':return WATER_DURATION
+        if self.kind=='water_fall':return WATER_FALL_DURATION
         if self.kind=='sword':
             return min(LASER_LIMIT,max(SWORD_DURATION,(self.landed_at or 0)+SWORD_COLLAPSE,
                                       self.elapsed+.2 if self.landed_at is None and self.elapsed>=1.5 else 0))
@@ -128,12 +131,13 @@ class HeroDeath:
         self.facing=self.source_face=-1 if hero.x<self.x else 1 if hero.x>self.x else -hero.face
         hero.vx=self.facing*100.;hero.vy=max(0.,hero.vy);hero.recovery=0.
 
-    def begin_water(self,hero):
+    def begin_water(self,hero,*,dead=False):
         from jumpingjack.desert_level import RIVER,WATER_Y
         self.active=True;self.elapsed=self.previous_elapsed=0.;self.landed_at=None
-        self.kind='water';self.index=0;self.y=float(WATER_Y)
-        self.hero_x=hero.x;self.hero_y=max(WATER_Y,min(WATER_Y+35,hero.y))
-        self.x=max(RIVER[0]+16,min(RIVER[1]-16,hero.x+hero.vx*.1))
+        self.kind='water_fall' if dead else 'water';self.index=0;self.y=float(WATER_Y)
+        surface=WATER_Y+(WATER_FALL_DEPTH if dead else 0)
+        self.hero_x=hero.x;self.hero_y=max(surface,min(surface+35,hero.y))
+        self.x=max(RIVER[0]+16,min(RIVER[1]-16,hero.x+(0 if dead else hero.vx*.1)))
         self.facing=self.source_face=self.hero_face=hero.face
 
     def begin_pit(self,hero):

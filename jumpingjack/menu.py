@@ -58,7 +58,7 @@ class StartMenu:
         self.results_boss=False
         self.results_cycle=False
         self.origin='title';self.direction=(0,0);self.next_repeat=0.
-        self.help_origin='title';self.help_tab=0;self.help=game_help.HelpBook()
+        self.help_origin='title';self.help_tab=0;self.help_tabs=game_help.TABS;self.help=game_help.HelpBook()
         self.controls=ControlsMenu()
         self.wait_for_release=False
         self.hold=HoldConfirmation()
@@ -177,7 +177,7 @@ class StartMenu:
                 self.selected[page]=target if 0<=target<len(CODES) else len(CODES)
             return
         self.selected[page]=(self.selected[page]+direction)%len(LABELS[page])
-        if page=='help' and self.selected[page]<5:self.help_tab=self.selected[page]
+        if page=='help' and self.selected[page]<len(self.help_tabs):self.help_tab=self.selected[page]
 
     def pointer(self,page,position):
         if page=='controls':
@@ -296,7 +296,7 @@ class StartMenu:
         for index in range(3):
             self.selected['about']=index;self.draw(game,'about')
         self.selected['about']=selected
-        for index in range(6):self.help.draw(game,min(index,4),index)
+        for index in range(len(self.help_tabs)+1):self.help.draw(game,min(index,len(self.help_tabs)-1),index)
         game.cache_text('Impossible d’enregistrer les réglages.',12,GOLD)
         game.cache_text('MANETTE CONNECTÉE',12,GOLD)
         game.cache_text('Manette déconnectée. Rebranchez-la ou reprenez au clavier.',17,MUTED)

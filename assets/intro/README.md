@@ -1,6 +1,6 @@
 # Introduction de JumpingJack
 
-Film de 21 secondes au lancement normal, après le chargement et avant le menu. Un clic gauche, une touche ou un bouton de manette le passe immédiatement. F12 conserve la capture d’écran ; la fermeture de la fenêtre quitte. Le clic ou bouton de saut de l’intro est consommé, sans lancer une partie dans le menu. La vidéo n’est rejouée ni au retour du jeu, ni dans la pause, ni par l’attract mode. Les lancements directs `--play`, `--level 17` et les captures automatisées `--frames` passent directement à leur destination.
+Film de 21 secondes au lancement normal, après le chargement. Il est suivi de [La Fresque solaire](../ui/story/README.md), qui raconte les origines de Captain Solar, puis du menu principal. Un clic gauche, une touche ou un bouton de manette passe immédiatement le film ; une nouvelle action passe la Fresque. F12 conserve la capture d’écran ; la fermeture de la fenêtre quitte. Les entrées sont consommées, sans lancer une partie dans le menu. La vidéo et la Fresque ne sont rejouées ni au retour du jeu, ni dans la pause, ni par l’attract mode. Les lancements directs `--play`, `--level 17` et les captures automatisées `--frames` passent directement à leur destination.
 
 Le volume de musique enregistré s’applique aussi au film. La musique du chargement est suspendue durant l’intro ; elle reprend avec un fondu au menu. Une perte de focus suspend le film et sa bande-son. Aucun état de partie, score ou sauvegarde n’est avancé.
 

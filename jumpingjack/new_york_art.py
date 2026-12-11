@@ -9,6 +9,9 @@ from jumpingjack.new_york_levels import PORTAL_X
 from jumpingjack.east_river_water import EastRiverWater
 from jumpingjack.bridge_flag import BridgeFlag
 from jumpingjack.street_ground import load_ground as load_street_ground
+from jumpingjack.quay_granite import load_ground as load_quay_ground
+from jumpingjack.art_deco_ground import load_ground as load_art_deco_ground
+from jumpingjack.art_deco_hall import ArtDecoHall
 from jumpingjack.hall_windows import HallWindowView
 from jumpingjack.tower_edges import TowerEdges
 from jumpingjack.tower_windows import TowerWindowView
@@ -99,8 +102,10 @@ class NewYorkArt:
             if image.get_at((0,0)).a>8:raise ValueError(f'{name}: expected transparency')
             return image
         self.far={13:pg.transform.smoothscale(opaque('new-york-east-river-v1.png'),(4160,1080)),
-                  14:pg.transform.smoothscale(opaque('new-york-street-v2.png'),(4160,1080)),
-                  15:pg.transform.smoothscale(opaque('new-york-hall-v1.png'),(4160,1080))}
+                  14:pg.transform.smoothscale(opaque('new-york-street-v2.png'),(4160,1080))}
+        self.hall_ground=load_art_deco_ground(assets)
+        self.hall_scenery=ArtDecoHall(assets,self.hall_ground)
+        self.far[15]=self.hall_scenery.far
         self.river=EastRiverWater(self.far[13])
         self.flag=BridgeFlag(self.far[13])
         self.materials=[pg.transform.smoothscale(im,(360,180)) for im in cells(opaque('new-york-materials-v1.png'),3,1)]
@@ -137,7 +142,7 @@ class NewYorkArt:
         self.gateway=fitted(alpha('new-york-gateway-v1.png'),(900,1060))
         self.gateway_threshold=pixel(self.gateway.get_height()*.94)
         self.rooftop=pg.transform.smoothscale(opaque('new-york-rooftop-v1.png'),(1920,1080))
-        self.hall_windows=HallWindowView(self.rooftop,self.far[15].get_size())
+        self.hall_windows=HallWindowView(self.rooftop,self.hall_scenery.panes)
         self.tower_edges=TowerEdges(assets)
         self.tower_windows=TowerWindowView(opaque('new-york-tower-view-v1.png'))
         self.terrace=TowerTerrace(assets)
@@ -204,19 +209,26 @@ class NewYorkArt:
         self.images += self.river.images
         self.images += self.flag.images
         self.images += self.hall_windows.images
+        self.images.append(self.hall_ground)
         self.images += self.tower_edges.images
         self.images += self.tower_windows.images
         self.images += self.terrace.images
         self.images += self.chimney_smoke.images
+        from jumpingjack.quay_scenery import QuayScenery
+        self.quay_wall=load_quay_ground(assets)
+        self.images.append(self.quay_wall)
+        self.quay_scenery=QuayScenery(assets,props,fitted)
+        self.layers[13]=self.quay_scenery.layers
+        self.images+=self.quay_scenery.images
 
     def horizontal(self,native,camera,level,left=0,right=1920,animation_time=0):
         far_offset=(400 if level==13 else 0)+pixel(camera*SCALE*.08)
+        if level==15:self.hall_windows.draw(native,camera,far_offset,left,right)
         region_blit(native,self.far[level],-far_offset,
                     STREET_FOUNDATION_Y-self.far[level].get_height() if level==14 else 0,left=left,right=right)
         if level==13:
             self.river.draw(native,camera,animation_time)
             self.flag.draw(native,camera,animation_time)
-        if level==15:self.hall_windows.draw(native,camera,far_offset,left,right)
         for layer in self.layers[level]:
             if level==14 and layer.ratio==ChimneySmoke.RATIO:
                 # Draw behind the facade so chimney rims naturally hide the roots.
@@ -245,6 +257,7 @@ class NewYorkArt:
 
     def material(self,level,kind):
         if level==13:return self.quay_wall
+        if level==15 and kind=='city_floor':return self.hall_ground
         return self.materials[2 if kind=='city_stone' or level>=15 else 1]
 
     def platform(self,canvas,platform,camera,level_id):

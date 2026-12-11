@@ -141,65 +141,26 @@ class HollywoodArt:
         def place(panel,image,x,base,material):
             grounded,baseline=supported_sprite(image,material,panel.get_height()-base+48)
             panel.blit(grounded,(x,base-baseline))
-        # The boulevard has one architectural terrace; the backlot retains
-        # separate foundations and the open space between its technical props.
-        for level,sources in ((17,boulevard),(18,backlot)):
-            panels=[]
-            for variant in range(4 if level==17 else 3):
-                panel=pg.Surface((2880,1080),pg.SRCALPHA).convert_alpha()
-                if level==17:
-                    # The low garden wall joins the visible facade plinths,
-                    # behind entrances and planters rather than across them.
-                    boulevard_plinth(panel,boulevard_stone,variant,866)
-                for slot in range(2):
-                    # A fourth, open composition gives the terrain-plane studio
-                    # gateway its own courtyard instead of a sliding facade.
-                    if level==17 and variant==3 and slot==0:continue
-                    index=boulevard_layout[variant][slot] if level==17 else (variant+slot)%3
-                    height=boulevard_heights[index] if level==17 else 760
-                    prop=fitted((boulevard_facades if level==17 else sources)[index],(1040,height))
-                    left=slot*1480+60
-                    if level==17 and variant==0 and slot==0:left+=400
-                    place(panel,prop,left,930,self.materials[0 if level==17 else 1][1])
-                if level==17:
-                    # One distinct planting per panel: paired date palms, fan
-                    # palm, broad dwarf date palm, then three slender trunks.
-                    palm=fitted(boulevard_palms[variant],((320,700),(340,640),(440,430),(350,680))[variant])
-                    place(panel,palm,(1160,1110,1070,1160)[variant],930,self.materials[0][1])
-                    boulevard_plinth(panel,boulevard_stone,variant)
-                else:
-                    lamp=fitted(backlot[4],(240,680))
-                    place(panel,lamp,1190,930,self.materials[1][1])
-                panels.append(panel)
-            self.layers[level].append(CityLayer(panels,.48))
-        # Soundstage panels have actual masked openings: the distant landscape
-        # moves behind them at .08, the surrounding wall and frame at .24.
-        stage_sources=cells(opaque('hollywood-stage-v1.png'),3,1)
-        stage_panels=[]
-        for index,source in enumerate(stage_sources):
-            panel=pg.transform.smoothscale(source,(2880,1080)).convert_alpha()
-            opening=pg.Rect(1690 if index!=1 else 420,330,540,600)
-            pg.draw.rect(panel,(0,0,0,0),opening)
-            pg.draw.rect(panel,(62,76,78),opening.inflate(24,24),12)
-            pg.draw.line(panel,(177,151,101),opening.topleft,opening.topright,5)
-            pg.draw.line(panel,(177,151,101),opening.bottomleft,opening.bottomright,5)
-            stage_panels.append(panel)
-        originals=[image.copy() for image in stage_panels]
-        for index,panel in enumerate(stage_panels):
-            for x in range(96):
-                column=originals[index-1].subsurface((2880-96+x,0,1,1080)).copy()
-                column.set_alpha(round(255*(1-x/95)))
-                panel.blit(column,(x,0))
-        self.layers[19].append(CityLayer(stage_panels,.24))
+        # The boulevard keeps its established architectural terrace.
         panels=[]
-        for variant in range(3):
+        for variant in range(4):
             panel=pg.Surface((2880,1080),pg.SRCALPHA).convert_alpha()
-            palace=fitted(backlot[5],(1000,760))
-            place(panel,palace,100+variant*150,930,self.materials[1][1])
-            lamp=fitted(backlot[4],(230,700))
-            place(panel,lamp,2280,930,self.materials[1][1])
+            # The low garden wall joins the visible facade plinths, behind
+            # entrances and planters rather than across them.
+            boulevard_plinth(panel,boulevard_stone,variant,866)
+            for slot in range(2):
+                # The fourth composition keeps the gateway courtyard open.
+                if variant==3 and slot==0:continue
+                index=boulevard_layout[variant][slot]
+                prop=fitted(boulevard_facades[index],(1040,boulevard_heights[index]))
+                left=slot*1480+60
+                if variant==0 and slot==0:left+=400
+                place(panel,prop,left,930,self.materials[0][1])
+            palm=fitted(boulevard_palms[variant],((320,700),(340,640),(440,430),(350,680))[variant])
+            place(panel,palm,(1160,1110,1070,1160)[variant],930,self.materials[0][1])
+            boulevard_plinth(panel,boulevard_stone,variant)
             panels.append(panel)
-        self.layers[19].append(CityLayer(panels,.48))
+        self.layers[17].append(CityLayer(panels,.48))
         # One geographically anchored sign, not repeated in panorama tiles.
         sign_source=alpha('hollywood-sign-v1.png')
         self.sign=fitted(sign_source,(1600,860))
@@ -240,8 +201,7 @@ class HollywoodArt:
         self.stage_gate=fitted(backlot[2],(1050,700))
         self.props[17].append((LEVELS[17].LENGTH-660,620,self.gateway))
         self.props[18].append((LEVELS[18].LENGTH-740,620,self.stage_gate))
-        for level in (17,18):
-            self.props[level].append((80,620,fitted(boulevard[5] if level==17 else backlot[2],(430,400))))
+        self.props[17].append((80,620,fitted(boulevard[5],(430,400))))
         # Close hill structures are on the terrain plane, on supported ground.
         for index,(a,_b,y) in enumerate(LEVELS[20].FLOORS):
             if index in (0,2,4,6):
@@ -256,6 +216,9 @@ class HollywoodArt:
         self.rocks=[supported_sprite(image,self.materials[3][1],400,rock=True) for image in self.rocks]
         self.props={level:[(x,y,*supported_sprite(image,self.materials[0 if level==17 else 3 if level==20 else 1][1],360))
                            for x,y,image in props] for level,props in self.props.items()}
+        from jumpingjack.studio_scenery import StudioScenery
+        self.studios=StudioScenery(assets,backlot,self.materials,fitted)
+        self.layers.update(self.studios.layers)
         self.images=[self.day,self.golden_day,self.sunset,self.platforms.atlas,self.platforms.spiked_atlas,self.sign,
                      *(image for image,_ in self.rocks)]
         self.images += [image for pair in self.materials for image in pair]

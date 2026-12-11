@@ -5,6 +5,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))  # dossier du jeu
 import argparse
 import json
 import tempfile
+import math
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 import pygame as pg
 from jumpingjack.main import Game,Hero,ROOT,STEP
@@ -82,7 +85,84 @@ def preview(native=False,finale_only=False,supports=False):
         finally:game.close()
 
 
+def preview_studios(output,motion=False):
+    """All authored sets, pits and openings; rendering only, no protected pilot."""
+    output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    observations=[]
+    with tempfile.TemporaryDirectory(prefix='jj-studios-') as directory:
+        private=Path(directory)
+        game=Game(False,fullscreen=False,settings_path=private/'settings.json',
+                  saves_path=private/'saves',highscores_path=private/'scores.json')
+        try:
+            game.startup_intro.close(game.native_canvas)
+            for level in (18,19):
+                game.new_game();game.start_level(level);game.state='play';game.sound_on=False
+                game.previous_elapsed=game.elapsed=6
+                end=LEVELS[level].LENGTH-1280
+                geometry=[vars(p).copy() for p in game.platforms]
+                progress=(game.score,game.lives,game.energy.value)
+                views=[(0,'entrance'),(end,'exit')]
+                for name,x,_y,w,_h,ratio in game.hollywood_art.studios.landmarks[level]:
+                    camera=max(0,min(end,(x+w/2-960)/(1.5*ratio)))
+                    views.append((camera,name))
+                floors=[p for p in game.platforms if p.ground]
+                for index,(a,b) in enumerate(zip(floors,floors[1:])):
+                    if b.x>a.x+a.w:
+                        views.append((max(0,min(end,(a.x+a.w+b.x)/2-640)),f'pit-{index:02}'))
+                for camera,name in views:
+                    support=min(floors,key=lambda p:abs(p.x+p.w/2-(camera+480)))
+                    x=max(support.x+40,min(support.x+support.w-40,camera+480))
+                    game.hero=Hero(x,support.y);game.hero.grounded=True
+                    game.cam=game.prev_cam=camera
+                    game.draw(1,present=False)
+                    game.native_canvas.preload(list(game.native_canvas.primitives.values()))
+                    baseline=game.native_canvas.uploads
+                    for frame in range(20):
+                        pg.event.pump();game.cam=game.prev_cam=camera+min(3,frame/6)
+                        game.draw(1,present=False)
+                        if frame==0:pg.image.save(game.capture(),output/f'{level}-{name}.png')
+                    observations.append(dict(level=level,scene=name,new_texture_uploads=game.native_canvas.uploads-baseline))
+                baseline=game.native_canvas.uploads
+                with patch('pygame.image.load',side_effect=AssertionError('late image load')),\
+                     patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
+                    for camera in (*range(0,end+1,37),*range(end,0,-41)):
+                        game.native_canvas.begin();game.hollywood_art.background(game.canvas,camera+.375,level)
+                assert game.native_canvas.uploads==baseline,'Late texture upload during full pan'
+                assert geometry==[vars(p).copy() for p in game.platforms]
+                assert progress==(game.score,game.lives,game.energy.value)
+            if motion:
+                import imageio_ffmpeg
+                writer=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error',
+                    '-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','60','-i','-',
+                    '-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',
+                    str(output/'opening-parallax.mp4')],stdin=subprocess.PIPE,stderr=subprocess.PIPE,
+                    creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                try:
+                    for frame in range(360):
+                        pg.event.pump();camera=10500+1500*math.sin(math.tau*frame/360)
+                        game.native_canvas.begin();game.hollywood_art.background(game.canvas,camera,19)
+                        writer.stdin.write(pg.image.tobytes(game.capture(),'RGB'))
+                    writer.stdin.close();errors=writer.stderr.read().decode(errors='replace');writer.wait()
+                    if writer.returncode:raise RuntimeError(errors)
+                finally:
+                    if writer.poll() is None:writer.kill();writer.wait()
+                assert game.native_canvas.uploads==baseline,'Late texture upload during opening motion'
+            report=dict(gpu=game.native_canvas.gpu,renderer=game.presentation.renderer,
+                        frames=len(observations)*20,scenes=observations,
+                        geometry_unchanged=True,progress_unchanged=True,
+                        opening_motion_frames=360 if motion else 0,
+                        scope='Scenery and geometry preservation only; no combat simulation.')
+            (output/'verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+            print(report,flush=True)
+            assert report['gpu'] and all(not row['new_texture_uploads'] for row in observations)
+        finally:game.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--native-check',action='store_true')
     parser.add_argument('--finale-only',action='store_true');parser.add_argument('--supports',action='store_true')
-    args=parser.parse_args();preview(args.native_check,args.finale_only,args.supports)
+    parser.add_argument('--studios-only',action='store_true');parser.add_argument('--opening-motion',action='store_true')
+    parser.add_argument('--output',type=Path,default=ROOT/'output/studios-18-19')
+    args=parser.parse_args()
+    if args.studios_only:preview_studios(args.output,args.opening_motion)
+    else:preview(args.native_check,args.finale_only,args.supports)

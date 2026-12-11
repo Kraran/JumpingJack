@@ -6,7 +6,8 @@ import json
 import tempfile
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock,patch
+import pygame as pg
 from jumpingjack.main import Game,Hero,STEP,SCALE
 from jumpingjack.campaign import LAST_LEVEL,TOWERS,CONFIGS
 from jumpingjack.new_york_levels import LEVELS,HUD_LABELS,PORTAL_X
@@ -51,6 +52,49 @@ class NewYorkIntegrationTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close();cls.temporary.cleanup()
     def setUp(self):self.g.new_game()
+
+    def test_quay_landmarks_are_unique_resident_and_do_not_wrap(self):
+        art=self.g.new_york_art;quay=art.quay_scenery
+        self.assertEqual([row[0] for row in quay.landmarks],
+            ['original-warehouse','sawtooth-warehouse','metal-transit-shed',
+             'dock-cargo','cargo-gantry','water-tower'])
+        self.assertEqual([layer.ratio for layer in art.layers[13]],[.24,.48])
+        for image in quay.images:self.assertTrue(any(image is resident for resident in art.images))
+        for layer in quay.layers:
+            target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+            target=Mock();layer.draw(target,6200.375);before=target.blit.call_args_list
+            layer.draw(Mock(),0);layer.draw(Mock(),11520)
+            target=Mock();layer.draw(target,6200.375)
+            self.assertEqual(before,target.blit.call_args_list)
+            target=Mock();layer.draw(target,6200.375,400,1200)
+            for call in target.blit.call_args_list:
+                self.assertGreaterEqual(call.args[1][0],400)
+                self.assertLessEqual(call.args[1][0]+call.args[2][2],1200)
+
+    def test_quay_foundations_cover_every_pit_on_their_own_planes(self):
+        quay=self.g.new_york_art.quay_scenery
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        for layer,base in zip(quay.layers,(875,890)):
+            for image,_x,_y in quay.foundations[layer.ratio]:
+                self.assertEqual(image.get_at((100,0)).a,0,'Floor depths must blend at their rear edge')
+                self.assertEqual(image.get_at((100,20)).a,255)
+            for camera in (0,1600,4500,7900,11200,11520):
+                target.fill((0,0,0,0));offset=layer.offset(camera)
+                for image,x,y in quay.foundations[layer.ratio]:target.blit(image,(x-offset,y))
+                for x in range(0,1920,37):
+                    for y in (base,1000,1079):self.assertEqual(target.get_at((x,y)).a,255)
+
+    def test_quay_keeps_water_and_flag_on_interpolated_saved_level_time(self):
+        g=self.g;g.start_level(13);g.state='play'
+        g.previous_elapsed=5.;g.elapsed=5.5;g.render_alpha=.5
+        with patch.object(g.new_york_art.river,'draw',wraps=g.new_york_art.river.draw) as river,\
+             patch.object(g.new_york_art.flag,'draw',wraps=g.new_york_art.flag.draw) as flag,\
+             patch('pygame.image.load',side_effect=AssertionError('late image load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
+            for state in ('play','pause'):
+                g.state=state;g.background(5800)
+                self.assertEqual(river.call_args.args[-1],5.25)
+                self.assertEqual(flag.call_args.args[-1],5.25)
 
     def test_twelve_to_thirteen_atlas_keeps_run_and_banks_once(self):
         g=self.g;g.start_level(12);g.enter_sobek();g.state='win';g.score=1234;g.lives=2;g.energy.value=17

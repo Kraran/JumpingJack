@@ -2,7 +2,7 @@ import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch,Mock
 from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.temple_art import TORCH_X,FLAME_FRAMES,FLAME_PERIOD
 
@@ -20,6 +20,36 @@ class TempleFireTests(unittest.TestCase):
         self.assertEqual(len(art.flame_masks),FLAME_FRAMES)
         for mask in art.flame_masks:self.assertGreater(mask.count(),100)
         self.assertEqual(art.flame_frame(0),art.flame_frame(FLAME_PERIOD))
+
+    def test_large_near_column_does_not_repeat_in_later_chambers(self):
+        layer=self.g.temple_art.layers[2];native=Mock()
+        layer.draw(native,1500.)
+        self.assertEqual(native.blit.call_count,1)
+        native.reset_mock();layer.draw(native,15000.)
+        native.blit.assert_not_called()
+
+    def test_room_pier_edges_have_no_narrow_black_exterior_strip(self):
+        # Compare neighbouring stone strips below the ceiling and above the
+        # foundation. The retired dark frame created a thin luminance trough.
+        for image in self.g.temple_art.scenery.images:
+            strips=[]
+            for left in (0,8):
+                values=[sum(image.get_at((x,y))[:3])/3
+                        for x in range(left,left+8) for y in range(220,920)]
+                strips.append(sum(values)/len(values))
+            self.assertGreaterEqual(strips[0],strips[1]*.75)
+
+    def test_chambers_keep_flame_masks_and_camera_return_is_pixel_stable(self):
+        import pygame as pg
+        g=self.g;art=g.temple_art;frames=tuple(art.flame_masks)
+        geometry=[(p.x,p.y,p.w,p.h,p.spiked) for p in g.platforms]
+        with patch('pygame.transform.smoothscale',side_effect=AssertionError('Late room transform')),\
+             patch('pygame.image.load',side_effect=AssertionError('Late room load')):
+            g.background(7000.375);before=pg.image.tobytes(g.capture(),'RGB')
+            for camera in (0,3000,10000,13120,7000.375):g.background(camera)
+            self.assertEqual(before,pg.image.tobytes(g.capture(),'RGB'))
+        self.assertEqual(frames,tuple(art.flame_masks))
+        self.assertEqual(geometry,[(p.x,p.y,p.w,p.h,p.spiked) for p in g.platforms])
 
     def test_contact_with_every_torch_is_lethal_in_all_animation_frames(self):
         art=self.g.temple_art

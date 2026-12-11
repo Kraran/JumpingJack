@@ -4,8 +4,9 @@ import math
 from functools import lru_cache
 import pygame as pg
 from jumpingjack.gpu_render import SCALE,draw
-from jumpingjack.rendering import ParallaxLayer,pixel
+from jumpingjack.rendering import pixel
 from jumpingjack.temple_level import FLOORS
+from jumpingjack.temple_scenery import TempleScenery
 
 TORCH_X=tuple(range(650,14400,1050))
 TORCH_Y=390
@@ -39,12 +40,12 @@ class TempleArt:
         middle=pg.Surface((2400,1080),pg.SRCALPHA).convert_alpha()
         near=pg.Surface((3000,1080),pg.SRCALPHA).convert_alpha()
         for surface,source,x,height,tint in ((middle,sources[0],400,850,(175,166,146)),
-                (middle,sources[1],1740,470,(154,145,128)),(near,sources[0],2660,1030,(90,91,89))):
+                (middle,sources[1],1160,470,(154,145,128)),(near,sources[0],2660,1030,(90,91,89))):
             image=pg.transform.smoothscale(source,(round(height*source.get_width()/source.get_height()),height))
             image.fill((*tint,255),special_flags=pg.BLEND_RGBA_MULT)
             surface.blit(image,(x,930-height))
-        self.layers=[ParallaxLayer(name,image,n,25) for name,image,n in
-                     (('temple-far',far,2),('temple-middle',middle,6),('temple-near',near,12))]
+        self.scenery=TempleScenery(assets,far,middle,near)
+        self.layers=self.scenery.layers
         self.brazier=pg.transform.smoothscale(sources[3],(86,94))
         self.gate=pg.transform.smoothscale(sources[2],(840,780))
         # Fill only the existing opening; keep the sculpted jambs intact.
@@ -80,6 +81,7 @@ class TempleArt:
             bounds=mask.get_bounding_rects()
             self.flame_bounds.append(bounds[0].unionall(bounds) if bounds else pg.Rect(0,0,0,0))
         self.images=[far,middle,near,self.brazier,self.gate,self.flames,self.stone,self.ceiling,*self.pit_walls.values()]
+        self.images += self.scenery.images
 
     @staticmethod
     def make_pit_wall(stone,width):

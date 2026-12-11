@@ -31,7 +31,7 @@ class GreeceTests(unittest.TestCase):
             target=Mock();target.get_width.return_value=1920
             layer.draw(target,tile*layer.image.get_width()*25/12)
             self.assertIs(target.blit.call_args_list[0].args[0],layer.images[tile%3])
-        self.assertTrue(all(art.variants[i][-1] is layer for i in (5,6,8)))
+        self.assertTrue(all(art.variants[i][-1] is not layer for i in (5,6,8)))
         self.assertIsNot(art.variants[7][-1],layer)
 
     def test_olive_variants_preserve_ground_statues_and_ruins(self):
@@ -60,13 +60,141 @@ class GreeceTests(unittest.TestCase):
             self.assertGreaterEqual(position[0],1580)
             self.assertLessEqual(position[0]+statue.get_width(),2340)
 
-    def test_greek_outdoor_levels_start_with_different_deity_cycles(self):
-        art=self.g.greece_art;layer=art.coast.layers[-1]
-        canvas=Mock();canvas.native.get_width.return_value=1920
-        with patch.object(type(layer),'draw') as draw:
-            for level,phase in ((5,0),(6,1),(8,2)):
-                art.background(canvas,1000,level)
-                self.assertEqual(draw.call_args.args[-1],phase)
+    def test_greek_landmarks_are_unique_and_resident(self):
+        art=self.g.greece_art
+        expected={5:{'coast-ruins','coast-pavilion','olive-wind','poseidon'},
+                  6:{'procession-stoa','votive-exedra','athena','olive-broad','zeus'},
+                  8:{'propylaea','victory-terrace','apollo','athena-sanctuary'}}
+        for level,names in expected.items():
+            landmarks=art.scenery.landmarks[level]
+            self.assertEqual({name for name,*_ in landmarks},names)
+            self.assertEqual(len(landmarks),len(names))
+            for layer in art.variants[level][1:]:
+                for image,_x,y in layer.objects:
+                    self.assertTrue(any(image is resident for resident in art.images))
+                    self.assertGreaterEqual(y,0)
+                    self.assertGreaterEqual(y+image.get_height(),950)
+
+    def test_soil_covers_all_outdoor_greek_pits_on_each_depth_plane(self):
+        art=self.g.greece_art
+        for level in (5,6,8):
+            end=round((LEVELS[level].LENGTH-1280)*1.5)
+            for layer in art.variants[level][1:]:
+                ground=pg.Surface((1920,1080),pg.SRCALPHA)
+                for camera in (*range(0,end,311),end):
+                    ground.fill((0,0,0,0))
+                    offset=layer.offset(camera)
+                    for image,x,y in art.scenery.terrain[layer.numerator]:
+                        ground.blit(image,(x-offset,y))
+                    # Check the whole pit depth, tile joins and exact final camera.
+                    for x in range(0,1920,31):
+                        for y in (950,1000,1079):self.assertEqual(ground.get_at((x,y)).a,255)
+
+    def test_outdoor_pan_is_reversible_and_never_repeats_landmarks(self):
+        art=self.g.greece_art
+        for level in (5,6,8):
+            for layer in art.variants[level][1:]:
+                target=Mock();layer.draw(target,3000.375)
+                first=target.blit.call_args_list
+                layer.draw(Mock(),0);layer.draw(Mock(),17000)
+                target=Mock();layer.draw(target,3000.375)
+                self.assertEqual(first,target.blit.call_args_list)
+                target=Mock();layer.draw(target,1000000)
+                target.blit.assert_not_called()
+
+    def test_gallery_rooms_are_unique_resident_and_cover_every_camera(self):
+        art=self.g.greece_art;gallery=art.gallery_scenery
+        self.assertEqual([name for name,_ in gallery.rooms],['vestibule','offerings','muses','helios'])
+        rooms=art.variants[7][1]
+        self.assertEqual(len({id(image) for image,_,_ in rooms.objects}),4)
+        for layer in art.variants[7][1:]:
+            for image,_,_ in layer.objects:self.assertTrue(any(image is resident for resident in art.images))
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        for camera in (*range(0,19680,317),19680):
+            target.fill((0,0,0,0));rooms.draw(target,camera)
+            for x in range(0,1920,41):
+                for y in (0,450,929,1079):self.assertEqual(target.get_at((x,y)).a,255)
+        target=Mock();rooms.draw(target,1000000);target.blit.assert_not_called()
+        target=Mock();rooms.draw(target,6200.375);before=target.blit.call_args_list
+        rooms.draw(Mock(),0);target=Mock();rooms.draw(target,6200.375)
+        self.assertEqual(before,target.blit.call_args_list)
+
+    def test_gallery_near_foundation_remains_solid_through_pits(self):
+        gallery=self.g.greece_art.gallery_scenery
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        layer=self.g.greece_art.variants[7][-1]
+        self.assertEqual(len(layer.objects),len(gallery.foundation)+1,'Only one entrance column')
+        for camera in (0,4900,9800,14700,19680):
+            target.fill((0,0,0,0));layer.draw(target,camera)
+            for x in range(0,1920,31):
+                for y in (930,980,1079):self.assertEqual(target.get_at((x,y)).a,255)
+
+    def test_sea_moves_only_water_and_loops_without_changing_terrain(self):
+        from jumpingjack.greek_sea import TOP,HEIGHT,PERIOD
+        g=self.g;art=g.greece_art
+        def render(time,level=5):
+            g.native_canvas.begin();art.background(g.canvas,4300,level,time=time)
+            return g.native_canvas.capture()
+        before=render(0);after=render(1.17)
+        self.assertNotEqual(pg.image.tobytes(before,'RGB'),pg.image.tobytes(after,'RGB'))
+        for area in ((0,0,1920,TOP),(0,TOP+HEIGHT,1920,1080-TOP-HEIGHT)):
+            self.assertEqual(pg.image.tobytes(before.subsurface(area),'RGB'),
+                             pg.image.tobytes(after.subsurface(area),'RGB'))
+        self.assertEqual(pg.image.tobytes(before,'RGB'),pg.image.tobytes(render(PERIOD),'RGB'))
+        for level in (6,8):
+            self.assertEqual(pg.image.tobytes(render(0,level),'RGB'),pg.image.tobytes(render(1.17,level),'RGB'))
+        self.assertTrue(any(art.sea.atlas is image for image in art.images))
+        self.assertTrue(art.sea.atlas.get_flags()&pg.SRCALPHA,'GPU crossfade needs an alpha-format atlas')
+
+    def test_athena_sanctuary_preserves_proportions_and_terrace_contact(self):
+        from jumpingjack.main import ROOT
+        art=self.g.greece_art
+        source=pg.image.load(ROOT/'assets/greece-outdoors/athena-sanctuary-v1.png')
+        bounds=source.get_bounding_rect(min_alpha=32)
+        width,height=art.sanctuary.get_size()
+        self.assertEqual(height,500)
+        self.assertAlmostEqual(width/height,bounds.w/bounds.h,delta=1/height)
+        ensemble=art.scenery.sanctuary_image
+        self.assertTrue(any(ensemble is image for image in art.images))
+        # A continuous opaque deck must support the complete temple footprint.
+        left=(ensemble.get_width()-width)//2
+        for x in range(left,left+width,17):
+            self.assertGreaterEqual(ensemble.get_at((x,art.sanctuary_baseline)).a,240)
+        positions=[]
+        for camera,camera_y in ((13120,0),(13120,-120),(13120,-240),(13120,-400),(13020,-240)):
+            canvas=Mock();art.background(canvas,camera,8,camera_y)
+            positions.append(next(call.args[1] for call in canvas.native.blit.call_args_list if call.args[0] is ensemble))
+        self.assertEqual(positions[:4],[positions[0]]*4,'Jumping must not detach the temple from its terrace')
+        self.assertEqual(positions[-1][0]-positions[0][0],36,'Sanctuary belongs to the .24 scenery plane')
+
+    def test_gallery_sunlight_loops_and_uses_gameplay_time_without_late_preparation(self):
+        from jumpingjack.gallery_sunlight import PERIOD
+        g=self.g;sun=g.greece_art.gallery_scenery.sunlight
+        for image in sun.images:self.assertTrue(any(image is resident for resident in g.greece_art.images))
+        def render(time):
+            g.native_canvas.begin();g.greece_art.background(g.canvas,13120,7,time=time)
+            return pg.image.tobytes(g.native_canvas.capture(),'RGB')
+        with patch('pygame.image.load',side_effect=AssertionError('late image load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
+            before=render(0)
+            self.assertNotEqual(before,render(2))
+            self.assertEqual(before,render(PERIOD))
+            g.start_level(7);g.previous_elapsed=3.;g.elapsed=3.25;g.render_alpha=.5
+            with patch.object(sun,'draw',wraps=sun.draw) as draw:
+                for state in ('play','pause'):
+                    g.state=state;g.background(13120)
+                    self.assertEqual(draw.call_args.args[-1],3.125)
+
+    def test_sea_uses_interpolated_gameplay_time_without_late_preparation(self):
+        g=self.g;g.start_level(5);g.state='play';g.previous_elapsed=3.;g.elapsed=3.25
+        g.render_alpha=.5;g.time=999.
+        with patch.object(g.greece_art.sea,'draw',wraps=g.greece_art.sea.draw) as draw,\
+             patch('pygame.image.load',side_effect=AssertionError('late image load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late smoothscale')),\
+             patch('pygame.transform.scale',side_effect=AssertionError('late scale')):
+            for state in ('play','pause'):
+                g.state=state;g.background(4300)
+                self.assertEqual(draw.call_args.args[-1],3.125)
 
     def test_campaign_preserves_energy_lives_score_and_medals_through_world_boundary(self):
         g=self.g;g.start_level(4);g.enter_sobek();g.lives=2;g.energy.value=17;g.score=1234

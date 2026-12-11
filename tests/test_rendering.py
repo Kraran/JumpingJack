@@ -106,9 +106,12 @@ class RenderingIntegrationTests(unittest.TestCase):
         self.g.state='play';self.g.prev_cam=1000;self.g.cam=1004
         seen=[]
         original=ParallaxLayer.draw
+        from jumpingjack.egypt_scenery import SceneryLayer
+        placed=SceneryLayer.draw
         def capture(layer,target,camera):
-            seen.append((layer.name,camera));return original(layer,target,camera)
-        with patch.object(ParallaxLayer,'draw',capture):self.g.draw(.375)
+            seen.append((layer.name,camera))
+            return (placed if isinstance(layer,SceneryLayer) else original)(layer,target,camera)
+        with patch.object(ParallaxLayer,'draw',capture),patch.object(SceneryLayer,'draw',capture):self.g.draw(.375)
         self.assertEqual(seen,[('far',1502.25),('middle',1502.25),('near',1502.25)])
 
     def test_render_stable_after_camera_return(self):
@@ -118,6 +121,23 @@ class RenderingIntegrationTests(unittest.TestCase):
         self.g.background(8000);self.g.background(0)
         self.g.background(1234.125)
         self.assertEqual(before,pg.image.tostring(self.g.capture(),'RGB'))
+
+    def test_level_one_landmarks_are_unique_and_menu_keeps_its_original_art(self):
+        g=self.g;art=g.egypt_scenery
+        self.assertEqual([name for name,_x,_w in art.landmarks],['sphinx','ruins','sanctuary','pharaohs'])
+        self.assertEqual(len(art.layers[1].objects),4)
+        self.assertEqual([layer.offset(1000) for layer in art.layers],[80,240,480])
+        previous=g.state
+        try:
+            g.state='title'
+            with patch.object(art,'draw',side_effect=AssertionError('Menu art replaced')):g.background(0)
+            g.state='play'
+            before=[(p.x,p.y,p.w,p.h,p.kind,p.spiked) for p in g.platforms]
+            with patch('pygame.transform.smoothscale',side_effect=AssertionError('Late scenery transform')),\
+                 patch('pygame.image.load',side_effect=AssertionError('Late scenery load')):
+                for camera in (0,1234.125,4300,8320,1234.125):g.background(camera)
+            self.assertEqual(before,[(p.x,p.y,p.w,p.h,p.kind,p.spiked) for p in g.platforms])
+        finally:g.state=previous
 
     def test_native_full_hd_frame_and_text(self):
         self.g.draw(1)

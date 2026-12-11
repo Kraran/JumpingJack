@@ -1,5 +1,15 @@
 # Monde 4 — Les Hauts de Manhattan
 
+## Grand Hall du niveau 15
+
+La direction approuvée **Le Grand Hall de Manhattan** remplace les grands motifs dorés répétés par le vestibule solaire, les ascenseurs en bronze, la galerie à horloge, les baies et l'accès de service. Colonnes sur un pavement commun, corniche continue, soubassements bas et pierre commune aux faces du sol et des fosses. Architecture et meneaux restent à 0,08 ; Manhattan conserve son défilement indépendant à 0,025 derrière les vitres transparentes. Parcours, plateformes, collisions, ennemis et progression conservés. Ressources et contrôles : `assets/new-york-hall-15/README.md`.
+
+## Variations des quais du 13
+
+Le sol suit la direction approuvée **Le Quai de granit** : esplanade pavée commune, semelles et seuils bas sous les structures, transitions douces entre les plans et margelle jouable unique. Le parement frontal et les bords de fosses partagent la même matière, préparée au chargement. Les fosses, collisions et coordonnées jouables restent inchangées ; l'eau reste visible au pied du pont. Ressources et captures : `assets/new-york-quays-13/README.md`.
+
+Le même entrepôt ne boucle plus : entrepôt d'origine, halle à toiture en sheds, grue de manutention puis hangar métallique forment des zones reconnaissables. Cargaison et réservoir apparaissent chacun une seule fois. La rivière et le pont restent visibles entre les bâtiments ; fondations, palettes et structures partagent les mêmes matériaux portuaires. Vitesses de parallaxe 0,08 / 0,24 / 0,48, animations de l'eau et du drapeau, sol jouable et géométrie conservés. Ressources et contrôles : `assets/new-york-quays-13/README.md`.
+
 ## Bornes de presse cassables
 
 Huit bornes de presse Art déco équipent chacun des niveaux 13 à 16, soit 32 obstacles. Leur boîtier bleu pétrole et laiton se disloque au rayon solaire, en projetant des éclats de verre et des feuilles de journaux. Atlas précompilé, bruitage positionnel et état indépendant par joueur dans les sauvegardes. Les audits de parcours incluent les bornes intactes. [Ressources, fonctionnement et vérifications](../assets/NEW-YORK-PRESS-BOX.md).

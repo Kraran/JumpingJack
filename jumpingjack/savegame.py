@@ -34,7 +34,7 @@ STATES={
     'crocodiles':{key:{'patrol','turn','warning','lunge','recover','burn'} for key in ('state','previous_state','turn_next')},
     'hoplites':{key:{'patrol','turn','alert','chase','return','attack','dead'} for key in ('state','previous_state','turn_next')},
     'rest':{'state':{'awake','sitting','seated','rising'}},
-    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','blade','sword','laser','fire','water','pit'}},
+    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','blade','sword','laser','fire','water','water_fall','pit'}},
     'scorpions':{key:{'patrol','turn','charge','recoil','dead'} for key in ('state','previous_state')},
     'gyrospheres':{'state':{'idle','chase','dead'}},
 }
@@ -180,7 +180,7 @@ def validate(data):
     from jumpingjack import temple_level as temple
     from jumpingjack import tower_level as tower
     from jumpingjack.temple_exit import TempleExit,DURATION
-    from jumpingjack.hero_death import CrocodileDeath,DURATION as DEATH_DURATION,BEETLE_DURATION,BLADE_DURATION,LASER_LIMIT,FIRE_REACTION,WATER_DURATION,PIT_DURATION
+    from jumpingjack.hero_death import CrocodileDeath,DURATION as DEATH_DURATION,BEETLE_DURATION,BLADE_DURATION,LASER_LIMIT,FIRE_REACTION,WATER_DURATION,WATER_FALL_DURATION,PIT_DURATION
     from jumpingjack.resurrection import Resurrection,DURATION as RESURRECTION_DURATION,REAPPEAR
     from jumpingjack.vase import Vase,SPAWNS as VASE_SPAWNS,BREAK_TIME
     required={'run_id','cheats','time_assisted','level','lives','deaths','elapsed','camera','invuln','checkpoint','check_index','medallions',
@@ -373,7 +373,7 @@ def validate(data):
         if revival['spawned']!=(revival['elapsed']>=REAPPEAR-1e-9):raise ValueError('Résurrection incohérente')
     death=data['hero_death']
     electrical=death['kind'] in ('beetle','vulture','scorpion','gyrosphere')
-    number(death['elapsed'],0,PIT_DURATION if death['kind']=='pit' else WATER_DURATION if death['kind']=='water' else LASER_LIMIT if death['kind'] in ('laser','fire','sword') else BLADE_DURATION if death['kind']=='blade' else BEETLE_DURATION if electrical else DEATH_DURATION)
+    number(death['elapsed'],0,PIT_DURATION if death['kind']=='pit' else WATER_DURATION if death['kind']=='water' else WATER_FALL_DURATION if death['kind']=='water_fall' else LASER_LIMIT if death['kind'] in ('laser','fire','sword') else BLADE_DURATION if death['kind']=='blade' else BEETLE_DURATION if electrical else DEATH_DURATION)
     number(death['previous_elapsed'],0,death['elapsed'])
     for key in ('facing','source_face','hero_face'):
         if death[key] not in (-1,1):raise ValueError('Orientation de mort invalide')
@@ -382,9 +382,9 @@ def validate(data):
     if death['landed_at'] is not None:
         number(death['landed_at'],FIRE_REACTION if death['kind']=='fire' else .28,death['elapsed'])
         if death['kind'] not in ('laser','fire','sword'):raise ValueError('Atterrissage de mort invalide')
-    if death['kind']=='water':
+    if death['kind'] in ('water','water_fall'):
         if level_id!=2 or not desert.RIVER[0]<=death['x']<=desert.RIVER[1] or death['y']!=desert.WATER_Y:raise ValueError('Noyade invalide')
-    maximum=(0 if death['kind'] in ('blade','laser','fire','water','pit') else len(models['beetles'])-1 if death['kind']=='beetle' else
+    maximum=(0 if death['kind'] in ('blade','laser','fire','water','water_fall','pit') else len(models['beetles'])-1 if death['kind']=='beetle' else
              len(models['vultures'])-1 if death['kind']=='vulture' else
              len(models['scorpions'])-1 if death['kind']=='scorpion' else
              len(models['gyrospheres'])-1 if death['kind']=='gyrosphere' else 2)

@@ -6,11 +6,11 @@ from jumpingjack.balance import CYCLE_MULTIPLIER_CAP
 GOLD=(237,194,105)
 WHITE=(246,236,210)
 MUTED=(174,191,191)
-TABS=('Jouer','Énergie et vies','Boss','Score','Partie et cycles')
-RECTANGLES=tuple(pg.Rect(108+i*214,164,204,44) for i in range(5))+(pg.Rect(108,646,220,42),)
+TABS=('Histoire','Jouer','Énergie et vies','Boss','Score','Partie et cycles')
+RECTANGLES=tuple(pg.Rect(108+i*178,16,168,44) for i in range(len(TABS)))+(pg.Rect(108,670,220,34),)
 
 # Canonical source strings are localized before measuring and baking the panels.
-EN_TABS=('Play','Energy and lives','Bosses','Score','Games and cycles')
+EN_TABS=('Story','Play','Energy and lives','Bosses','Score','Games and cycles')
 TEXTS={'Aide':'Help','AIDE':'HELP','Énergie et vies':'Energy and lives',
        'Partie et cycles':'Games and cycles','Boss':'Bosses',
        '← → / Stick : rubriques · Échap / B : retour':'← → / Stick: sections · Escape / B: back'}
@@ -150,6 +150,7 @@ class HelpBook:
 
     def prepare(self,game):
         from jumpingjack.localization import translate
+        game.story_art.prepare(game)
         self.prepare_icons(game)
         self.prepare_boss_icons(game)
         language=game.settings.language
@@ -261,14 +262,16 @@ class HelpBook:
         if y>410:raise ValueError(f'Score help overflows: {y}')
 
     def draw(self,game,tab,selected):
-        game.text('AIDE',(108,92),38,WHITE,True)
+        if tab==0:game.story_art.draw(game,journal=True)
+        else:
+            game.text('AIDE',(108,92),38,WHITE,True)
+            game.canvas.blit_native(self.panels[tab-1],(108,222))
         for index,rect in enumerate(RECTANGLES):
             active=index==selected
             draw.rect(game.canvas,(34,52,58) if active else (15,34,42),rect)
             if active:draw.rect(game.canvas,GOLD,rect,1)
             if index==tab:draw.rect(game.canvas,GOLD,(rect.x,rect.bottom-3,rect.w,3))
-            label=TABS[index] if index<5 else 'Retour'
-            game.text(label,(rect.x+12,rect.y+11),17,GOLD if active else WHITE,max_width=180)
-        game.canvas.blit_native(self.panels[tab],(108,222))
+            label=TABS[index] if index<len(TABS) else 'Retour'
+            game.text(label,(rect.x+12,rect.y+8),17,GOLD if active else WHITE,max_width=rect.w-24)
         game.text('← → / Stick : rubriques · Échap / B : retour',
-                  (360,659),14,MUTED,max_width=820)
+                  (360,680),14,MUTED,max_width=820)

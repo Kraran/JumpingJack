@@ -1,0 +1,67 @@
+{
+  "tool": "built-in image_gen",
+  "specs": [
+    {
+      "name": "western-pair-v1",
+      "ref": "18-A-rue-western",
+      "alpha": true,
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Hollywood, closely match approved reference rich realistic painted illustrated game art, fine worn wood grain, concrete and aged steel, warm tungsten lighting. Orthographic FRONT ELEVATION for a 2D sidescroller, no isometric view or perspective corridor. Full complete silhouette with 5% transparent margins, all feet at SAME horizontal baseline. TRUE ALPHA TRANSPARENCY outside silhouette and through all gaps. Opaque painted object only; no ground outside discrete low foot pads, no sky/background wash, no checkerboard, no shadow outside object. Complete load bearing braces and feet; no tall decorative pedestal. NO characters, enemies, platforms for gameplay, solar shards, UI, labels, words or captions. Reference gives design and materials ONLY; remove ALL gameplay objects. WIDE 2:1 sprite group of TWO different practical movie-set false-front buildings side by side with a modest clear gap: left a pale sage wooden sheriff office with a brass star emblem over central door; right a red brick bank facade with arched windows and carved limestone trim. Exactly match the two central/right buildings in approved reference. At rear of the sheriff building one small timber water tank with full trestle visible through side gap. Weathered timber triangular braces along OUTER sides of group, all pads complete and grounded. Doors and wooden porch thresholds FLUSH at baseline. Warm amber lamps, muted sage, rust brick and ochre wood. No saloon (already separate asset), no projector. Preserve relative building heights and realistic slender door proportions, group about twice as wide as tall."
+    },
+    {
+      "name": "mediterranean-gate-v1",
+      "ref": "18-A-rue-western",
+      "alpha": true,
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Hollywood, closely match approved reference rich realistic painted illustrated game art, fine worn wood grain, concrete and aged steel, warm tungsten lighting. Orthographic FRONT ELEVATION for a 2D sidescroller, no isometric view or perspective corridor. Full complete silhouette with 5% transparent margins, all feet at SAME horizontal baseline. TRUE ALPHA TRANSPARENCY outside silhouette and through all gaps. Opaque painted object only; no ground outside discrete low foot pads, no sky/background wash, no checkerboard, no shadow outside object. Complete load bearing braces and feet; no tall decorative pedestal. NO characters, enemies, platforms for gameplay, solar shards, UI, labels, words or captions. Reference gives design and materials ONLY; remove ALL gameplay objects. One Mediterranean adventure movie facade, calm cream/ochre stucco with one wide tall arched carriage doorway in a practical false-front street section, terracotta coping with finished ends, a narrow upper blue-green shuttered window and a little vine on ONE side only, one small warm lantern. Wide and slightly lower than the reference bank, no repeated flower-covered balcony. The large arch has a real alpha-transparent OPEN passage between jambs, not black paint, no city painted inside. Visible timber triangular movie-set bracing at each outer side and low complete individual stone feet, movie flat thin edge visible. Low worn stone sill flush at baseline. Complete building fragment, no stairs. Same painted realistic material quality as approved outdoor studio reference."
+    },
+    {
+      "name": "reverse-workshop-v1",
+      "ref": "18-B-revers-et-ateliers",
+      "alpha": true,
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Hollywood, closely match approved reference rich realistic painted illustrated game art, fine worn wood grain, concrete and aged steel, warm tungsten lighting. Orthographic FRONT ELEVATION for a 2D sidescroller, no isometric view or perspective corridor. Full complete silhouette with 5% transparent margins, all feet at SAME horizontal baseline. TRUE ALPHA TRANSPARENCY outside silhouette and through all gaps. Opaque painted object only; no ground outside discrete low foot pads, no sky/background wash, no checkerboard, no shadow outside object. Complete load bearing braces and feet; no tall decorative pedestal. NO characters, enemies, platforms for gameplay, solar shards, UI, labels, words or captions. Reference gives design and materials ONLY; remove ALL gameplay objects. EXTRA WIDE 3:1 group matching approved reference. At LEFT the unpainted wooden BACK of a tall Mediterranean false-front facade, plywood skin, bolted rectangular frame, diagonal timber outriggers complete on low discrete concrete pads, terracotta roof edge and slim sliver of cream plaster along outer silhouette. CENTER quiet gap holds a small low rack of painted scenery flats and rolled canvas on a wheeled metal rack, no huge crates. At RIGHT ONE low corrugated sage-gray metal workshop, broad partly raised rolling shutter reveals warm lamps and neatly stored scenic arch, timber and small tools. All lamps attached visibly. Workshop roof and all silhouette ends finished, thin complete concrete sill at baseline. Same timber, metal and amber light as reference; NO sky, landscape or pavement; genuine alpha through upper gaps between facade and workshop. No foreground pit, no gameplay objects."
+    },
+    {
+      "name": "starship-set-v1",
+      "ref": "19-A-croiseur-stellaire",
+      "alpha": true,
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Hollywood, closely match approved reference rich realistic painted illustrated game art, fine worn wood grain, concrete and aged steel, warm tungsten lighting. Orthographic FRONT ELEVATION for a 2D sidescroller, no isometric view or perspective corridor. Full complete silhouette with 5% transparent margins, all feet at SAME horizontal baseline. TRUE ALPHA TRANSPARENCY outside silhouette and through all gaps. Opaque painted object only; no ground outside discrete low foot pads, no sky/background wash, no checkerboard, no shadow outside object. Complete load bearing braces and feet; no tall decorative pedestal. NO characters, enemies, platforms for gameplay, solar shards, UI, labels, words or captions. Reference gives design and materials ONLY; remove ALL gameplay objects. EXTRA WIDE 3:1 SINGLE practical retro-SF STARSHIP BRIDGE FILM SET matching approved reference central set, without outer soundstage wall or steel shed. Broad curved ivory/aged blue-gray metal ribs, brass and muted turquoise analog consoles, circular dials, central brown captain chair on full pedestal, broad dark starfield PAINTED panel, one oval riveted door at right, warm amber practical lamps. Full complete shell fits silhouette, visible plywood edge and timber triangular braces at both outer sides reveal this is a film set. Very LOW thin wooden supporting frame directly below bridge floor, feet complete on same baseline; no tall stage pedestal. No transparent hole in painted starfield (it is a film backdrop), alpha ONLY outside set and between braces. Rich crisp illustrated paint, no modern neon or holograms, no writing. NO outer lighting rig, no curtains, no large rooftop truss: those belong to another layer."
+    },
+    {
+      "name": "miniature-city-v1",
+      "ref": "19-B-ville-miniature",
+      "alpha": true,
+      "prompt": "Use case: stylized-concept. PRODUCTION SCENERY SPRITE for JumpingJack Hollywood, closely match approved reference rich realistic painted illustrated game art, fine worn wood grain, concrete and aged steel, warm tungsten lighting. Orthographic FRONT ELEVATION for a 2D sidescroller, no isometric view or perspective corridor. Full complete silhouette with 5% transparent margins, all feet at SAME horizontal baseline. TRUE ALPHA TRANSPARENCY outside silhouette and through all gaps. Opaque painted object only; no ground outside discrete low foot pads, no sky/background wash, no checkerboard, no shadow outside object. Complete load bearing braces and feet; no tall decorative pedestal. NO characters, enemies, platforms for gameplay, solar shards, UI, labels, words or captions. Reference gives design and materials ONLY; remove ALL gameplay objects. EXTRA WIDE 3:1 SINGLE film miniature city on a low complete long table with fully visible sturdy timber/steel trestles and low foot pads. Faithfully match model and table in approved reference. Five different ivory Art Deco miniature buildings of varied heights, one small water tower, a modest small suspension bridge, tiny model street, tiny period cars, amber practical miniature windows. Tallest towers rise about 2/3 total sprite height; table supporting frame bottom 1/5 height. Whole scale model CITY, no real city painted behind it, genuine transparent alpha between buildings and all table leg gaps, no sky or clouds. Tiny shrubs ONLY on table. Subtle breakaway building-panel seams but no wreckage, fire or monster. Same stage miniature proportions, detailed realistic painted ivory, bronze and timber. NO lighting towers, no camera or spotlight, no curtains, no full size outer shed, no hero or platforms."
+    },
+    {
+      "name": "soundstage-wall-v1",
+      "ref": "19-A-croiseur-stellaire",
+      "alpha": false,
+      "prompt": "Use case: stylized-concept. PRODUCTION OPAQUE wide 3:1 background for JumpingJack interior Hollywood studio, approved reference is architectural MATERIAL STYLE only. Output ONLY quiet full-height soundstage SHELL: continuous deep charcoal blue-gray riveted steel wall, three load bearing steel columns, top steel lighting grid with real clamps, cables neatly attached, two subdued warm tungsten lamps, restrained rolled black curtains near sides. Orthographic front elevation, no perspective corridor. All columns land on continuous dark worn wooden studio floor occupying bottom 15%, floor front edge at 86% height; below floor dark modest steel foundation, no gameplay pit. Leftmost and rightmost 10% plain continuous steel wall/column bands for joining adjacent panels. ONE genuine large service doorway at x70%-87%, y28%-84%, complete steel lintel, jambs and flush wooden threshold, door swung open or rolled to side. The ENTIRE open passage interior must be PERFECT FLAT PURE MAGENTA #FF00FF as production matte for independently scrolling California landscape. Magenta ONLY in doorway opening, NOT on structure. No actual exterior, sky or city painted into it. No large central sky rectangle, no windows. Dark walls must still retain illustrated surface detail and quiet structure, not solid black. NO starship, city model, palace, other film set, hero, enemies, gameplay platforms, shards, UI, labels or text. Match reference painted aged steel/wood and subdued warm amber lamps, not a futuristic real space station."
+    }
+  ],
+  "sources": [
+    {
+      "name": "western-pair-v1",
+      "file": "exec-ca1b1396-edd1-4df3-801b-99957d674f6e.png"
+    },
+    {
+      "name": "mediterranean-gate-v1",
+      "file": "exec-d577abf3-fba8-4d6f-aeee-def2602fdc5b.png"
+    },
+    {
+      "name": "reverse-workshop-v1",
+      "file": "exec-14dad3d0-ec54-48e7-96d4-e6e09391b677.png"
+    },
+    {
+      "name": "starship-set-v1",
+      "file": "exec-245bc0bf-c213-4407-a312-2470f7498e17.png"
+    },
+    {
+      "name": "miniature-city-v1",
+      "file": "exec-bc4f993d-d5de-4a80-bb5e-a68898179d91.png"
+    },
+    {
+      "name": "soundstage-wall-v1",
+      "file": "exec-55a84a06-c7ac-43fc-aebc-4a94350eafc1.png"
+    }
+  ]
+}

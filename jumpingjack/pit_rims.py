@@ -12,6 +12,8 @@ from jumpingjack.alpine_ground import load_ground
 from jumpingjack.street_ground import load_ground as load_street_ground
 from jumpingjack.castle_approach_art import load_ground as load_approach_ground
 from jumpingjack.royal_hall_stone import load_ground as load_hall_ground
+from jumpingjack.quay_granite import load_ground as load_quay_ground
+from jumpingjack.art_deco_ground import load_ground as load_art_deco_ground
 
 
 @dataclass(frozen=True)
@@ -54,9 +56,9 @@ class PitRims:
         city_tiles=[pg.transform.smoothscale(city.subsurface((round(i*city.get_width()/3),0,
                     round((i+1)*city.get_width()/3)-round(i*city.get_width()/3),city.get_height())),(360,180)) for i in range(3)]
         city_tiles[1]=load_street_ground(assets)
-        quay=load_image(str(assets/'new-york-quay-wall-v1.png')).convert()
-        split=round(quay.get_height()*.16)
-        quay_body=pg.transform.smoothscale(quay.subsurface((0,split,quay.get_width(),quay.get_height()-split)),(720,168))
+        city_tiles[2]=load_art_deco_ground(assets)
+        quay=load_quay_ground(assets)
+        quay_body=quay.subsurface((0,16,quay.get_width(),quay.get_height()-16)).copy()
         sources={'egypt':egypt,'temple':temple,'marble':marble,'rock':rock,'castle':castle,
                  'quay':quay_body,'concrete':city_tiles[1],'city_stone':city_tiles[2],
                  'castle_approach':load_approach_ground(assets),'royal_hall':load_hall_ground(assets)}
@@ -107,7 +109,7 @@ class PitRims:
             offset=round(a[1]+(b[1]-a[1])*blend)
             boundary=cls.ANCHOR+offset
             for x in range(12,boundary+1):
-                texture_y=y if material in ('rock','concrete','castle_approach','royal_hall') else y+seed
+                texture_y=y if material in ('rock','concrete','castle_approach','royal_hall','city_stone') else y+seed
                 color=texture.get_at(((x+seed*3)%texture.get_width(),texture_y%texture.get_height()))
                 fade=min(1.,(x-12)/11)
                 # Gentle side shading gives the broken stone actual relief.

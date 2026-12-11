@@ -1,0 +1,44 @@
+{
+  "tool": "Built-in image_gen",
+  "approved": [
+    "output/concepts/level13-quay-floor-v2/A-quai-de-granit.png",
+    "output/concepts/level13-quay-floor-v2/B-approche-du-pont.png"
+  ],
+  "prompts": [
+    {
+      "key": "granite-paving-v1",
+      "prompt": "Use case: stylized-concept. PRODUCTION OPAQUE MATERIAL TEXTURE for JumpingJack historic 1920s East River quay. Reference is APPROVED mockup for exact stone colour, grain and atmosphere only. Generate ONLY the continuous paved loading apron material, no scene, buildings, crane, sky, water, people, HUD or writing. Wide landscape seamless horizontally, fills every pixel. Very shallow overhead/front side-view paving suitable for a side-scroller's narrow receding ground band. Weathered grey-beige and slate grey GRANITE SETTS, restrained warm upper-left afternoon light, small rectangular stone pavers with sober thin mortar joints, slightly varied natural stones, some wear and minute dust, no lush moss, no palace marble, no painted patterns, no dark border, no coping, no wall face, no steps, no drainage grill dominating texture. Quiet medium-low contrast. Perspective only mildly compresses farther rows at top; no vanishing corridor. Material must match the mockup's harmonious grey granite apron and foreground wall mineral family. Left and right edges compatible, no dramatic shadows or giant isolated cracks. Large clean high quality detailed hand-painted realistic game texture.",
+      "reference": "output/concepts/level13-quay-floor-v2/A-quai-de-granit.png"
+    },
+    {
+      "key": "granite-facing-v1",
+      "prompt": "Use case: stylized-concept. PRODUCTION OPAQUE HORIZONTALLY TILEABLE QUAY RETAINING WALL MATERIAL for JumpingJack, matching approved reference stone exactly. Generate ONLY a wide 3:1 rectangular FRONT ELEVATION material strip, all pixels opaque. Across top6 percent a single perfectly horizontal narrow pale grey-beige GRANITE COPING, slightly worn bevel and subdued chips, clear straight walkable top edge. Below: broad medium-sized rectangular weathered dark grey granite ASHLAR blocks in a few coherent staggered courses, subtle varied mineral grain, slate/beige undertone matching the reference cobbled apron. Thin restrained recessed mortar lines. Soft upper-left warm daylight, slightly darker deeper face but no big black gradient. No extra bright horizontal cap or second walkable line, no repeating decorative emblems/rosettes, no moss islands, no huge stretched striations or wood grain, no cracks breaking the entire strip. No ground overhead view, no building, no pillar, no scenery, sky, water, hero, objects, logo or text. Match illustrated tangible game art, calm but crisp stone, believable proportions and functional historic harbour, not palace. Side edges compatible for seamless repeat. Material only.",
+      "reference": "output/concepts/level13-quay-floor-v2/A-quai-de-granit.png"
+    }
+  ],
+  "preparation": {
+    "ground_tile": [
+      1440,
+      240
+    ],
+    "coping_height": 16,
+    "wall_material": "Granite scaled uniformly; coping prepared separately.",
+    "mid_apron": {
+      "ratio": 0.24,
+      "top": 855,
+      "opaque_from": 875,
+      "feet": 875
+    },
+    "near_apron": {
+      "ratio": 0.48,
+      "top": 870,
+      "opaque_from": 890,
+      "feet": 890
+    },
+    "rear_edge_feather": 20,
+    "gameplay_walk_y": 930,
+    "plinth_trim": "Versioned source sprites retained; tall masonry faces cropped during preparation, with structural foot pads kept.",
+    "pit_faces": "Same granite body without repeating coping; darkened backdrop underneath the pit void.",
+    "gameplay": "No changes to geometry, collisions, enemy placements, saves or controls."
+  }
+}

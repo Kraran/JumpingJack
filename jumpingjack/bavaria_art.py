@@ -58,7 +58,6 @@ class BavariaArt:
             if image.get_at((0,0)).a>8:raise ValueError(f'{name}: transparent background required')
             return image
         self.far={9:pg.transform.smoothscale(opaque('bavaria-alps-v1.png'),(4160,1080)),
-                  10:pg.transform.smoothscale(opaque('bavaria-castle-v1.png'),(4160,1080)),
                   11:pg.transform.smoothscale(opaque('bavaria-royal-hall-v1.png'),(3840,1080))}
         materials=cells(opaque('bavaria-materials-v1.png'),3,2)
         self.stones=[pg.transform.smoothscale(material,(360,180)) for material in materials[:3]]
@@ -102,39 +101,14 @@ class BavariaArt:
         self.bridge.blit(structure,(0,0))
         self.tower_door=fitted(passages[1],(840,870))
         self.layers={}
-        for level in (9,10,11):
+        for level in (11,):
             planes=[]
-            for numerator,base,height in ((6,865,460),(12,915,710)):
-                if level==9:base=922 if numerator==6 else 942
-                backing=self.stones[1]
-                if level==9:
-                    backing=pg.transform.smoothscale(self.stones[0].subsurface((0,32,1440,208)),(720,180)).convert_alpha()
-                    tint=pg.Surface(backing.get_size(),pg.SRCALPHA)
-                    tint.fill((115,128,105,125) if numerator==6 else (83,96,68,95))
-                    backing.blit(tint,(0,0))
-                    # A distant bank fades into the landscape; its top must
-                    # not read as a second walkable ledge behind the hero.
-                    fade=pg.Surface(backing.get_size(),pg.SRCALPHA);fade.fill((255,255,255,255))
-                    for y in range(8):pg.draw.line(fade,(255,255,255,round(255*y/7)),(0,y),(719,y))
-                    backing.blit(fade,(0,0),special_flags=pg.BLEND_RGBA_MULT)
+            for numerator in (6,12):
                 variants=[]
                 for variant in range(3):
-                    if level==10:
-                        variants.append(self.approach.make_plane(outdoor,numerator,variant,fitted))
-                        continue
                     if level==11:
                         variants.append(self.hall_stone.make_plane(indoor[variant],numerator,fitted))
                         continue
-                    plane=pg.Surface((2880,1080),pg.SRCALPHA).convert_alpha()
-                    # Level 09 retains its rooted trees and alpine rocks.
-                    prop=fitted(outdoor[variant],(900,height))
-                    plane.blit(prop,(150,base-prop.get_height()+8))
-                    other=fitted(outdoor[5 if variant!=1 else 0],(500,height*.6))
-                    plane.blit(other,(1910,base-other.get_height()+8))
-                    # The supporting strip travels and rounds with its props.
-                    for x in range(0,2880,backing.get_width()):
-                        for y in range(base,1080,backing.get_height()):plane.blit(backing,(x,y))
-                    variants.append(plane)
                 planes.append(VariantLayer(f'bavaria-{level}-{numerator}',variants,numerator))
             self.layers[level]=planes
         gate=transparent('bavaria-gateway-v1.png')
@@ -157,6 +131,20 @@ class BavariaArt:
         self.images += self.tower_windows.images
         self.images += self.tower_roof.images
         self.images += [image for layers in self.layers.values() for layer in layers for image in layer.images]
+        from jumpingjack.royal_hall_scenery import RoyalHallScenery
+        self.hall_scenery=RoyalHallScenery(assets,self.hall_stone.ground)
+        self.far[11]=self.hall_scenery.far
+        self.layers[11]=self.hall_scenery.layers
+        self.images+=self.hall_scenery.images
+        from jumpingjack.alpine_forest import AlpineForest
+        self.forest=AlpineForest(assets,outdoor,fitted)
+        self.layers[9]=self.forest.layers
+        self.images+=self.forest.images
+        from jumpingjack.castle_route_scenery import CastleRouteScenery
+        self.castle_route=CastleRouteScenery(assets,self.approach.ground,outdoor,fitted,self.gateway,self.approach.mounds)
+        self.far[10]=self.castle_route.panorama
+        self.layers[10]=self.castle_route.layers
+        self.images+=self.castle_route.images
 
     @staticmethod
     def vertical_seam(image):
@@ -175,7 +163,7 @@ class BavariaArt:
             begin=max(y,top);end=min(y+image.get_height(),1080)
             if end>begin:native.blit(image,(0,begin),(0,begin-y,image.get_width(),end-begin))
 
-    def background(self,canvas,camera,level_id,camera_y=0):
+    def background(self,canvas,camera,level_id,camera_y=0,time=0):
         if level_id==12:
             self.tower_windows.draw(canvas.native,camera_y)
             from jumpingjack.bavaria_tower import SUMMIT
@@ -184,17 +172,17 @@ class BavariaArt:
             self.tower_roof.background(canvas.native,camera_y)
             return
         if level_id==11:
-            image=self.far[11];offset=pixel(camera*SCALE*.08)
-            canvas.native.blit(image,(-offset,0))
+            self.hall_scenery.draw(canvas.native,camera*SCALE)
         else:
-            # Initial crop exposes the distant castle immediately, with no panorama wrap.
+            # One continuous landscape, with no panorama wrap or repeated castle.
             canvas.native.blit(self.far[level_id],(-400-pixel(camera*SCALE*.08),0))
-        for layer in self.layers[level_id]:layer.draw(canvas.native,camera*SCALE)
+            if level_id==10:self.castle_route.birds.draw(canvas.native,camera*SCALE,time)
+        for layer in self.layers[level_id]:
+            layer.draw(canvas.native,camera*SCALE)
+            if level_id==10:self.castle_route.leaves.draw(canvas.native,camera*SCALE,time,layer.numerator)
         if level_id==10:
-            # The doorway and its masonry share the playable floor and scroll at 1:1.
-            x=pixel((self.gate_left-camera)*SCALE)
-            y=pixel((440-camera_y)*SCALE)-self.gateway.get_height()+8
-            canvas.native.blit(self.gateway,(x,y))
+            self.castle_route.drain_water.draw(canvas.native,camera*SCALE,time)
+            self.castle_route.draw_entrance(canvas.native,camera,camera_y,self.gate_left,time)
         elif level_id==11:
             x=pixel((14300-camera)*SCALE)-self.tower_door.get_width()//2
             canvas.native.blit(self.tower_door,(x,pixel(620*SCALE)-self.tower_door.get_height()+8))

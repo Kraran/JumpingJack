@@ -54,12 +54,16 @@ class InterfaceCatalogTests(unittest.TestCase):
 
     def test_all_help_panels_and_input_dialogs_fit_in_every_language(self):
         pg.init();pg.display.set_mode((1,1));fonts={}
-        def font(size):
-            if size not in fonts:fonts[size]=sys_font(round(size*1.5))
-            return fonts[size]
+        def font(size,serif=False):
+            key=(size,serif)
+            if key not in fonts:fonts[key]=sys_font(round(size*1.5),serif)
+            return fonts[key]
         native=NativeCanvas()
         rendered=[]
         game=SimpleNamespace(settings=SimpleNamespace(language='fr'),bindings=Bindings(),font=font,native_canvas=native,canvas=DesignCanvas(native))
+        from jumpingjack.origin_story import StoryScreens
+        from jumpingjack.portable_data import ASSETS_DIR
+        game.story_art=StoryScreens(ASSETS_DIR)
         game.text=lambda value,*args,**kwargs:rendered.append(translate(value,game.settings.language))
         book=HelpBook();book.boss_icons=[(name,pg.Surface((24,48),pg.SRCALPHA)) for name in ('SOBEK','ARÈS','LOHENGRIN','M-16','PYROCLASTE')]
         book.icons={name:pg.Surface((24,48),pg.SRCALPHA) for name in ('beetle','croc','hoplite','knight','guard','film','vulture','gyro','scorpion','shard','vase','barrel','press','bin','medal','life')}

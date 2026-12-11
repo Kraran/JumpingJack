@@ -167,22 +167,32 @@ class GreekWorldArt:
                           (('gallery-far',gallery,2),('gallery-middle',middle,6),('gallery-near',near,12))]
         acropolis=pg.transform.smoothscale(load_image(str(assets/'greece-acropolis-v1.png')).convert(),(3840,1080))
         self.variants[8]=[ParallaxLayer('acropolis-far',acropolis,2,25,False)] + self.coast.layers[1:]
-        temple=load_image(str(assets/'greece-parthenon-v1.png')).convert_alpha()
+        temple=load_image(str(assets/'greece-outdoors/athena-sanctuary-v1.png')).convert_alpha()
+        if temple.get_at((0,0)).a>8:raise ValueError('Athena sanctuary: transparent background required')
         bounds=temple.get_bounding_rect(min_alpha=32)
-        self.parthenon=pg.transform.smoothscale(temple.subsurface(bounds),(1080,360))
-        self.images=self.coast.images+[self.parthenon]
+        # Match approved concept C without stretching the six-column facade.
+        ratio=500/bounds.h
+        self.sanctuary=pg.transform.smoothscale(temple.subsurface(bounds),(pixel(bounds.w*ratio),500))
+        self.sanctuary_baseline=self.sanctuary.get_bounding_rect(min_alpha=96).bottom
+        self.images=self.coast.images
         self.images += [layer.image for layers in self.variants.values() for layer in layers]
+        from jumpingjack.greek_gallery import GreekGalleryScenery
+        self.gallery_scenery=GreekGalleryScenery(assets,gallery,near)
+        self.variants[7]=self.gallery_scenery.layers
+        self.images+=self.gallery_scenery.images
+        from jumpingjack.greek_scenery import GreekOutdoorScenery
+        self.scenery=GreekOutdoorScenery(assets,far,acropolis,self.coast,self.sanctuary)
+        self.variants.update(self.scenery.layers)
+        self.images+=self.scenery.images
+        from jumpingjack.greek_sea import GreekSea
+        self.sea=GreekSea(far)
+        self.images+=self.sea.images
 
-    def background(self,canvas,camera,level_id,camera_y=0):
-        phase=1400 if level_id==6 else 0
-        for layer in self.variants[level_id]:
-            if isinstance(layer,GreekNearLayer):layer.draw(canvas.native,(camera+phase)*SCALE,{5:0,6:1,8:2}[level_id])
-            else:layer.draw(canvas.native,(camera+phase)*SCALE)
-        if level_id==8:
-            from jumpingjack.greece_levels import LEVELS
-            config=LEVELS[8]
-            canvas.native.blit(self.parthenon,(pixel((config.LENGTH-940-camera)*SCALE),
-                                              pixel((config.FLOORS[-1][2]-camera_y)*SCALE)-360))
+    def background(self,canvas,camera,level_id,camera_y=0,time=0):
+        for index,layer in enumerate(self.variants[level_id]):
+            layer.draw(canvas.native,camera*SCALE)
+            if level_id==5 and index==0:self.sea.draw(canvas.native,layer.offset(camera*SCALE),time)
+            if level_id==7 and index==1:self.gallery_scenery.sunlight.draw(canvas.native,layer.offset(camera*SCALE),time)
 
     def platform(self,canvas,platform,camera):
         if platform.kind=='greek_ceiling':
