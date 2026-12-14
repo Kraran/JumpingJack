@@ -116,7 +116,14 @@ class StartMenu:
             progress=ascent_progress(data['hero']['y'])
         else:progress=max(0,min(100,round(data['hero']['x']/length*100)))
         header=f'Emplacement {index+1} · Niveau {level:02} · {data["lives"]} vies'
-        if data.get('between_levels',False):
+        if data.get('secret_hades',{}).get('active',False):
+            from jumpingjack.hades_levels import LEVELS as HADES_LEVELS
+            from jumpingjack.main import Platform
+            stage=data['secret_hades']['stage'];config=HADES_LEVELS[stage]
+            total=len(config.build(Platform)[1])
+            progress=100 if data['secret_hades']['completed'] else config.progress(data['hero']['y']) if stage==4 else max(0,min(100,round(data['hero']['x']/config.LENGTH*100)))
+            header=f'Emplacement {index+1} · H{stage} · {data["lives"]} vies'
+        if data.get('between_levels',False) and not data.get('secret_hades',{}).get('active',False):
             from jumpingjack.boss_encounters import encounter_keys
             pending_boss=level%4==0 and not encounter_keys(data)
             next_level=level if pending_boss else 1 if level==20 else level+1
@@ -124,7 +131,7 @@ class StartMenu:
         if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
         detail=(f'Parcours {progress} % · Éclats {len(data["taken"])}/{total} · Médaillons {data["medallions"]["count"]}/3'
                 f' · Énergie {round(data["energy"]["value"])} % · Temps {duration//60:02}:{duration%60:02}')
-        if data.get('between_levels',False):
+        if data.get('between_levels',False) and not data.get('secret_hades',{}).get('active',False):
             total=3 if pending_boss else len(geometry(next_level)[1])
             detail=(f'Parcours 0 % · Éclats 0/{total} · Médaillons {data["medallions"]["count"]}/3'
                     f' · Énergie {round(data["energy"]["value"])} % · Temps 00:00')

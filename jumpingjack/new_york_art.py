@@ -16,7 +16,7 @@ from jumpingjack.hall_windows import HallWindowView
 from jumpingjack.tower_edges import TowerEdges
 from jumpingjack.tower_windows import TowerWindowView
 from jumpingjack.tower_terrace import TowerTerrace
-from jumpingjack.chimney_smoke import ChimneySmoke
+from jumpingjack.chimney_smoke import ChimneySmoke,QuaySteam
 from jumpingjack.spikes import SPIKE_DEPTH,tooth_spans,prepare_blade_profile,prepare_city_profile
 
 STREET_FOUNDATION_Y=922
@@ -110,9 +110,6 @@ class NewYorkArt:
         self.flag=BridgeFlag(self.far[13])
         self.materials=[pg.transform.smoothscale(im,(360,180)) for im in cells(opaque('new-york-materials-v1.png'),3,1)]
         self.materials[1]=load_street_ground(assets)
-        street_backing=pg.transform.smoothscale(self.materials[1].subsurface((0,32,1440,208)),(720,180))
-        wash=pg.Surface(street_backing.get_size()).convert();wash.fill((91,98,104));wash.set_alpha(175)
-        street_backing.blit(wash,(0,0))
         quay=opaque('new-york-quay-wall-v1.png')
         split=round(quay.get_height()*.16)
         wall=pg.Surface((720,192)).convert()
@@ -147,48 +144,26 @@ class NewYorkArt:
         self.tower_windows=TowerWindowView(opaque('new-york-tower-view-v1.png'))
         self.terrace=TowerTerrace(assets)
         self.layers={15:[]}
-        smoke_emitters=[]
         # Every architectural prop shares its foundation strip and pixel rounding.
-        for level in (13,14):
+        for level in (13,):
             self.layers[level]=[]
             for ratio,base,height in ((.24,860,680),(.48,915,850)):
                 if level==13:base=900 if ratio==.24 else 938
-                if level==14:base=STREET_FOUNDATION_Y if ratio==.24 else 942
                 variants=[]
                 for variant in range(3):
                     image=pg.Surface((2880,1080),pg.SRCALPHA).convert_alpha()
                     if level==13:
                         choices=(((0,),(0,),(0,)) if ratio==.24 else ((4,),(5,),(0,)))[variant]
-                    elif level==14:
-                        choices=()
-                        if ratio==.24:
-                            # Carry the preceding span's 20px overlap into the
-                            # panel prefix as well as each internal joint. Its
-                            # transparent end caps otherwise leave a small break.
-                            for x in (-960,0,960,1920):image.blit(rail,(x,base-560+8))
-                            if variant==0:image.blit(train,(960,base-560-train.get_height()+12))
-                        else:
-                            buildings=(props[1],self.facades[0],self.facades[2],self.facades[1])
-                            for slot in range(3):
-                                source=buildings[(variant+slot)%len(buildings)]
-                                prop=fitted(source,(900,height))
-                                image.blit(prop,(slot*960+24,base-prop.get_height()+8))
-                                if source is self.facades[2]:
-                                    # Mouth centers in the 960 x 647 factory crop.
-                                    for mouth in (281,478,675):
-                                        smoke_emitters.append((variant*2880+slot*960+24+pixel(mouth*prop.get_width()/960),
-                                            base-prop.get_height()+8+pixel(8*prop.get_height()/647)))
                     for slot,index in enumerate(choices):
                         size=(1100,height) if index!=4 else (500,300)
                         source=self.facades[variant] if level==13 and index==0 and variant==2 else props[index]
                         prop=fitted(source,size)
                         image.blit(prop,(130+slot*1440+variant*70,base-prop.get_height()+8))
-                    material=backing if level==13 else street_backing
+                    material=backing
                     for x in range(0,2880,material.get_width()):
                         for y in range(base,1080,180):image.blit(material,(x,y))
                     variants.append(image)
                 self.layers[level].append(CityLayer(variants,ratio))
-        self.chimney_smoke=ChimneySmoke(smoke_emitters)
         wall=pg.transform.smoothscale(opaque('new-york-tower-wall-v1.png'),(1920,1280))
         # Each register overlaps its predecessor: no cut windows at vertical joins.
         sections=[pg.transform.smoothscale(im,(1920,1280)) for im in cells(opaque('new-york-tower-variants-v1.png'),3,1)]
@@ -213,13 +188,24 @@ class NewYorkArt:
         self.images += self.tower_edges.images
         self.images += self.tower_windows.images
         self.images += self.terrace.images
-        self.images += self.chimney_smoke.images
         from jumpingjack.quay_scenery import QuayScenery
         self.quay_wall=load_quay_ground(assets)
         self.images.append(self.quay_wall)
         self.quay_scenery=QuayScenery(assets,props,fitted)
         self.layers[13]=self.quay_scenery.layers
         self.images+=self.quay_scenery.images
+        from jumpingjack.new_york_levels import LEVELS
+        near,far=LEVELS[13].FLOORS[-2:]
+        source_x=pixel((near[1]+far[0])*.5*SCALE)
+        source_y=pixel((near[2]+28)*SCALE)
+        self.quay_steam=QuaySteam(((source_x,source_y),),repeat=False)
+        self.images+=self.quay_steam.images
+        from jumpingjack.street_scenery import StreetScenery
+        self.street_scenery=StreetScenery(assets,self.materials[1],rail,train,self.facades,fitted,
+                                          self.gateway,self.gateway_threshold)
+        self.layers[14]=self.street_scenery.layers
+        self.chimney_smoke=ChimneySmoke(self.street_scenery.smoke_emitters,repeat=False)
+        self.images+=self.street_scenery.images+self.chimney_smoke.images
 
     def horizontal(self,native,camera,level,left=0,right=1920,animation_time=0):
         far_offset=(400 if level==13 else 0)+pixel(camera*SCALE*.08)
@@ -234,6 +220,8 @@ class NewYorkArt:
                 # Draw behind the facade so chimney rims naturally hide the roots.
                 self.chimney_smoke.draw(native,camera,animation_time,left,right)
             layer.draw(native,camera,left,right)
+            if level==14 and layer.ratio==.48:
+                self.street_scenery.draw_lights(native,camera,animation_time,left,right)
 
     def background(self,canvas,camera,level_id,camera_y=0,animation_time=0):
         if level_id==16:
@@ -251,9 +239,10 @@ class NewYorkArt:
             self.terrace.background(canvas.native,camera_y)
             return
         self.horizontal(canvas.native,camera,level_id,animation_time=animation_time)
+        if level_id==13:self.quay_steam.draw(canvas.native,camera,animation_time)
         if level_id==14:
-            canvas.native.blit(self.gateway,(pixel((PORTAL_X-camera)*SCALE)-self.gateway.get_width()//2,
-                                             pixel(620*SCALE)-self.gateway_threshold))
+            self.street_scenery.draw_entrance(canvas.native,camera,PORTAL_X,
+                                               self.gateway,self.gateway_threshold,animation_time)
 
     def material(self,level,kind):
         if level==13:return self.quay_wall

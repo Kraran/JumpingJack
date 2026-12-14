@@ -28,10 +28,17 @@ class LevelResults:
         self.prepare_results_labels();self.sync_menu_music();self.menu_sound('confirm')
 
     def boss_pending(self):
+        if self.in_hades:return False
         return self.encounter_class() is not None and self.sobek is None
 
-    def level_summary(self):
-        return dict(self.level_stats,elapsed=self.elapsed,deaths=self.deaths,score=self.level_score)
+    def level_summary(self, *, include_malibu=True):
+        summary=dict(self.level_stats,elapsed=self.elapsed,deaths=self.deaths,score=self.level_score)
+        malibu=getattr(self,'secret_malibu',None)
+        if include_malibu and self.level_id==17 and malibu and 'beach' in malibu:
+            beach=malibu['beach']
+            totals=dict(beach['level_stats'],elapsed=beach['elapsed'],deaths=beach['deaths'],score=beach['level_score'])
+            for key in summary:summary[key]+=totals[key]+malibu['banked'][key]
+        return summary
 
     def results_summary(self):
         summary=self.level_summary()

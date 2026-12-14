@@ -1,0 +1,188 @@
+{
+  "rate": 44100,
+  "channels": 2,
+  "tail_seconds": 0.72,
+  "stereo_crossfeed": false,
+  "sounds": [
+    {
+      "name": "gem",
+      "source_pcm_sha256": "ce62ee5754c9786fc29bb616ffa5dd1337cef7e1556c6096c1d35aa11e33241b",
+      "source_seconds": 0.13,
+      "seconds": 0.8499773242630385,
+      "loop": false,
+      "peak_dbfs": -23.65619049144511,
+      "bytes": 10797
+    },
+    {
+      "name": "jump",
+      "source_pcm_sha256": "7a887f23190ee8d59c91fc8a61e2c4443932eca3aba4909b98ef0ae83a684ff8",
+      "source_seconds": 0.13,
+      "seconds": 0.8499773242630385,
+      "loop": false,
+      "peak_dbfs": -23.716973732063984,
+      "bytes": 10543
+    },
+    {
+      "name": "fall",
+      "source_pcm_sha256": "4aee79bfac84a0db2f27a90db08d1b513c4f6150833179b7a1356476d9197f59",
+      "source_seconds": 0.25,
+      "seconds": 0.9699773242630385,
+      "loop": false,
+      "peak_dbfs": -23.716973732063984,
+      "bytes": 10461
+    },
+    {
+      "name": "bong",
+      "source_pcm_sha256": "af85ea23279ef8d104c207e0772d30ae1979d0761d1a7b52512ad8de40eda0db",
+      "source_seconds": 0.24,
+      "seconds": 0.9599773242630385,
+      "loop": false,
+      "peak_dbfs": -16.40462032109134,
+      "bytes": 10614
+    },
+    {
+      "name": "solar",
+      "source_pcm_sha256": "bacdbbf6c5223d490265c41dba0f6d62e882434693591a1697ae32e5e77da3bf",
+      "source_seconds": 0.4827437641723356,
+      "seconds": 1.202721088435374,
+      "loop": false,
+      "peak_dbfs": -7.639565608461063,
+      "bytes": 18369
+    },
+    {
+      "name": "checkpoint",
+      "source_pcm_sha256": "ca3043d5a8ae40633699bbd441dd3b16fe93451af2a988166948ba04ca8958d6",
+      "source_seconds": 1.1984807256235828,
+      "seconds": 1.9184580498866213,
+      "loop": false,
+      "peak_dbfs": -9.773568459497856,
+      "bytes": 26018
+    },
+    {
+      "name": "electric_death",
+      "source_pcm_sha256": "b7d2d601d81f7f3b981e5066730d6a910e3edff0cb21c62b65df19f70a46de8a",
+      "source_seconds": 1.1984807256235828,
+      "seconds": 1.9184580498866213,
+      "loop": false,
+      "peak_dbfs": -8.27680635453213,
+      "bytes": 24808
+    },
+    {
+      "name": "scorpion_shot",
+      "source_pcm_sha256": "683fca4b0a877b0cfe3111c3ca3d0bd1f2d0d5cfcd96d265cdb6f74ed2a401c4",
+      "source_seconds": 0.21975056689342404,
+      "seconds": 0.9397278911564626,
+      "loop": false,
+      "peak_dbfs": -8.374273489944983,
+      "bytes": 15298
+    },
+    {
+      "name": "pit_death",
+      "source_pcm_sha256": "13552f18a73e83083d71c41d42c89fb443fc9b21adcc3abe938eb13174b92aa4",
+      "source_seconds": 0.9987301587301587,
+      "seconds": 1.7187074829931972,
+      "loop": false,
+      "peak_dbfs": -8.884097808584414,
+      "bytes": 24508
+    },
+    {
+      "name": "medallion",
+      "source_pcm_sha256": "1a0aaaa34b3848878144e69bada3e21d4ac2136b21a38ede3caaec30cff618be",
+      "source_seconds": 0.76,
+      "seconds": 1.4799773242630385,
+      "loop": false,
+      "peak_dbfs": -21.109316593797637,
+      "bytes": 13488
+    },
+    {
+      "name": "life",
+      "source_pcm_sha256": "eaf9107d4fe4edeb4f7e663d9582c828b5866bf1f2d5c5a17bfc0f8797d5d8fb",
+      "source_seconds": 0.13,
+      "seconds": 0.8499773242630385,
+      "loop": false,
+      "peak_dbfs": -17.02402742903103,
+      "bytes": 11073
+    },
+    {
+      "name": "robot_scorpion",
+      "source_pcm_sha256": "bbba7173ac07f86baf1a226eaa946ef856797310a03059a8cc1f96d59e50ee50",
+      "source_seconds": 1.4980952380952381,
+      "seconds": 2.2180725623582767,
+      "loop": false,
+      "peak_dbfs": -7.916657666954412,
+      "bytes": 28407
+    },
+    {
+      "name": "cave_waterfall",
+      "source_pcm_sha256": "9fb8e240eecf05f41e7ac5c9c7eef5fec711696bec54f43708572f8d7f58c4b2",
+      "source_seconds": 6.4,
+      "seconds": 6.4,
+      "loop": true,
+      "peak_dbfs": -9.538852692570616,
+      "bytes": 83891
+    },
+    {
+      "name": "barrel",
+      "source_pcm_sha256": "55a682aa5fd412df9964fb515ce4c924ae36cbb59a1399fdf4bb0083604080f4",
+      "source_seconds": 0.38,
+      "seconds": 1.0999773242630386,
+      "loop": false,
+      "peak_dbfs": -13.090266285192484,
+      "bytes": 12216
+    },
+    {
+      "name": "robot_beetle",
+      "source_pcm_sha256": "6cfe82e0817c573112fa6eb511266d9f0a4d44f8b86afcffc8dda7022602cabb",
+      "source_seconds": 0.6192290249433107,
+      "seconds": 1.3392063492063493,
+      "loop": false,
+      "peak_dbfs": -7.329033204095832,
+      "bytes": 21371
+    },
+    {
+      "name": "robot_gyrosphere",
+      "source_pcm_sha256": "e4e9586178c7b41d8035a498be06140f783379bbf2b5e4c911262c41154f400e",
+      "source_seconds": 0.37954648526077095,
+      "seconds": 1.0995238095238096,
+      "loop": false,
+      "peak_dbfs": -7.700196704810628,
+      "bytes": 18810
+    },
+    {
+      "name": "hoplite_destruction",
+      "source_pcm_sha256": "3e4767905a40e802b3c7e48cee8b13ede9e36593df4bdcf398fd4171da6d28ed",
+      "source_seconds": 0.9987301587301587,
+      "seconds": 1.7187074829931972,
+      "loop": false,
+      "peak_dbfs": -8.430479632744948,
+      "bytes": 20658
+    },
+    {
+      "name": "blade_death",
+      "source_pcm_sha256": "454f8d9d0c7a4c185e7a79d0baf40c2d524c7d85a9bce9420636fb4681a204ac",
+      "source_seconds": 1.0986167800453515,
+      "seconds": 1.81859410430839,
+      "loop": false,
+      "peak_dbfs": -9.512911248383087,
+      "bytes": 27689
+    },
+    {
+      "name": "sword_death",
+      "source_pcm_sha256": "b4228850835fe18cfa71fb33c80a63d3b80604b6df4856fcb5e20b81125f5d25",
+      "source_seconds": 0.9987301587301587,
+      "seconds": 1.7187074829931972,
+      "loop": false,
+      "peak_dbfs": -8.13788367505811,
+      "bytes": 21858
+    },
+    {
+      "name": "fire_death",
+      "source_pcm_sha256": "915b9b1756901a73028adecafc0558e662b8ff18e11a44deb8a21d5c63ef0f9f",
+      "source_seconds": 1.5979591836734695,
+      "seconds": 2.317936507936508,
+      "loop": false,
+      "peak_dbfs": -8.150235311311707,
+      "bytes": 28767
+    }
+  ]
+}

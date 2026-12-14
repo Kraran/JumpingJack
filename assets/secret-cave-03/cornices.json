@@ -1,0 +1,332 @@
+{
+  "dry": {
+    "100": {
+      "anchor_x": 3,
+      "walking_width": 150,
+      "height": 46,
+      "source_cap": [
+        361,
+        11,
+        664
+      ],
+      "source_bounds": [
+        355,
+        11,
+        670,
+        103
+      ],
+      "image": "cornice-dry-100.png",
+      "source_y": 125
+    },
+    "120": {
+      "anchor_x": 6,
+      "walking_width": 180,
+      "height": 47,
+      "source_cap": [
+        329,
+        10,
+        700
+      ],
+      "source_bounds": [
+        318,
+        10,
+        707,
+        105
+      ],
+      "image": "cornice-dry-120.png",
+      "source_y": 354
+    },
+    "140": {
+      "anchor_x": 6,
+      "walking_width": 210,
+      "height": 48,
+      "source_cap": [
+        271,
+        6,
+        757
+      ],
+      "source_bounds": [
+        258,
+        6,
+        767,
+        115
+      ],
+      "image": "cornice-dry-140.png",
+      "source_y": 590
+    },
+    "180": {
+      "anchor_x": 7,
+      "walking_width": 270,
+      "height": 52,
+      "source_cap": [
+        195,
+        7,
+        829
+      ],
+      "source_bounds": [
+        179,
+        7,
+        844,
+        128
+      ],
+      "image": "cornice-dry-180.png",
+      "source_y": 836
+    },
+    "240": {
+      "anchor_x": 8,
+      "walking_width": 360,
+      "height": 56,
+      "source_cap": [
+        105,
+        8,
+        918
+      ],
+      "source_bounds": [
+        87,
+        8,
+        938,
+        133
+      ],
+      "image": "cornice-dry-240.png",
+      "source_y": 1082
+    },
+    "300": {
+      "anchor_x": 9,
+      "walking_width": 450,
+      "height": 59,
+      "source_cap": [
+        31,
+        7,
+        996
+      ],
+      "source_bounds": [
+        13,
+        7,
+        1012,
+        132
+      ],
+      "image": "cornice-dry-300.png",
+      "source_y": 1336
+    }
+  },
+  "wet": {
+    "100": {
+      "anchor_x": 4,
+      "walking_width": 150,
+      "height": 51,
+      "source_cap": [
+        377,
+        12,
+        649
+      ],
+      "source_bounds": [
+        370,
+        12,
+        654,
+        103
+      ],
+      "image": "cornice-wet-100.png",
+      "source_y": 125
+    },
+    "120": {
+      "anchor_x": 5,
+      "walking_width": 180,
+      "height": 54,
+      "source_cap": [
+        329,
+        11,
+        696
+      ],
+      "source_bounds": [
+        319,
+        11,
+        703,
+        121
+      ],
+      "image": "cornice-wet-120.png",
+      "source_y": 344
+    },
+    "140": {
+      "anchor_x": 5,
+      "walking_width": 210,
+      "height": 52,
+      "source_cap": [
+        278,
+        10,
+        744
+      ],
+      "source_bounds": [
+        267,
+        10,
+        757,
+        124
+      ],
+      "image": "cornice-wet-140.png",
+      "source_y": 571
+    },
+    "180": {
+      "anchor_x": 7,
+      "walking_width": 270,
+      "height": 55,
+      "source_cap": [
+        208,
+        11,
+        815
+      ],
+      "source_bounds": [
+        194,
+        11,
+        829,
+        133
+      ],
+      "image": "cornice-wet-180.png",
+      "source_y": 805
+    },
+    "240": {
+      "anchor_x": 11,
+      "walking_width": 360,
+      "height": 62,
+      "source_cap": [
+        121,
+        8,
+        907
+      ],
+      "source_bounds": [
+        99,
+        8,
+        926,
+        142
+      ],
+      "image": "cornice-wet-240.png",
+      "source_y": 1041
+    },
+    "300": {
+      "anchor_x": 7,
+      "walking_width": 450,
+      "height": 62,
+      "source_cap": [
+        41,
+        9,
+        981
+      ],
+      "source_bounds": [
+        27,
+        9,
+        997,
+        138
+      ],
+      "image": "cornice-wet-300.png",
+      "source_y": 1285
+    }
+  },
+  "buried": {
+    "100": {
+      "anchor_x": 5,
+      "walking_width": 150,
+      "height": 49,
+      "source_cap": [
+        360,
+        6,
+        668
+      ],
+      "source_bounds": [
+        351,
+        6,
+        675,
+        105
+      ],
+      "image": "cornice-buried-100.png",
+      "source_y": 155
+    },
+    "120": {
+      "anchor_x": 4,
+      "walking_width": 180,
+      "height": 49,
+      "source_cap": [
+        322,
+        7,
+        699
+      ],
+      "source_bounds": [
+        315,
+        7,
+        709,
+        108
+      ],
+      "image": "cornice-buried-120.png",
+      "source_y": 382
+    },
+    "140": {
+      "anchor_x": 6,
+      "walking_width": 210,
+      "height": 51,
+      "source_cap": [
+        291,
+        8,
+        735
+      ],
+      "source_bounds": [
+        280,
+        8,
+        744,
+        114
+      ],
+      "image": "cornice-buried-140.png",
+      "source_y": 610
+    },
+    "180": {
+      "anchor_x": 8,
+      "walking_width": 270,
+      "height": 54,
+      "source_cap": [
+        225,
+        6,
+        801
+      ],
+      "source_bounds": [
+        210,
+        6,
+        812,
+        121
+      ],
+      "image": "cornice-buried-180.png",
+      "source_y": 848
+    },
+    "240": {
+      "anchor_x": 11,
+      "walking_width": 360,
+      "height": 57,
+      "source_cap": [
+        149,
+        5,
+        880
+      ],
+      "source_bounds": [
+        127,
+        5,
+        893,
+        120
+      ],
+      "image": "cornice-buried-240.png",
+      "source_y": 1082
+    },
+    "300": {
+      "anchor_x": 10,
+      "walking_width": 450,
+      "height": 62,
+      "source_cap": [
+        51,
+        5,
+        972
+      ],
+      "source_bounds": [
+        32,
+        5,
+        991,
+        131
+      ],
+      "image": "cornice-buried-300.png",
+      "source_y": 1325
+    }
+  }
+}

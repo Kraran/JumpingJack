@@ -1,6 +1,10 @@
 """Authored Greek campaign levels 05–08, using the existing movement rules."""
 from dataclasses import dataclass
 
+# Optional ascent near the last quarter of the Acropolis. Keep this branch
+# separate from LEDGES so existing collectible indices stay unchanged.
+ACROPOLIS_SKY_LEDGES=((10080,100,180),(10440,0,240))
+
 
 @dataclass(frozen=True)
 class GreekLevel:
@@ -33,6 +37,8 @@ class GreekLevel:
         gems = [(x+w*f, y-42) for x, y, w in self.LEDGES for f in (.28, .70)]
         gems += [(x, y-48) for a, b, y in self.FLOORS
                  for x in range(a+180, b-80, 480)]
+        if self.ID==8:
+            ledges += [platform_type(x,y,w,32) for x,y,w in ACROPOLIS_SKY_LEDGES]
         return floors+ledges, gems
 
     def floor_height(self, x):

@@ -1,0 +1,21 @@
+{
+  "tool": "Built-in imagegen",
+  "kind": "Transparency cleanup",
+  "assets": [
+    {
+      "name": "cloud-stairways",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-947c3d8b-509f-4378-87b1-933ed5f7146c.png",
+      "prompt": "Use case: background-extraction. Edit this production sprite, preserving EXACT building, rock, trees, water and flower shapes and painted material colors. Remove ALL background cleanly to true zero-alpha transparency. This includes WHITE or GREY hazy rectangular background, colored red/yellow/blue fringe around outer silhouette, every empty sky opening BETWEEN THE COLUMNS, gateway doorway and other gaps. The silhouette must have clean natural antialiased edges with no halo. Retained solid architecture, rock, leaves and water must be fully opaque alpha255, not faded or translucent. Do not invent, move, crop or resize any structure. No new sky, no clouds, no extra objects. Keep the same wide dimensions and full object, transparent margin on all sides."
+    },
+    {
+      "name": "ambrosia-gardens",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-7457554e-a91b-4d98-9bbc-c66dae239cb1.png",
+      "prompt": "Use case: background-extraction. Edit this production sprite, preserving EXACT building, rock, trees, water and flower shapes and painted material colors. Remove ALL background cleanly to true zero-alpha transparency. This includes WHITE or GREY hazy rectangular background, colored red/yellow/blue fringe around outer silhouette, every empty sky opening BETWEEN THE COLUMNS, gateway doorway and other gaps. The silhouette must have clean natural antialiased edges with no halo. Retained solid architecture, rock, leaves and water must be fully opaque alpha255, not faded or translucent. Do not invent, move, crop or resize any structure. No new sky, no clouds, no extra objects. Keep the same wide dimensions and full object, transparent margin on all sides."
+    },
+    {
+      "name": "immortals-palace",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-e32fd635-c343-453d-a38a-57e99e310a3f.png",
+      "prompt": "Use case: background-extraction. Edit this production sprite, preserving EXACT building, rock, trees, water and flower shapes and painted material colors. Remove ALL background cleanly to true zero-alpha transparency. This includes WHITE or GREY hazy rectangular background, colored red/yellow/blue fringe around outer silhouette, every empty sky opening BETWEEN THE COLUMNS, gateway doorway and other gaps. The silhouette must have clean natural antialiased edges with no halo. Retained solid architecture, rock, leaves and water must be fully opaque alpha255, not faded or translucent. Do not invent, move, crop or resize any structure. No new sky, no clouds, no extra objects. Keep the same wide dimensions and full object, transparent margin on all sides."
+    }
+  ]
+}

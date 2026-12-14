@@ -145,6 +145,49 @@ class SwanKnightGame(unittest.TestCase):
         for c in 'BOS3':g.menu_key(pg.key.key_code(c.lower()),c)
         self.assertIsInstance(g.sobek,Lohengrin);self.assertEqual(g.cheats,['BOS3']);self.assertEqual(g.state,'play')
 
+    def test_crypt_round_trip_preserves_fight_and_never_replenishes_treasure(self):
+        g=self.g;g.sobek.hp=7;g.sobek.minion=g.sobek.create_minion(1120)
+        g.sobek.vulture=g.sobek.create_vulture();g.level_bonus_awarded=True
+        lives=g.lives
+        for visit in range(3):
+            for _ in range(500):
+                g.update(STEP,1,False,False)
+                if g.in_crypt:break
+            self.assertTrue(g.in_crypt);self.assertFalse(g.can_save())
+            self.assertIsNone(g.tower_config);self.assertEqual(len(g.hoplites),3)
+            self.assertEqual(len(g.gems),3)
+            parent=json.loads(json.dumps(g.secret_crypt['parent']))
+            self.assertNotIn('secret_crypt',parent)
+            if visit==0:
+                g.hoplites[1].ignite();g.taken={0,2}
+            else:
+                self.assertFalse(g.hoplites[1].alive);self.assertEqual(g.taken,{0,2})
+            for x,y in g.secret_config.MEDALLIONS:
+                g.hero=Hero(x,y+30);g.collect_secret_medallions()
+            self.assertEqual((g.lives,g.score),(lives+1,1500))
+            saved=json.loads(json.dumps(capture(g)));validate(saved);restore(g,saved);g.state='play'
+            g.hero=Hero(36,620);g.hero.grounded=True
+            for _ in range(60):
+                g.update(STEP,-1,False,False)
+                if not g.in_crypt:break
+            self.assertFalse(g.in_crypt);self.assertEqual(json.loads(json.dumps(g.sobek.document())),parent['lohengrin'])
+            self.assertGreater(g.hero.x,g.sobek.x);self.assertEqual(g.cam,0)
+            self.assertEqual(g.level_stats['medallions'],3);validate(capture(g))
+
+    def test_crypt_restart_death_and_hotseat(self):
+        g=self.g;g.new_game(2);g.start_level(12);g.enter_sobek();g.state='play'
+        self.assertTrue(g.enter_crypt())
+        g.hoplites[0].ignite();g.taken={1};g.secret_crypt['collected']=[2]
+        g.restart_level()
+        self.assertFalse(g.hoplites[0].alive);self.assertEqual(g.taken,{1})
+        g.kill_hero(hoplite=g.hoplites[1]);finish_respawn(g)
+        self.assertEqual(g.state,'handoff');self.assertIsNone(g.secret_crypt)
+        g.hotseat.next_turn(g);g.state='play';finish_respawn(g)
+        self.assertTrue(g.in_crypt);self.assertEqual(g.secret_crypt['collected'],[2])
+        self.assertFalse(g.hoplites[0].alive)
+        self.assertTrue(g.leave_secret_excursion());self.assertEqual(g.sobek.save_key,'lohengrin')
+        validate(capture(g))
+
     def test_death_keeps_hp_and_phase_and_clears_summons_and_refills_energy(self):
         g=self.g;g.sobek.hp=5;g.sobek.phase=2;g.sobek.minion=g.sobek.create_minion(1120);g.sobek.vulture=g.sobek.create_vulture()
         g.kill_hero(fire=(900,500));finish_respawn(g)

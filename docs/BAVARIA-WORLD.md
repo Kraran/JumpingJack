@@ -1,5 +1,25 @@
 # Monde 3 — Les Cimes du Roi
 
+## Les cryptes du château
+
+Pendant le combat contre Lohengrin, continuer à droite au sol derrière
+l’estrade pour rejoindre le caveau. La sortie à gauche ramène Jack à droite
+du chevalier. La garde, les PV et les invocations reprennent au même instant.
+
+La galerie mesure 2 240 unités. Les trois chevaliers, trois éclats et trois
+médaillons du coffre ne se renouvellent pas entre les visites. Le médaillon
+central se prend en sautant. Les trois médaillons suivent la règle habituelle
+de la vie supplémentaire. Chaque joueur conserve son propre inventaire.
+
+Le panorama `assets/bavaria-swan-crypt.png` réunit sur un même plan les
+gisants, les piliers et le dallage. Les sept groupes de bougies utilisent des
+halos préparés au chargement. Au-dessus du coffre, les rayons bleutés du
+vitrail oscillent sur huit secondes avec de fines poussières en suspension.
+
+## Oiseaux lointains
+
+Le niveau 09 reprend les oiseaux décoratifs du niveau 10, avec son propre duo au-dessus de la clairière du pont et un oiseau plus haut vers le balcon rocheux. Plan indépendant à 0,12, derrière les arbres ; battements d’ailes et vol plané suivent le temps du niveau, la pause et le Rewind. Les placements et le rendu du niveau 10 sont conservés.
+
 ## Forêt du niveau 09 — 10 décembre 2026
 
 La direction « Les Sentiers du Roi » introduit un sous-bois de hêtres et de sapins, un vieux chêne, une clairière autour du pont et un balcon rocheux avec sapin et souche. Les grands groupes apparaissent une seule fois. Un terrain continu de calcaire, terre et mousse porte chaque plan ; une surface de feuilles et de terre rejoint doucement le bord jouable. Appuis à 0,24 et 0,48, panorama conservé à 0,08.

@@ -11,6 +11,13 @@ MUTED=(184,195,191)
 
 
 def next_stage(game):
+    if game.in_sewers and game.sewer_stage<4:
+        from jumpingjack.sewer_levels import title
+        stage=game.sewer_stage+1
+        return f'{stage} · '+title(stage,game.settings.language)
+    if game.in_hades:
+        from jumpingjack.hades_levels import TITLES
+        return '08 · '+translate(DESTINATIONS[1].city,game.settings.language) if game.secret_hades['stage']==4 else f'HADÈS {game.secret_hades["stage"]+1} · '+translate(TITLES[game.secret_hades['stage']],game.settings.language)
     if game.boss_pending():
         return translate('Boss : {name}',game.settings.language).format(name=game.encounter_class().name)
     level=1 if game.level_id==20 else game.level_id+1
@@ -54,6 +61,10 @@ def draw_results(game):
     shown_total=game.score-summary['score']+shown
     heading=translate('NIVEAU {level} TERMINÉ',language).format(level=f'{game.level_id:02}')
     subtitle=f'{translate(DESTINATIONS[world].city,language)} · {translate("CYCLE",language)} {game.cycle}'
+    if game.in_hades:
+        from jumpingjack.hades_levels import TITLES
+        heading=translate('NIVEAU {level} TERMINÉ',language).format(level=f'H{game.secret_hades["stage"]}')
+        subtitle=translate(TITLES[game.secret_hades['stage']-1],language)
     stats=summary
     counts=(game.lives,round(stats['shards']*fraction),round(stats['medallions']*fraction),
             round(stats['kills']*fraction),stats['deaths'],f'{int(stats["elapsed"])//60:02}:{int(stats["elapsed"])%60:02}')

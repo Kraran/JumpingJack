@@ -34,7 +34,7 @@ STATES={
     'crocodiles':{key:{'patrol','turn','warning','lunge','recover','burn'} for key in ('state','previous_state','turn_next')},
     'hoplites':{key:{'patrol','turn','alert','chase','return','attack','dead'} for key in ('state','previous_state','turn_next')},
     'rest':{'state':{'awake','sitting','seated','rising'}},
-    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','blade','sword','laser','fire','water','water_fall','pit'}},
+    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','lightning','blade','sword','laser','fire','water','water_fall','pit','secret_pit'}},
     'scorpions':{key:{'patrol','turn','charge','recoil','dead'} for key in ('state','previous_state')},
     'gyrospheres':{'state':{'idle','chase','dead'}},
 }
@@ -77,12 +77,13 @@ def resolve_platform(reference,level_id,platforms):
 
 
 def capture(game,session=True):
+    tower=getattr(game,'tower_config',TOWERS.get(game.level_id))
     references={name:next((platform_key(p) for p in game.collision_platforms() if p is getattr(game.hero,name)),None)
                 for name in ('drop_support','ignored_platform')}
     data={
         'level':game.level_id,
         'cycle':game.cycle,
-        'tower_layout':TOWERS[game.level_id].LAYOUT_VERSION if game.level_id in TOWERS else 0,'lives':game.lives,'deaths':game.deaths,'elapsed':game.elapsed,
+        'tower_layout':tower.LAYOUT_VERSION if tower is not None else 0,'lives':game.lives,'deaths':game.deaths,'elapsed':game.elapsed,
         'run_totals':copy.deepcopy(game.run_totals),
         'run_id':game.run_id,
         'cheats':list(game.cheats),
@@ -105,6 +106,10 @@ def capture(game,session=True):
     # is a complete intact world, including in current saves and hot-seat runs.
     if game.level_id in SPARSE_LEVELS:data['vases']=[dict(index=v.index,**record(v,'vases')) for v in game.vases if v.broken]
     if getattr(game,'sobek',None) is not None:data[game.sobek.save_key]=game.sobek.document()
+    if getattr(game,'sewer_stage',0):
+        data['sewers']={'stage':game.sewer_stage,'collected':list(game.sewer_medals)}
+    for key in ('secret_cave','secret_olympus','secret_zeus','secret_hades','secret_crypt','secret_malibu'):
+        if getattr(game,key,None) is not None:data[key]=copy.deepcopy(getattr(game,key))
     if session and getattr(game,'hotseat',None) is not None:data['hotseat']=game.hotseat.document(game)
     return data
 
@@ -148,21 +153,139 @@ def validate_record(data,obj,kind):
         if data['turn_from']==0:raise ValueError('Orientation invalide')
 
 
-def validate(data):
+def validate(data, *, parked_malibu=False):
+    if parked_malibu and (not isinstance(data,dict) or data.get('level')!=17
+                          or any(not isinstance(k,str) or k.startswith('secret_') for k in data)
+                          or 'level_stats' not in data or 'hotseat' in data or 'sewers' in data):
+        raise ValueError('État de Malibu invalide')
     session=None
     if isinstance(data,dict) and 'hotseat' in data:
         from jumpingjack.hotseat import validate as validate_session
         data=copy.deepcopy(data)
         session=validate_session(data.pop('hotseat'))
+    hades_state=None;hades_active=False
+    if isinstance(data,dict) and 'secret_hades' in data:
+        from jumpingjack.level_results import empty_cycle_stats
+        data=copy.deepcopy(data);hades_state=data.pop('secret_hades')
+        if (data.get('level')!=8 or not isinstance(hades_state,dict)
+                or set(hades_state)!={'active','stage','collected','banked','parent','return_to','completed'}
+                or type(hades_state['active']) is not bool or type(hades_state['completed']) is not bool
+                or not isinstance(data.get('secret_olympus'),dict) or not data['secret_olympus'].get('active',False)):
+            raise ValueError('Parcours Hadès invalide')
+        number(hades_state['stage'],1,4,integer=True);indices(hades_state['collected'],hades_state['stage'])
+        bank=hades_state['banked']
+        if not isinstance(bank,dict) or set(bank)!=set(empty_cycle_stats()):raise ValueError('Bilan Hadès invalide')
+        for key,value in bank.items():number(value,0,10**12,integer=key!='elapsed')
+        anchor=hades_state['return_to']
+        if not isinstance(anchor,list) or len(anchor)!=2:raise ValueError('Retour Hadès invalide')
+        number(anchor[0],0,13200);number(anchor[1],620,620)
+        from jumpingjack.secret_olympus_level import FLOORS
+        if not any(a+80<=anchor[0]<=b-80 for a,b in FLOORS):raise ValueError('Retour Hadès sans appui')
+        hades_active=hades_state['active'];parent=hades_state['parent']
+        if hades_active:
+            if (not isinstance(parent,dict) or any(k in parent for k in ('secret_hades','hotseat','zeus'))
+                    or not isinstance(parent.get('secret_olympus'),dict) or not parent['secret_olympus'].get('active',False)
+                    or parent.get('level')!=8 or parent.get('run_id')!=data.get('run_id')
+                    or parent.get('cycle',1)!=data.get('cycle',1) or parent.get('between_levels',False)):
+                raise ValueError('Parent Hadès invalide')
+            hades_state['parent']=validate(parent)
+            if hades_state['completed']!=data.get('level_bonus_awarded',False):raise ValueError('Étape Hadès incohérente')
+        elif parent is not None or any(bank.values()) or hades_state['stage']!=4 or not hades_state['completed']:
+            raise ValueError('Parcours Hadès terminé invalide')
+    zeus_state=None
+    if isinstance(data,dict) and 'secret_zeus' in data:
+        data=copy.deepcopy(data);zeus_state=data.pop('secret_zeus')
+        if (data.get('level')!=8 or not isinstance(zeus_state,dict)
+                or set(zeus_state)!={'active','parent'} or type(zeus_state['active']) is not bool):
+            raise ValueError('Rencontre secrète invalide')
+        if not isinstance(data.get('secret_olympus'),dict) or not data['secret_olympus'].get('active',False):
+            raise ValueError('Zeus hors Olympe')
+        if zeus_state['active']:
+            parent=zeus_state['parent']
+            if (not isinstance(parent,dict) or any(k in parent for k in ('secret_zeus','zeus','hotseat'))
+                    or not isinstance(parent.get('secret_olympus'),dict)
+                    or not parent['secret_olympus'].get('active',False)
+                    or parent.get('level')!=8 or parent.get('run_id')!=data.get('run_id')
+                    or parent.get('cycle',1)!=data.get('cycle',1) or parent.get('between_levels',False)):
+                raise ValueError('Retour de Zeus invalide')
+            zeus_state['parent']=validate(parent)
+        elif zeus_state['parent'] is not None:raise ValueError('Rencontre terminée invalide')
+        if ('zeus' in data)!=zeus_state['active']:raise ValueError('État Zeus incohérent')
+    elif isinstance(data,dict) and 'zeus' in data:raise ValueError('Retour de Zeus absent')
+    secret=None;secret_active=parked_malibu;secret_key=None
+    secret_keys=[k for k in ('secret_cave','secret_olympus','secret_crypt','secret_malibu') if isinstance(data,dict) and k in data]
+    if len(secret_keys)>1:raise ValueError('Deux excursions secrètes')
+    if secret_keys:secret_key=secret_keys[0]
+    from jumpingjack import secret_cave_level as cave
+    from jumpingjack import secret_olympus_level as olympus
+    from jumpingjack import secret_crypt as crypt
+    from jumpingjack import malibu_level as malibu
+    is_crypt=secret_key=='secret_crypt'
+    parent_level,branch={'secret_crypt':(12,crypt),'secret_malibu':(17,malibu),
+                         'secret_olympus':(8,olympus)}.get(secret_key,(17,malibu) if parked_malibu else (3,cave))
+    if secret_key is not None:
+        data=copy.deepcopy(data);secret=data.pop(secret_key)
+        from jumpingjack.level_results import empty_cycle_stats
+        fields={'active','collected','banked','parent'}
+        if is_crypt:fields.update(('taken','defeated'))
+        if secret_key=='secret_malibu' and isinstance(secret,dict) and 'beach' in secret:
+            fields.add('beach')
+        if (data.get('level')!=parent_level or not isinstance(secret,dict)
+                or set(secret)!=fields
+                or type(secret['active']) is not bool):raise ValueError('Excursion secrète invalide')
+        indices(secret['collected'],3)
+        if is_crypt:
+            indices(secret['taken'],len(crypt.GEMS))
+            indices(secret['defeated'],len(crypt.HOPLITES))
+        if not isinstance(secret['banked'],dict) or set(secret['banked'])!=set(empty_cycle_stats()):
+            raise ValueError('Bilan secret invalide')
+        for key,value in secret['banked'].items():number(value,0,10**12,integer=key!='elapsed')
+        secret_active=secret['active'];parent=secret['parent']
+        if secret_active:
+            if ('beach' in secret or not isinstance(parent,dict)
+                    or any(k in parent for k in ('secret_cave','secret_olympus','secret_crypt','secret_malibu','hotseat'))):
+                raise ValueError('Retour du niveau invalide')
+            if is_crypt and 'lohengrin' not in parent:raise ValueError('Retour de la crypte sans boss')
+            if (parent.get('level')!=parent_level or parent.get('run_id')!=data.get('run_id')
+                    or parent.get('cycle',1)!=data.get('cycle',1) or parent.get('between_levels',False)):
+                raise ValueError('Retour du niveau incohérent')
+            secret['parent']=validate(parent)
+        elif parent is not None:raise ValueError('Excursion terminée invalide')
+        elif 'beach' in secret:
+            beach=validate(secret['beach'],parked_malibu=True)
+            if beach['run_id']!=data.get('run_id') or beach.get('cycle',1)!=data.get('cycle',1):
+                raise ValueError('Partie de Malibu incohérente')
+            secret['beach']=beach
+        elif any(secret['banked'].values()):raise ValueError('Excursion terminée invalide')
+    sewers=None
+    if isinstance(data,dict) and 'sewers' in data:
+        from jumpingjack.sewer_levels import LEVELS as SEWERS
+        data=copy.deepcopy(data)
+        sewers=data.pop('sewers')
+        if data.get('level')!=13 or secret_key is not None or not isinstance(sewers,dict) or set(sewers)!={'stage','collected'}:
+            raise ValueError('Égouts invalides')
+        number(sewers['stage'],1,4,integer=True)
+        indices(sewers['collected'],3 if sewers['stage']>=3 else 0)
+        branch=SEWERS[sewers['stage']]
+        secret_active=True
     encounter=None;encounter_key=None
-    from jumpingjack.boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
+    if hades_active:
+        from jumpingjack.hades_levels import LEVELS as HADES_LEVELS
+        branch=HADES_LEVELS[hades_state['stage']]
+    from jumpingjack.boss_encounters import SAVED_LEVELS as BOSS_LEVELS,class_for_key,encounter_keys
     if isinstance(data,dict) and encounter_keys(data):
         data=copy.deepcopy(data)
         keys=encounter_keys(data)
         if len(keys)!=1:raise ValueError('Deux boss actifs')
         encounter_key=keys[0];boss_level=BOSS_LEVELS[encounter_key]
-        encounter=encounter_class(boss_level).from_document(data.pop(encounter_key))
+        encounter=class_for_key(encounter_key).from_document(data.pop(encounter_key))
         if data.get('level')!=boss_level:raise ValueError('Arène hors niveau')
+    summit=hades_active and hades_state['stage']==4 and not hades_state['completed']
+    if encounter_key=='hades':
+        if not summit:raise ValueError('Hadès hors de la tour')
+    elif encounter is not None and (hades_active or (secret_active and encounter_key!='zeus')):
+        raise ValueError('Boss dans une excursion secrète')
+    tower_entry=summit and encounter is None
     # Construct lightweight physics models only; never create a display or touch
     # the current game until the whole file has passed validation.
     from jumpingjack.main import Hero,level,HeroAnimator,WORLD,EXIT_MARGIN
@@ -216,10 +339,10 @@ def validate(data):
                 data['invuln']=max(data['invuln'],2.)
     if isinstance(data,dict) and 'gyrospheres' not in data:
         data=copy.deepcopy(data)
-        spawns=getattr({2:desert,3:temple,4:tower}.get(data.get('level')),'GYROSPHERES',())
+        spawns=getattr(cave if secret_active else {2:desert,3:temple,4:tower}.get(data.get('level')),'GYROSPHERES',())
         data['gyrospheres']=[record(Gyrosphere(i,spawns),'gyrospheres') for i in range(len(spawns))]
     elif isinstance(data,dict) and isinstance(data.get('gyrospheres'),list):
-        spawns=getattr({2:desert,3:temple,4:tower}.get(data.get('level')),'GYROSPHERES',())
+        spawns=getattr(cave if secret_active else {2:desert,3:temple,4:tower}.get(data.get('level')),'GYROSPHERES',())
         old_count={2:0,3:0,4:3}.get(data.get('level'))
         if len(data['gyrospheres'])==old_count and len(spawns)>old_count:
             data=copy.deepcopy(data)
@@ -277,7 +400,11 @@ def validate(data):
         data=copy.deepcopy(data)
         data['vases'] += [record(Vase(i),'vases') for i in range(4,len(VASE_SPAWNS))]
     number(data['level'],1,LAST_LEVEL,integer=True);level_id=data['level']
-    number(data['tower_layout'],1 if level_id in TOWERS else 0,TOWERS[level_id].LAYOUT_VERSION if level_id in TOWERS else 0,integer=True)
+    if sewers is not None:
+        tower_config=branch if branch.vertical else None
+    else:
+        tower_config=branch if hades_active and hades_state['stage']==4 else None if hades_active or (is_crypt and secret_active) else TOWERS.get(level_id)
+    number(data['tower_layout'],1 if tower_config is not None else 0,tower_config.LAYOUT_VERSION if tower_config is not None else 0,integer=True)
     if level_id==4 and data['tower_layout']<tower.LAYOUT_VERSION:
         data=copy.deepcopy(data)
         if not isinstance(data['hero'],dict):raise ValueError('Héros invalide')
@@ -328,12 +455,19 @@ def validate(data):
     if not isinstance(totals,dict) or totals.keys()!={'shards','elapsed','deaths'}:raise ValueError('Bilan invalide')
     number(totals['shards'],0,100000,integer=True);number(totals['deaths'],0,100000,integer=True)
     number(totals['elapsed'],0)
-    config=CONFIGS.get(level_id)
+    config=branch if secret_active else CONFIGS.get(level_id)
     height=getattr(config,'HEIGHT',720)
     length=config.LENGTH if config else WORLD
-    number(data['camera'],0,0 if level_id in TOWERS else length)
-    number(data['camera_y'],-240 if level_id in TERRACED else 0,height-720 if level_id in TOWERS else 0)
-    platforms,gems=level(level_id)
+    number(data['camera'],0,0 if tower_config is not None else length)
+    number(data['camera_y'],-240 if level_id in TERRACED and not hades_active else 0,height-720 if tower_config is not None else 0)
+    if secret_active:
+        from jumpingjack.main import Platform
+        platforms,gems=branch.build(Platform)
+    else:platforms,gems=level(level_id)
+    if secret is not None and not secret_active:
+        from jumpingjack.main import Platform
+        if secret_key=='secret_cave':platforms.append(cave.entry_cover(Platform))
+        elif secret_key=='secret_olympus':platforms=olympus.seal_platforms(platforms)
     homes=config.BEETLES if config else SPAWNS
     birds=config.VULTURES if config else VULTURES
     gyro_spawns=getattr(config,'GYROSPHERES',())
@@ -345,7 +479,8 @@ def validate(data):
             'hoplites':[Hoplite(*spawn) for spawn in getattr(config,'HOPLITES',())],
             'obelisks':([Obelisk(x,y) for x,y in config.CHECKPOINTS] if level_id>=4 else
                         [Obelisk(x) for x in (config.CHECKPOINTS if config else (CHECKPOINT_X,))]),
-            'scorpions':([Scorpion(i,tower.SCORPIONS) for i in range(3)] if level_id==4 else
+            'scorpions':([Scorpion(i,branch.SCORPIONS) for i in range(len(branch.SCORPIONS))] if secret_active else
+                         [Scorpion(i,tower.SCORPIONS) for i in range(3)] if level_id==4 else
                          [Scorpion(i) for i in range(len(SCORPION_SPAWNS))] if level_id==3 else
                          [Scorpion(i,config.SCORPIONS) for i in range(len(config.SCORPIONS))] if level_id>=5 else []),
             'vases':create_obstacles(level_id,config)}
@@ -372,8 +507,9 @@ def validate(data):
         if data['hero_death']['active'] or data['lives']<1 or data['deaths']<1:raise ValueError('Résurrection invalide')
         if revival['spawned']!=(revival['elapsed']>=REAPPEAR-1e-9):raise ValueError('Résurrection incohérente')
     death=data['hero_death']
-    electrical=death['kind'] in ('beetle','vulture','scorpion','gyrosphere')
-    number(death['elapsed'],0,PIT_DURATION if death['kind']=='pit' else WATER_DURATION if death['kind']=='water' else WATER_FALL_DURATION if death['kind']=='water_fall' else LASER_LIMIT if death['kind'] in ('laser','fire','sword') else BLADE_DURATION if death['kind']=='blade' else BEETLE_DURATION if electrical else DEATH_DURATION)
+    electrical=death['kind'] in ('beetle','vulture','scorpion','gyrosphere','lightning')
+    if death['kind']=='lightning' and encounter_key!='zeus':raise ValueError('Foudre hors du combat de Zeus')
+    number(death['elapsed'],0,PIT_DURATION if death['kind'] in ('pit','secret_pit') else WATER_DURATION if death['kind']=='water' else WATER_FALL_DURATION if death['kind']=='water_fall' else LASER_LIMIT if death['kind'] in ('laser','fire','sword') else BLADE_DURATION if death['kind']=='blade' else BEETLE_DURATION if electrical else DEATH_DURATION)
     number(death['previous_elapsed'],0,death['elapsed'])
     for key in ('facing','source_face','hero_face'):
         if death[key] not in (-1,1):raise ValueError('Orientation de mort invalide')
@@ -384,11 +520,14 @@ def validate(data):
         if death['kind'] not in ('laser','fire','sword'):raise ValueError('Atterrissage de mort invalide')
     if death['kind'] in ('water','water_fall'):
         if level_id!=2 or not desert.RIVER[0]<=death['x']<=desert.RIVER[1] or death['y']!=desert.WATER_Y:raise ValueError('Noyade invalide')
-    maximum=(0 if death['kind'] in ('blade','laser','fire','water','water_fall','pit') else len(models['beetles'])-1 if death['kind']=='beetle' else
+    if death['kind']=='secret_pit' and (level_id!=3 or secret is not None or not cave.ENTRY[0]<death['hero_x']<cave.ENTRY[1]):
+        raise ValueError('Entrée secrète invalide')
+    maximum=(0 if death['kind'] in ('blade','laser','lightning','fire','water','water_fall','pit','secret_pit') else len(models['beetles'])-1 if death['kind']=='beetle' else
              len(models['vultures'])-1 if death['kind']=='vulture' else
              len(models['scorpions'])-1 if death['kind']=='scorpion' else
              len(models['gyrospheres'])-1 if death['kind']=='gyrosphere' else 2)
     if death['kind']=='sword':maximum=0 if encounter is not None and encounter.minion_kind=='hoplites' else len(models['hoplites'])-1
+    if death['kind']=='crocodile' and sewers is not None:maximum=len(models['crocodiles'])-1
     if death['kind']=='vulture' and encounter is not None and encounter.save_key=='lohengrin':maximum=0
     if death['kind']=='scorpion' and encounter is not None and encounter.save_key=='pyroclaste':
         from jumpingjack.pyroclaste import MAX_SCORPIONS
@@ -435,8 +574,8 @@ def validate(data):
         number(guard['lost'],0);number(guard['distance'],0);number(guard['previous_distance'],0)
         if guard['alive']!=(guard['state']!='dead'):raise ValueError('Hoplite incohérent')
     for orb in data['gyrospheres']:
-        for key in ('x','px'):number(orb[key],50 if level_id in TOWERS else -100,1230 if level_id in TOWERS else length+100)
-        for key in ('y','py'):number(orb[key],-100,height+100 if level_id in TOWERS else 900)
+        for key in ('x','px'):number(orb[key],50 if tower_config is not None else -100,1230 if tower_config is not None else length+100)
+        for key in ('y','py'):number(orb[key],-100,height+100 if tower_config is not None else 900)
         for key in ('vx','vy'):number(orb[key],-GYRO_SPEED,GYRO_SPEED)
         for key in ('death_timer','previous_death_timer'):number(orb[key],0,GYRO_DEATH_TIME)
         if orb['facing'] not in (-1,1):raise ValueError('Orientation de gyrosphère invalide')
@@ -447,7 +586,7 @@ def validate(data):
     ending_duration=CASTLE_DURATION if level_id in (10,14) else DURATION
     for key in ('elapsed','previous_elapsed'):number(ending[key],0,ending_duration)
     number(ending['start_x'],0,14600);number(ending['start_y'],-2000,1000)
-    if ending['active'] and level_id not in (3,10,14):raise ValueError('Entrée invalide')
+    if ending['active'] and not tower_entry and level_id not in (3,10,14):raise ValueError('Entrée invalide')
     bolts=data['laser_bolts']
     if not isinstance(bolts,list) or len(bolts)>64 or (not models['scorpions'] and bolts):raise ValueError('Projectiles invalides')
     for bolt in bolts:
@@ -460,8 +599,8 @@ def validate(data):
         if data['animation'][key] not in allowed:raise ValueError('Animation inconnue')
     for key in ('rise','previous_rise','turn','previous_turn'):number(data['animation'][key],0,1)
     number(data['hero']['x'],-100,length+EXIT_MARGIN+100)
-    falling_death=(death['active'] or revival['active'] and not revival['spawned']) and (electrical or death['kind'] in ('blade','sword','laser','fire','pit'))
-    number(data['hero']['y'],-2000,(height if level_id in TOWERS else 0)+(2000 if falling_death else 1000))
+    falling_death=(death['active'] or revival['active'] and not revival['spawned']) and (electrical or death['kind'] in ('blade','sword','laser','fire','pit','secret_pit'))
+    number(data['hero']['y'],-2000,(height if tower_config is not None else 0)+(2000 if falling_death else 1000))
     number(data['energy']['value'],0,100)
     for key in ('crouch','previous_crouch'):number(data['hero'][key],0,1)
     number(data['rest']['progress'],0,1);number(data['rest']['previous_progress'],0,1)
@@ -473,13 +612,19 @@ def validate(data):
     number(data['check_index'],0,len(models['obelisks']),integer=True)
     checkpoint=data['checkpoint']
     if not isinstance(checkpoint,(list,tuple)) or len(checkpoint)!=2:raise ValueError('Reprise invalide')
-    number(checkpoint[0],0,length);number(checkpoint[1],-2000,height+200 if level_id in TOWERS else 720)
+    number(checkpoint[0],0,length);number(checkpoint[1],-2000,height+200 if tower_config is not None else 720)
     refs=data['platform_refs']
     if not isinstance(refs,dict) or refs.keys()!={'drop_support','ignored_platform'}:raise ValueError('Plateforme invalide')
     if encounter is not None:
         from jumpingjack.main import Platform
         platforms=encounter.arena_platforms(Platform)
     for reference in refs.values():resolve_platform(reference,level_id,platforms)
+    if secret_active and ((data['temple_exit']['active'] and not tower_entry) or (not hades_active and sewers is None and (data['level_bonus_awarded'] or data.get('between_levels',False)))):
+        raise ValueError('Fin de niveau dans une excursion secrète')
+    if sewers is not None:data['sewers']=sewers
+    if secret is not None:data[secret_key]=secret
+    if zeus_state is not None:data['secret_zeus']=zeus_state
+    if hades_state is not None:data['secret_hades']=hades_state
     if encounter is not None:data[encounter_key]=encounter.document()
     if session is not None:
         if session['runs'][session['active']]!=data:raise ValueError('Partie active incohérente')
@@ -501,11 +646,25 @@ def restore(game,data,restore_session=True):
                 if run['run_id'] in game.assisted_runs:run['time_assisted']=True
     game.cycle=data.get('cycle',1)
     game.start_level(data['level'])
-    from jumpingjack.boss_encounters import LEVELS as BOSS_LEVELS,encounter_class,encounter_keys
+    if 'sewers' in data:
+        game.sewer_stage=data['sewers']['stage']
+        game.sewer_medals=list(data['sewers']['collected'])
+        game.reset()
+    for key in ('secret_cave','secret_olympus','secret_crypt','secret_malibu'):
+        if key not in data:continue
+        setattr(game,key,copy.deepcopy(data[key]))
+        if data[key]['active']:game.reset()
+        elif key=='secret_cave':game.seal_secret_entry()
+        elif key=='secret_olympus':game.seal_olympus_entry()
+    if 'secret_zeus' in data:game.secret_zeus=copy.deepcopy(data['secret_zeus'])
+    if 'secret_hades' in data:
+        game.secret_hades=copy.deepcopy(data['secret_hades'])
+        if game.secret_hades['active']:game.reset()
+    from jumpingjack.boss_encounters import class_for_key,encounter_keys
     if encounter_keys(data):
         from jumpingjack.main import Platform
         key=encounter_keys(data)[0]
-        game.sobek=encounter_class(BOSS_LEVELS[key]).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)
+        game.sobek=class_for_key(key).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)
     game.run_id=data['run_id'];game.run_score_handled=False
     game.time_assisted=data['time_assisted'] or game.run_id in game.assisted_runs
     if game.time_assisted:game.assisted_runs.add(game.run_id)

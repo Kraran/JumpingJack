@@ -1,0 +1,104 @@
+{
+  "100": {
+    "image": "balcony-100.png",
+    "anchor_x": 17,
+    "walking_width": 150,
+    "height": 77,
+    "source_cap": [
+      400,
+      102,
+      623
+    ],
+    "source_bounds": [
+      375,
+      102,
+      649,
+      216
+    ]
+  },
+  "120": {
+    "image": "balcony-120.png",
+    "anchor_x": 19,
+    "walking_width": 180,
+    "height": 69,
+    "source_cap": [
+      357,
+      79,
+      665
+    ],
+    "source_bounds": [
+      326,
+      79,
+      698,
+      196
+    ]
+  },
+  "140": {
+    "image": "balcony-140.png",
+    "anchor_x": 18,
+    "walking_width": 210,
+    "height": 64,
+    "source_cap": [
+      303,
+      63,
+      721
+    ],
+    "source_bounds": [
+      269,
+      63,
+      756,
+      189
+    ]
+  },
+  "180": {
+    "image": "balcony-180.png",
+    "anchor_x": 16,
+    "walking_width": 270,
+    "height": 60,
+    "source_cap": [
+      231,
+      51,
+      795
+    ],
+    "source_bounds": [
+      198,
+      51,
+      826,
+      175
+    ]
+  },
+  "240": {
+    "image": "balcony-240.png",
+    "anchor_x": 14,
+    "walking_width": 360,
+    "height": 58,
+    "source_cap": [
+      123,
+      46,
+      901
+    ],
+    "source_bounds": [
+      93,
+      46,
+      931,
+      171
+    ]
+  },
+  "300": {
+    "image": "balcony-300.png",
+    "anchor_x": 16,
+    "walking_width": 450,
+    "height": 61,
+    "source_cap": [
+      51,
+      39,
+      974
+    ],
+    "source_bounds": [
+      20,
+      39,
+      1005,
+      164
+    ]
+  }
+}

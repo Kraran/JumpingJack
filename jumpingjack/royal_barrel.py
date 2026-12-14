@@ -51,5 +51,6 @@ def create_obstacles(level_id,config=None):
         return [Vase(i,tower_level.VASES) for i in range(len(tower_level.VASES))]
     if level_id==3:
         from jumpingjack.vase import SPAWNS
-        return [Vase(i) for i in range(len(SPAWNS))]
+        spawns=getattr(config,'VASES',SPAWNS)
+        return [Vase(i,spawns) for i in range(len(spawns))]
     return []

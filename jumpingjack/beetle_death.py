@@ -1,4 +1,4 @@
-"""Prebaked electrocution poses and a cyan arc joining attacker to victim."""
+"""Prebaked electrocution poses and arcs, cyan by default and gold for Zeus."""
 from jumpingjack.image_loading import load_image
 from functools import lru_cache
 import math
@@ -10,6 +10,33 @@ from jumpingjack.hero_death import FRAMES
 CELL=(224,192)
 PIVOT=(112,178)
 POSE_TIME=1.12
+
+
+def golden_pose(pose):
+    """Recolour the painted discharge before interpolating the body poses."""
+    result=pose.copy()
+    bounds=pose.get_bounding_rect()
+    for y in range(bounds.top,bounds.bottom):
+        for x in range(bounds.left,bounds.right):
+            r,g,b,a=pose.get_at((x,y))
+            if a and b>r and g>r:
+                # Preserve the dark blue suit and the white centres of arcs.
+                mix=min(1.,max(0.,(g-47)/42))
+                gold=max(b,min(255,round(g*1.1)))
+                result.set_at((x,y),(round(r+(gold-r)*mix),g,round(b+(r-b)*mix),a))
+    return result
+
+
+def pose_atlases(poses):
+    images=[pg.Surface((CELL[0]*8,CELL[1]*8),pg.SRCALPHA).convert_alpha() for _ in range(2)]
+    for i in range(FRAMES):
+        p=i/(FRAMES-1)*15;lo=min(14,int(p));weight=p-lo
+        frame=poses[lo].copy();frame.fill((round(255*(1-weight)),)*4,special_flags=pg.BLEND_RGBA_MULT)
+        other=poses[lo+1].copy();other.fill((round(255*weight),)*4,special_flags=pg.BLEND_RGBA_MULT)
+        frame.blit(other,(0,0),special_flags=pg.BLEND_RGBA_ADD)
+        area=pg.Rect(i%8*CELL[0],i//8*CELL[1],*CELL)
+        images[0].blit(frame,area);images[1].blit(pg.transform.flip(frame,True,False),area)
+    return images
 
 
 class BeetleDeathSprites:
@@ -39,14 +66,8 @@ class BeetleDeathSprites:
             frame=pg.Surface(CELL,pg.SRCALPHA)
             frame.blit(image,(pixel(PIVOT[0]-cell.get_width()*.52*scale),pixel(PIVOT[1]-(bounds.bottom-1)*scale)))
             poses.append(frame)
-        self.images=[pg.Surface((CELL[0]*8,CELL[1]*8),pg.SRCALPHA).convert_alpha() for _ in range(2)]
-        for i in range(FRAMES):
-            p=i/(FRAMES-1)*15;lo=min(14,int(p));weight=p-lo
-            frame=poses[lo].copy();frame.fill((round(255*(1-weight)),)*4,special_flags=pg.BLEND_RGBA_MULT)
-            other=poses[lo+1].copy();other.fill((round(255*weight),)*4,special_flags=pg.BLEND_RGBA_MULT)
-            frame.blit(other,(0,0),special_flags=pg.BLEND_RGBA_ADD)
-            area=pg.Rect(i%8*CELL[0],i//8*CELL[1],*CELL)
-            self.images[0].blit(frame,area);self.images[1].blit(pg.transform.flip(frame,True,False),area)
+        self.images=pose_atlases(poses)
+        self.golden_poses=pose_atlases([golden_pose(pose) for pose in poses])
         self.arcs=pg.Surface((1024,3072),pg.SRCALPHA).convert_alpha()
         rng=random.Random(9041)
         for variant in range(8):
@@ -59,12 +80,17 @@ class BeetleDeathSprites:
                 cell=pg.Surface((128,128),pg.SRCALPHA);cell.blit(image,((128-image.get_width())//2,(128-image.get_height())//2))
                 key=angle*8+variant;self.arcs.blit(cell,(key%8*128,key//8*128))
         self.images.append(self.arcs)
+        # Cyan to yellow, with the exact same jagged paths and opacity.
+        self.golden_arcs=pg.image.frombytes(pg.image.tobytes(self.arcs,'BGRA'),self.arcs.get_size(),'RGBA').convert_alpha()
+        self.images.extend([*self.golden_poses,self.golden_arcs])
 
     def draw(self,canvas,death,hero,x,y,alpha):
         t=death.time(alpha);index=min(FRAMES-1,int(t/POSE_TIME*(FRAMES-1)))
         face=death.hero_face;px,py=canvas.point((x,y))
         pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
-        canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
+        golden=death.kind=='lightning'
+        poses=self.golden_poses if golden else self.images
+        canvas.native.blit(poses[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
                            (index%8*CELL[0],index//8*CELL[1],*CELL))
         if not any(abs(t-center)<.065 for center in (.06,.22,.38)):return
         world_x=hero.px+(hero.x-hero.px)*alpha;world_y=hero.py+(hero.y-hero.py)*alpha
@@ -74,5 +100,5 @@ class BeetleDeathSprites:
         if length<2:return
         angle=round(math.atan2(dy,dx)/math.tau*24)%24
         key=angle*8+int(t*60)%8;size=max(2,pixel(128*length/48))
-        canvas.native.blit(self.arcs,pg.Rect(pixel(start[0]-size/2),pixel(start[1]-size/2),size,size),
+        canvas.native.blit(self.golden_arcs if golden else self.arcs,pg.Rect(pixel(start[0]-size/2),pixel(start[1]-size/2),size,size),
                            (key%8*128,key//8*128,128,128))

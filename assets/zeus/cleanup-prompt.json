@@ -1,0 +1,5 @@
+{
+  "tool": "Built-in imagegen",
+  "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-8b5b96fc-9fca-4b7f-8fe8-e6ebb8c6792b.png",
+  "prompt": "Use case: background-extraction. Clean ONLY alpha transparency of this five-pose sprite sheet. Remove the entire hazy white/grey rectangular backdrop and shadows to TRUE ZERO ALPHA, including open gaps between figures and legs. Preserve all FIVE painted Zeus figures, exact anatomy, colors, poses, rigid gold Medusa shields, thunderbolts, laurel wreaths, white/blue cloaks, SAME exact dimensions2172x724, same cell positions, scale, foot baselines. All actual body/cloak/shield pixels must be fully opaque alpha255 with natural clean antialiased edges. No white halo, no added glow, no redesign, no drawing changes, no extra objects, no reframing."
+}

@@ -53,6 +53,121 @@ class NewYorkIntegrationTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close();cls.temporary.cleanup()
     def setUp(self):self.g.new_game()
 
+    def test_street_landmarks_are_unique_with_resident_prepared_supports(self):
+        art=self.g.new_york_art;street=art.street_scenery
+        self.assertEqual([row[0] for row in street.landmarks],
+                         ['shops','limestone-corner','maintenance','courtyards','last-brick','gateway-annex'])
+        self.assertEqual([layer.ratio for layer in street.layers],[.24,.48])
+        for image in street.images:self.assertTrue(any(image is resident for resident in art.images))
+        for layer in street.layers:
+            target=Mock();layer.draw(target,1000000);target.blit.assert_not_called()
+            target=Mock();layer.draw(target,4200.375);before=target.blit.call_args_list
+            layer.draw(Mock(),0);layer.draw(Mock(),13120)
+            target=Mock();layer.draw(target,4200.375)
+            self.assertEqual(before,target.blit.call_args_list)
+        self.assertEqual(sum(image is street.train[0] for image,_x,_y in street.layers[0].objects),1)
+
+    def test_street_grounds_cover_pits_and_building_feet_at_every_camera(self):
+        street=self.g.new_york_art.street_scenery
+        target=pg.Surface((1920,1080),pg.SRCALPHA)
+        cameras=[0,13120]
+        floors=LEVELS[14].FLOORS
+        cameras += [max(0,min(13120,(a[1]+b[0])/2-640)) for a,b in zip(floors,floors[1:])]
+        for layer in street.layers:
+            for camera in cameras:
+                target.fill((0,0,0,0));offset=layer.offset(camera)
+                for image,x,y in street.foundations[layer.ratio]:target.blit(image,(x-offset,y))
+                for x in range(0,1920,43):
+                    for y in (900,930,1000,1079):self.assertEqual(target.get_at((x,y)).a,255)
+        # Entire near-building lower contour has opaque support on the same
+        # plane, including stepped corners and the courtyard gate.
+        near=street.layers[1]
+        for image,origin,top in street.supports.values():
+            checked=0
+            for column in range(10,image.get_width()-10,37):
+                bottom=next((y for y in range(image.get_height()-1,image.get_height()-28,-1)
+                             if image.get_at((column,y)).a>180),None)
+                if bottom is None:continue
+                camera=max(0,(origin+column-800)/(.48*SCALE));offset=near.offset(camera)
+                target.fill((0,0,0,0))
+                for tile,x,y in street.foundations[.48]:target.blit(tile,(x-offset,y))
+                self.assertEqual(target.get_at((origin+column-offset,top+bottom+1)).a,255)
+                checked+=1
+            self.assertGreater(checked,5)
+        for layer in street.layers:
+            target=Mock();layer.draw(target,4200,300,1500)
+            for call in target.blit.call_args_list:
+                self.assertGreaterEqual(call.args[1][0],300)
+                self.assertLessEqual(call.args[1][0]+call.args[2][2],1500)
+
+    def test_street_render_preserves_geometry_and_does_not_prepare_assets(self):
+        g=self.g;g.start_level(14);g.state='play'
+        geometry=[vars(p).copy() for p in g.platforms]
+        progress=(g.score,g.lives,g.energy.value)
+        before=pg.image.tobytes(g.new_york_art.gateway,'RGBA')
+        with patch('pygame.Surface',side_effect=AssertionError('late surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('late load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late scale')):
+            for camera in (0,4200,8400,13120,8400,0):g.background(camera)
+        self.assertEqual([vars(p) for p in g.platforms],geometry)
+        self.assertEqual((g.score,g.lives,g.energy.value),progress)
+        self.assertEqual(pg.image.tobytes(g.new_york_art.gateway,'RGBA'),before)
+
+    def test_scintillation_is_confined_to_lamp_glass_not_windows_or_walls(self):
+        g=self.g;art=g.new_york_art;street=art.street_scenery
+        g.start_level(14);g.state='play'
+        original={name:pg.image.tobytes(image,'RGBA') for name,(image,_x,_y) in street.supports.items()}
+        for camera in (0,2300,4200,8400,13120):
+            pictures=[]
+            with patch.object(art.chimney_smoke,'draw'):
+                for time in (.2,1.3):
+                    g.native_canvas.begin();art.background(g.canvas,camera,14,animation_time=time)
+                    pictures.append(g.native_canvas.capture())
+            self.assertNotEqual(pg.image.tobytes(pictures[0],'RGB'),pg.image.tobytes(pictures[1],'RGB'))
+            rectangles=[];offset=round(camera*SCALE*.48)
+            for _name,lights,x,y in street.lights:
+                rectangles.extend(area.move(x-offset,y) for area in lights.areas)
+            left=round((PORTAL_X-camera)*SCALE)-art.gateway.get_width()//2
+            rectangles.extend(area.move(left,930-art.gateway_threshold) for area in street.gateway_lights.areas)
+            for picture in pictures:
+                for area in rectangles:pg.draw.rect(picture,(0,0,0),area)
+            self.assertEqual(pg.image.tobytes(pictures[0],'RGB'),pg.image.tobytes(pictures[1],'RGB'))
+        self.assertEqual(original,{name:pg.image.tobytes(image,'RGBA') for name,(image,_x,_y) in street.supports.items()})
+
+    def test_lamp_time_follows_interpolated_level_clock_in_play_and_pause(self):
+        g=self.g;g.start_level(14);g.state='play'
+        g.previous_elapsed=.2;g.elapsed=.6;g.render_alpha=.5
+        street=g.new_york_art.street_scenery
+        with patch.object(street,'draw_lights',wraps=street.draw_lights) as lights,\
+             patch.object(street,'draw_entrance',wraps=street.draw_entrance) as gate:
+            for state in ('play','pause'):
+                g.state=state;g.background(13120)
+                self.assertAlmostEqual(lights.call_args.args[2],.4)
+                self.assertAlmostEqual(gate.call_args.args[-1],.4)
+
+    def test_lamps_are_resident_reversible_and_share_facade_camera_rounding(self):
+        from jumpingjack.street_lights import PERIOD
+        g=self.g;street=g.new_york_art.street_scenery
+        groups=[lights for _name,lights,_x,_y in street.lights]+[street.gateway_lights]
+        self.assertEqual(sum(len(lights.lamps) for lights in groups),29)
+        for lights in groups:
+            for image in lights.images:self.assertTrue(any(image is resident for resident in g.new_york_art.images))
+        def alone(camera,time):
+            g.native_canvas.begin();street.draw_lights(g.native_canvas,camera,time)
+            return g.native_canvas.capture()
+        first=alone(0,.25);alone(8400,2.1)
+        self.assertEqual(pg.image.tobytes(first,'RGB'),pg.image.tobytes(alone(0,.25),'RGB'))
+        self.assertEqual(pg.image.tobytes(first,'RGB'),pg.image.tobytes(alone(0,PERIOD+.25),'RGB'))
+        second=alone(100,.25)
+        self.assertEqual(pg.image.tobytes(first.subsurface((72,0,1848,1080)),'RGB'),
+                         pg.image.tobytes(second.subsurface((0,0,1848,1080)),'RGB'))
+        with patch('pygame.Surface',side_effect=AssertionError('late surface')),\
+             patch('pygame.image.load',side_effect=AssertionError('late image')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late scale')):
+            street.draw_lights(g.native_canvas,4200,1.2,100,1700)
+            street.draw_entrance(g.native_canvas,13120,PORTAL_X,g.new_york_art.gateway,
+                                 g.new_york_art.gateway_threshold,1.2)
+
     def test_quay_landmarks_are_unique_resident_and_do_not_wrap(self):
         art=self.g.new_york_art;quay=art.quay_scenery
         self.assertEqual([row[0] for row in quay.landmarks],

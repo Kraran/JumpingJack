@@ -1,5 +1,48 @@
 # Équilibrage de la campagne
 
+## Zeus — boss secret de l’Olympe
+
+15 PV, un point par rayon valide ; gardes haute/basse et trois plateformes
+d’Arès, éclats renouvelables (30 énergie par groupe, coût du rayon 30).
+Annonce 1,25 s, suivi 0,5 s puis verrouillage 0,75 s vers le haut du corps,
+deux éclairs à 0,4 s d’intervalle puis trois à 7 PV ; récupération 1,65 s,
+repos 0,9 s. Un guerrier squelette invoqué maximum, annonce 1,8 s et intervalle
+12 s. Les PV restent acquis entre les vies. Aucun multiplicateur des PV,
+délais ou ressources ; éclairs 340/374/408 unités/s puis plafond.
+La victoire donne une vie et restaure l’Olympe, sans terminer le 08 ni
+attribuer son bonus. [Règles et portée des vérifications](ZEUS-SECRET-BOSS.md).
+
+## Niveau 08 — accès à l’Olympe
+
+Deux passerelles facultatives sont ajoutées au-dessus du parcours, à
+`(10080,100,180)` et `(10440,0,240)` (x, hauteur, largeur). La montée part de
+la passerelle existante `(9760,150,180)`. Les sauts sont vérifiés avec la
+physique réelle, sans planage ; la passerelle supérieure se situe sur le
+palier où la caméra verticale vise −180. Le saut suivant atteint environ
+−198 en coordonnées du monde, soit des pieds 18 unités au-dessus de l’écran
+(le bas de la cellule du sprite reste lui aussi entièrement hors écran).
+Le parcours ordinaire reste franchissable sous cette branche. Les 84 éclats,
+leurs indices, les ennemis et les checkpoints restent inchangés. Les deux
+passerelles sont ajoutées après les supports existants ; aucune migration de
+sauvegarde. Un saut vivant entièrement hors écran au-dessus de la passerelle
+supérieure mène désormais à l’Olympe. Après le retour, cette passerelle est
+retirée pour fermer l’accès pendant la visite courante du 08.
+
+La prévisualisation `tools/preview_bavaria_world.py --acropolis-ascent`
+rejoue les sauts et le scrolling sur GPU, avec protection contre les ennemis.
+Elle vérifie la géométrie et l’image, pas l’équilibrage du combat.
+
+L’Olympe contient trois médaillons facultatifs sur des ascensions de quatre
+sauts, 24 guerriers squelettes et trois gyrosphères. Six fosses, aucun pylône,
+104 éclats finis (1 040 énergie), coût du rayon inchangé à 30. Sauts et
+médaillons accessibles sans planage ni énergie ; les ennemis peuvent être
+évités. Le profil du 08 et les règles de cycle ordinaires restent appliqués.
+Une chute vivante ou la sortie ramènent au 08 et ferment le détour ; une mort
+par ennemi reprend au début du secret, avec progrès conservés entre les vies.
+Un pilote distinct avec ennemis actifs, sans protection ni énergie initiale,
+a parcouru la route principale sans mort ; il ne valide pas les détours de
+médaillons ni tous les cycles. [Règles et limites](SECRET-OLYMPUS.md).
+
 ## Pyroclaste — fin du niveau 20
 
 15 PV, un point par rayon ; gardes haute/basse par les avant-bras, mêmes plateformes et ressources renouvelables que les autres boss. Souffle annoncé pendant 2 s, verrouillage 0,95 s avant émission, durée 1,45 s, portée 1024 et front à 950 unités/s. Deux scorpions robots maximum, charge 1,1 s / recharge 2,8 s ; invocation annoncée 2 s et répétée toutes les 10 / 8,5 s selon la phase. PV conservés entre vies ; aucune multiplication des paramètres de cette arène aux cycles suivants. Les contrôles de géométrie et les pilotes non protégés sont séparés. [Règles, ressources et limites des vérifications](../assets/PYROCLASTE-BOSS.md).
@@ -172,3 +215,45 @@ Les résultats finaux sont dans `output/m16/gameplay-validation.json` et
 commence à zéro énergie et conserve ses ressources finies. Les captures GPU
 utilisent INVI pour présenter le combat ; elles ne valident pas son équilibrage.
 Ressources et paramètres détaillés : `assets/M16-BOSS.md`.
+
+## Excursion secrète du temple (niveau 03)
+
+Le détour A → B → C contient 24 scorpions robots, sans autre ennemi, et trois
+médaillons facultatifs placés sur des corniches élevées. Six fosses, sans
+checkpoint intermédiaire ; retour au temple après la deuxième fosse. La progression, les
+ressources finies et les règles de cycle restent celles du jeu.
+
+104 éclats offrent 1 040 points d’énergie au total ; un rayon coûte 30, soit
+720 pour 24 tirs réussis. La répartition et les pertes d’énergie comptent
+autant que le total. La géométrie des six fosses et des trois détours est
+vérifiée sans énergie, avec la physique réelle. Le pilote de combat, distinct,
+termine le chemin principal sans protection, en partant à zéro énergie :
+aucune mort, 21 scorpions vaincus, 57 éclats pris. Il ne valide pas les combats
+sur les détours des trois médaillons. Voir `docs/SECRET-CAVE.md` et les rapports
+`output/secret-cave-03/geometry.json` et `combat.json`.
+
+## Excursion de l’Hadès depuis l’Olympe
+
+H1/H2/H3/H4 offrent respectivement 69/71/66/102 éclats, soit
+690/710/660/1 020 unités d’énergie avant plafonnement et dépenses.
+Un rayon coûte toujours 30. Les premiers éclats précèdent les premiers
+ennemis ; aucun saut obligatoire ne dépend du planage. Les ressources sont
+finies et conservées entre les morts. Deux checkpoints par étape, un médaillon
+facultatif par étape ; trois médaillons donnent une vie selon la règle normale.
+
+Les ennemis réutilisent leurs règles actuelles, y compris les vitesses de
+cycle ; aucun nouveau multiplicateur propre à l’Hadès. Les points suivent
+le cycle. Bonus de sortie : `étape × 1 000 + vies × 100`, puis multiplicateur.
+Les éclats de l’arène se renouvellent comme chez Zeus. Le bident vise pendant
+0,5 s puis conserve sa cible jusqu’au tir à 1,25 s. Les salves passent de deux
+à trois projectiles à 7 PV. L’invocation attend au moins 12 s entre deux
+apparitions, la disparition du précédent guerrier et une zone libre.
+La victoire donne une vie avant le bilan de H4 puis ramène au niveau 08.
+
+La géométrie est auditée sans énergie, séparément des combats. Le pilote
+sans protection, démarrant à zéro énergie, termine les trois traversées
+(une mort en H1, aucune en H2/H3). Dans H4, les cinq gyrosphères sont
+réparties à hauteur des paliers 4, 10, 22, 28 et 37. Le pilote termine avec
+une mort et les deux checkpoints activés, sans planage. Ce parcours ne
+valide pas les détours des médaillons ni les cycles suivants. Rapports :
+`output/hades/combat.json` et `output/hades/gpu/verification.json`.

@@ -52,11 +52,11 @@ class HeroDeath:
     landed_at:float|None=None
 
     @property
-    def electrical(self):return self.kind in ('beetle','vulture','scorpion','gyrosphere')
+    def electrical(self):return self.kind in ('beetle','vulture','scorpion','gyrosphere','lightning')
 
     @property
     def duration(self):
-        if self.kind=='pit':return PIT_DURATION
+        if self.kind in ('pit','secret_pit'):return PIT_DURATION
         if self.kind=='water':return WATER_DURATION
         if self.kind=='water_fall':return WATER_FALL_DURATION
         if self.kind=='sword':
@@ -114,6 +114,12 @@ class HeroDeath:
         hero.face=self.hero_face
         hero.vx=self.facing*160.;hero.vy=min(60.,max(-90.,hero.vy))
         hero.grounded=False;hero.recovery=0.
+
+    def begin_lightning(self,source,hero):
+        self.active=True;self.elapsed=self.previous_elapsed=0.;self.landed_at=None
+        self.kind='lightning';self.index=0;self.x,self.y=source
+        self.hero_x=hero.x;self.hero_y=hero.y;self.hero_face=hero.face
+        self.facing=hero.face;self.source_face=1 if self.x<hero.x else -1
 
     def begin_laser(self,bolt,hero):
         self.active=True;self.elapsed=self.previous_elapsed=0.;self.landed_at=None

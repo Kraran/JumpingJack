@@ -187,11 +187,15 @@ class GreekWorldArt:
         from jumpingjack.greek_sea import GreekSea
         self.sea=GreekSea(far)
         self.images+=self.sea.images
+        from jumpingjack.world_sky_birds import make_birds
+        self.sky_birds=make_birds((5,6,8))
+        self.images+=[image for birds in self.sky_birds.values() for image in birds.images]
 
     def background(self,canvas,camera,level_id,camera_y=0,time=0):
         for index,layer in enumerate(self.variants[level_id]):
             layer.draw(canvas.native,camera*SCALE)
             if level_id==5 and index==0:self.sea.draw(canvas.native,layer.offset(camera*SCALE),time)
+            if index==0 and level_id in self.sky_birds:self.sky_birds[level_id].draw(canvas.native,camera*SCALE,time)
             if level_id==7 and index==1:self.gallery_scenery.sunlight.draw(canvas.native,layer.offset(camera*SCALE),time)
 
     def platform(self,canvas,platform,camera):

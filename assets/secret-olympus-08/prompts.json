@@ -1,0 +1,38 @@
+{
+  "tool": "Built-in imagegen",
+  "kind": "Production scenery; references are approved concepts",
+  "assets": [
+    {
+      "name": "cloud-stairways",
+      "ref": "A-les-marches-des-nuees",
+      "prompt": "Use case: stylized-concept. Production scenery sprite for JumpingJack 2D Greek Olympus secret level. Reference is APPROVED art direction only. Rich detailed hand-painted 2D illustration, cream carved marble, aged gold Greek meanders and laurel motifs, warm sun, cool blue shadows, no photo or 3D. A single very wide 3:1 isolated full scenic mountain-island with architecture and lush plants, TRUE TRANSPARENT background all around. SIDE VIEW architectural elevation with modest depth. Whole complete object including all jagged rock foundations and lower mountain tip visible, generous clear padding on all four sides. Every column stands on visible broad terrace supported by natural mountain bedrock. Organic irregular outer edges, no vertical chopped image edges. No sky, no clouds painted onto transparent margin, no ground spanning to image edges. No hero, enemies, medals, collectibles, jump platforms, text, interface, border. This is middle-ground scenery BEHIND actual gameplay, no foreground walkable route. A: several connected pale marble terraces step gently upward over a broad craggy sunlit mountain summit; laurel gateway on the right, one smaller columned loggia on the left, sparse dark-green cypresses, flowering vines and olive shrubs in natural cracks. Wide open breathing space between structures. Faithfully echo approved cloud stairways.",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-6a60aa12-8adc-46ca-8ff3-eba40fe538a3.png"
+    },
+    {
+      "name": "ambrosia-gardens",
+      "ref": "B-les-jardins-d-ambroisie",
+      "prompt": "Use case: stylized-concept. Production scenery sprite for JumpingJack 2D Greek Olympus secret level. Reference is APPROVED art direction only. Rich detailed hand-painted 2D illustration, cream carved marble, aged gold Greek meanders and laurel motifs, warm sun, cool blue shadows, no photo or 3D. A single very wide 3:1 isolated full scenic mountain-island with architecture and lush plants, TRUE TRANSPARENT background all around. SIDE VIEW architectural elevation with modest depth. Whole complete object including all jagged rock foundations and lower mountain tip visible, generous clear padding on all four sides. Every column stands on visible broad terrace supported by natural mountain bedrock. Organic irregular outer edges, no vertical chopped image edges. No sky, no clouds painted onto transparent margin, no ground spanning to image edges. No hero, enemies, medals, collectibles, jump platforms, text, interface, border. This is middle-ground scenery BEHIND actual gameplay, no foreground walkable route. B: one gorgeous divine garden on a complete wide rocky mountain island: olive trees, flowering myrtle, cypresses, pink and white blooms, a circular turquoise reflecting pool with one slender waterfall down rock, graceful round tholos left and a four-column open Greek pergola right. All bases, pool and trees supported on solid terraces and bedrock, fine subtle gold trim. Faithfully echo approved garden.",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-e9f5d77d-032c-4bd1-9810-0bf11fe96367.png"
+    },
+    {
+      "name": "immortals-palace",
+      "ref": "C-le-palais-des-immortels",
+      "prompt": "Use case: stylized-concept. Production scenery sprite for JumpingJack 2D Greek Olympus secret level. Reference is APPROVED art direction only. Rich detailed hand-painted 2D illustration, cream carved marble, aged gold Greek meanders and laurel motifs, warm sun, cool blue shadows, no photo or 3D. A single very wide 3:1 isolated full scenic mountain-island with architecture and lush plants, TRUE TRANSPARENT background all around. SIDE VIEW architectural elevation with modest depth. Whole complete object including all jagged rock foundations and lower mountain tip visible, generous clear padding on all four sides. Every column stands on visible broad terrace supported by natural mountain bedrock. Organic irregular outer edges, no vertical chopped image edges. No sky, no clouds painted onto transparent margin, no ground spanning to image edges. No hero, enemies, medals, collectibles, jump platforms, text, interface, border. This is middle-ground scenery BEHIND actual gameplay, no foreground walkable route. C: majestic Greek palace on complete enormous bedrock summit with broad stepped marble foundations. Elegant tall columned portico, blue and gold mosaic accents, grand bronze doors, eagle/thunderbolt pediment and classical Zeus statue on a proper plinth left of doors. Cypress and restrained flowering laurels at sides. Palace grandeur but detailed fine cream marble, faithful approved palace; full rocky summit below and all roof elements included.",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-c278edc6-96d6-4ba9-9a90-0b85377164bb.png"
+    },
+    {
+      "name": "celestial-sky",
+      "ref": "A-les-marches-des-nuees",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Production distant BACKGROUND PANORAMA, very wide 3:1 illustration for the approved Olympus secret level of JumpingJack. Reference style only. Rich painterly luminous azure sky, soft honey-gold sunlight, boundless blue and cream cloud ocean occupying lower half, distant atmospheric blue mountain peaks rising through clouds and a tiny distant ivory Greek Olympus palace resting on a huge distant mountain. All extremely distant, subdued contrast, no foreground terrain, no near buildings, no people, no enemies, no collectibles, no letters or UI. Uniform sunny exposure left to right, no dark corner vignettes. Full opaque image.",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-0dcd5ccc-2307-4fa3-9348-647a27d9d549.png"
+    },
+    {
+      "name": "marble-ground",
+      "ref": "C-le-palais-des-immortels",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Production seamless horizontal side-view platform ground texture for an illustrated Greek Olympus platformer. Wide 4:1 rectangular continuous strip extending cleanly through left and right edges. Top 18% a narrow ivory marble paving lip with modest depth, perfectly horizontal walkable top at image top, below 30% carved cream marble fascia with fine restrained aged-gold Greek meanders and spaced laurel rosettes, lower half harmoniously blends into naturally cracked pale limestone bedrock with sparse tiny green vines. Cream and honey-gold, cool subtle blue shadows. Faithful detailed hand-painted 2D Greek game style of reference. No separate objects, no gaps, no sky, no characters, no text, no perspective horizon, no curving lip. All material fills canvas edge to edge, opaque.",
+      "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-ae4c70b4-5bbf-430c-94db-5b0236e152df.png"
+    }
+  ]
+}

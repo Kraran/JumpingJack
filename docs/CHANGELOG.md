@@ -1,5 +1,61 @@
 # Historique des versions
 
+## 1.2.0 — 14 décembre 2026
+
+- **Malibu Beach** : grand parcours à contresens au départ du niveau 17, avec corniche, jetée et crique sur un littoral continu. Houle et écume animées, trois finitions de passerelles et trois médaillons répartis sur environ deux écrans. Les deux sorties ramènent au départ du boulevard. Objets ramassés, ennemis et obstacles conservent leur état dans chaque zone entre les visites.
+- **Égouts de New York** : quatre niveaux secrets reliés au dernier trou du niveau 13, avec une tour à descendre, deux tronçons horizontaux et une tour à remonter. Lames, crocodiles, robots et trésor gardé. Le parcours rejoint le début du niveau 14.
+- **Crypte bavaroise** : détour derrière le Chevalier du Cygne, avec gardes en armure, trois médaillons, trois éclats et des rayons animés. La visite est répétable et conserve son état.
+- **New York, niveau 14** : vitrines, espaces de service et cours, avec les sols raccordés entre les plans. Les lanternes et lampadaires scintillent.
+- **Hadès et Zeus** : flammes violettes pour les attaques mortelles d’Hadès, arcs électriques jaunes pour celles de Zeus. Les cavernes de l’Hadès comportent de l’eau, de la lave et des braseros animés. Les trois premiers tronçons se terminent en sortant par la droite.
+
+- Hadès : quatre niveaux secrets après la première chute vivante de l’Olympe : rives du Styx, forges des damnés, nécropole des ombres et tour du Tartare. Cavernes sans soleil, fondations solidaires des architectures, bords de fosses fracturés et plateformes soutenues. Bilans et sauvegardes entre les étapes, checkpoints, quatre médaillons facultatifs et états indépendants par joueur. Les battants de la grande porte s’ouvrent sur le combat contre Hadès (15 PV). Sa défaite accorde une vie et ramène au niveau 08 après le bilan.
+
+- Caverne d’Égypte : passerelles « Les Corniches d’Horus » intégrées, avec grès ancien à l’entrée, calcaire humide au lac et vestiges sculptés vers le sanctuaire. Six largeurs par famille ; dimensions d’appui, hauteurs et collisions conservées. Dalles et supports réunis dans les mêmes images sur le plan jouable.
+
+- Olympe : passerelles « Les Balcons des Immortels » intégrées, avec marbre ivoire, frises et volutes dorées, roches irrégulières et lauriers. Six largeurs illustrées, limites d’appui et hauteurs conservées ; dalles et supports réunis dans les mêmes images sur le plan jouable.
+
+- Zeus : éclairs jaunes ramifiés, cœur lumineux et halo doré, crépitement visuel à 30 images/s ; charge du Foudre et impacts assortis. Trajectoires, collisions, dégâts et rythme de tir conservés ; effets préparés en atlas.
+
+- Zeus suit légèrement le héros de la tête, selon sa hauteur, avec les mêmes limites et lissage qu’Arès ; retour au neutre lorsque le héros passe derrière. Poses préparées, bouclier au premier plan et jambes fixes préservés.
+
+- Zeus : correction de la jambe décalée pendant la levée du bouclier. Bas du corps et pieds issus d’une seule pose anatomique ; morphing limité à la région du bras et collisions régénérées.
+
+- Codes secrets au menu de démarrage : SP01 pour la caverne égyptienne avec invincibilité, SP02 pour l’Olympe avec invincibilité, BOS6 pour Zeus directement. Parties exclues des High Scores ; codes conservés dans les états de partie.
+
+- Zeus, boss secret de l’Olympe : accès en sautant hors écran depuis la dernière petite plateforme haute avant le temple. Direction Souverain céleste sans auréole, bouclier de Méduse haute/basse, Foudre électrique, guerriers squelettes et 15 PV. Sa défaite donne une vie gratuite puis ramène dans l’Olympe, avec progression conservée et récompense unique par visite. Parcours indépendants, Rewind et sauvegardes actuelles préservés.
+
+- Olympe : léger bruit d’eau positionnel à la grande cascade, avec panoramique stéréo et atténuation progressive avec la distance. Source alignée sur sa parallaxe ; arrêt en pause, hors portée et à la sortie du secret.
+
+- Olympe : écoulement des cascades renforcé par des filets descendants accélérés, des remous et de petites projections ; deux braseros animés avec les flammes du jeu et des phases distinctes. Supports fixes, atlas préparés et parallaxe conservée.
+
+- Olympe : cascade et petite chute animées, avec filets descendants et écume ; ondulations lentes et reflets du bassin. Atlas préparés au chargement, contours de l’eau protégés, même parallaxe que le jardin ; pause et Rewind respectés.
+
+- Olympe : bords des six trous plus naturels, avec marbre ébréché, fractures et retours rocheux variés. Découpes préparées au chargement ; surfaces d’appui et largeur des sauts conservées.
+
+- Niveau 08 : accès à l’Olympe par un saut hors écran au-dessus de la passerelle haute. Progression des marches des nuées aux jardins d’ambroisie puis au palais des immortels ; trois médaillons difficiles d’accès, 24 guerriers squelettes et trois gyrosphères. Ciel lointain, architecture et fondations solidaires en parallaxe, marbre jouable harmonisé. Sans pylône ; chute vivante ou sortie ramènent au 08 et ferment l’accès pour cette visite. Butin, morts, score et état du parcours parent conservés, indépendamment par joueur.
+
+- Niveaux 05, 06, 08, 09, 17, 18 et 20 : petits oiseaux décoratifs du niveau 10 sur leur plan de parallaxe à 0,12. Groupes, hauteurs, sens et phases propres à chaque parcours, dans le ciel dégagé derrière les arbres et les constructions. Atlas partagé préparé au chargement ; temps du niveau, pause et Rewind respectés.
+
+- Niveaux 03 et 07, bonus du temple compris : acoustique de grotte sur les bruitages de jeu, les ennemis, les destructions et la cascade, avec courtes réflexions et réverbération douce. Versions préparées à l’avance, stéréo et volumes conservés ; musique et menus inchangés, sons normaux dans les autres niveaux.
+
+- Niveau bonus du temple : léger bruit d’écoulement à la cascade, en boucle douce et stéréo positionnelle, atténué avec la distance. Volume lié aux bruitages ; arrêt en pause, hors du bonus et pendant les contrôles temporels. Aucun canal occupé n’est volé.
+
+- Niveau bonus du temple : légères ondulations et reflets mobiles sur le lac souterrain. Masque limité à l’eau, berges et îlots fixes, raccords rocheux préservés ; animation préparée au chargement, sur la parallaxe du lac et liée à la pause et au Rewind.
+
+- Niveau bonus du temple : cascade du lac souterrain animée avec filets descendants, éclaboussures et petites rides à l’impact. Recadrage du fond pour la dégager du passage rocheux ; rochers fixes, parallaxe à 0,24, pause et Rewind respectés. Images préparées au chargement.
+
+- Niveau bonus du temple : animation des rayons du plafond dans le sanctuaire final, avec la même technique que l’entrée. Faisceaux inclinés vers la statue, balancement doux et poussière ; origine fixe sur le panorama, pause et Rewind respectés.
+
+- Niveau bonus du temple : première arrivée par une chute depuis le plafond, suivie d’un atterrissage normal ; reprises suivantes au sol. Rayons de l’ouverture animés avec le balancement et la poussière du niveau 07, parallaxe solidaire du plafond, pause et Rewind respectés.
+
+- Entrée secrète du niveau 03 : animation de chute silencieuse avant la grotte, lueur dorée discrète dans la deuxième fosse et bouchage par des pierres solides au retour. État propre à chaque joueur, conservé dans les reprises ; lumière préparée en atlas, pause et Rewind respectés.
+
+- Niveau 03 : excursion secrète par la deuxième fosse, avec progression caverne solaire → lac souterrain → sanctuaire enseveli. Trois médaillons facultatifs sur des corniches élevées, 24 scorpions robots comme seuls ennemis et retour au temple. Pylônes retirés : reprise au début de la grotte, avec objets ramassés et ennemis vaincus conservés. Bords des fosses taillés en cassures rocheuses irrégulières ; silhouettes et ombres préparées au chargement, limites de saut conservées. Aucun nouvel emplacement de sauvegarde pendant le niveau.
+
+- Niveau 14 : scintillement doux et décalé des lampes, globes et lanternes, limité au verre des luminaires. Fenêtres et façades fixes, cages métalliques préservées ; atlas préparés au chargement, parallaxe, pause et Rewind respectés.
+
+- Niveau 14 : progression fixe des commerces, de l’atelier du métro, des cours de service puis du parvis Art déco. Pavement continu entre les plans, appuis visibles et raccords fondus ; viaduc continu, train unique et quatre cheminées animées ancrées à leurs façades. Parcours, collisions, trottoir jouable et porte de sortie conservés.
+
 ## 1.1.0 — 11 décembre 2026
 
 - Niveau 10 : quelques oiseaux décoratifs bleu-gris dans le ciel lointain, en petits duos et vol isolé. Battements d'ailes et vol plané, plan indépendant à 0,12 entre le panorama et les arbres, vol plus lisible pendant le scrolling ; pause et rewind respectés, aucune interaction de gameplay.

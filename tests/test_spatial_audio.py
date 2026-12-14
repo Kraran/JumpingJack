@@ -4,7 +4,7 @@ os.environ['SDL_AUDIODRIVER']='dummy'
 import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
-from jumpingjack.spatial_audio import SpatialAudio,StereoPan,stereo_gains
+from jumpingjack.spatial_audio import SpatialAudio,StereoPan,AmbientSource,stereo_gains
 from jumpingjack.solar import SolarRay,WINDUP
 from jumpingjack.main import Hero,Platform,Game
 
@@ -45,6 +45,31 @@ class SpatialMixerTests(unittest.TestCase):
         for channel in channels:channel.play.assert_called_once_with(sound)
         self.assertAlmostEqual(channels[0].set_volume.call_args.args[1],0)
         self.assertAlmostEqual(channels[1].set_volume.call_args.args[0],0)
+
+    def test_ambient_loop_falls_off_with_distance_and_keeps_stereo_pan(self):
+        audio,channels=self.mixer();sound=Mock();source=AmbientSource(0,1000,.22)
+        channel=audio.play(sound,source,0,loops=-1)
+        self.assertIs(channel,channels[0]);channel.play.assert_called_once_with(sound,loops=-1,fade_ms=180)
+        gains=[]
+        for listener in (0,250,500,750,1000,1500):
+            audio._position(channel,source,listener,True)
+            left,right=channel.set_volume.call_args.args
+            gains.append((left*left+right*right)**.5)
+        self.assertAlmostEqual(gains[0],.22);self.assertEqual(gains,sorted(gains,reverse=True))
+        self.assertEqual(gains[-2:],[0.,0.])
+        audio._position(channel,source,-500,True)
+        left,right=channel.set_volume.call_args.args;self.assertGreater(right,left)
+        audio._position(channel,source,500,True)
+        left,right=channel.set_volume.call_args.args;self.assertGreater(left,right)
+        audio._position(channel,source,0,False);channel.set_volume.assert_called_with(0.,0.)
+
+    def test_reverb_tail_holds_last_pan_after_ray_ends(self):
+        from jumpingjack.cave_audio import ReverbSource
+        value=[StereoPan(.3)];source=ReverbSource(lambda:value[0])
+        self.assertEqual(source(),StereoPan(.3))
+        value[0]=StereoPan(1.);self.assertEqual(source(),StereoPan(1.))
+        value[0]=None;self.assertEqual(source(),StereoPan(1.))
+        value[0]=StereoPan(-1.);self.assertEqual(source(),StereoPan(1.))
 
     def test_world_sound_changes_pan_when_listener_moves(self):
         audio,channels=self.mixer();audio.play(Mock(),100,0)
@@ -145,6 +170,23 @@ class GameSpatialTests(unittest.TestCase):
         self.assertIsNotNone(other)
         self.assertIs(ray_channel.get_sound(),game.sounds['solar'])
         self.assertIs(other.get_sound(),game.sounds['robot_scorpion'])
+
+    def test_temple_and_marble_galleries_use_reverb_but_menus_and_other_levels_are_dry(self):
+        game=self.game
+        for level in (3,7):
+            game.start_level(level);game.state='play'
+            with patch.object(game.spatial_audio,'play') as play:
+                for name in ('gem','jump','barrel','robot_beetle','robot_gyrosphere',
+                             'hoplite_destruction','blade_death','sword_death','fire_death'):
+                    game.sound(name,game.hero.x+200)
+                    self.assertIs(play.call_args.args[0],game.cave_sounds[name])
+                    self.assertEqual(play.call_args.args[1],game.hero.x+200)
+                game.sound('menu_confirm');self.assertIs(play.call_args.args[0],game.sounds['menu_confirm'])
+                game.state='pause';game.sound('gem');self.assertIs(play.call_args.args[0],game.sounds['gem'])
+        for level in (1,2,4,5,6,8):
+            game.start_level(level);game.state='play'
+            with patch.object(game.spatial_audio,'play') as play:
+                game.sound('gem');self.assertIs(play.call_args.args[0],game.sounds['gem'])
 
     def test_enemy_explosions_pass_world_position(self):
         game=self.game;game.start_level(3);game.solar.powered=True;game.solar.elapsed=.2

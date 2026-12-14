@@ -13,7 +13,7 @@ FIELDS=tuple('hero energy solar rest hero_animation hero_death resurrection temp
     'lives deaths elapsed previous_elapsed score level_score level_bonus_awarded run_totals '
     'cam prev_cam cam_y prev_cam_y invuln checkpoint check_index notice extra_life_notice '
     'wake_blocked crouch_fire menu_gameplay_blocked state time victory_started victory_lives '
-    'victory_lives_sounded level_stats world_totals cycle_totals cycle_finale'.split())
+    'victory_lives_sounded level_stats world_totals cycle_totals cycle_finale secret_cave secret_olympus secret_zeus secret_hades secret_crypt secret_malibu malibu_fade sewer_stage sewer_medals'.split())
 
 
 def clone(game,data):

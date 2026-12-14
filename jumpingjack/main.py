@@ -59,9 +59,10 @@ from jumpingjack.city_press import CityPressSprites,LEVELS as PRESS_LEVELS
 from jumpingjack.hollywood_bin import HollywoodBinSprites,LEVELS as BIN_LEVELS
 from jumpingjack.temple_art import TempleArt
 from jumpingjack.temple_exit import TempleExit,TempleExitSprites,APPROACH
+from jumpingjack.hades_exit import TartarusExit
 from jumpingjack.castle_exit import CastleExit,CastleExitSprites,APPROACH as CASTLE_APPROACH
 from jumpingjack.city_exit import CityExit
-from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS,BOSSES as BOSS_CODES,invincible
+from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS,BOSSES as BOSS_CODES,HADES_STAGES,SEWER_STAGES,invincible
 from jumpingjack.hero_death import HeroDeath,CrocodileDeathSprites,CAPTURE as DEATH_CAPTURE,BEETLE_STUN,LASER_IMPACT,LASER_DURATION,LASER_LIMIT,smooth as death_smooth
 from jumpingjack.beetle_death import BeetleDeathSprites
 from jumpingjack.blade_death import BladeDeathSprites
@@ -368,7 +369,15 @@ class Hero:
                 break
 
 
-class Game(SobekGame,SystemControls,LevelResults):
+from jumpingjack.secret_cave import SecretCaveGame
+from jumpingjack import secret_crypt
+from jumpingjack.secret_hades import SecretHadesGame
+from jumpingjack.secret_sewer import SecretSewerGame
+from jumpingjack import sewer_levels
+from jumpingjack.secret_zeus import SecretZeusGame
+
+
+class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGame,SystemControls,LevelResults):
     @startup_images
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
         self._closed=False
@@ -444,6 +453,15 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.desert_art=DesertArt.load(ROOT/'assets')
             self.loading_stage(.17,'Préparation de l’intérieur du temple…')
             self.temple_art=TempleArt.load(ROOT/'assets')
+            from jumpingjack.secret_cave_art import SecretCaveArt
+            self.secret_cave_art=SecretCaveArt.load(ROOT/'assets',self.temple_art.gate)
+            self.crypt_art=secret_crypt.CryptArt(ROOT/'assets')
+            from jumpingjack.secret_olympus_art import SecretOlympusArt
+            self.secret_olympus_art=SecretOlympusArt.load(ROOT/'assets')
+            from jumpingjack.hades_art import HadesArt
+            self.hades_art=HadesArt.load(ROOT/'assets')
+            from jumpingjack.secret_entry_art import SecretEntryArt
+            self.secret_entry_art=SecretEntryArt(self.secret_cave_art.ground)
             self.tower_art=TowerArt.load(ROOT/'assets')
             self.loading_stage(.21,'Préparation : Athènes…')
             self.greece_art=GreekWorldArt(ROOT/'assets')
@@ -453,6 +471,8 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.new_york_art=NewYorkArt.load(ROOT/'assets')
             self.loading_stage(.33,'Préparation : Hollywood…')
             self.hollywood_art=HollywoodArt.load(ROOT/'assets')
+            from jumpingjack.malibu_art import MalibuArt
+            self.malibu_art=MalibuArt(ROOT/'assets',self.hollywood_art)
             self.vase_sprites=VaseSprites.load(ROOT/'assets')
             self.barrel_sprites=RoyalBarrelSprites.load(ROOT/'assets')
             self.press_sprites=CityPressSprites.load(ROOT/'assets')
@@ -493,6 +513,10 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.crocodile_sprites=CrocodileSprites.load(ROOT/'assets')
             self.sobek_art=SobekArt.load(ROOT/'assets')
             self.ares_art=AresArt.load(ROOT/'assets')
+            from jumpingjack.zeus_art import ZeusArt
+            self.zeus_art=ZeusArt.load(ROOT/'assets')
+            from jumpingjack.hades_boss_art import HadesBossArt
+            self.hades_boss_art=HadesBossArt(ROOT/'assets',self.hades_art,self.sobek_art,self.zeus_art)
             self.lohengrin_art=LohengrinArt.load(ROOT/'assets')
             self.m16_art=M16Art.load(ROOT/'assets')
             self.pyroclaste_art=PyroclasteArt.load(ROOT/'assets')
@@ -510,6 +534,8 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.pit_death_sprites=PitDeathSprites.load(ROOT/'assets')
             self.pit_darkness=PitDarkness.load()
             self.pit_rims=PitRims.load(ROOT/'assets',level)
+            from jumpingjack.sewer_art import SewerArt
+            self.sewer_art=SewerArt(ROOT/'assets',self.new_york_art,Platform,self.pit_rims)
             self.loading_stage(.60,'Préparation des scarabées…')
             self.beetle_sprites=BeetleSprites.load(ROOT/'assets')
             self.scorpion_sprites=ScorpionSprites.load(ROOT/'assets')
@@ -616,9 +642,17 @@ class Game(SobekGame,SystemControls,LevelResults):
         if hasattr(self,'cycle_art'):images += self.cycle_art.images
         images += self.hero_shadow.images
         images += self.temple_art.images
+        images += self.secret_cave_art.images
+        images += self.crypt_art.images
+        images += self.secret_olympus_art.images
+        images += self.hades_art.images
+        images += self.sewer_art.images
+        images += self.malibu_art.images
+        images += self.secret_entry_art.images
         images += self.tower_art.images
         images += self.sobek_art.images
         images += self.ares_art.images
+        images += self.zeus_art.images+self.hades_boss_art.images
         images += self.lohengrin_art.images
         images += self.m16_art.images
         images += self.pyroclaste_art.images
@@ -690,13 +724,37 @@ class Game(SobekGame,SystemControls,LevelResults):
                 for count in range(gem_count+1):self.cache_text(f'{count:02} / {gem_count}',23,GOLD,outlined=True)
             for label in ('NIVEAU 01  /  LE SEUIL DU DÉSERT','NIVEAU 02  /  LE DÉSERT','NIVEAU 03  /  LE TEMPLE','NIVEAU 04  /  LA TOUR'):
                 self.cache_text(label,11,(198,209,199),outlined=True)
+            from jumpingjack.secret_cave_catalog import LABELS as SECRET_LABELS
+            self.cache_text(secret_crypt.LABELS[self.settings.language],11,(198,209,199),outlined=True)
+            for i in range(len(secret_crypt.GEMS)+1):
+                self.cache_text(f'{i:02} / {len(secret_crypt.GEMS)}',23,GOLD,outlined=True)
+            self.cache_text(SECRET_LABELS[self.settings.language],11,(198,209,199),outlined=True)
+            from jumpingjack.secret_olympus_catalog import LABELS as OLYMPUS_LABELS
+            self.cache_text(OLYMPUS_LABELS[self.settings.language],11,(198,209,199),outlined=True)
+            from jumpingjack.secret_cave_level import build as cave_build
+            count=len(cave_build(Platform)[1])
+            for i in range(count+1):self.cache_text(f'{i:02} / {count}',23,GOLD,outlined=True)
             self.cache_text('LES HAUTEURS D’HÉLIOS',18,outlined=True)
+            from jumpingjack.hades_levels import TITLES as HADES_TITLES
+            self.cache_text('Malibu Beach',11,(198,209,199),outlined=True)
+            for stage in sewer_levels.LEVELS:
+                self.cache_text(f'{stage} / '+sewer_levels.title(stage,self.settings.language),11,(198,209,199),outlined=True)
+            self.cache_text('LES ABÎMES D’HADÈS',18,outlined=True)
+            for stage,title in enumerate(HADES_TITLES,1):
+                self.cache_text(f'H{stage} / '+translate(title,self.settings.language),11,(198,209,199),outlined=True)
+            from jumpingjack.hades_levels import LEVELS as HADES_LEVELS
+            for config in HADES_LEVELS.values():
+                count=len(config.build(Platform)[1])
+                for i in range(count+1):self.cache_text(f'{i:02} / {count}',23,GOLD,outlined=True)
+            for i in range(5):self.cache_text(f'{i} / 4',20,GOLD,outlined=True)
             from jumpingjack.sobek import Sobek
             from jumpingjack.ares import Ares
             from jumpingjack.lohengrin import Lohengrin
             from jumpingjack.m16 import M16
             from jumpingjack.pyroclaste import Pyroclaste
-            for encounter in (Sobek,Ares,Lohengrin,M16,Pyroclaste):
+            from jumpingjack.zeus import Zeus
+            from jumpingjack.hades import Hades
+            for encounter in (Sobek,Ares,Lohengrin,M16,Pyroclaste,Zeus,Hades):
                 self.cache_text(encounter.name,19,outlined=True)
                 for label in (encounter.intro_title,encounter.phase_title,encounter.defeat_title):
                     self.cache_text(label,22,outlined=True)
@@ -901,6 +959,9 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.hotseat=None
         self.run_id=uuid4().hex;self.run_score_handled=False;self.pending_high_score=None
         self.cheats=[]
+        self.secret_cave=None;self.secret_olympus=None;self.secret_zeus=None;self.secret_hades=None;self.secret_crypt=None
+        self.secret_malibu=None
+        self.sewer_stage=0;self.sewer_medals=[]
         self.cycle=1
         self.score=0
         self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
@@ -931,10 +992,17 @@ class Game(SobekGame,SystemControls,LevelResults):
             from jumpingjack.level_results import empty_world_stats
             self.world_totals=empty_world_stats()
         self.level_id=level_id
+        self.secret_cave=None;self.secret_olympus=None;self.secret_zeus=None;self.secret_hades=None;self.secret_crypt=None
+        self.secret_malibu=None
+        self.sewer_stage=0;self.sewer_medals=[]
         self.reset(preserve_energy=preserve_energy)
 
     def continue_or_restart(self):
         if self.state=='travel':return
+        if self.state=='win' and self.in_sewers:
+            self.continue_sewer();return
+        if self.state=='win' and self.in_hades:
+            self.continue_hades();return
         if self.state=='win' and self.boss_pending():
             self.enter_sobek()
             self.resume_from_menu();self.sound('menu_confirm')
@@ -991,19 +1059,31 @@ class Game(SobekGame,SystemControls,LevelResults):
         if lost:
             self.menu.selected['pause']=0;self.enter_menu('pause');self.controller_lost=True
 
-    def bank_run_stats(self):
-        self.run_totals['shards']+=len(self.taken)
-        self.run_totals['elapsed']+=self.elapsed
-        self.run_totals['deaths']+=self.deaths
-        for key,value in self.level_summary().items():
+    def bank_run_stats(self, *, include_malibu=True):
+        summary=self.level_summary(include_malibu=include_malibu)
+        self.run_totals['shards']+=summary['shards'] if self.secret_state else len(self.taken)
+        self.run_totals['elapsed']+=summary['elapsed']
+        self.run_totals['deaths']+=summary['deaths']
+        for key,value in summary.items():
             self.world_totals[key]+=value;self.cycle_totals[key]+=value
 
     def restart_level(self):
-        self.bank_run_stats()
+        if self.in_sewers:
+            self.bank_run_stats()
+            self.reset()
+            return
+        if self.in_secret_zeus or (self.in_hades and self.sobek is not None):
+            self.reset_sobek_attempt();self.sobek.hp=self.sobek.max_hp;self.sobek.phase=1
+            self.sobek.change('intro');return
+        if self.in_secret_excursion:
+            self.bank_secret_attempt();self.reset();return
+        # A boulevard restart leaves the parked visit pending for the level results.
+        self.bank_run_stats(include_malibu=False)
         self.reset()
 
     def reset(self,preserve_energy=False):
         self.timeline.clear(self)
+        self.malibu_fade=0.
         self.sobek=None
         self.sobek_platforms=[]
         self.spatial_audio.stop()
@@ -1023,15 +1103,17 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.rest.reset()
         self.wake_blocked=False
         self.dead_beetles=set()
-        config=CONFIGS.get(self.level_id)
+        from jumpingjack import secret_cave_level
+        config=self.secret_config if self.in_secret_excursion else CONFIGS.get(self.level_id)
         self.world_length=config.LENGTH if config else WORLD
-        self.world_height=TOWERS[self.level_id].HEIGHT if self.level_id in TOWERS else VIEW_H
+        self.world_height=self.tower_config.HEIGHT if self.tower_config is not None else VIEW_H
         self.beetle_spawns=config.BEETLES if config else SPAWNS
         self.vulture_spawns=config.VULTURES if config else VULTURE_SPAWNS
         self.medallion_anchor=config.MEDALLION if config else FIRST_MEDALLION
         self.beetle_motions=[BeetleMotion(i,spawns=self.beetle_spawns) for i in range(len(self.beetle_spawns))]
         self.vultures=[Vulture(i,self.vulture_spawns) for i in range(len(self.vulture_spawns))]
-        self.scorpions=([Scorpion(i,tower_level.SCORPIONS) for i in range(3)] if self.level_id==4 else
+        self.scorpions=([Scorpion(i,config.SCORPIONS) for i in range(len(config.SCORPIONS))] if self.in_secret_cave else
+                        [Scorpion(i,tower_level.SCORPIONS) for i in range(3)] if self.level_id==4 else
                         [Scorpion(i) for i in range(len(temple_level.SCORPIONS))] if self.level_id==3 else
                         [Scorpion(i,config.SCORPIONS) for i in range(len(config.SCORPIONS))] if self.level_id>=5 else [])
         self.laser_bolts=[]
@@ -1039,28 +1121,37 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.gyrospheres=[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))]
         self.beetle_deaths=[]
         self.temple_exit=CastleExit() if self.level_id==10 else CityExit() if self.level_id==14 else TempleExit()
+        if self.in_hades and self.tower_config is not None:self.temple_exit=TartarusExit()
         self.hero_death=HeroDeath()
         self.resurrection=Resurrection()
         self.vases=create_obstacles(self.level_id,config)
-        self.platforms,self.gems=level(self.level_id)
+        self.platforms,self.gems=config.build(Platform) if self.in_secret_excursion else level(self.level_id)
+        if self.secret_entry_sealed:self.platforms.append(secret_cave_level.entry_cover(Platform))
+        if self.level_id==8 and self.secret_olympus is not None and not self.in_secret_olympus and not self.in_hades:self.seal_olympus_entry()
         self.pit_regions=pit_regions(self.platforms,self.level_id)
         self.taken=set()
         self.hero=(Hero(*tower_level.START) if self.level_id==4 else
-                   Hero(*config.START) if self.level_id>=5 else
+                   Hero(*config.START) if self.level_id>=5 or self.in_secret_cave else
                    Hero(160,sand_height(160)) if self.level_id==2 else Hero())
         self.hero.grounded=True
         self.hero_animation.reset()
         self.crocodiles=[Crocodile(*spawn) for spawn in config.CROCODILES] if config else create_crocodiles()
         self.hoplites=[Hoplite(*spawn) for spawn in getattr(config,'HOPLITES',())]
+        if self.in_crypt:self.restore_crypt_items()
         self.cam=self.prev_cam=0.
-        self.cam_y=self.prev_cam_y=self.world_height-VIEW_H if self.level_id in TOWERS else 0.
+        if self.in_malibu:
+            self.hero.face=-1
+            self.cam=self.prev_cam=self.world_length-VIEW_W
+        self.cam_y=self.prev_cam_y=self.world_height-VIEW_H if self.tower_config is not None else 0.
+        if self.in_sewers and self.tower_config is not None:
+            self.cam_y=self.prev_cam_y=self.tower_config.camera_target(self.hero.y)
         # Every level entrance is the initial checkpoint, before any obelisk.
         self.checkpoint=(self.hero.x,self.hero.y)
         self.check_index=0
         points=config.CHECKPOINTS if config else (CHECKPOINT_X,)
         self.obelisks=([Obelisk(x,y) for x,y in points] if self.level_id>=4 else
                        [Obelisk(x,sand_height(x) if self.level_id==2 else GROUND_Y) for x in points])
-        self.obelisk=self.obelisks[0]
+        self.obelisk=self.obelisks[0] if self.obelisks else None
         self.deaths=0
         self.elapsed=0.
         self.previous_elapsed=0.
@@ -1226,19 +1317,29 @@ class Game(SobekGame,SystemControls,LevelResults):
             except (pg.error,OSError):pass
             try:self.sounds['fire_death']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'hero-fire-death-v1.ogg'))
             except (pg.error,OSError):pass
+            try:self.sounds['cave_waterfall']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'secret-cave-waterfall-v1.ogg'))
+            except (pg.error,OSError):pass
+            from jumpingjack.cave_audio import load_sounds as load_cave_sounds
+            self.cave_sounds=load_cave_sounds(ROOT/'assets'/'audio'/'cave')
         except (pg.error,ImportError): pass
 
     def sound(self,name,x=None):
         if not self.timeline.mode and self.sound_on and name in self.sounds:
             source=self.solar.sound_pan if name=='solar' else x
-            return self.spatial_audio.play(self.sounds[name],source,self.hero.x)
+            bank=getattr(self,'cave_sounds',{}) if (self.level_id in (3,7) or self.in_sewers) and self.state=='play' else {}
+            if name=='solar' and name in bank:
+                from jumpingjack.cave_audio import ReverbSource
+                source=ReverbSource(source)
+            return self.spatial_audio.play(bank.get(name,self.sounds[name]),source,self.hero.x)
 
     def update_sound_positions(self):
+        self.update_waterfall_audio()
         self.spatial_audio.update(self.hero.x,self.sound_on)
 
     def apply_sound_volume(self):
-        for name,sound in self.sounds.items():
-            sound.set_volume(self.settings.sound_volume/100*ROBOT_EXPLOSION_GAINS.get(name,1.))
+        for bank in (self.sounds,getattr(self,'cave_sounds',{})):
+            for name,sound in bank.items():
+                sound.set_volume(self.settings.sound_volume/100*ROBOT_EXPLOSION_GAINS.get(name,1.))
 
     def burst(self,x,y,color,n=16):
         for _ in range(n):
@@ -1249,6 +1350,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.timeline.record(self,dt)
         self.update_sound_positions()
         if self.state in ('game_over','win'):return
+        if self.malibu_fade and self.state=='play' and self.update_malibu_fade(dt):return
         if self.sobek is not None and self.state=='play':self.sobek.update_impacts(dt)
         if self.resurrection.active:
             if self.state!='play':return
@@ -1268,7 +1370,7 @@ class Game(SobekGame,SystemControls,LevelResults):
             if self.sobek is not None and self.sobek.save_key in ('m16','pyroclaste'):
                 self.sobek.update_death_effects(dt,self.collision_platforms())
                 if self.sobek.save_key=='m16':self.play_m16_spark_sounds()
-            if self.hero_death.kind=='pit':
+            if self.hero_death.kind in ('pit','secret_pit'):
                 self.hero.px,self.hero.py=self.hero.x,self.hero.y
                 self.hero.x,self.hero.y=pit_position(self.hero_death,self.hero,self.hero_death.elapsed)
                 self.prev_cam_y=self.cam_y
@@ -1280,7 +1382,7 @@ class Game(SobekGame,SystemControls,LevelResults):
                 for boundary in ((.55,1.35) if self.hero_death.kind=='water' else ()):
                     if self.hero_death.previous_elapsed<boundary<=self.hero_death.elapsed:self.rumble_death_animation()
             if self.hero_death.electrical or self.hero_death.kind in ('blade','laser','fire','sword'):
-                if self.hero_death.electrical:
+                if self.hero_death.electrical and self.hero_death.kind!='lightning':
                     enemy=self.encounter_vulture() if self.hero_death.kind=='vulture' else None
                     m16_source=self.hero_death.kind=='gyrosphere' and self.sobek is not None and self.sobek.save_key=='m16'
                     if m16_source:
@@ -1309,7 +1411,7 @@ class Game(SobekGame,SystemControls,LevelResults):
                     death=self.hero_death
                     fire=death.kind=='fire';reaction=FIRE_REACTION if fire else SWORD_LAND if sword else .28
                     if self.hero.grounded and death.elapsed>=reaction and death.landed_at is None:death.landed_at=death.elapsed
-                    lost=self.hero.y>(self.world_height+160 if self.level_id in TOWERS else 850)
+                    lost=self.hero.y>(self.world_height+160 if self.tower_config is not None else 850)
                     finished=(death.elapsed>=LASER_LIMIT or
                               death.elapsed>=(FIRE_DURATION if fire else SWORD_DURATION if sword else LASER_DURATION)-1e-9 and
                               (lost or death.landed_at is not None and death.elapsed>=death.duration-1e-9))
@@ -1321,15 +1423,15 @@ class Game(SobekGame,SystemControls,LevelResults):
                     if not finished and refresh:
                         self.rumble_death_animation()
                 self.prev_cam=self.cam
-                if self.level_id in TOWERS:
+                if self.tower_config is not None:
                     self.cam=self.prev_cam=0.;self.prev_cam_y=self.cam_y
-                    self.cam_y+=(TOWERS[self.level_id].camera_target(self.hero.y)-self.cam_y)*(1-math.exp(-5.8*dt))
+                    self.cam_y+=(self.tower_config.camera_target(self.hero.y)-self.cam_y)*(1-math.exp(-5.8*dt))
                 else:
-                    target=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*.4))
+                    target=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*(.60 if self.in_malibu else .40)))
                     self.cam+=(target-self.cam)*(1-math.exp(-5.8*dt))
             else:
                 self.prev_cam=self.cam
-                if self.hero_death.kind!='pit':
+                if self.hero_death.kind not in ('pit','secret_pit'):
                     target=max(0,min(self.world_length-VIEW_W,self.hero_death.x-VIEW_W*.5))
                     self.cam+=(target-self.cam)*(1-math.exp(-5.8*dt))
             if self.level_id==2 and self.hero_death.kind not in ('water','water_fall','crocodile') and not self.hero.grounded:
@@ -1348,6 +1450,8 @@ class Game(SobekGame,SystemControls,LevelResults):
                     finished=False
             if self.sobek is not None:self.cam=self.prev_cam=self.cam_y=self.prev_cam_y=0.
             if finished:
+                if self.hero_death.kind=='secret_pit':
+                    self.finish_secret_descent();return
                 final=self.lives==0
                 self.hero_death.active=False
                 self.gamepads.stop_rumble()
@@ -1362,7 +1466,14 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.hero_animation.update(dt,self.hero,True,self.solar,self.rest)
             self.prev_cam=self.cam
             self.cam+=(self.world_length-VIEW_W-self.cam)*(1-math.exp(-5.8*dt))
-            if finished:self.complete_level()
+            if isinstance(self.temple_exit,TartarusExit):
+                self.prev_cam_y=self.cam_y
+                self.cam_y*=math.exp(-9*dt)
+                self.update_particles(dt)
+                if finished:
+                    self.temple_exit=TartarusExit()
+                    self.enter_sobek()
+            elif finished:self.complete_level()
             return
         if self.sobek is not None:
             if self.state=='play':self.update_sobek(dt,axis,held,pressed,drop,fire,activity,down)
@@ -1393,7 +1504,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         was_grounded=self.hero.grounded
         posture=self.solar.crouched if self.solar.active else down
         self.hero.update(dt,axis,held,pressed,solids,drop=drop,allow_glide=self.energy.can_glide,down=posture)
-        if self.level_id in (10,14):
+        if self.level_id in (10,14) or self.in_crypt:
             # The doorway is the only exit, including above its roof.
             right_edge=self.world_length-16
             if self.hero.x>=right_edge:
@@ -1417,7 +1528,8 @@ class Game(SobekGame,SystemControls,LevelResults):
         for i,(x,y) in enumerate(self.gems):
             if i not in self.taken and abs(self.hero.x-x)<31 and abs(self.hero.y-28-y)<42:
                 self.taken.add(i);self.level_stats['shards']+=1;self.award_points(10);self.energy.collect();self.burst(x,y,GOLD,12);self.sound('gem',x)
-        if self.medallions.available(self.level_id) and touches_medallion(self.hero,self.elapsed,self.medallion_anchor):
+        if self.in_secret_excursion:self.collect_secret_medallions()
+        if not self.in_secret_excursion and self.medallions.available(self.level_id) and touches_medallion(self.hero,self.elapsed,self.medallion_anchor):
             if self.medallions.collect(self.level_id):
                 self.level_stats['medallions']+=1
                 self.award_points(500)
@@ -1438,14 +1550,15 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.hero_animation.update(dt,self.hero,was_grounded,self.solar,self.rest)
         if was_grounded and not self.hero.grounded and self.hero.vy<0: self.sound('jump')
         self.prev_cam=self.cam
-        if self.level_id in TOWERS:
+        if self.tower_config is not None:
             self.cam=self.prev_cam=0.
             self.prev_cam_y=self.cam_y
-            self.cam_y+=(TOWERS[self.level_id].camera_target(self.hero.y)-self.cam_y)*(1-math.exp(-5.8*dt))
+            self.cam_y+=(self.tower_config.camera_target(self.hero.y)-self.cam_y)*(1-math.exp(-5.8*dt))
         else:
-            target=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*.40+self.hero.vx*.24))
+            lookahead=.60 if self.in_malibu else .40
+            target=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*lookahead+self.hero.vx*.24))
             self.cam+=(target-self.cam)*(1-math.exp(-5.8*dt))
-            if self.level_id in TERRACED:
+            if self.level_id in TERRACED and not self.in_secret_excursion:
                 self.prev_cam_y=self.cam_y
                 target_y=CONFIGS[self.level_id].floor_height(self.hero.x)-GROUND_Y
                 self.cam_y+=(target_y-self.cam_y)*(1-math.exp(-5.8*dt))
@@ -1460,14 +1573,23 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.solar_hits()
         for index,obelisk in enumerate(self.obelisks,1):
             if obelisk.update(dt,self.hero) and index>self.check_index:
-                self.checkpoint=(obelisk.x-60,obelisk.y);self.check_index=index;self.notice=3
+                self.checkpoint=(obelisk.x+(60 if self.in_malibu else -60),obelisk.y);self.check_index=index;self.notice=3
                 self.sound('checkpoint',obelisk.x)
         water_hit=self.level_id==2 and desert_level.water_hits(self.hero)
-        pit_limit=TOWERS[self.level_id].BASE_Y+2 if self.level_id in TOWERS else desert_level.WATER_Y+2 if self.level_id==2 else GROUND_Y+2
-        pit_hit=self.hero.y>pit_limit and not self.hero.grounded and not water_hit
+        pit_limit=self.tower_config.BASE_Y+2 if self.tower_config is not None else desert_level.WATER_Y+2 if self.level_id==2 else GROUND_Y+2
+        if (self.level_id==13 and not self.in_sewers and not getattr(self,'is_attract',False)
+                and not self.hero.grounded and self.hero.y>GROUND_Y+2
+                and sewer_levels.ENTRY_LEFT<self.hero.x<sewer_levels.ENTRY_RIGHT):
+            self.enter_sewers();return
+        if self.in_secret_olympus and self.hero.y>GROUND_Y+2 and not self.hero.grounded:
+            if self.secret_hades is None:self.enter_hades()
+            else:self.leave_secret_excursion()
+            return
+        secret_fall=self.secret_entry_fall()
+        pit_hit=self.hero.y>pit_limit and not self.hero.grounded and not water_hit and not secret_fall
         hit=pit_hit or self.hero.spike_hit or water_hit
         fire_killer=None
-        if self.level_id in (3,4):
+        if self.level_id in (3,4) and not self.in_secret_cave:
             fire_source=self.temple_art.flame_source(self.hero,self.elapsed,
                 tower_level.TORCHES if self.level_id==4 else None)
             if fire_source is not None:
@@ -1516,14 +1638,38 @@ class Game(SobekGame,SystemControls,LevelResults):
             self.gamepads.rumble('head_bump')
         elif not was_grounded and self.hero.grounded and not self.hero.landed_gliding and self.hero.impact_vy>100 and self.hero.landing_kind=='land_heavy':
             self.gamepads.rumble('land_heavy')
-        if self.level_id in (3,10,14) and not hit and self.temple_exit.can_start(self.hero):
+        if not hit and secret_fall:
+            self.begin_secret_descent();return
+        if not hit and self.olympus_entry_jump():
+            self.enter_secret_olympus();return
+        if not hit and self.zeus_entry_jump():
+            self.enter_secret_zeus();return
+        if not hit and self.malibu_exit_threshold(axis):
+            self.malibu_fade=-self.MALIBU_FADE_TIME;return
+        if not hit and self.in_sewers:
+            if self.sewer_config.completed(self.hero):
+                self.complete_sewer();return
+        elif not hit and self.in_crypt:
+            if axis<0 and self.hero.x<=16:
+                self.leave_secret_excursion();return
+        elif not hit and self.in_secret_excursion and not (self.in_hades or self.in_malibu):
+            if self.hero.x>=self.secret_config.EXIT_X and self.hero.grounded:
+                self.leave_secret_excursion();return
+        if not self.in_secret_excursion and self.level_id in (3,10,14) and not hit and self.temple_exit.can_start(self.hero):
             self.temple_exit.begin(self.hero);self.solar.reset();self.rest.reset();self.crouch_fire=False
             self.laser_bolts.clear()
         finished=(desert_level.temple_entered(self.hero) if self.level_id==2 else
                   hollywood_levels.completed(self.hero) if self.level_id==20 else
-                  TOWERS[self.level_id].completed(self.hero) if self.level_id in TOWERS else
+                  self.tower_config.completed(self.hero) if self.tower_config is not None else
                   self.level_id not in (2,3,10,14,*TOWERS) and self.hero.x>=self.world_length+EXIT_MARGIN)
-        if self.state=='play' and finished:
+        if self.state=='play' and finished and self.in_hades and not hit:
+            if self.tower_config is not None:
+                self.temple_exit.begin(self.hero)
+                self.solar.reset();self.rest.reset();self.crouch_fire=False
+                self.laser_bolts.clear()
+                return
+            self.complete_hades_stage();return
+        if self.state=='play' and finished and not self.in_secret_excursion:
             self.complete_level()
         self.update_particles(dt)
         self.energy.update_display(dt)
@@ -1557,11 +1703,11 @@ class Game(SobekGame,SystemControls,LevelResults):
             p[0]+=p[2]*dt;p[1]+=p[3]*dt;p[3]+=100*dt;p[4]-=dt
         self.particles=[p for p in self.particles if p[4]>0]
 
-    def kill_hero(self,crocodile=None,beetle=None,vulture=None,laser=None,scorpion=None,fire=None,water=False,pit=False,gyrosphere=None,hoplite=None):
+    def kill_hero(self,crocodile=None,beetle=None,vulture=None,laser=None,scorpion=None,fire=None,water=False,pit=False,gyrosphere=None,hoplite=None,lightning=None):
         self.laser_bolts.clear();self.beetle_deaths.clear();self.particles.clear()
         self.hero_death=HeroDeath()
         self.deaths+=1;self.lives=max(0,self.lives-1)
-        if self.hero.spike_hit or hoplite is not None or pit or water or fire is not None or laser is not None or (crocodile is not None and self.crocodile_sprites) or beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None:
+        if self.hero.spike_hit or hoplite is not None or pit or water or fire is not None or lightning is not None or laser is not None or (crocodile is not None and self.crocodile_sprites) or beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None:
             if self.hero.spike_hit:
                 self.hero_death.begin_blade(self.hero)
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
@@ -1585,8 +1731,9 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.hero_death.begin_fire(fire,self.hero)
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
                 self.hero.drop_elapsed=None;self.hero.drop_support=self.hero.ignored_platform=None
-            elif laser is not None:
-                self.hero_death.begin_laser(laser,self.hero)
+            elif lightning is not None or laser is not None:
+                if lightning is not None:self.hero_death.begin_lightning(lightning,self.hero)
+                else:self.hero_death.begin_laser(laser,self.hero)
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
                 self.hero.drop_elapsed=None;self.hero.drop_support=self.hero.ignored_platform=None
             elif beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None:
@@ -1677,9 +1824,10 @@ class Game(SobekGame,SystemControls,LevelResults):
         for enemy in self.hoplites:
             if enemy.alive:enemy.reset()
             else:enemy.previous_death_timer=enemy.death_timer=HOPLITE_DEATH_TIME
-        self.cam=self.prev_cam=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*.4))
-        if self.level_id in TOWERS:self.cam_y=self.prev_cam_y=TOWERS[self.level_id].camera_target(self.hero.y)
-        if self.level_id in TERRACED:self.cam_y=self.prev_cam_y=CONFIGS[self.level_id].floor_height(self.hero.x)-GROUND_Y
+        if self.in_malibu:self.hero.face=-1
+        self.cam=self.prev_cam=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*(.60 if self.in_malibu else .40)))
+        if self.tower_config is not None:self.cam_y=self.prev_cam_y=self.tower_config.camera_target(self.hero.y)
+        if self.level_id in TERRACED and not self.in_secret_excursion:self.cam_y=self.prev_cam_y=CONFIGS[self.level_id].floor_height(self.hero.x)-GROUND_Y
         self.invuln=2.;self.sound('fall');self.burst(self.hero.x,self.hero.y-25,(130,224,227),24)
         configure_encounters(self)
 
@@ -1719,7 +1867,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         for enemy in self.hoplites:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
                 enemy.ignite();self.level_stats['kills']+=1;self.award_points(100)
-                self.sound('knight_destruction' if self.level_id>=9 else 'hoplite_destruction',enemy.x)
+                self.sound('knight_destruction' if self.level_id>=9 and not self.in_sewers else 'hoplite_destruction',enemy.x)
         for enemy in self.scorpions:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
                 enemy.ignite();self.level_stats['kills']+=1;self.award_points(300);self.sound('robot_scorpion',enemy.x)
@@ -1736,6 +1884,26 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.beetle_deaths.append(BeetleDeath(x,y,motion.facing,motion.vx,motion.vy))
 
     def background(self,cam):
+        if self.in_malibu and (self.state not in MENU_PAGES or self.state=='pause'):
+            alpha=getattr(self,'render_alpha',1.)
+            time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha
+            self.malibu_art.background(self.native_canvas,cam,time);return
+        if self.in_sewers and (self.state not in MENU_PAGES or self.state=='pause'):
+            alpha=getattr(self,'render_alpha',1.)
+            time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha
+            self.sewer_art.background(self.native_canvas,self.sewer_stage,cam,time=time);return
+        if self.in_crypt and (self.state not in MENU_PAGES or self.state=='pause'):
+            alpha=getattr(self,'render_alpha',1.)
+            self.crypt_art.background(self.native_canvas,cam,
+                self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha);return
+        if self.in_hades and (self.state not in MENU_PAGES or self.state=='pause'):
+            alpha=getattr(self,'render_alpha',1.)
+            self.hades_art.background(self.native_canvas,self.secret_hades['stage'],cam,0.,
+                self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha);return
+        if self.in_secret_excursion and (self.state not in MENU_PAGES or self.state=='pause'):
+            alpha=getattr(self,'render_alpha',1.)
+            (self.secret_olympus_art if self.in_secret_olympus else self.secret_cave_art).background(self.native_canvas,cam,
+                self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha);return
         if self.level_id in hollywood_levels.LEVELS and (self.state not in MENU_PAGES or self.state=='pause'):
             alpha=getattr(self,'render_alpha',1.)
             self.hollywood_art.background(self.canvas,cam,self.level_id,
@@ -1771,6 +1939,15 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.canvas.blit(self.haze,(0,500))
 
     def platform(self,p,cam):
+        if self.in_malibu:
+            self.malibu_art.platform(self.canvas,p,cam);return
+        if self.in_sewers:
+            self.sewer_art.platform(self.native_canvas,p,cam,stage=self.sewer_stage);return
+        if p.kind in ('secret_rubble','crypt_floor'):return
+        if self.in_hades:
+            self.hades_art.platform(self.native_canvas,self.secret_hades['stage'],p,cam);return
+        if self.in_secret_excursion:
+            (self.secret_olympus_art if self.in_secret_olympus else self.secret_cave_art).platform(self.native_canvas,p,cam);return
         x=p.x-cam;y=int(p.y);w=int(p.w);h=int(p.h)
         if x>VIEW_W+60 or x+w<-60:return
         if self.level_id in hollywood_levels.LEVELS:
@@ -1826,7 +2003,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         h=self.hero;t=self.time;f=h.face
         if self.resurrection.active and (not self.resurrection.spawned or self.resurrection.time(alpha)<REAPPEAR):return
         if self.hero_death.active or (self.state=='game_over' and self.hero_death.elapsed>0):
-            if self.hero_death.kind=='pit':
+            if self.hero_death.kind in ('pit','secret_pit'):
                 clip='float' if self.hero_animation.state=='float' else 'fall'
                 self.pit_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank.clips[clip][0])
                 return
@@ -1834,9 +2011,12 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.water_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank,
                                               corpse=self.beetle_death_sprites)
                 return
-            if self.hero_death.kind in ('laser','fire'):
-                sprites=self.fire_death_sprites if self.hero_death.kind=='fire' else self.laser_death_sprites
-                sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
+            if self.hero_death.kind=='fire':
+                self.fire_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,
+                                            violet=getattr(self.sobek,'save_key',None)=='hades')
+                return
+            if self.hero_death.kind=='laser':
+                self.laser_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
                 return
             if self.hero_death.kind=='blade':
                 self.blade_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
@@ -1932,15 +2112,25 @@ class Game(SobekGame,SystemControls,LevelResults):
         render_y=self.prev_cam_y+(self.cam_y-self.prev_cam_y)*alpha
         camera=pixel(render_y*SCALE)/SCALE
         original=self.canvas
-        tower=TOWERS[self.level_id]
-        art=self.new_york_art if self.level_id==16 else self.bavaria_art if self.level_id==12 else self.tower_art
-        art.background(original,0,self.level_id,render_y) if self.level_id in (12,16) else art.background(original,render_y)
+        tower=self.tower_config
         animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha
+        art=self.hades_art if self.in_hades else self.new_york_art if self.level_id==16 else self.bavaria_art if self.level_id==12 else self.tower_art
+        if self.in_hades:
+            art.background(self.native_canvas,4,0.,render_y,animation_time)
+            if self.temple_exit.active or self.secret_hades['completed']:
+                art.doors.draw(self.native_canvas,self.temple_exit,alpha,pixel(render_y*SCALE*.20))
+        elif self.in_sewers:self.sewer_art.background(self.native_canvas,self.sewer_stage,vertical=render_y)
+        else:art.background(original,0,self.level_id,render_y) if self.level_id in (12,16) else art.background(original,render_y)
         self.canvas=VerticalCanvas(self.native_canvas,camera)
         try:
+            if self.in_sewers:self.sewer_art.structure(self.canvas.native,self.sewer_stage,0.,camera)
             for x,y in tower.TORCHES:
                 if camera-100<y<camera+VIEW_H+100:self.temple_art.draw_torch(self.canvas,x,y,animation_time)
             for platform in self.platforms:
+                if self.in_sewers:
+                    self.sewer_art.platform(self.canvas.native,platform,0.,camera,stage=self.sewer_stage);continue
+                if self.in_hades:
+                    art.platform(self.canvas.native,4,platform,0.,camera);continue
                 margin=260 if platform.kind in ('city_roof','bavarian_roof') else 40
                 if platform.ground:
                     art.structure(self.canvas,platform,camera)
@@ -1950,7 +2140,7 @@ class Game(SobekGame,SystemControls,LevelResults):
             for i,(x,y) in enumerate(self.gems):
                 if i not in self.taken and camera-70<y<camera+VIEW_H+70:
                     self.crystal_sprites.draw(self.canvas,x,y,animation_time,i)
-            if self.medallions.available(self.level_id):
+            if not self.in_sewers and (self.secret_hades['stage']-1 not in self.secret_hades['collected'] if self.in_hades else self.medallions.available(self.level_id)):
                 x,y=medallion_position(animation_time,self.medallion_anchor)
                 if camera-100<y<camera+VIEW_H+100:self.medallion_sprites.draw(self.canvas,x,y,animation_time)
             for obelisk in self.obelisks:
@@ -1968,19 +2158,24 @@ class Game(SobekGame,SystemControls,LevelResults):
                 if camera-200<enemy.y<camera+VIEW_H+200:self.scorpion_sprites.draw(self.canvas,enemy,0,alpha)
             for enemy in self.gyrospheres:
                 if camera-100<enemy.y<camera+VIEW_H+100:self.gyrosphere_sprites.draw(self.canvas,enemy,alpha,self.beetle_sprites)
+            if self.in_hades:
+                for enemy in self.hoplites:
+                    if camera-150<enemy.y<camera+VIEW_H+150:self.hoplite_sprites.draw(self.canvas,enemy,0,alpha)
+            if self.in_sewers:self.draw_crocodiles(0,alpha)
             for bolt in self.laser_bolts:
                 if camera-100<bolt.y<camera+VIEW_H+100:self.scorpion_sprites.draw_bolt(self.canvas,bolt,0,alpha)
             hx=self.hero.px+(self.hero.x-self.hero.px)*alpha
             hy=self.hero.py+(self.hero.y-self.hero.py)*alpha
-            if self.state=='game_over' or self.hero_death.active or self.resurrection.active or self.solar.active or self.invuln<=0 or int(self.time*12)%2==0:self.draw_hero(hx,hy,alpha)
+            if self.state=='game_over' or self.hero_death.active or self.resurrection.active or self.temple_exit.active or self.solar.active or self.invuln<=0 or int(self.time*12)%2==0:self.draw_hero(hx,hy,alpha)
             self.solar.draw(self.canvas,self.hero,self.collision_platforms(),0,alpha)
             for x,y,_vx,_vy,life,color in self.particles:
                 if camera-30<y<camera+VIEW_H+30:draw.circle(self.canvas,color,(x,y),max(1,int(life*5)))
         finally:self.canvas=original
-        if self.state!='win':self.hud(alpha)
+        if self.state!='win' and not self.temple_exit.active:self.hud(alpha)
         self.resurrection_sprites.draw(self.canvas,self.resurrection,alpha)
-        if self.state=='play':
-            self.hud_notice(f'ASCENSION : {tower.progress(self.hero.y)} %',152,16)
+        if self.state=='play' and not self.temple_exit.active:
+            operation=('DESCENTE' if self.settings.language=='fr' else 'DESCENT') if self.sewer_stage==1 else 'ASCENSION'
+            self.hud_notice(f'{operation} : {tower.progress(self.hero.y)} %',152,16)
             if self.notice>0:self.hud_notice('POINT DE REPRISE ACTIVÉ',198,19)
         elif self.state=='pause':self.menu.draw(self)
         elif self.state=='win':
@@ -2014,7 +2209,7 @@ class Game(SobekGame,SystemControls,LevelResults):
             return
         if self.sobek is not None:
             self.draw_sobek(alpha,started,present);return
-        if self.level_id in TOWERS:
+        if self.tower_config is not None:
             self.draw_tower(alpha,started,present);return
         original=self.canvas
         try:self.draw_horizontal(alpha,started,present)
@@ -2025,19 +2220,26 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.render_alpha=alpha
         self.background(render_cam)
         original=self.canvas
-        if self.level_id in TERRACED:
+        if self.level_id in TERRACED and not self.in_secret_excursion:
             render_y=self.prev_cam_y+(self.cam_y-self.prev_cam_y)*alpha
             self.canvas=VerticalCanvas(self.native_canvas,render_y)
         # Snap once for the entire gameplay plane, independently of the layers.
         cam=pixel(render_cam*SCALE)/SCALE
         animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha
+        if self.level_id==3 and self.secret_cave is None and not getattr(self,'is_attract',False):
+            self.secret_entry_art.glow(self.native_canvas,cam,animation_time)
         if self.level_id==2:
             self.desert_art.river(self.canvas,cam,animation_time)
             self.desert_art.temple_background(self.canvas,cam)
+        if self.in_sewers:
+            for p in self.platforms:
+                if not p.ground and -20<p.x-cam+p.w and p.x-cam<VIEW_W+20:
+                    self.sewer_art.horizontal_support(self.native_canvas,p,cam)
         for p in self.platforms:
             self.platform(p,cam)
             if p.kind=='bavarian_bridge':self.bavaria_art.water(self.canvas,p,cam,animation_time)
-        self.pit_rims.draw(self.canvas,self.level_id,cam)
+        if not self.in_secret_excursion:self.pit_rims.draw(self.canvas,self.level_id,cam)
+        if self.secret_entry_sealed:self.secret_entry_art.stones(self.native_canvas,cam)
         self.draw_desert_sign(cam)
         if self.level_id==2:
             self.desert_art.shorelines(self.canvas,cam,animation_time)
@@ -2049,7 +2251,12 @@ class Game(SobekGame,SystemControls,LevelResults):
             x=gx-cam
             if not -30<x<VIEW_W+30:continue
             self.crystal_sprites.draw(self.canvas,x,gy,animation_time,i)
-        if self.level_id not in self.medallions.claimed_levels:
+        if self.in_secret_excursion:
+            for index,anchor in enumerate(self.secret_config.MEDALLIONS):
+                if (self.secret_hades['stage']-1 if self.in_hades else index) in self.secret_state['collected']:continue
+                mx,my=medallion_position(animation_time,anchor)
+                if -80<mx-cam<VIEW_W+80:self.medallion_sprites.draw(self.canvas,mx-cam,my,animation_time)
+        elif self.level_id not in self.medallions.claimed_levels:
             mx,my=medallion_position(animation_time,self.medallion_anchor)
             if -80<mx-cam<VIEW_W+80:self.medallion_sprites.draw(self.canvas,mx-cam,my,animation_time)
         for obelisk in self.obelisks:
@@ -2075,7 +2282,7 @@ class Game(SobekGame,SystemControls,LevelResults):
                 self.obstacle_sprites.draw(self.canvas,vase,cam,alpha)
         self.draw_crocodiles(cam,alpha)
         hoplite_alpha=1. if self.hero_death.active or self.resurrection.active else alpha
-        for enemy in self.hoplites:(self.film_guard_sprites if self.level_id>=17 else self.city_guard_sprites if self.level_id>=13 else self.knight_sprites if self.level_id>=9 else self.hoplite_sprites).draw(self.canvas,enemy,cam,hoplite_alpha)
+        for enemy in self.hoplites:(self.film_guard_sprites if self.level_id>=17 else self.city_guard_sprites if self.level_id>=13 and not self.in_sewers else self.knight_sprites if self.level_id>=9 and not self.in_sewers else self.hoplite_sprites).draw(self.canvas,enemy,cam,hoplite_alpha)
         for enemy in self.scorpions:
             if -200<enemy.x-cam<VIEW_W+200:self.scorpion_sprites.draw(self.canvas,enemy,cam,alpha)
         for enemy in self.gyrospheres:
@@ -2091,7 +2298,7 @@ class Game(SobekGame,SystemControls,LevelResults):
         if self.level_id==2:
             self.desert_art.bridge_foreground(self.canvas,self.platforms,cam)
             self.desert_art.temple_foreground(self.canvas,cam)
-        elif self.level_id==3:self.temple_art.foreground(self.canvas,cam)
+        elif self.level_id==3 and not self.in_secret_cave:self.temple_art.foreground(self.canvas,cam)
         for px,py,_vx,_vy,life,col in self.particles:
             draw.circle(self.canvas,col,(px-cam,py),max(1,int(life*5)))
         # Foreground sand follows the interpolated simulation clock, including pause.
@@ -2099,7 +2306,7 @@ class Game(SobekGame,SystemControls,LevelResults):
             x=(i*173+animation_time*(17+i%7)-cam*.65)%(VIEW_W+40)-20
             y=160+(i*97)%520+math.sin(animation_time+i)*9
             draw.line(self.canvas,(231,202,146),(x,y),(x+3,y))
-        self.pit_darkness.draw(self.canvas,self.pit_regions,self.level_id,cam)
+        if not self.in_secret_excursion:self.pit_darkness.draw(self.canvas,self.pit_regions,self.level_id,cam)
         self.canvas=original
         if self.state!='win':self.hud(alpha)
         self.resurrection_sprites.draw(self.canvas,self.resurrection,alpha)
@@ -2109,6 +2316,10 @@ class Game(SobekGame,SystemControls,LevelResults):
         elif self.state=='game_over':
             self.draw_game_over()
         if self.notice>0 and self.state=='play':self.hud_notice('POINT DE REPRISE ACTIVÉ',152,19)
+        if self.malibu_fade and self.state=='play':
+            t=1+self.malibu_fade/self.MALIBU_FADE_TIME if self.malibu_fade<0 else self.malibu_fade/self.MALIBU_FADE_TIME
+            image=self.malibu_art.black
+            self.native_canvas.blit_faded(image,(0,0),image.get_rect(),round(255*death_smooth(t)))
         if self.show_fps:self.draw_fps()
         if self.show_stats:
             self.draw_diagnostics()
@@ -2182,8 +2393,21 @@ class Game(SobekGame,SystemControls,LevelResults):
         for index in range(6):
             self.canvas.blit_native(self.life_symbol if index<visible else self.life_symbol_empty,life_position(index))
         if self.lives>6:self.text(f'× {self.lives}',(302,20),10,GOLD,max_width=36,outlined=True)
-        self.text('HOLLYWOOD · L’ENVERS DU RÊVE' if self.level_id>=17 else 'LES HAUTS DE MANHATTAN' if self.level_id>=13 else 'LES CIMES DU ROI' if self.level_id>=9 else 'LES HAUTEURS D’HÉLIOS' if self.level_id>=5 else 'LES SABLES D’HORUS',hud_layout.TITLE,18,center=True,max_width=432,outlined=True)
+        self.text('LES ABÎMES D’HADÈS' if self.in_hades else 'HOLLYWOOD · L’ENVERS DU RÊVE' if self.level_id>=17 else 'LES HAUTS DE MANHATTAN' if self.level_id>=13 else 'LES CIMES DU ROI' if self.level_id>=9 else 'LES HAUTEURS D’HÉLIOS' if self.level_id>=5 else 'LES SABLES D’HORUS',hud_layout.TITLE,18,center=True,max_width=432,outlined=True)
         label={1:'NIVEAU 01  /  LE SEUIL DU DÉSERT',2:'NIVEAU 02  /  LE DÉSERT',3:'NIVEAU 03  /  LE TEMPLE',4:'NIVEAU 04  /  LA TOUR',**greece_levels.HUD_LABELS,**bavaria_levels.HUD_LABELS,**new_york_levels.HUD_LABELS,**hollywood_levels.HUD_LABELS}[self.level_id]
+        if self.in_malibu:
+            label='Malibu Beach'
+        elif self.in_sewers:
+            label=f'{self.sewer_stage} / '+sewer_levels.title(self.sewer_stage,self.settings.language)
+        elif self.in_crypt:
+            label=secret_crypt.LABELS[self.settings.language]
+        elif self.in_secret_excursion:
+            from jumpingjack.secret_olympus_catalog import LABELS as OLYMPUS_LABELS
+            from jumpingjack.secret_cave_catalog import LABELS as SECRET_LABELS
+            label=(OLYMPUS_LABELS if self.in_secret_olympus else SECRET_LABELS)[self.settings.language]
+        if self.in_hades:
+            from jumpingjack.hades_levels import TITLES
+            label=f'H{self.secret_hades["stage"]} / '+translate(TITLES[self.secret_hades['stage']-1],self.settings.language)
         self.text(label,hud_layout.LEVEL,11,(198,209,199),center=True,max_width=432,outlined=True)
         self.text('CYCLE',(968,70),12,GOLD,max_width=60,outlined=True)
         self.text('×',(1110,70),12,GOLD,outlined=True)
@@ -2207,12 +2431,13 @@ class Game(SobekGame,SystemControls,LevelResults):
         self.crystal_sprites.draw(self.canvas,*hud_layout.CRYSTAL,animation_time,bob=False)
         self.text(f'{len(self.taken):02} / {len(self.gems)}',hud_layout.CRYSTAL_COUNT,23,GOLD,max_width=76,outlined=True)
         self.medallion_sprites.draw(self.canvas,*hud_layout.MEDALLION,animation_time,hud=True)
-        self.text(f'{self.medallions.count} / 3',hud_layout.MEDALLION_COUNT,20,GOLD,max_width=62,outlined=True)
+        medal_count=len(self.secret_state['collected']) if self.in_secret_excursion else self.medallions.count
+        self.text(f'{medal_count} / {4 if self.in_hades else 3}',hud_layout.MEDALLION_COUNT,20,GOLD,max_width=62,outlined=True)
         if self.extra_life_notice>0:self.text('VIE +1 OBTENUE',hud_layout.EXTRA_LIFE,10,GOLD,center=True,max_width=290,outlined=True)
         self.draw_solar_gauge(alpha)
         if getattr(self,'is_attract',False):
             self.text(ATTRACT_NOTICE,(VIEW_W/2,682),16,GOLD,center=True,max_width=1100,outlined=True)
-        elif self.state=='play' and self.hero.x<1000 and (self.level_id not in TOWERS or self.hero.y>TOWERS[self.level_id].BASE_Y-180):
+        elif self.state=='play' and self.hero.x<1000 and (self.tower_config is None or self.hero.y>self.tower_config.BASE_Y-180):
             self.canvas.blit(self.help_panel,((VIEW_W-self.help_panel.get_width())//2,665))
             self.text('Stick / ← →  Bouger    A / Espace  Saut    Bas / S  Accroupir    RT / B / F  Tir    Maintenir A  Planer',(VIEW_W/2,682),16,center=True,max_width=1040)
 
@@ -2578,7 +2803,16 @@ class Game(SobekGame,SystemControls,LevelResults):
                     return
                 self.new_game();self.start_level(level_id)
                 self.cheats=[code]
-                if code in BOSS_CODES:self.enter_sobek()
+                if code=='SP01':self.enter_secret_cave()
+                elif code in SEWER_STAGES:self.start_sewer(SEWER_STAGES[code])
+                elif code in ('SP02','BOS6','BOS7') or code in HADES_STAGES:
+                    self.enter_secret_olympus()
+                    if code=='BOS6':self.enter_secret_zeus()
+                    elif code=='BOS7':
+                        self.enter_hades(stage=4)
+                        self.enter_sobek()
+                    elif code in HADES_STAGES:self.enter_hades(stage=HADES_STAGES[code])
+                elif code in BOSS_CODES:self.enter_sobek()
                 self.resume_from_menu()
                 return
             if typed and self.menu.code and not any(self.bindings.key(action,key,mods) for action in ('menu_up','menu_down','menu_left','menu_right','confirm','cancel')):return
@@ -2600,6 +2834,28 @@ class Game(SobekGame,SystemControls,LevelResults):
         shards=self.run_totals['shards']+len(self.taken)
         elapsed=int(self.run_totals['elapsed']+self.elapsed)
         deaths=self.run_totals['deaths']+self.deaths
+        if self.in_crypt or self.in_malibu:
+            parent=self.secret_state['parent'];bank=self.secret_state['banked']
+            # Earlier visits are already credited to the suspended fight.
+            shards=self.run_totals['shards']+parent['level_stats']['shards']+bank['shards']+self.level_stats['shards']
+            elapsed+=int(parent['elapsed']+bank['elapsed'])
+            deaths+=parent['deaths']+bank['deaths']
+        elif self.secret_malibu:
+            summary=self.level_summary()
+            shards=self.run_totals['shards']+summary['shards']
+            elapsed=int(self.run_totals['elapsed']+summary['elapsed'])
+            deaths=self.run_totals['deaths']+summary['deaths']
+        elif self.secret_crypt:
+            shards=self.run_totals['shards']+self.level_stats['shards']
+        if self.in_secret_zeus:
+            parent=self.secret_zeus['parent']
+            elapsed+=int(parent['elapsed']);deaths+=parent['deaths']
+        if self.in_hades:
+            bank=self.secret_hades['banked'];shards+=bank['shards'];elapsed+=int(bank['elapsed']);deaths+=bank['deaths']
+            parent=self.secret_hades['parent']
+            while parent is not None:
+                shards+=parent['level_stats']['shards'];elapsed+=int(parent['elapsed']);deaths+=parent['deaths']
+                parent=parent.get('secret_olympus',{}).get('parent')
         return f'{shards} éclats solaires   ·   {elapsed//60:02}:{elapsed%60:02}   ·   {deaths} morts'
 
     def draw_game_over(self):

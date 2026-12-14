@@ -1,5 +1,22 @@
 # Monde 5 — Hollywood, l'envers du rêve
 
+## Malibu Beach
+
+Sortir par la gauche au début du niveau 17 ouvre un détour vers Malibu Beach.
+Jack entre par la droite et traverse la corniche, la jetée puis la plage.
+Un seul panorama couvre le littoral, avec la route et les pilotis ancrés dans le même paysage.
+Au premier plan, le trottoir du niveau 17 se prolonge puis se fond dans le grès.
+Trois médaillons s’échelonnent sur 2 460 unités à l’approche de la sortie.
+Les deux sorties ramènent au point de départ du niveau 17. Le passage reste ouvert. Chaque décor retrouve ses objets ramassés, ses ennemis et ses obstacles dans l’état où Jack les a laissés.
+
+Les passerelles passent du bois peint de la corniche aux madriers de la jetée, puis au bois blanchi de la crique. Le dessus suit les volumes de collision. Les pieux et contreventements défilent avec les tabliers et leurs pieds rejoignent la berge. La planche de textures a été générée avec ImageGen à partir d’une consigne de trois finitions de bois vieilli vues de face, dans la lumière de la côte californienne. [Planche de textures](../assets/malibu/bois-passerelles-v1.jpg)
+
+Les deux ressources ont été générées avec ImageGen. La consigne du panorama était de peindre un littoral californien d’un seul tenant, avec un horizon unique, une crique rocheuse à gauche, une jetée sur pilotis au centre et un café des années 1930 sur la corniche à droite, sous la même lumière. La consigne du grès était de peindre une coupe de talus vue de profil, avec un sommet sableux plat et des strates horizontales raccordables. [Panorama](../assets/malibu/littoral-v2.jpg) · [Grès](../assets/malibu/gres-v2.jpg)
+
+## Oiseaux dans le ciel
+
+Les niveaux 17, 18 et 20 réutilisent les petites silhouettes animées du niveau 10, sur un plan à 0,12 entre les panoramas à 0,08 et les décors proches. Au 17, passages isolés puis duo dans les dégagements du boulevard ; au 18, oiseau haut puis duo au-dessus des toits de studios ; au 20, duo sur l’approche et oiseau plus haut vers le belvédère. Les positions, altitudes, sens et phases diffèrent selon le parcours. Les façades, les palmiers et le panneau Hollywood masquent les oiseaux lorsqu’ils passent devant eux. Pause et Rewind suivent le temps du niveau ; aucun effet sur le gameplay.
+
 ## Studios des niveaux 18 et 19 — 10 décembre 2026
 
 Le 18 alterne saloon unique, shérif et banque, façade méditerranéenne fleurie, porte cochère, revers des façades et atelier. Le 19 conserve un palais unique, puis présente un croiseur spatial de tournage et une ville miniature sur tréteaux, avant les chariots de service. Les décors ne bouclent plus sur les mêmes grandes façades.

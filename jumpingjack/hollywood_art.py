@@ -9,6 +9,34 @@ from jumpingjack.new_york_art import CityLayer,CityPlatforms,region_blit
 from jumpingjack.hollywood_levels import LEVELS
 
 STYLES=('film_marquee','film_wood','film_catwalk')
+MALIBU_SIGN_X=3260.
+
+
+def malibu_sign(assets):
+    """Prepare a painted enamel wayfinding sign with a left-pointing tip."""
+    image=pg.Surface((270,166),pg.SRCALPHA).convert_alpha()
+    # Steel post and a small shoe embedded in the boulevard's stone coping.
+    pg.draw.ellipse(image,(40,29,25,82),(140,153,43,12))
+    pg.draw.rect(image,(74,74,63),(157,55,14,106),border_radius=3)
+    pg.draw.line(image,(162,153,118),(159,60),(159,156),2)
+    pg.draw.line(image,(49,53,47),(169,60),(169,158),2)
+    pg.draw.rect(image,(100,94,71),(152,154,25,8),border_radius=2)
+    contour=((8,43),(48,7),(258,7),(258,79),(48,79))
+    pg.draw.polygon(image,(30,41,38),[(x+3,y+4) for x,y in contour])
+    pg.draw.polygon(image,(220,200,147),contour)
+    pg.draw.polygon(image,(38,91,82),((15,43),(50,11),(254,11),(254,75),(50,75)))
+    pg.draw.lines(image,(250,226,164),False,((10,43),(49,8),(255,8)),2)
+    pg.draw.lines(image,(81,103,84),False,((51,73),(252,73),(252,14)),2)
+    font=pg.font.Font(str(assets/'fonts'/'DejaVuSans-Bold.ttf'),24)
+    label=font.render('Malibu Beach',True,(255,239,189))
+    label_position=(57,43-label.get_height()//2)
+    image.blit(font.render('Malibu Beach',True,(23,48,44)),
+               (label_position[0],label_position[1]+2))
+    image.blit(label,label_position)
+    for x in (45,245):
+        pg.draw.circle(image,(52,67,59),(x,43),3)
+        pg.draw.circle(image,(208,192,146),(x-1,42),1)
+    return image,160
 
 
 def scenery_objects(source):
@@ -216,6 +244,7 @@ class HollywoodArt:
         self.rocks=[supported_sprite(image,self.materials[3][1],400,rock=True) for image in self.rocks]
         self.props={level:[(x,y,*supported_sprite(image,self.materials[0 if level==17 else 3 if level==20 else 1][1],360))
                            for x,y,image in props] for level,props in self.props.items()}
+        self.props[17].append((MALIBU_SIGN_X,LEVELS[17].floor_height(MALIBU_SIGN_X),*malibu_sign(assets)))
         from jumpingjack.studio_scenery import StudioScenery
         self.studios=StudioScenery(assets,backlot,self.materials,fitted)
         self.layers.update(self.studios.layers)
@@ -224,11 +253,15 @@ class HollywoodArt:
         self.images += [image for pair in self.materials for image in pair]
         self.images += [image for layers in self.layers.values() for layer in layers for image in layer.images]
         self.images += [image for props in self.props.values() for _,_,image,_ in props]
+        from jumpingjack.world_sky_birds import make_birds
+        self.sky_birds=make_birds((17,18,20))
+        self.images+=[image for birds in self.sky_birds.values() for image in birds.images]
 
     def background(self,canvas,camera,level,camera_y=0,animation_time=0):
         native=canvas.native
         far=self.golden_day if level==17 else self.sunset if level in (19,20) else self.day
         region_blit(native,far,-pixel(camera*SCALE*.08))
+        if level in self.sky_birds:self.sky_birds[level].draw(native,camera*SCALE,animation_time)
         if level==20:
             # Isolated irregular rock silhouettes behind the terrain; no stripe.
             for index,(image,baseline) in enumerate(self.rocks):

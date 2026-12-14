@@ -1,5 +1,25 @@
 # Monde 4 — Les Hauts de Manhattan
 
+## Les égouts de l’East River
+
+Chuter vivant dans la dernière fosse du 13 mène au puits des quais. Le sommet
+du puits reprend le décor exact du quai et le premier appui se trouve à plus
+de 600 unités sous l’ouverture. Le premier puits se quitte en bas à droite.
+Le collecteur et la station des pompes se
+traversent vers la droite. Le puits du monte-charge mène au départ du 14.
+
+Les deux puits mesurent 7 200 unités. Chaque étape se reprend à son départ et
+dispose d’un bilan sauvegardable. Les quatre étapes contiennent 21 crocodiles,
+huit gyrosphères, quatre scorpions robots et 67 éclats. Chaque puits abrite un
+crocodile au sol et deux scorpions robots sur les passerelles.
+Dans chacun des deux niveaux horizontaux, trois crocodiles patrouillent en hauteur.
+Des lames sous certaines plateformes restent évitables sur la route principale.
+Trois guerriers squelettes défendent le coffre
+de la station des pompes et ses trois médaillons. SP08 et SP09 disposent
+respectivement de 25 et 30 éclats.
+Les codes secrets SP07 à SP10 lancent les étapes 1 à 4 avec la protection
+habituelle des codes SP contre les ennemis. Les lames restent dangereuses.
+
 ## Grand Hall du niveau 15
 
 La direction approuvée **Le Grand Hall de Manhattan** remplace les grands motifs dorés répétés par le vestibule solaire, les ascenseurs en bronze, la galerie à horloge, les baies et l'accès de service. Colonnes sur un pavement commun, corniche continue, soubassements bas et pierre commune aux faces du sol et des fosses. Architecture et meneaux restent à 0,08 ; Manhattan conserve son défilement indépendant à 0,025 derrière les vitres transparentes. Parcours, plateformes, collisions, ennemis et progression conservés. Ressources et contrôles : `assets/new-york-hall-15/README.md`.
@@ -146,7 +166,7 @@ Le drapeau américain au sommet du pont flotte lui aussi : plis du tissu et ombr
 - `new_york_levels.py` décrit les trois parcours horizontaux indépendants. La porte termine le 14 à x=14 200 sur le dernier sol continu ; l’approche commence à x=14 110. Le 15 utilise le décor du hall et les plateformes en pierre dès x=0, avec une vue extérieure distincte derrière les vitrages.
 - `new_york_tower.py` définit le 16 avec un germe propre, une version de tracé indépendante, 96 étapes, deux paliers de checkpoint et des branches facultatives. Les Gyrosphères sont espacées des rangs de scarabées ; la skyline finale apparaît au-dessus d’une hauteur fixe du bâtiment.
 - `new_york_art.py` prépare trois familles de plateformes, les panoramas sans boucle, les variantes urbaines et les six registres de paroi. Les plans extérieurs sont à 0,08 / 0,24 / 0,48, les supports jouables à 1,00. Le 15 utilise le hall à 0,08 et la vue derrière les baies à 0,025. Dans la tour 16, la paroi verticale et ses fenêtres intégrées restent à 0,24. Le cadrage du quai permet de découvrir le pylône du pont dans la dernière partie du 13.
-- Au 14, la skyline ne contient pas de façades proches : les maisons et la voie ferrée ont leurs propres vitesses. Le viaduc reste continu d’un panneau à l’autre, avec ses colonnes sur leur fondation, et le train n’est pas dupliqué entre deux plans. Les façades combinent l’atlas initial et trois bâtiments supplémentaires.
+- Au 14, la skyline ne contient pas de façades proches : les maisons et la voie ferrée ont leurs propres vitesses. Les commerces, l’atelier du métro, les cours et le parvis Art déco se succèdent dans un ordre fixe, avec pavement continu et assises liées à chaque plan. Le viaduc reste continu et le train n’est placé qu’une fois. Les quatre sources de fumée suivent les cheminées de l’atelier et de l’annexe finale, sans retour périodique. Voir [les ressources et contrôles du niveau 14](../assets/new-york-street-14/README.md).
 - Les nouveaux gardiens industriels utilisent 60 poses et leurs miroirs dans un atlas résident. Les autres familles conservent les robots et animations existants. Le cri utilisateur des rapaces et les sons des robots restent utilisés.
 - `campaign.py`, le constructeur de niveaux, les distributions du rendu, les libellés, bilans et vingt langues couvrent les seize niveaux. Le mode automatique de bezel conserve l’Éclipse solaire pour New York ; les choix manuels restent disponibles.
 - `savegame.py`, `hotseat.py`, les codes et les High Scores continuent de passer par la borne commune. Aucun changement du format de sauvegarde v1, ni des géométries/identifiants des niveaux 01–12. Les codes LV13–LV16 suivent le mécanisme existant : HUD, sauvegarde par joueur et exclusion des High Scores.

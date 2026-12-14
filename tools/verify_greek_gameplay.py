@@ -32,8 +32,9 @@ def next_jump(game,support):
     return best
 
 
-def replay(game,level_id):
+def replay(game,level_id,*,setup=None,finished=None):
     game.new_game();game.start_level(level_id);game.state='play';game.sound_on=False;game.invuln=0
+    if setup is not None:setup(game);game.invuln=0
     fire_requests=0;walking=None;previous_deaths=0;glide_used=False;death_events=[]
     for tick in range(120*240):  # noqa: B007 — tick is read after the loop
         h=game.hero
@@ -82,7 +83,7 @@ def replay(game,level_id):
         if game.deaths>previous_deaths:
             death_events.append({'kind':game.hero_death.kind,'x':round(game.hero.x,2),
                                  'y':round(game.hero.y,2),'energy':round(game.energy.value,2)})
-        if game.state in ('win','game_over'):break
+        if game.state in ('win','game_over') or finished is not None and finished(game):break
     result={'level':level_id,'state':game.state,'frames':tick+1,'deaths':game.deaths,
             'lives':game.lives,'energy':round(game.energy.value,2),'fire_requests':fire_requests,
             'crystals':len(game.taken),'score':game.score,'checkpoint':game.check_index,
@@ -90,6 +91,7 @@ def replay(game,level_id):
             'hoplites':len(game.hoplites),'hoplites_defeated':sum(not e.alive for e in game.hoplites),
             'death_events':death_events,
             'enemies_active':True,'initial_protection':False,'glide_used':glide_used}
+    if finished is not None:result['completed']=finished(game)
     print(result,flush=True)
     return result
 

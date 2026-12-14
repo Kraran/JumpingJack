@@ -8,6 +8,15 @@ from jumpingjack.rendering import pixel
 FADE_STEPS=16
 
 
+def violet_flames(sheet):
+    """Map the existing heat gradient to violet without changing its alpha."""
+    data=bytearray(pg.image.tobytes(sheet,'RGBA'))
+    data[2::4],data[1::4],data[0::4]=(
+        data[0::4],data[2::4].translate(bytes(min(255,round(v*1.65)) for v in range(256))),
+        data[1::4].translate(bytes(88+v//2 for v in range(256))))
+    return pg.image.frombytes(bytes(data),sheet.get_size(),'RGBA').convert_alpha()
+
+
 def flame_patterns():
     """Geometry and colours depend on phase, not on the sixteen hero poses."""
     patterns=[]
@@ -58,12 +67,15 @@ class FireDeathSprites(LaserDeathSprites):
 
     def __init__(self,assets):
         super().__init__(assets)
+        self.violet_smoke=self.smoke.copy()
         for i in range(SMOKE_FRAMES):
+            pg.draw.circle(self.violet_smoke,(148,54,232,110),(i%8*96+48,i//8*96+80),3)
             for j in range(3):
                 age=(i/SMOKE_FRAMES+j/3)%1.
                 cx=i%8*96+pixel(48+math.sin(age*7+j)*12)
                 cy=i//8*96+pixel(78-age*58)
                 pg.draw.circle(self.smoke,(255,150,39,round(210*(1-age))),(cx,cy),1)
+                pg.draw.circle(self.violet_smoke,(217,131,255,round(210*(1-age))),(cx,cy),1)
         self.fading_smoke=[]
         for strength in range(FADE_STEPS):
             smoke=self.smoke.copy()
@@ -88,8 +100,10 @@ class FireDeathSprites(LaserDeathSprites):
                 self.envelopes[0].blit(flame,area)
                 self.envelopes[1].blit(pg.transform.flip(flame,True,False),area)
         self.images+=self.envelopes+self.fading_smoke
+        self.violet_envelopes=[violet_flames(sheet) for sheet in self.envelopes]
+        self.images+=self.violet_envelopes+[self.violet_smoke]
 
-    def draw(self,canvas,death,hero,x,y,alpha):
+    def draw(self,canvas,death,hero,x,y,alpha,*,violet=False):
         t=death.time(alpha);position=pose_position(death,t)
         index=min(FRAMES-1,int(position/15*(FRAMES-1)));face=death.hero_face
         px,py=canvas.point((x,y));pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
@@ -101,7 +115,7 @@ class FireDeathSprites(LaserDeathSprites):
         ignition=smooth(t/.15);opacity=255*ignition*(1-fade)
         lo=min(14,int(position));blend=position-lo
         phase=t/.48*8;first=int(phase)%8;weight=phase-int(phase)
-        atlas=self.envelopes[0 if face>0 else 1]
+        atlas=(self.violet_envelopes if violet else self.envelopes)[0 if face>0 else 1]
         for pose,pw in ((lo,1-blend),(lo+1,blend)):
             for frame,fw in ((first,1-weight),((first+1)%8,weight)):
                 key=pose*8+frame
@@ -112,5 +126,7 @@ class FireDeathSprites(LaserDeathSprites):
             for offset in (-20,12):
                 cx,cy=canvas.point((x+offset*face,y-30*(1-collapse)))
                 smoke=(int(t/1.6*SMOKE_FRAMES)+offset)%SMOKE_FRAMES
-                canvas.native.blit(self.fading_smoke[strength],(cx-48,cy-90),
-                                   (smoke%8*96,smoke//8*96,96,96))
+                area=(smoke%8*96,smoke//8*96,96,96)
+                if violet:
+                    canvas.native.blit_faded(self.violet_smoke,(cx-48,cy-90),area,255*(1-strength/FADE_STEPS))
+                else:canvas.native.blit(self.fading_smoke[strength],(cx-48,cy-90),area)

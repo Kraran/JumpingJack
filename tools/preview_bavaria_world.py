@@ -394,6 +394,72 @@ def preview_approach(output,motion=False):
         finally:game.close()
 
 
+def preview_acropolis_ascent(output):
+    """Real physics/camera replay with protected enemies; geometry proof only."""
+    output=Path(output);output.mkdir(parents=True,exist_ok=True);writer=None
+    with tempfile.TemporaryDirectory(prefix='jj-acropolis-ascent-') as directory:
+        root=Path(directory);game=Game(False,fullscreen=False,settings_path=root/'settings.json',
+                                      saves_path=root/'saves',highscores_path=root/'scores.json')
+        try:
+            game.startup_intro.close(game.native_canvas);game.start_level(8);game.state='play'
+            game.sound_on=False;game.invuln=999;game.energy.value=0
+            game.hero=Hero(9820,150);game.hero.grounded=True
+            game.cam=game.prev_cam=game.hero.x-512;game.cam_y=game.prev_cam_y=-180
+            game.draw(1,present=False);uploads=game.native_canvas.uploads
+            import imageio_ffmpeg
+            writer=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error',
+                '-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','60','-i','-',
+                '-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',
+                str(output/'ascent.mp4')],stdin=subprocess.PIPE,stderr=subprocess.PIPE,
+                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            frames=0;glide=False
+            def tick(axis=0,pressed=False):
+                nonlocal frames,glide
+                game.update(STEP,axis,False,pressed);game.time+=STEP;frames+=1
+                glide=glide or game.hero.floating
+                assert game.state=='play' and not game.hero_death.active
+                if frames%2==0:
+                    pg.event.pump();game.draw(1,present=False)
+                    writer.stdin.write(pg.image.tobytes(game.capture(),'RGB'))
+            def until(predicate,axis=0,limit=240):
+                for _ in range(limit):
+                    if predicate():return
+                    tick(axis)
+                raise AssertionError('Ascent pilot did not reach the next step')
+            def shot(name):
+                game.draw(1,present=False);pg.image.save(game.capture(),output/f'{name}.png')
+            with patch('pygame.image.load',side_effect=AssertionError('late ascent image')),\
+                 patch('pygame.transform.smoothscale',side_effect=AssertionError('late ascent scale')):
+                shot('approach');until(lambda:game.hero.x>=9840,1)
+                tick(1,True);until(lambda:game.hero.x>=10110,1)
+                until(lambda:game.hero.grounded)
+                for _ in range(40):tick()
+                assert abs(game.hero.y-100)<1;shot('first-ledge')
+                until(lambda:game.hero.x>=10208,1)
+                tick(1,True);until(lambda:game.hero.x>=10460,1)
+                until(lambda:game.hero.grounded)
+                for _ in range(40):tick()
+                assert abs(game.hero.y)<1;shot('upper-ledge')
+                tick(0,True);minimum=game.hero.y-game.cam_y;outside=0
+                for frame in range(120):
+                    tick();minimum=min(minimum,game.hero.y-game.cam_y)
+                    outside+=game.hero.y-game.cam_y < -8
+                    if frame==59:shot('above-screen')
+                assert minimum < -10 and outside>0 and not glide
+            writer.stdin.close();errors=writer.stderr.read().decode(errors='replace');writer.wait()
+            if writer.returncode:raise RuntimeError(errors)
+            report=dict(gpu=game.native_canvas.gpu,renderer=game.presentation.renderer,frames=frames,
+                        minimum_feet_screen=minimum,fully_above_screen_seconds=outside*STEP,
+                        initial_energy=0,glide_used=glide,deaths=game.deaths,
+                        new_texture_uploads=game.native_canvas.uploads-uploads,
+                        scope='Protected enemy replay: real jumps and camera, not combat balancing. No secret destination yet.')
+            (output/'verification.json').write_text(json.dumps(report,indent=2));print(report,flush=True)
+            assert report['gpu']
+        finally:
+            if writer is not None and writer.poll() is None:writer.kill();writer.wait()
+            game.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--native-check',action='store_true')
     parser.add_argument('--video',action='store_true')
@@ -405,8 +471,10 @@ if __name__=='__main__':
     parser.add_argument('--sky-birds-motion',action='store_true')
     parser.add_argument('--bird-parallax-check',action='store_true')
     parser.add_argument('--output',type=Path,default=ROOT/'output/forest-09')
+    parser.add_argument('--acropolis-ascent',action='store_true')
     args=parser.parse_args()
-    if args.sky_birds_motion or args.bird_parallax_check:
+    if args.acropolis_ascent:preview_acropolis_ascent(args.output)
+    elif args.sky_birds_motion or args.bird_parallax_check:
         preview_scenery_motion(args.output,birds=True,bird_parallax_check=args.bird_parallax_check)
     elif args.gate_lights_motion:preview_scenery_motion(args.output,lamps=True)
     elif args.leaves_motion:preview_scenery_motion(args.output,wind=True)

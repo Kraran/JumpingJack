@@ -28,9 +28,11 @@ class CheatTests(unittest.TestCase):
         from jumpingjack.lohengrin import Lohengrin
         from jumpingjack.m16 import M16
         from jumpingjack.pyroclaste import Pyroclaste
+        from jumpingjack.zeus import Zeus
+        from jumpingjack.hades import Hades
         from jumpingjack.cheat_codes import invincible
         g=self.g
-        for code,level,kind in (('bos1',4,Sobek),('BoS2',8,Ares),('bos3',12,Lohengrin),('BOS4',16,M16),('BOS5',20,Pyroclaste)):
+        for code,level,kind in (('bos1',4,Sobek),('BoS2',8,Ares),('bos3',12,Lohengrin),('BOS4',16,M16),('BOS5',20,Pyroclaste),('bos6',8,Zeus),('bos7',8,Hades)):
             g.enter_menu('title');self.type_code(code)
             self.assertEqual((g.state,g.level_id,g.cheats),('play',level,[code.upper()]))
             self.assertIs(type(g.sobek),kind)
@@ -40,9 +42,9 @@ class CheatTests(unittest.TestCase):
             with patch.object(g,'text') as text:g.hud()
             self.assertIn('CHEAT : '+code.upper(),[call.args[0] for call in text.call_args_list])
 
-    def test_all_five_bosses_have_an_implemented_encounter(self):
+    def test_all_boss_codes_have_an_implemented_encounter(self):
         from jumpingjack.cheat_codes import BOSSES
-        self.assertEqual(BOSSES,{f'BOS{i}':4*i for i in range(1,6)})
+        self.assertEqual(BOSSES,{**{f'BOS{i}':4*i for i in range(1,6)},'BOS6':8,'BOS7':8})
         for _code,level in BOSSES.items():self.assertIsNotNone(self.g.encounter_class(level))
 
     def test_boss_code_supports_keypad_and_is_limited_to_the_title(self):
@@ -53,7 +55,7 @@ class CheatTests(unittest.TestCase):
         for page in ('pause','settings'):
             g.new_game();g.enter_menu(page);self.type_code('BOS1')
             self.assertEqual((g.state,g.cheats),(page,[]));self.assertIsNone(g.sobek)
-        for code in ('BOS0','BOS6'):
+        for code in ('BOS0','BOS8','SP00','SP11'):
             g.new_game();g.enter_menu('title');self.type_code(code)
             self.assertEqual((g.state,g.cheats),('title',[]));self.assertIsNone(g.sobek)
 
@@ -72,6 +74,64 @@ class CheatTests(unittest.TestCase):
         g.hotseat.next_turn(g)
         self.assertEqual((g.level_id,g.cheats,g.sobek.hp),(8,['BOS2'],7))
         g.new_game();self.assertEqual(g.cheats,[]);self.assertIsNone(g.sobek)
+
+    def test_secret_codes_enter_invincible_and_keep_the_flag_after_return(self):
+        from jumpingjack.cheat_codes import invincible
+        g=self.g
+        for code,level,active in (('sp01',3,'in_secret_cave'),('Sp02',8,'in_secret_olympus')):
+            g.new_game();g.enter_menu('title');self.type_code(code)
+            self.assertEqual((g.state,g.level_id,g.cheats),('play',level,[code.upper()]))
+            self.assertTrue(getattr(g,active));self.assertTrue(invincible(g.cheats))
+            self.assertIsNone(g.sobek)
+            g.invuln=0
+            with patch.object(g,'enemy_positions',return_value=[(g.hero.x,g.hero.y-g.hero.body_height/2)]),\
+                 patch('jumpingjack.scorpion.Scorpion.hits',return_value=True),\
+                 patch('jumpingjack.hoplite.Hoplite.hits',return_value=True),\
+                 patch('jumpingjack.gyrosphere.Gyrosphere.hits',return_value=True):
+                g.update(STEP,0,False,False)
+            self.assertEqual(g.deaths,0)
+            data=capture(g);validate(data);g.new_game();restore(g,data)
+            self.assertTrue(getattr(g,active));self.assertTrue(invincible(g.cheats))
+            g.leave_secret_excursion()
+            self.assertEqual((g.state,g.level_id,g.cheats),('play',level,[code.upper()]))
+            self.assertTrue(invincible(g.cheats))
+
+    def test_hades_codes_select_the_stage_and_preserve_invincibility(self):
+        from jumpingjack.cheat_codes import invincible
+        g=self.g
+        for stage,code in enumerate(('SP03','SP04','SP05','SP06'),1):
+            g.enter_menu('title');self.type_code(code.lower())
+            self.assertTrue(g.in_hades);self.assertIsNone(g.sobek)
+            self.assertEqual((g.state,g.secret_config.stage,g.cheats),('play',stage,[code]))
+            if stage>1:self.assertEqual((g.hero.x,g.hero.y),g.secret_config.START)
+            g.invuln=0
+            with patch('jumpingjack.hoplite.Hoplite.hits',return_value=True):
+                g.update(STEP,0,False,False)
+            self.assertEqual(g.deaths,0)
+            data=capture(g);g.new_game();restore(g,data)
+            self.assertEqual(g.secret_config.stage,stage)
+            self.assertTrue(invincible(g.cheats))
+
+    def test_bos7_returns_to_level08_with_one_life(self):
+        g=self.g;g.enter_menu('title');self.type_code('BOS7')
+        self.assertEqual(g.sobek.save_key,'hades')
+        data=capture(g);g.new_game();restore(g,data);g.state='play'
+        lives=g.lives;g.sobek.hp=0;g.sobek.state='done';g.update(STEP,0,False,False)
+        self.assertEqual(g.state,'win');g.continue_or_restart()
+        self.assertFalse(g.in_secret_excursion)
+        self.assertEqual((g.level_id,g.lives,g.cheats),(8,lives+1,['BOS7']))
+        validate(capture(g))
+
+    def test_bos6_round_trip_preserves_zeus_and_returns_to_olympus_with_one_life(self):
+        g=self.g;g.enter_menu('title');self.type_code('BOS6')
+        self.assertTrue(g.in_secret_zeus);self.assertTrue(g.in_secret_olympus)
+        g.sobek.hp=4;data=capture(g);validate(data)
+        g.new_game();restore(g,data)
+        self.assertEqual((g.cheats,g.sobek.hp),(['BOS6'],4))
+        lives=g.lives;g.sobek.hp=0;g.sobek.state='done';g.update(STEP,0,False,False)
+        self.assertTrue(g.in_secret_olympus);self.assertFalse(g.in_secret_zeus)
+        self.assertEqual((g.lives,g.cheats),(lives+1,['BOS6']))
+        validate(capture(g))
 
     def test_title_codes_start_flagged_runs_and_normal_new_game_clears_them(self):
         g=self.g
@@ -113,7 +173,7 @@ class CheatTests(unittest.TestCase):
 
     def test_invi_does_not_protect_from_falling(self):
         g=self.g
-        for code in ('INVI','IN14'):
+        for code in ('INVI','IN14','SP01','SP02','SP03','SP04','SP05','SP06'):
             g.new_game();g.state='play';g.cheats=[code];g.hero=Hero(2000,800)
             g.update(STEP,0,False,False)
             self.assertEqual(g.deaths,1);self.assertTrue(g.hero_death.active)
@@ -161,8 +221,9 @@ class CheatTests(unittest.TestCase):
         g.hotseat.next_turn(g);self.assertEqual(g.cheats,['INVI'])
 
     def test_any_code_excludes_game_over_and_final_win_from_high_scores(self):
+        from jumpingjack.cheat_codes import SEWER_STAGES
         g=self.g
-        for code in ('INVI','LV02','IN14','BOS1','BOS2'):
+        for code in ('INVI','LV02','IN14','BOS1','BOS2','BOS6','BOS7','SP01','SP02','SP03','SP04','SP05','SP06',*SEWER_STAGES):
             for state in ('game_over','win'):
                 g.new_game();g.start_level(LAST_LEVEL);g.cheats=[code];g.score=999999;g.state=state
                 with patch.object(g.high_scores,'qualifies') as qualifies,patch.object(g.high_scores,'submit') as submit:

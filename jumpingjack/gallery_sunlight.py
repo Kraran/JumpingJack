@@ -12,28 +12,29 @@ OPENINGS=(((400,740,205,680),),
 
 
 class GallerySunlight:
-    def __init__(self,rooms):
-        self.images=[];self.shafts=[]
-        for room,((image,room_x,_),openings) in enumerate(zip(rooms,OPENINGS)):
+    def __init__(self,rooms,openings=OPENINGS,*,lean=-225,tint=(255,232,181),sway_range=90):
+        self.images=[];self.shafts=[];self.lean=lean
+        for room,((image,room_x,_),apertures) in enumerate(zip(rooms,openings)):
             limit=rooms[room+1][1]-room_x if room+1<len(rooms) else image.get_width()
-            for left,right,top,depth in openings:
+            for left,right,top,depth in apertures:
                 # Light leans left like the painted shafts; feather every edge
                 # and terminate above the floor rather than lighting the pits.
-                origin=max(0,left-300);width=min(limit-origin,right-origin+90)
+                origin=max(0,left+min(0,lean)-75)
+                width=min(limit-origin,right-origin+max(0,lean)+90)
                 poses=[]
                 # Three complete shafts: their origins coincide, while the
                 # lower light fans sway. Crossfade resident poses at runtime.
-                for sway in (-90,0,90):
+                for sway in (-sway_range,0,sway_range):
                     texture=pg.Surface((width,depth),pg.SRCALPHA).convert_alpha()
                     for y in range(depth):
-                        t=y/depth;center=(left+right)/2-origin-225*t+sway*t
+                        t=y/depth;center=(left+right)/2-origin+lean*t+sway*t
                         radius=(right-left)*.38+35*t
                         fade=min(1,y/28)*min(1,(1-t)*5)*(1-t)**.45
                         for x in range(max(0,int(center-radius)),min(width,int(center+radius)+1)):
                             u=(x-center)/radius
                             edge=max(0,1-u*u)**2
                             streak=.48+.52*(.5+.5*math.cos(u*math.pi*5))**3
-                            texture.set_at((x,y),(255,232,181,round(145*fade*edge*streak)))
+                            texture.set_at((x,y),(*tint,round(145*fade*edge*streak)))
                     poses.append(texture);self.images.append(texture)
                 self.shafts.append((tuple(poses),room_x+origin,top,left-origin,right-origin,depth))
         self.mote=pg.Surface((7,7),pg.SRCALPHA).convert_alpha()
@@ -56,7 +57,7 @@ class GallerySunlight:
             for mote in range(9):
                 t=((time%PERIOD)/PERIOD+mote/9+index*.137)%1
                 # Motes fade in and out so the loop never visibly teleports.
-                mx=(left+right)/2-225*t+math.sin(phase+mote*2.4)*((right-left)*.22)
+                mx=(left+right)/2+self.lean*t+math.sin(phase+mote*2.4)*((right-left)*.22)
                 my=30+t*(depth-80)
                 if 0<=mx<image.get_width()-7:
                     alpha=pixel(180*math.sin(t*math.pi)**2)

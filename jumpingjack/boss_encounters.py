@@ -1,5 +1,16 @@
 """One registry for implemented campaign encounters and saved boss keys."""
 LEVELS={'sobek':4,'ares':8,'lohengrin':12,'m16':16,'pyroclaste':20}
+SAVED_LEVELS={**LEVELS,'zeus':8,'hades':8}
+
+
+def class_for_key(key):
+    if key=='hades':
+        from jumpingjack.hades import Hades
+        return Hades
+    if key=='zeus':
+        from jumpingjack.zeus import Zeus
+        return Zeus
+    return encounter_class(LEVELS[key])
 
 def encounter_class(level_id):
     if level_id==4:
@@ -19,4 +30,4 @@ def encounter_class(level_id):
         return Pyroclaste
     return None
 
-def encounter_keys(data):return [key for key in LEVELS if key in data]
+def encounter_keys(data):return [key for key in SAVED_LEVELS if key in data]

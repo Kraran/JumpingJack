@@ -19,6 +19,12 @@ class SobekGame:
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
 
     def encounter_class(self,level_id=None):
+        if level_id is None and self.in_hades and self.secret_hades['stage']==4:
+            from jumpingjack.hades import Hades
+            return Hades
+        if level_id is None and getattr(self,'in_secret_zeus',False):
+            from jumpingjack.zeus import Zeus
+            return Zeus
         from jumpingjack.boss_encounters import encounter_class
         return encounter_class(self.level_id if level_id is None else level_id)
 
@@ -61,7 +67,10 @@ class SobekGame:
         self.hero.update(dt,axis,held,pressed,solids,drop=drop,allow_glide=self.energy.can_glide,
                          down=self.solar.crouched if self.solar.active else down)
         if self.invuln<=0 and not invincible(self.cheats) and boss.hits(self.hero):
-            if boss.save_key=='m16':self.kill_hero(gyrosphere=boss.electric_source(self.hero))
+            if boss.save_key=='zeus':
+                side=1 if self.hero.x<=boss.x else -1
+                self.kill_hero(lightning=(self.hero.x+side*28,self.hero.y-30))
+            elif boss.save_key=='m16':self.kill_hero(gyrosphere=boss.electric_source(self.hero))
             else:self.kill_hero(fire=(boss.x,self.hero.y-30))
             return
         if self.hero.head_bump:self.sound('bong')
@@ -117,7 +126,9 @@ class SobekGame:
         for bolt in boss.bolts:
             hit=bolt.update(dt,self.hero,solids,on_impact=boss.fire_impact)
             if hit and vulnerable:
-                self.kill_hero(fire=(bolt.x,bolt.y));boss.bolts.clear();return
+                if boss.save_key=='zeus':self.kill_hero(lightning=(bolt.x,bolt.y))
+                else:self.kill_hero(fire=(bolt.x,bolt.y))
+                boss.bolts.clear();return
         boss.bolts=[b for b in boss.bolts if b.alive]
         for event in boss.events:
             if event in ('minion_burn','air_burn','gyro_burn','robot_burn'):self.level_stats['kills']+=1
@@ -127,6 +138,10 @@ class SobekGame:
             if boss.minion_kind=='hoplites':
                 if event=='spawn':sound=None
                 elif event=='minion_burn':sound='hoplite_destruction'
+            if boss.save_key=='zeus':
+                if event=='aim':sound='m16_laser_charge'
+                elif event=='shot':sound='scorpion_shot'
+                elif event=='defeat':sound='sobek_defeat'
             if boss.save_key=='lohengrin':
                 if event=='minion_burn':sound='knight_destruction'
                 elif event=='air_burn':sound='robot_vulture'
@@ -151,8 +166,13 @@ class SobekGame:
         if self.hero.y>760:
             self.kill_hero(pit=True);return
         if boss.state=='done':
-            self.complete_level()
+            if boss.save_key=='hades':self.complete_hades_stage();return
+            if boss.save_key=='zeus':self.finish_secret_zeus();return
+            else:self.complete_level()
         self.update_particles(dt);self.energy.update_display(dt)
+        if (boss.save_key=='lohengrin' and axis>0 and self.hero.x>=1249
+                and self.hero.grounded and self.hero.y==FLOOR):
+            self.enter_crypt()
 
     def draw_sobek(self,alpha,started,present):
         if self.state=='win':
@@ -161,7 +181,7 @@ class SobekGame:
             if self.show_stats:self.draw_diagnostics()
             if present:self.present_frame(started)
             return
-        boss=self.sobek;art=self.pyroclaste_art if boss.save_key=='pyroclaste' else self.m16_art if boss.save_key=='m16' else self.lohengrin_art if boss.save_key=='lohengrin' else self.ares_art if boss.save_key=='ares' else self.sobek_art
+        boss=self.sobek;art=self.hades_boss_art if boss.save_key=='hades' else self.zeus_art if boss.save_key=='zeus' else self.pyroclaste_art if boss.save_key=='pyroclaste' else self.m16_art if boss.save_key=='m16' else self.lohengrin_art if boss.save_key=='lohengrin' else self.ares_art if boss.save_key=='ares' else self.sobek_art
         art.background(self.canvas)
         art.draw(self.canvas,boss,alpha)
         for p in self.sobek_platforms:
@@ -169,7 +189,7 @@ class SobekGame:
                 if boss.save_key=='pyroclaste':art.platform(self.canvas,p,self.hollywood_art)
                 elif boss.save_key=='m16':art.platform(self.canvas,p,self.new_york_art)
                 elif boss.save_key=='lohengrin':art.platform(self.canvas,p,self.bavaria_art)
-                elif boss.save_key=='ares':art.platform(self.canvas,p,self.greece_art)
+                elif boss.save_key in ('ares','zeus','hades'):art.platform(self.canvas,p,self.greece_art)
                 else:art.platform(self.canvas,p,self.platform_sprites)
         for i,x,y in boss.shard_spawns():
             if boss.shards[i]<=0:self.crystal_sprites.draw(self.canvas,x,y,boss.clock,i)

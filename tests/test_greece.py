@@ -23,6 +23,36 @@ class GreeceTests(unittest.TestCase):
 
     def setUp(self):self.g.new_game();self.g.settings.language='fr'
 
+    def test_acropolis_sky_route_is_reachable_without_glide_and_clears_screen(self):
+        from jumpingjack.main import Platform
+        from tools.audit_balance import jump_windows
+        from jumpingjack.greece_levels import ACROPOLIS_SKY_LEDGES
+        config=LEVELS[8];platforms,gems=config.build(Platform)
+        self.assertEqual(len(gems),84)
+        source=next(p for p in platforms if p.x==9760 and p.y==150)
+        for x,y,width in ACROPOLIS_SKY_LEDGES:
+            target=next(p for p in platforms if (p.x,p.y,p.w)==(x,y,width))
+            self.assertTrue(jump_windows(platforms,source,target,8)['valid'])
+            source=target
+        hero=Hero(source.x+source.w/2,source.y);hero.grounded=True;minimum=hero.y
+        for tick in range(150):
+            hero.update(STEP,0,False,tick==0,platforms,allow_glide=False)
+            minimum=min(minimum,hero.y)
+        screen_top=config.floor_height(source.x+source.w/2)-620
+        self.assertLess(minimum,screen_top-10)
+        a=next(p for p in platforms if p.x==10100 and p.y==295)
+        b=next(p for p in platforms if p.x==10560 and p.y==295)
+        self.assertGreater(jump_windows(platforms,a,b,8)['window'],80)
+
+    def test_acropolis_sky_platform_support_roundtrips_in_current_saves(self):
+        g=self.g;g.start_level(8);g.state='play';g.invuln=99
+        g.hero=Hero(10560,0);g.hero.grounded=True;g.taken={0,42,83}
+        g.update(STEP,0,False,False)
+        self.assertEqual(g.hero.y,0);self.assertTrue(g.hero.grounded)
+        data=capture(g);validate(data);restore(g,data)
+        self.assertEqual(g.taken,{0,42,83});self.assertTrue(g.hero.grounded)
+        self.assertEqual(g.hero.y,0)
+
     def test_olive_variants_cycle_by_world_position_and_are_preloaded(self):
         art=self.g.greece_art;layer=art.coast.layers[-1]
         self.assertEqual(len(layer.images),3)
@@ -133,7 +163,9 @@ class GreeceTests(unittest.TestCase):
         from jumpingjack.greek_sea import TOP,HEIGHT,PERIOD
         g=self.g;art=g.greece_art
         def render(time,level=5):
-            g.native_canvas.begin();art.background(g.canvas,4300,level,time=time)
+            g.native_canvas.begin()
+            # Isolate water motion from the independently animated sky birds.
+            with patch.object(art.sky_birds[level],'draw'):art.background(g.canvas,4300,level,time=time)
             return g.native_canvas.capture()
         before=render(0);after=render(1.17)
         self.assertNotEqual(pg.image.tobytes(before,'RGB'),pg.image.tobytes(after,'RGB'))

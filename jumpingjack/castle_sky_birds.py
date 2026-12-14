@@ -20,7 +20,10 @@ class CastleSkyBirds:
     denominator=PARALLAX_DENOMINATOR
     ratio=PARALLAX_NUMERATOR/PARALLAX_DENOMINATOR
 
-    def __init__(self):
+    def __init__(self,birds=BIRDS,*,atlas=None):
+        self.birds=tuple(birds)
+        if atlas is not None:
+            self.atlas=atlas;self.images=[atlas];return
         self.atlas=pg.Surface((CELL_W*POSES,CELL_H*4),pg.SRCALPHA).convert_alpha()
         for size in range(2):
             scale=1. if size==0 else .72
@@ -42,7 +45,7 @@ class CastleSkyBirds:
 
     def sample(self,camera,time):
         offset=self.offset(camera);birds=[]
-        for x,y,speed,size,delay in BIRDS:
+        for x,y,speed,size,delay in self.birds:
             # Wrapping occurs outside every possible panorama crop.
             position=(x+speed*time+900)%SPAN-900
             left=pixel(position)-offset

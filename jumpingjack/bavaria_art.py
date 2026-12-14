@@ -145,6 +145,9 @@ class BavariaArt:
         self.far[10]=self.castle_route.panorama
         self.layers[10]=self.castle_route.layers
         self.images+=self.castle_route.images
+        from jumpingjack.world_sky_birds import make_birds
+        self.sky_birds=make_birds((9,))
+        self.images+=[image for birds in self.sky_birds.values() for image in birds.images]
 
     @staticmethod
     def vertical_seam(image):
@@ -177,6 +180,7 @@ class BavariaArt:
             # One continuous landscape, with no panorama wrap or repeated castle.
             canvas.native.blit(self.far[level_id],(-400-pixel(camera*SCALE*.08),0))
             if level_id==10:self.castle_route.birds.draw(canvas.native,camera*SCALE,time)
+            if level_id in self.sky_birds:self.sky_birds[level_id].draw(canvas.native,camera*SCALE,time)
         for layer in self.layers[level_id]:
             layer.draw(canvas.native,camera*SCALE)
             if level_id==10:self.castle_route.leaves.draw(canvas.native,camera*SCALE,time,layer.numerator)

@@ -1,5 +1,7 @@
 # Trottoir et soubassement du niveau 14
 
+Les façades et leurs assises utilisent maintenant la progression illustrée des [quatre séquences du niveau 14](new-york-street-14/README.md). Le trottoir jouable et son soubassement décrits ici sont conservés. Les contrôles et chiffres ci-dessous documentent la première correction du sol ; les contrôles de la nouvelle composition sont décrits dans le dossier des quatre séquences.
+
 Ressource : `new-york-street-ground-v1.png`, générée avec imagegen et conservée à côté de la planche initiale `new-york-materials-v1.png`.
 
 La surface jouable est une bordure de trottoir claire et continue. Le dessous est un soubassement de grands panneaux de béton gris, avec une texture et des joints discrets. Les trappes et conduites répétées ne sont plus utilisées pour ce sol ni ses bandes de fond.

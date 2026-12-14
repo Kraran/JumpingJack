@@ -20,7 +20,7 @@ from jumpingjack.medallion import POSITION,touches
 def surface(p,x):return p.height_at(x) if hasattr(p,'height_at') else p.y
 
 
-def jump_windows(platforms,source,target,level_id):
+def jump_windows(platforms,source,target,level_id,*,pit_limit=None):
     """Try running jumps from sampled supported positions before an obstacle."""
     if (target.y>=source.y and source.x+source.w>target.x+32
             and source.x+source.w+32<target.x+target.w):
@@ -47,7 +47,7 @@ def jump_windows(platforms,source,target,level_id):
         for tick in range(210):
             hero.update(STEP,1,False,tick==0,solids)
             if hero.spike_hit:break
-            if hero.y>(642 if level_id==2 else 622) and not hero.grounded:break
+            if hero.y>((642 if level_id==2 else 622) if pit_limit is None else pit_limit) and not hero.grounded:break
             if tick>1 and hero.grounded:
                 if hero.x>target.x+16 and abs(hero.y-surface(target,hero.x))<2:samples.append(x)
                 break

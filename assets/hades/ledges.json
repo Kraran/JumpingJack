@@ -1,0 +1,350 @@
+{
+  "1": {
+    "180": {
+      "anchor_x": 7,
+      "walking_width": 270,
+      "height": 129,
+      "source_cap": [
+        10,
+        83,
+        350
+      ],
+      "source_bounds": [
+        2,
+        83,
+        358,
+        245
+      ],
+      "image": "ledge-1-180.png"
+    },
+    "240": {
+      "anchor_x": 9,
+      "walking_width": 360,
+      "height": 172,
+      "source_cap": [
+        10,
+        83,
+        350
+      ],
+      "source_bounds": [
+        2,
+        83,
+        358,
+        245
+      ],
+      "image": "ledge-1-240.png"
+    },
+    "300": {
+      "anchor_x": 14,
+      "walking_width": 450,
+      "height": 86,
+      "source_cap": [
+        29,
+        81,
+        923
+      ],
+      "source_bounds": [
+        2,
+        81,
+        942,
+        251
+      ],
+      "image": "ledge-1-300.png"
+    }
+  },
+  "2": {
+    "180": {
+      "anchor_x": 7,
+      "walking_width": 270,
+      "height": 130,
+      "source_cap": [
+        10,
+        60,
+        353
+      ],
+      "source_bounds": [
+        2,
+        60,
+        358,
+        225
+      ],
+      "image": "ledge-2-180.png"
+    },
+    "240": {
+      "anchor_x": 9,
+      "walking_width": 360,
+      "height": 174,
+      "source_cap": [
+        10,
+        60,
+        353
+      ],
+      "source_bounds": [
+        2,
+        60,
+        358,
+        225
+      ],
+      "image": "ledge-2-240.png"
+    },
+    "300": {
+      "anchor_x": 11,
+      "walking_width": 450,
+      "height": 85,
+      "source_cap": [
+        24,
+        55,
+        925
+      ],
+      "source_bounds": [
+        2,
+        55,
+        943,
+        224
+      ],
+      "image": "ledge-2-300.png"
+    }
+  },
+  "3": {
+    "180": {
+      "anchor_x": 7,
+      "walking_width": 270,
+      "height": 144,
+      "source_cap": [
+        10,
+        40,
+        355
+      ],
+      "source_bounds": [
+        2,
+        40,
+        360,
+        223
+      ],
+      "image": "ledge-3-180.png"
+    },
+    "240": {
+      "anchor_x": 9,
+      "walking_width": 360,
+      "height": 178,
+      "source_cap": [
+        10,
+        40,
+        355
+      ],
+      "source_bounds": [
+        2,
+        40,
+        360,
+        223
+      ],
+      "image": "ledge-3-240.png"
+    },
+    "300": {
+      "anchor_x": 14,
+      "walking_width": 450,
+      "height": 94,
+      "source_cap": [
+        28,
+        37,
+        926
+      ],
+      "source_bounds": [
+        2,
+        37,
+        942,
+        224
+      ],
+      "image": "ledge-3-300.png"
+    },
+    "360": {
+      "anchor_x": 16,
+      "walking_width": 540,
+      "height": 113,
+      "source_cap": [
+        28,
+        37,
+        926
+      ],
+      "source_bounds": [
+        2,
+        37,
+        942,
+        224
+      ],
+      "image": "ledge-3-360.png"
+    }
+  },
+  "4": {
+    "180": {
+      "anchor_x": 8,
+      "walking_width": 270,
+      "height": 146,
+      "source_cap": [
+        11,
+        30,
+        351
+      ],
+      "source_bounds": [
+        2,
+        30,
+        358,
+        213
+      ],
+      "image": "ledge-4-180.png"
+    },
+    "420": {
+      "anchor_x": 16,
+      "walking_width": 630,
+      "height": 127,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-420.png"
+    },
+    "480": {
+      "anchor_x": 18,
+      "walking_width": 720,
+      "height": 145,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-480.png"
+    },
+    "200": {
+      "anchor_x": 8,
+      "walking_width": 300,
+      "height": 162,
+      "source_cap": [
+        11,
+        30,
+        351
+      ],
+      "source_bounds": [
+        2,
+        30,
+        358,
+        213
+      ],
+      "image": "ledge-4-200.png"
+    },
+    "220": {
+      "anchor_x": 9,
+      "walking_width": 330,
+      "height": 178,
+      "source_cap": [
+        11,
+        30,
+        351
+      ],
+      "source_bounds": [
+        2,
+        30,
+        358,
+        213
+      ],
+      "image": "ledge-4-220.png"
+    },
+    "240": {
+      "anchor_x": 10,
+      "walking_width": 360,
+      "height": 178,
+      "source_cap": [
+        11,
+        30,
+        351
+      ],
+      "source_bounds": [
+        2,
+        30,
+        358,
+        213
+      ],
+      "image": "ledge-4-240.png"
+    },
+    "260": {
+      "anchor_x": 10,
+      "walking_width": 390,
+      "height": 79,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-260.png"
+    },
+    "280": {
+      "anchor_x": 11,
+      "walking_width": 420,
+      "height": 85,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-280.png"
+    },
+    "300": {
+      "anchor_x": 11,
+      "walking_width": 450,
+      "height": 91,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-300.png"
+    },
+    "360": {
+      "anchor_x": 14,
+      "walking_width": 540,
+      "height": 109,
+      "source_cap": [
+        24,
+        28,
+        928
+      ],
+      "source_bounds": [
+        2,
+        28,
+        943,
+        210
+      ],
+      "image": "ledge-4-360.png"
+    }
+  }
+}

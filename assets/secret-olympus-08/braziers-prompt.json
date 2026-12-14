@@ -1,0 +1,8 @@
+{
+  "tool": "Built-in imagegen",
+  "reference": "ambrosia-gardens-v2.png",
+  "file": "braziers-cleanplate-v1.png",
+  "source": "C:\\Users\\ffc59\\.codex\\generated_images\\01a22e00-f8cb-72e3-b651-a97135cd66b9\\exec-c64331c4-12d5-4303-8e7c-04133b75b998.png",
+  "prompt": "Use case: precise-object-edit. Edit the attached existing hand-painted 2D Olympus garden sprite. Remove ONLY the orange/yellow flames and their glow above the TWO large bronze bowls in front of the pool, centered approximately (617,420) and (1194,420) in the 2172x724 image. These two braziers must be unlit; show the same calm turquoise pool background where their flame tips were. Preserve the bronze bowl rims and bodies EXACTLY, preserve their positions, scale, pedestals, plants, water, waterfall, every column, tree and rock. Keep the SAME composition, crop, 3:1 aspect ratio, size, and existing transparent background. Do not remove the small unlit vessel on the stairs. No added smoke, no new flames, no redesign, no shift, no text. This is a clean background plate for overlaying separately animated flame sprites.",
+  "purpose": "Use only the two small flame background patches; all other source pixels are preserved."
+}

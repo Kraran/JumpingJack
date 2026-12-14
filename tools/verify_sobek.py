@@ -36,14 +36,17 @@ def geometry(platform_factory=None):
                 scope='Geometry only, no enemy avoidance or combat validation.')
 
 
-def combat(game,cycle,level=4):
+def combat(game,cycle,level=4,*,setup=None,finished=None):
     from jumpingjack.main import STEP
     from jumpingjack.sobek import SHARD_SURFACES
     game.new_game();game.start_level(level);game.state='play';game.sound_on=False
-    game.enter_sobek();game.cycle=cycle;game.invuln=0.;game.energy.reset(0)
+    if setup is None:game.enter_sobek()
+    else:setup(game)
+    game.cycle=cycle;game.invuln=0.;game.energy.reset(0)
     shots=0;lowest=100.;hp_floor=game.sobek.hp;death_trace=[];air_goal=540.;air_wait=0.;stages=set()
     nodes=[game.sobek_platforms[0],*game.sobek_platforms[3:6]]
     for frames in range(120*360):  # noqa: B007 — frames is read after the loop
+        if finished is not None and finished(game):break
         if game.state in ('win','game_over'):break
         hero=game.hero;boss=game.sobek
         support=next((i for i,p in enumerate(nodes) if hero.grounded and abs(hero.y-p.y)<2 and p.x-10<hero.x<p.x+p.w+10),None)
@@ -140,6 +143,33 @@ def combat(game,cycle,level=4):
                 enemy=min(nearby,key=lambda s:abs(s.x-hero.x))
                 if game.energy.value>=30:axis=1 if enemy.x>hero.x else -1;fire=True;jump=drop=False
                 elif hero.recovery<=0:jump=True
+        if boss.save_key in ('zeus','hades') and support is not None:
+            # Use the existing crouch after the upper-body aim has locked.
+            duck=(boss.state=='aim' and boss.timer>=.5 or boss.state=='volley') and boss.target[1]<hero.y-40
+            for bolt in boss.bolts:
+                eta=(hero.x-bolt.x)/bolt.vx if abs(bolt.vx)>1 else -1
+                # Hold the duck until the descending projectile clears Jack.
+                margin=.15 if boss.save_key=='hades' else 0.
+                if -margin<eta<2 and bolt.y+bolt.vy*eta<hero.y-40:duck=True
+            ground_threat=(support==0 and boss.minion is not None and boss.minion.alive
+                           and abs(boss.minion.x-hero.x)<350)
+            if ground_threat and hero.recovery<=0:
+                jump=True;drop=down=False;air_goal=goal
+                if boss.save_key=='hades' and hero.x>=415 and wanted>0:
+                    # Take refuge on the low balcony instead of landing on
+                    # the same spot in the path of a pursuing skeleton.
+                    air_goal=nodes[1].x+nodes[1].w-30
+                    axis=-1
+            elif boss.save_key=='hades' and boss.state=='aim' and boss.timer<.5:
+                # Settle before lock, leaving room for the descending shot.
+                jump=drop=down=fire=False;axis=0
+            elif duck:
+                down=True;jump=drop=False;axis=0
+                fire=not need_energy and support==wanted and hero.face==1
+            if not ground_threat and jump and boss.bolts:
+                # Finish dodging the current salvo on the supported surface
+                # before committing to the next climb under a low overhang.
+                jump=False
         before=game.energy.value;deaths=game.deaths
         game.time+=STEP;game.update(STEP,axis,False,jump,drop=drop,fire=fire,down=down)
         if game.energy.value<before-20:shots+=1

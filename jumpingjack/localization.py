@@ -143,6 +143,12 @@ GREEK_ROWS = {
 
 @lru_cache(maxsize=8192)
 def translate(text,language='fr'):
+    from jumpingjack.hades_catalog import translated as hades_text
+    hades=hades_text(text,language)
+    if hades is not None:return hades
+    from jumpingjack.zeus_catalog import translated as zeus_text
+    zeus=zeus_text(text,language)
+    if zeus is not None:return zeus
     from jumpingjack.story_catalog import translated as story_text
     story=story_text(text,language)
     if story is not None:return story

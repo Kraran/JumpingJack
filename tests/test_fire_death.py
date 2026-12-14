@@ -26,6 +26,30 @@ class FireDeathTests(unittest.TestCase):
         self.assertTrue(g.hero_death.active);self.assertEqual(g.hero_death.kind,'fire')
         return x,y
 
+    def test_hades_contact_and_projectile_use_violet_without_changing_normal_fire(self):
+        from jumpingjack.sobek import Fireball
+        g=self.g;sprites=g.fire_death_sprites
+        for cause in ('shot','contact','brazier'):
+            with self.subTest(cause=cause):
+                if cause=='brazier':self.collide()
+                else:
+                    g.new_game();g.start_level(8);g.state='play'
+                    g.enter_secret_olympus();g.enter_hades(stage=4);g.enter_sobek()
+                    g.invuln=0;g.sobek.change('idle')
+                    if cause=='shot':g.sobek.bolts=[Fireball(320,620,-340,0)]
+                    else:g.hero=Hero(850,550);g.hero.grounded=True;g.hero.face=-1
+                    for _ in range(4):
+                        g.update(STEP,0,False,False)
+                        if g.hero_death.active:break
+                self.assertTrue(g.hero_death.active)
+                self.assertEqual(g.hero_death.kind,'fire')
+                for _ in range(40):g.update(STEP,0,False,False)
+                expected=sprites.envelopes if cause=='brazier' else sprites.violet_envelopes
+                with patch.object(g.native_canvas,'blit_faded',wraps=g.native_canvas.blit_faded) as draw:
+                    g.draw(1,present=False)
+                self.assertTrue(any(c.args[0] is expected[int(g.hero_death.hero_face<0)]
+                                    for c in draw.call_args_list))
+
     def test_real_fire_contacts_in_both_levels_cost_one_life_and_ignore_inputs(self):
         g=self.g
         for level in (3,4):

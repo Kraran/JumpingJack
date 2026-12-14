@@ -51,6 +51,11 @@ def create_minion(spawn_x):
 
 
 class Sobek:
+    projectile_type=Fireball
+    aim_duration=.85
+    recovery_duration=1.2
+    idle_duration=.65
+    target_height=.5
     arena_platforms=staticmethod(platforms)
     max_hp=MAX_HP
     phase_threshold=6
@@ -201,24 +206,24 @@ class Sobek:
         if self.guard_next!=self.guard and 0<self.guard_warning<.3:
             self.timer=max(0.,self.timer-dt);return
         self.invocation=max(0.,self.invocation-dt)
-        if self.state=='idle' and self.timer>=.65:
+        if self.state=='idle' and self.timer>=self.idle_duration:
             if not self.invocation and not (self.minion and self.minion.alive):
                 self.spawn_x=1120. if hero.x<640 else 144.
                 self.change('summon');self.events.append('summon')
             else:
                 self.step+=1
-                self.target=[hero.x,hero.y-hero.body_height/2]
+                self.target=[hero.x,hero.y-hero.body_height*self.target_height]
                 self.change('aim');self.events.append('aim')
         elif self.state.startswith('guard_'):self.change('recover')
         elif self.state=='aim':
-            if self.timer<.5:self.target=[hero.x,hero.y-hero.body_height/2]
-            if self.timer>=.85:self.change('volley');self.shots=0;self.next_shot=0.
+            if self.timer<.5:self.target=[hero.x,hero.y-hero.body_height*self.target_height]
+            if self.timer>=self.aim_duration:self.change('volley');self.shots=0;self.next_shot=0.
         elif self.state=='volley':
             if self.timer>=self.next_shot and self.shots<(3 if self.phase==2 else 2):
                 origin=self.projectile_origin()
                 dx,dy=self.target[0]-origin[0],self.target[1]-origin[1]
                 distance=max(1.,math.hypot(dx,dy));speed=340*(1+.1*min(2,max(0,cycle-1)))
-                self.bolts.append(Fireball(*origin,dx/distance*speed,dy/distance*speed))
+                self.bolts.append(self.projectile_type(*origin,dx/distance*speed,dy/distance*speed))
                 self.shots+=1;self.next_shot+=.4;self.events.append('shot')
             if self.timer>=(1.15 if self.phase==2 else .8):self.change('recover')
         elif self.state=='summon' and self.timer>=1.8:
@@ -227,7 +232,7 @@ class Sobek:
             else:
                 self.minion=self.create_minion(self.spawn_x)
                 self.invocation=12.;self.change('recover');self.events.append('spawn')
-        elif self.state=='recover' and self.timer>=1.2:self.change('idle')
+        elif self.state=='recover' and self.timer>=self.recovery_duration:self.change('idle')
 
     def collect(self,hero,energy):
         collected=[]
@@ -283,7 +288,7 @@ class Sobek:
             validate_record(data['minion'],obj.minion,obj.minion_kind)
             for key in ('x','px'):number(data['minion'][key],*obj.minion_bounds)
             vars(obj.minion).update(copy.deepcopy(data['minion']))
-        obj.bolts=[Fireball(**b) for b in data['bolts']]
+        obj.bolts=[obj.projectile_type(**b) for b in data['bolts']]
         for key,value in data.items():
             if key not in ('minion','bolts'):setattr(obj,key,copy.deepcopy(value))
         return obj
