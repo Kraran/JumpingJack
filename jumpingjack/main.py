@@ -118,6 +118,7 @@ WORLD = 9600
 EXIT_MARGIN = 96  # Let the entire hero and cape leave the fixed final viewport.
 PLATFORM_WIDTHS=(120,180,240,300,360)  # Very small, small, medium, large, very large.
 GOLD = (237, 194, 105)
+COUNTER_GLYPHS='0123456789/'
 INK = (23, 39, 46)
 
 
@@ -721,21 +722,17 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         try:
             self.world_atlas.prepare(self.settings.language)
             self.native_canvas.preload(self.world_atlas.images)
-            for level_id in PLAYABLE_LEVELS:
-                gem_count=len(level(level_id)[1])
-                for count in range(gem_count+1):self.cache_text(f'{count:02} / {gem_count}',23,GOLD,outlined=True)
+            # HUD counters ('07 / 52', '2 / 3') are drawn glyph by glyph: twelve
+            # outlined glyphs per size replace thousands of prepared strings.
+            for size in (20,23):
+                for glyph in COUNTER_GLYPHS:self.cache_text(glyph,size,GOLD,outlined=True)
             for label in ('NIVEAU 01  /  LE SEUIL DU DÉSERT','NIVEAU 02  /  LE DÉSERT','NIVEAU 03  /  LE TEMPLE','NIVEAU 04  /  LA TOUR'):
                 self.cache_text(label,11,(198,209,199),outlined=True)
             from jumpingjack.secret_cave_catalog import LABELS as SECRET_LABELS
             self.cache_text(secret_crypt.LABELS[self.settings.language],11,(198,209,199),outlined=True)
-            for i in range(len(secret_crypt.GEMS)+1):
-                self.cache_text(f'{i:02} / {len(secret_crypt.GEMS)}',23,GOLD,outlined=True)
             self.cache_text(SECRET_LABELS[self.settings.language],11,(198,209,199),outlined=True)
             from jumpingjack.secret_olympus_catalog import LABELS as OLYMPUS_LABELS
             self.cache_text(OLYMPUS_LABELS[self.settings.language],11,(198,209,199),outlined=True)
-            from jumpingjack.secret_cave_level import build as cave_build
-            count=len(cave_build(Platform)[1])
-            for i in range(count+1):self.cache_text(f'{i:02} / {count}',23,GOLD,outlined=True)
             self.cache_text('LES HAUTEURS D’HÉLIOS',18,outlined=True)
             from jumpingjack.hades_levels import TITLES as HADES_TITLES
             self.cache_text('Malibu Beach',11,(198,209,199),outlined=True)
@@ -744,11 +741,6 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.cache_text('LES ABÎMES D’HADÈS',18,outlined=True)
             for stage,title in enumerate(HADES_TITLES,1):
                 self.cache_text(f'H{stage} / '+translate(title,self.settings.language),11,(198,209,199),outlined=True)
-            from jumpingjack.hades_levels import LEVELS as HADES_LEVELS
-            for config in HADES_LEVELS.values():
-                count=len(config.build(Platform)[1])
-                for i in range(count+1):self.cache_text(f'{i:02} / {count}',23,GOLD,outlined=True)
-            for i in range(5):self.cache_text(f'{i} / 4',20,GOLD,outlined=True)
             from jumpingjack.sobek import Sobek
             from jumpingjack.ares import Ares
             from jumpingjack.lohengrin import Lohengrin
@@ -778,7 +770,6 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                                 ('ÉNERGIE INSUFFISANTE',(255,160,91))):
                 self.cache_text(label,10,color,outlined=True)
             self.cache_text('POINT DE REPRISE ACTIVÉ',19,GOLD,outlined=True)
-            for count in range(4):self.cache_text(f'{count} / 3',20,GOLD,outlined=True)
             self.cache_text('VIE +1 OBTENUE',10,GOLD,outlined=True)
             self.cache_text('ÉPUISÉE',10,(247,144,65),outlined=True)
             self.cache_text(ATTRACT_NOTICE,16,GOLD,outlined=True)
@@ -1214,6 +1205,20 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.native_canvas.blit(s,(x,y,width,height))
             return
         self.canvas.blit_native(s,pos,'center' if center else 'topleft')
+
+    def counter_text(self,txt,pos,size,color,max_width=None):
+        """Draw a short numeric label like '07 / 52' from cached outlined glyphs,
+        placed and scaled exactly like text(..., outlined=True) on the whole string."""
+        font=self.font(size)
+        w=font.size(txt)[0]
+        factor=min(1.,max_width*SCALE/w) if max_width is not None and w else 1.
+        x,y=self.canvas.point(pos);pad=pixel(3*factor)
+        for index,glyph in enumerate(txt):
+            if glyph==' ':continue
+            s=self.cache_text(glyph,size,color,outlined=True)
+            width=max(1,pixel((s.get_width()-6)*factor));height=max(1,pixel((s.get_height()-6)*factor))
+            left=x+pixel(font.size(txt[:index])[0]*factor)
+            self.native_canvas.blit(s,(left-pad,y-pad,width+pad*2,height+pad*2))
 
     def set_language(self,language):
         if language not in CODES:return
@@ -2435,10 +2440,10 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             score_x+=12
         animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*max(0.,min(1.,alpha))
         self.crystal_sprites.draw(self.canvas,*hud_layout.CRYSTAL,animation_time,bob=False)
-        self.text(f'{len(self.taken):02} / {len(self.gems)}',hud_layout.CRYSTAL_COUNT,23,GOLD,max_width=76,outlined=True)
+        self.counter_text(f'{len(self.taken):02} / {len(self.gems)}',hud_layout.CRYSTAL_COUNT,23,GOLD,max_width=76)
         self.medallion_sprites.draw(self.canvas,*hud_layout.MEDALLION,animation_time,hud=True)
         medal_count=len(self.secret_state['collected']) if self.in_secret_excursion else self.medallions.count
-        self.text(f'{medal_count} / {4 if self.in_hades else 3}',hud_layout.MEDALLION_COUNT,20,GOLD,max_width=62,outlined=True)
+        self.counter_text(f'{medal_count} / {4 if self.in_hades else 3}',hud_layout.MEDALLION_COUNT,20,GOLD,max_width=62)
         if self.extra_life_notice>0:self.text('VIE +1 OBTENUE',hud_layout.EXTRA_LIFE,10,GOLD,center=True,max_width=290,outlined=True)
         self.draw_solar_gauge(alpha)
         if getattr(self,'is_attract',False):

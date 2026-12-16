@@ -87,7 +87,7 @@ class MedallionGameTests(unittest.TestCase):
 
     def test_hud_counts_are_prepared_and_drawing_is_read_only(self):
         g=self.g;g.cam=g.prev_cam=6000
-        for count in range(4):self.assertIn((f'{count} / 3',20,(237,194,105),False),g.text_cache)
+        for glyph in '0123/':self.assertIn((glyph,20,(237,194,105),False,'outlined'),g.text_cache)
         before=(g.medallions.count,set(g.medallions.claimed_levels),g.elapsed)
         with patch.object(g.medallion_sprites,'draw',wraps=g.medallion_sprites.draw) as draw:
             g.draw(.5,present=False)
