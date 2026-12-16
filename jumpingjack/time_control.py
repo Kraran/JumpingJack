@@ -1,6 +1,8 @@
 """Bounded in-memory rewind of simulation models, never textures or player files."""
 from collections import deque
 import copy
+import io
+import pickle
 
 HISTORY_SECONDS=15
 SAMPLE_TIME=1/30
@@ -16,11 +18,55 @@ FIELDS=tuple('hero energy solar rest hero_animation hero_death resurrection temp
     'victory_lives_sounded level_stats world_totals cycle_totals cycle_finale secret_cave secret_olympus secret_zeus secret_hades secret_crypt secret_malibu malibu_fade sewer_stage sewer_medals'.split())
 
 
-def clone(game,data):
+def shared_objects(game):
     # These are immutable geometry and prepared art. In particular SolarRay's
     # effect/impact contain GPU resources and must never be copied into history.
-    shared=[*game.platforms,*game.sobek_platforms,game.solar.effect,game.solar.impact]
-    return copy.deepcopy(data,{id(value):value for value in shared if value is not None})
+    shared=(*game.platforms,*game.sobek_platforms,game.solar.effect,game.solar.impact)
+    return tuple(value for value in shared if value is not None)
+
+
+def _deepcopy(data,shared):return copy.deepcopy(data,{id(value):value for value in shared})
+
+
+def clone(game,data):return _deepcopy(data,shared_objects(game))
+
+
+class _Pickler(pickle.Pickler):
+    def __init__(self,stream,shared):
+        super().__init__(stream,protocol=pickle.HIGHEST_PROTOCOL)
+        self.shared={id(value):index for index,value in enumerate(shared)}
+
+    def persistent_id(self,obj):return self.shared.get(id(obj))
+
+
+class _Unpickler(pickle.Unpickler):
+    def __init__(self,stream,shared):super().__init__(stream);self.shared=shared
+
+    def persistent_load(self,index):return self.shared[index]
+
+
+class Snapshot:
+    """One history sample, pickled: about twice as fast as a deep copy, with far
+    lower peaks in boss fights, and stored as a few kilobytes of bytes instead of
+    an object graph. Shared geometry and art are kept as references, so a
+    restore preserves their identity exactly like clone(). Each load builds
+    fresh objects, so the history itself is never mutated by play."""
+    __slots__=('data','shared','copied')
+
+    def __init__(self,game,data):
+        self.shared=shared_objects(game);self.copied=None
+        stream=io.BytesIO()
+        try:
+            _Pickler(stream,self.shared).dump(data);self.data=stream.getvalue()
+        except (pickle.PicklingError,TypeError,AttributeError):
+            # An unpicklable model (a lambda, a local class) keeps the deep copy.
+            self.data=None;self.copied=_deepcopy(data,self.shared)
+
+    def load(self):
+        if self.data is None:return _deepcopy(self.copied,self.shared)
+        return _Unpickler(io.BytesIO(self.data),self.shared).load()
+
+    def __getitem__(self,name):return self.load()[name]
 
 
 class Timeline:
@@ -37,7 +83,7 @@ class Timeline:
         self.elapsed+=dt
         if self.frames and self.elapsed<SAMPLE_TIME-1e-9:return
         self.elapsed=0.
-        self.frames.append((clone(game,{name:getattr(game,name) for name in FIELDS}),game.rng.getstate()))
+        self.frames.append((Snapshot(game,{name:getattr(game,name) for name in FIELDS}),game.rng.getstate()))
 
     def requested_mode(self,game):
         if getattr(game,'is_attract',False):return 0
@@ -69,8 +115,8 @@ class Timeline:
         # A long presentation frame can consume several samples; only copy the
         # final displayed state, not every intermediate state being skipped.
         if target is not None:
-            data,rng=target
-            vars(game).update(clone(game,data));game.rng.setstate(rng)
+            snapshot,rng=target
+            vars(game).update(snapshot.load());game.rng.setstate(rng)
         self.elapsed=0.;game.acc=0.
         game.pending_jump=game.pending_drop=game.pending_fire=game.pending_activity=False
 
