@@ -92,12 +92,15 @@ class ScorpionGameTests(unittest.TestCase):
     def test_shot_sound_matches_recoil_and_respects_volume_and_mute(self):
         g=self.g;sound=g.sounds['scorpion_shot']
         self.assertAlmostEqual(sound.get_length(),RECOIL,delta=.003)
+        # Since v1.2.0 the temple (level 3) plays the reverberated cave version.
+        played=g.cave_sounds.get('scorpion_shot',sound)
         g.settings.sound_volume=35;g.apply_sound_volume()
         self.assertAlmostEqual(sound.get_volume(),.35,delta=.01)
+        self.assertAlmostEqual(played.get_volume(),.35,delta=.01)
         with patch.object(g.spatial_audio,'play') as play:
             g.sound_on=False;g.sound('scorpion_shot',1000);play.assert_not_called()
             g.sound_on=True;g.sound('scorpion_shot',1000)
-            play.assert_called_once_with(sound,1000,g.hero.x)
+            play.assert_called_once_with(played,1000,g.hero.x)
         g.settings.sound_volume=100;g.apply_sound_volume()
 
     def test_shot_sounds_once_when_projectile_spawns_at_the_muzzle(self):
