@@ -29,17 +29,17 @@ Tous les contrôles restent disponibles à chaque tour : deux joueurs au clavier
 
 Double-cliquer sur **Lancer.bat**, puis choisir **Jouer** dans le menu. Au premier lancement, le jeu démarre en **plein écran Full HD 1 920 × 1 080 sur l’écran principal** ; les lancements suivants reprennent le réglage d’affichage choisi. F11 permet de revenir en fenêtre. Pour démarrer directement en fenêtre : `python -m jumpingjack --windowed`.
 
-Python 3.10 ou ultérieur et Pygame 2.6.1 sont nécessaires. Version vérifiée : Python 3.13 sur Windows. Depuis un terminal :
+Python 3.10 à 3.13 et Pygame 2.6.1 sont nécessaires. Version vérifiée : Python 3.13 sur Windows. Depuis un terminal :
 
 ```powershell
 git clone https://github.com/Kraran/JumpingJack.git
 cd JumpingJack
-python -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m jumpingjack
 ```
 
-Si Python et les dépendances sont déjà installés, `python -m jumpingjack` ou **Lancer.bat** suffisent. Le lanceur utilise automatiquement l’environnement `.venv` s’il existe. Pour les scripts de prévisualisation vidéo, installer aussi les dépendances optionnelles avec `python -m pip install -r tools/requirements-dev.txt`.
+Si Python et les dépendances sont déjà installés, `python -m jumpingjack` ou **Lancer.bat** suffisent. Le lanceur utilise automatiquement l’environnement `.venv` ; s’il manque, ou s’il a été créé avec une version de Python trop récente pour Pygame (3.14 et plus), il le recrée avec Python 3.10 à 3.13 et installe les dépendances. Pour les scripts de prévisualisation vidéo, installer aussi les dépendances optionnelles avec `python -m pip install -r tools/requirements-dev.txt`.
 
 ### Chargement au démarrage
 

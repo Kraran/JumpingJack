@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - Compiler.bat
+      - Lancer.bat
       - tools/build/**
       - .github/workflows/build-windows.yml
       - jumpingjack/portable_data.py
@@ -32,6 +33,12 @@ jobs:
       - name: Compiler (Compiler.bat)
         shell: cmd
         run: call Compiler.bat
+      - name: Lancer depuis les sources (Lancer.bat crée .venv, 2 images sans fenêtre)
+        shell: cmd
+        run: |
+          call Lancer.bat --headless --frames 2
+          if errorlevel 1 exit /b 1
+          if not exist .venv\Scripts\python.exe exit /b 1
       - name: Lancer JumpingJack.exe (2 images, sans fenêtre)
         shell: pwsh
         run: |
