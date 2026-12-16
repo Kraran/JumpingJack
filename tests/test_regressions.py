@@ -81,7 +81,9 @@ class SplitModuleConstantsTests(unittest.TestCase):
         self.assertEqual(hud.GOLD,main.GOLD)
         self.assertEqual(hud.VIEW_W,main.VIEW_W)
         from jumpingjack import death_flow,game_update
-        for module in (game_update,death_flow):
+        from jumpingjack import scene_drawing
+        self.assertEqual(scene_drawing.VIEW_H,main.VIEW_H)
+        for module in (game_update,death_flow,scene_drawing):
             self.assertEqual(module.GOLD,main.GOLD,module.__name__)
             self.assertEqual(module.VIEW_W,main.VIEW_W,module.__name__)
 
