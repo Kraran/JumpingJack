@@ -20,10 +20,24 @@ class SettingsTests(unittest.TestCase):
             choices=Settings(False,False,False,True)
             self.assertTrue(choices.save(path));self.assertEqual(Settings.load(path),choices)
             self.assertEqual(list(path.parent.glob('*.tmp')),[])
+            backup=path.with_name('settings.json.bak')
             for content in ('broken','[]','null','{"sound": 0, "rumble": "false", "unknown": true}'):
-                path.write_text(content,encoding='utf-8')
-                expected='fr' if content.startswith('{') else 'en'
-                self.assertEqual(Settings.load(path),Settings(language=expected))
+                path.write_text(content,encoding='utf-8');backup.unlink(missing_ok=True)
+                # Damaged files fall back to the detected system language, not English.
+                self.assertEqual(Settings.load(path),Settings(language='fr'))
+                damaged=not content.startswith('{')
+                self.assertEqual(backup.exists(),damaged)
+                if damaged:self.assertEqual(backup.read_text(encoding='utf-8'),content)
+
+    @patch('jumpingjack.settings.detect_system_language',return_value='de')
+    def test_game_replaces_a_damaged_file_and_keeps_its_backup(self,detect):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'settings.json';path.write_text('{"sound": fal',encoding='utf-8')
+            game=Game(True,settings_path=path)
+            try:self.assertEqual(game.settings.language,'de')
+            finally:game.close()
+            self.assertEqual(Settings.load(path).language,'de')
+            self.assertEqual(path.with_name('settings.json.bak').read_text(encoding='utf-8'),'{"sound": fal')
 
     def test_failed_save_preserves_previous_file(self):
         with tempfile.TemporaryDirectory() as directory:
