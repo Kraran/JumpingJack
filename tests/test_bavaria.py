@@ -19,7 +19,8 @@ import tools.verify_tower as tower_verifier
 class BavarianGeometryTests(unittest.TestCase):
     def test_all_new_balconies_including_acropolis_are_accessible(self):
         reports=audit_balconies((8,9,10,11))
-        self.assertEqual([r['balconies'] for r in reports],[30,25,30,37])
+        # Level 8 counts the two ACROPOLIS_SKY_LEDGES added in v1.2.0 (secret ascent).
+        self.assertEqual([r['balconies'] for r in reports],[32,25,30,37])
 
     def test_castle_climb_has_galleries_and_a_growing_jump_height(self):
         tower=TOWERS[12]

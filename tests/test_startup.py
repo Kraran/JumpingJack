@@ -45,10 +45,17 @@ class StartupPreparationTests(unittest.TestCase):
         self.assertEqual(set(g.text_cache),texts)
         self.assertEqual(set(g.native_canvas.primitives),primitives)
 
-    def test_all_shard_counter_values_are_already_prepared(self):
-        for count in range(len(self.g.gems)+1):
-            key=(f'{count:02} / {len(self.g.gems)}',23,(237,194,105),False)
-            self.assertIn(key,self.g.text_cache)
+    def test_all_shard_counter_glyphs_are_already_prepared(self):
+        # Counters are drawn glyph by glyph, so every value of every level is covered.
+        for size in (20,23):
+            for glyph in '0123456789/':
+                self.assertIn((glyph,size,(237,194,105),False,'outlined'),self.g.text_cache)
+
+    def test_counter_draws_from_glyphs_without_new_texts(self):
+        g=self.g;texts=set(g.text_cache)
+        for text in ('00 / 52','47 / 52','100 / 103','4 / 4'):
+            g.counter_text(text,(0,0),23,(237,194,105),max_width=76)
+        self.assertEqual(set(g.text_cache),texts)
 
 
 if __name__=='__main__':unittest.main()
