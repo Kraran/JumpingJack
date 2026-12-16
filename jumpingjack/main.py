@@ -11,11 +11,10 @@ import time
 from uuid import uuid4
 from collections import deque
 from pathlib import Path
-from dataclasses import dataclass
 import pygame as pg
 from jumpingjack.portability import desktop_size,sys_font
 from jumpingjack.gpu_render import NativeCanvas, DesignCanvas, DESIGN, SCALE, draw,TEXT_CACHE_LIMIT
-from jumpingjack.hero_animation import load_bank, HeroAnimator, landing_clip, LAND_DURATIONS, DROP_TIME, DROP_RELEASE,CROUCH_TIME
+from jumpingjack.hero_animation import load_bank, HeroAnimator
 from jumpingjack.crocodile import Crocodile,CrocodileSprites, create_crocodiles
 from jumpingjack.hoplite import Hoplite,HopliteSprites,DEATH_TIME as HOPLITE_DEATH_TIME,ATTACK_TIME as HOPLITE_ATTACK_TIME
 from jumpingjack.gamepad import Gamepads, PadSnapshot, merge_axis
@@ -31,12 +30,12 @@ from jumpingjack.lohengrin_art import LohengrinArt
 from jumpingjack.m16_art import M16Art
 from jumpingjack.pyroclaste_art import PyroclasteArt
 from jumpingjack.rest import RestPose
-from jumpingjack.energy import SolarEnergy,RAY_COST
+from jumpingjack.energy import SolarEnergy
 from jumpingjack.solar_gauge import SolarGauge
 from jumpingjack.obelisk import Obelisk,ObeliskSprites,CHECKPOINT_X,GROUND_Y
 from jumpingjack.plasma_fx import PlasmaEffect
 from jumpingjack.platform_sprites import SacredPlatforms
-from jumpingjack.spikes import SpikeSprites,SPIKED_PLATFORM_X,upward_contact
+from jumpingjack.spikes import SpikeSprites
 from jumpingjack.vulture import Vulture,VultureSprites,SPAWNS as VULTURE_SPAWNS
 from jumpingjack.crystal import SolarCrystals
 from jumpingjack import desert_level
@@ -100,9 +99,8 @@ from jumpingjack.startup_intro import StartupIntro
 from jumpingjack.contact_shadow import ContactShadow
 from jumpingjack.localization import translate,CODES
 from jumpingjack.savegame import SaveSlots,capture as capture_save,restore as restore_save
-from jumpingjack.lives import STARTING_LIVES,load_life_symbol,game_over_tune,life_tune,life_position
+from jumpingjack.lives import STARTING_LIVES,load_life_symbol,game_over_tune,life_tune
 from jumpingjack.resurrection import Resurrection,ResurrectionSprites,REAPPEAR
-from jumpingjack.level_bonus import sample as sample_life_bonus
 from jumpingjack.level_results import LevelResults,empty_stats
 from jumpingjack import hud_layout as hud_layout
 from jumpingjack.medallion import MedallionInventory,MedallionSprites,POSITION as FIRST_MEDALLION,position as medallion_position,touches as touches_medallion,tune as medallion_tune
@@ -114,260 +112,14 @@ ROOT = GAME_DIR  # Dossier du jeu : assets/ et data/ y sont rangés.
 W, H = 1920, 1080
 VIEW_W, VIEW_H = DESIGN
 STEP = 1 / 120
-WORLD = 9600
-EXIT_MARGIN = 96  # Let the entire hero and cape leave the fixed final viewport.
-PLATFORM_WIDTHS=(120,180,240,300,360)  # Very small, small, medium, large, very large.
 GOLD = (237, 194, 105)
 COUNTER_GLYPHS='0123456789/'
 INK = (23, 39, 46)
 
 
-@dataclass
-class Platform:
-    x: float
-    y: float
-    w: float
-    h: float
-    ground: bool = False
-    spiked: bool = False
-    kind: str = 'stone'
-
-    @property
-    def rect(self):
-        return pg.Rect(self.x, self.y, self.w, self.h)
-
-
-def level(level_id=1):
-    if level_id in hollywood_levels.LEVELS:return hollywood_levels.LEVELS[level_id].build(Platform,EXIT_MARGIN)
-    if level_id in new_york_levels.LEVELS:return new_york_levels.LEVELS[level_id].build(Platform,EXIT_MARGIN)
-    if level_id in bavaria_levels.LEVELS:return bavaria_levels.LEVELS[level_id].build(Platform,EXIT_MARGIN)
-    if level_id in greece_levels.LEVELS:return greece_levels.LEVELS[level_id].build(Platform,EXIT_MARGIN)
-    if level_id==2:return desert_level.build(Platform,EXIT_MARGIN)
-    if level_id==3:return temple_level.build(Platform,EXIT_MARGIN)
-    if level_id==4:return tower_level.build(Platform,EXIT_MARGIN)
-    if level_id!=1:raise ValueError(f'Niveau inconnu : {level_id}')
-    floors = [(0, 1220), (1400, 2350), (2550, 3570), (3800, 4850),
-              (5070, 6190), (6400, 7540), (7780, WORLD+EXIT_MARGIN+32)]
-    plats = [Platform(a, 620, b-a, 140, True) for a, b in floors]
-    # Size indices refer to PLATFORM_WIDTHS; horizontal spacing follows the
-    # new footprints while heights preserve the low/high platform progression.
-    layout=[(390,492,2),(760,355,1),(1100,465,3),
-            (1530,425,0),(1860,300,2),(2180,430,4),
-            (2670,485,1),(2990,350,3),(3420,455,2),
-            (3900,470,4),(4310,315,0),(4670,440,1),
-            (5220,470,2),(5550,330,4),(6040,455,0),
-            (6510,455,3),(6900,300,1),(7310,440,4),
-            (7900,470,0),(8190,330,3),(8620,450,2)]
-    ledges=[(x,y,PLATFORM_WIDTHS[size]) for x,y,size in layout]
-    plats += [Platform(x,y,w,32,spiked=x in SPIKED_PLATFORM_X) for x,y,w in ledges]
-    gems = []
-    for x,y,w in ledges:
-        gems += [(x+w*.28,y-42), (x+w*.7,y-42)]
-    gems += [(x,570) for x in (220,300,1600,2050,2800,4050,5300,6700,8030,8750)]
-    return plats, gems
-
-
-class Hero:
-    def __init__(self, x=160, y=620):
-        self.x, self.y = float(x), float(y)
-        self.px, self.py = self.x, self.y
-        self.vx = self.vy = 0.
-        self.face = 1
-        self.grounded = False
-        self.coyote = self.buffer = 0.
-        self.floating = False
-        self.impact_vy = 0.
-        self.landed_gliding = False
-        self.fall_origin_y = self.y
-        self.landed_height = 0.
-        self.landing_kind = 'land'
-        self.recovery = 0.
-        self.drop_elapsed = None
-        self.drop_support = None
-        self.ignored_platform = None
-        self.drop_jump_latched = False
-        self.crouch=self.previous_crouch=0.
-        self.glide_locked=False
-        self.spike_hit=False
-        self.bump=self.head_bump=False;self.bump_cooldown=0.;self.contacts=set()
-
-    @property
-    def body_height(self):return round(54-22*self.crouch)
-
-    @property
-    def rect(self):
-        return pg.Rect(round(self.x-15), round(self.y-self.body_height), 30, self.body_height)
-
-    def update(self, dt, axis, held, pressed, platforms, drop=False,allow_glide=True,down=False):
-        terrain=tuple(p for p in platforms if isinstance(p,DuneGround))
-        if terrain:platforms=tuple(p for p in platforms if not isinstance(p,DuneGround))
-        old_contacts=self.contacts;self.contacts=set();self.bump=self.head_bump=False
-        self.spike_hit=False
-        self.bump_cooldown=max(0.,self.bump_cooldown-dt)
-        def contact(platform,side):
-            key=(id(platform),side);self.contacts.add(key)
-            if key not in old_contacts:
-                self.bump=True
-                if side=='bottom' and self.bump_cooldown<=0:
-                    self.head_bump=True;self.bump_cooldown=.12
-        self.previous_crouch=self.crouch
-        self.impact_vy = 0.
-        self.landed_gliding = False
-        self.landed_height = 0.
-        if not held:self.drop_jump_latched=False
-        if drop and pressed and self.grounded and self.recovery<=0 and self.drop_elapsed is None:
-            pressed=False;self.buffer=0.
-            support=next((p for p in platforms if not p.ground and abs(self.y-p.y)<=1
-                          and self.x+13>p.x and self.x-13<p.x+p.w),None)
-            if support is not None:
-                self.drop_support=support;self.drop_elapsed=0.
-                self.drop_jump_latched=True
-        if self.drop_elapsed is not None:
-            self.crouch=self.previous_crouch=0.
-            self.drop_elapsed+=dt
-            if self.drop_elapsed<DROP_RELEASE-1e-9:
-                self.px,self.py=self.x,self.y
-                self.vx=self.vy=0.;self.coyote=self.buffer=0.;self.floating=False
-                return
-            if self.drop_support is not None:
-                self.ignored_platform=self.drop_support;self.drop_support=None
-                self.grounded=False;self.vy=140.;self.fall_origin_y=self.y
-                self.coyote=self.buffer=0.
-            held=False;pressed=False
-            if self.drop_elapsed>=DROP_TIME-1e-9:self.drop_elapsed=None
-        if self.drop_jump_latched:
-            held=False;pressed=False;self.buffer=0.
-        if self.ignored_platform is not None:
-            p=self.ignored_platform
-            if (self.y-self.body_height>=p.y+p.h or self.x+15<=p.x or self.x-15>=p.x+p.w
-                    or (self.drop_elapsed is None and self.y<=p.y)):
-                self.ignored_platform=None
-        was_grounded = self.grounded
-        # Measure the uninterrupted descent from its apex, resetting after glide.
-        if self.grounded or self.floating:self.fall_origin_y = self.y
-        self.fall_origin_y = min(self.fall_origin_y,self.y)
-        if self.recovery>0:
-            self.recovery=max(0.,self.recovery-dt)
-            if self.recovery<1e-9:self.recovery=0.
-            axis=0;held=False;pressed=False
-            self.vx=0.;self.buffer=0.;self.coyote=0.
-        target_crouch=bool(down and self.grounded and self.recovery<=0 and self.drop_elapsed is None)
-        if not self.grounded or self.recovery>0:
-            self.crouch=self.previous_crouch=0.
-        elif target_crouch:self.crouch=min(1.,self.crouch+dt/CROUCH_TIME)
-        else:self.crouch=max(0.,self.crouch-dt/CROUCH_TIME)
-        # Do not grow the body through a ceiling when standing from a crouch.
-        old_height=round(54-22*self.previous_crouch)
-        if self.body_height>old_height:
-            for p in platforms:
-                if (p is not self.ignored_platform and self.x+15>p.x and self.x-15<p.x+p.w
-                        and self.y-old_height>=p.y+p.h-.001 and self.y-self.body_height<p.y+p.h):
-                    self.crouch=max(self.crouch,(54-(self.y-p.y-p.h))/22)
-        if self.crouch>0:
-            if axis:self.face=1 if axis>0 else -1
-            axis=0;self.vx=0.
-        self.px, self.py = self.x, self.y
-        self.coyote = .10 if self.grounded else max(0, self.coyote-dt)
-        self.buffer = .12 if pressed else max(0, self.buffer-dt)
-        target = axis*340
-        accel = 2400 if self.grounded else 1750
-        self.vx += max(-accel*dt, min(accel*dt, target-self.vx))
-        if axis: self.face = 1 if axis>0 else -1
-        can_stand=not any(p is not self.ignored_platform and self.x+15>p.x and self.x-15<p.x+p.w
-                          and self.y-self.body_height>=p.y+p.h-.001 and self.y-54<p.y+p.h<=self.y
-                          for p in platforms)
-        if self.buffer and self.coyote and can_stand:
-            self.crouch=self.previous_crouch=0.
-            self.vy = -790
-            self.grounded = False
-            self.coyote = self.buffer = 0
-        elif pressed and not self.grounded and not self.glide_locked:
-            # A new press brakes ascent/descent, like the reference's aerial control.
-            self.vy = max(0, self.vy*.12)
-        self.floating = held and self.vy >= 0 and not self.grounded and allow_glide and not self.glide_locked
-        gravity = 340 if self.floating else 1550
-        self.vy = min(105 if self.floating else 950, self.vy+gravity*dt)
-        old_x=self.x
-        destination=max(16,self.x+self.vx*dt)
-        side_hit=None
-        for p in platforms:
-            if p is self.ignored_platform or self.y<=p.y or self.y-self.body_height>=p.y+p.h:continue
-            if self.vx>0 and old_x+15<=p.x+.001 and destination+15>=p.x:
-                if side_hit is None or p.x-15<destination:destination=p.x-15;side_hit=p
-            elif self.vx<0 and old_x-15>=p.x+p.w-.001 and destination-15<=p.x+p.w:
-                if side_hit is None or p.x+p.w+15>destination:destination=p.x+p.w+15;side_hit=p
-        self.x=destination
-        if side_hit is not None:
-            contact(side_hit,'left' if self.vx>0 else 'right');self.vx=0.
-            if self.floating:
-                self.glide_locked=True;self.floating=False;self.coyote=self.buffer=0.
-                self.vy=min(950,self.vy+(1550-340)*dt)
-        old_bottom = self.y
-        old_top=self.y-self.body_height
-        self.y += self.vy*dt
-        self.grounded = False
-        if self.vy<0:
-            ceiling=None;spike_edge=None
-            for p in platforms:
-                if p is self.ignored_platform:continue
-                if p.spiked:
-                    edge=upward_contact(p,self.x,old_top,self.y-self.body_height)
-                    if edge is not None and (spike_edge is None or edge>spike_edge):spike_edge=edge
-                if (self.x+15>p.x and self.x-15<p.x+p.w and old_top>=p.y+p.h-.001
-                        and self.y-self.body_height<=p.y+p.h):
-                    if ceiling is None or p.y+p.h>ceiling.y+ceiling.h:ceiling=p
-            if spike_edge is not None and (ceiling is None or spike_edge>=ceiling.y+ceiling.h):
-                self.y=spike_edge+self.body_height;self.vy=0.;self.spike_hit=True
-            elif ceiling is not None:
-                self.y=ceiling.y+ceiling.h+self.body_height
-                self.vy=0.;self.buffer=self.coyote=0.;self.floating=False;self.glide_locked=True
-                contact(ceiling,'bottom')
-        self.fall_origin_y = min(self.fall_origin_y,self.y)
-        if self.vy >= 0:
-            landing=None
-            for p in platforms:
-                if p is self.ignored_platform:continue
-                if self.x+15>p.x and self.x-15<p.x+p.w and old_bottom<=p.y+1 and self.y>=p.y:
-                    # Choose the first crossed surface without sorting or
-                    # changing the level's drawing order. Keep stable ties.
-                    if landing is None or p.y<landing.y:landing=p
-            if landing is not None:
-                self.y = landing.y
-                self.impact_vy = self.vy
-                self.landed_gliding = self.floating
-                self.landed_height = 0. if self.floating else max(0.,landing.y-self.fall_origin_y)
-                if not was_grounded:
-                    self.landing_kind=landing_clip(self.landed_height)
-                    if not self.floating and self.impact_vy>100 and self.landing_kind=='land_heavy':
-                        self.recovery=LAND_DURATIONS['land_heavy']
-                        self.vx=0.;self.buffer=0.;self.coyote=0.
-                self.vy = 0
-                self.grounded = True
-                self.floating = False
-                self.glide_locked=False
-                self.drop_elapsed=None;self.drop_support=None
-        if terrain and not self.grounded:
-            for ground in terrain:
-                if not ground.x-13<self.x<ground.x+ground.w+13:continue
-                surface=ground.height_at(self.x)
-                following=(self.vy>=0 and was_grounded and ground.x-13<old_x<ground.x+ground.w+13
-                           and abs(old_bottom-ground.height_at(old_x))<1)
-                # Sweep feet against the heightfield at BOTH horizontal
-                # positions. Comparing old feet to the new uphill height
-                # misses contacts when the slope rises faster than descent.
-                if not following and not (old_bottom<=ground.height_at(old_x)+1 and self.y>=surface):continue
-                body=pg.Rect(round(self.x-15),round(surface-self.body_height),30,self.body_height)
-                if following and any(p is not self.ignored_platform and body.colliderect(p.rect) for p in platforms):
-                    self.x=old_x;self.vx=0.;surface=ground.height_at(old_x)
-                self.impact_vy=self.vy;self.landed_gliding=self.floating
-                self.landed_height=0. if self.floating else max(0.,surface-self.fall_origin_y)
-                if not was_grounded:
-                    self.landing_kind=landing_clip(self.landed_height)
-                    if not self.floating and self.impact_vy>100 and self.landing_kind=='land_heavy':
-                        self.recovery=LAND_DURATIONS['land_heavy'];self.vx=0.;self.buffer=self.coyote=0.
-                self.y=surface;self.vy=0.;self.grounded=True;self.floating=False
-                self.glide_locked=False;self.drop_elapsed=None;self.drop_support=None
-                break
+from jumpingjack.level_geometry import Platform,level,WORLD,EXIT_MARGIN,PLATFORM_WIDTHS
+from jumpingjack.hero_physics import Hero
+from jumpingjack.hud import Hud
 
 
 from jumpingjack.secret_cave import SecretCaveGame
@@ -378,7 +130,7 @@ from jumpingjack import sewer_levels
 from jumpingjack.secret_zeus import SecretZeusGame
 
 
-class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGame,SystemControls,LevelResults):
+class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGame,SystemControls,LevelResults,Hud):
     @startup_images
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
         self._closed=False
@@ -1220,20 +972,6 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.native_canvas.blit(s,(x,y,width,height))
             return
         self.canvas.blit_native(s,pos,'center' if center else 'topleft')
-
-    def counter_text(self,txt,pos,size,color,max_width=None):
-        """Draw a short numeric label like '07 / 52' from cached outlined glyphs,
-        placed and scaled exactly like text(..., outlined=True) on the whole string."""
-        font=self.font(size)
-        w=font.size(txt)[0]
-        factor=min(1.,max_width*SCALE/w) if max_width is not None and w else 1.
-        x,y=self.canvas.point(pos);pad=pixel(3*factor)
-        for index,glyph in enumerate(txt):
-            if glyph==' ':continue
-            s=self.cache_text(glyph,size,color,outlined=True)
-            width=max(1,pixel((s.get_width()-6)*factor));height=max(1,pixel((s.get_height()-6)*factor))
-            left=x+pixel(font.size(txt[:index])[0]*factor)
-            self.native_canvas.blit(s,(left-pad,y-pad,width+pad*2,height+pad*2))
 
     def set_language(self,language):
         if language not in CODES:return
@@ -2370,110 +2108,6 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         presented=time.perf_counter()
         if self.last_present is not None:self.frame_intervals.append(presented-self.last_present)
         self.last_present=presented
-
-    def draw_diagnostics(self):
-        now=time.perf_counter()
-        if now-self.diagnostic_time>=.25:
-            status=self.presentation
-            frames=sorted(self.frame_intervals)
-            fps=len(frames)/sum(frames) if frames and sum(frames)>0 else 0
-            p95=frames[min(len(frames)-1,int(len(frames)*.95))]*1000 if frames else 0
-            hz=f'{status.refresh_hz} Hz' if status.refresh_known else '60 Hz (repli)'
-            sync='VSync SDL active' if status.vsync else 'Cadence logicielle'
-            width,height=self.output_size()
-            self.diagnostic_lines=(f'{fps:.1f} FPS  |  P95 {p95:.2f} ms  |  Écran {hz}',
-                f'{sync}  |  {status.renderer}  |  {width} × {height}  |  Physique 120 Hz',
-                f'{"Composition GPU" if self.native_canvas.gpu else "Repli CPU"}  |  {len(self.native_canvas.textures)} textures  |  Pixels Full HD entiers  |  Héros {self.animation_bank.pose_count if self.animation_bank else 8} poses',
-                'Parallaxe : 0,08 / 0,24 / 0,48  |  Une caméra / une interpolation')
-            self.diagnostic_time=now
-        self.canvas.blit(self.diagnostic_panel,(20,140))
-        for i,line in enumerate(self.diagnostic_lines):self.text(line,(30,146+i*25),16)
-
-    def draw_fps(self):
-        now=time.perf_counter()
-        if now-self.fps_updated>=.25:
-            total=sum(self.frame_intervals)
-            self.fps_count=min(999,round(len(self.frame_intervals)/total)) if total>0 else 0
-            self.fps_updated=now
-        digits=str(self.fps_count)
-        for index,digit in enumerate(digits):self.text(digit,(1200-9*(len(digits)-index),141),12,outlined=True)
-        self.text('FPS',(1213,143),10,GOLD,outlined=True)
-
-    def hud_notice(self,message,y,size):
-        self.text(message,(VIEW_W/2,y),size,GOLD,center=True,max_width=1000,outlined=True)
-
-    def hud(self,alpha=1.):
-        self.canvas.blit_native(self.hud_panel,(0,0))
-        self.draw_control_notice()
-        if self.hotseat is not None:
-            self.text(f'JOUEUR {self.hotseat.active+1}',(180,108),23,GOLD,True,True,max_width=300,outlined=True)
-        if self.cheats:
-            self.text('CHEAT : '+', '.join(self.cheats),(180,140),12,GOLD,center=True,max_width=330,outlined=True)
-        if self.time_assisted:
-            self.text('SCORE HORS CLASSEMENT',(180,160),12,GOLD,center=True,max_width=330,outlined=True)
-        if self.timeline.mode:
-            self.text('REWIND' if self.timeline.mode<0 else 'FAST FORWARD ×3',
-                      (180,184),14,GOLD,center=True,max_width=330,outlined=True)
-        self.text('VIES',hud_layout.LIVES_LABEL,11,GOLD,max_width=45,outlined=True)
-        visible=self.lives+(1 if self.hero_death.active and self.lives else 0)
-        for index in range(6):
-            self.canvas.blit_native(self.life_symbol if index<visible else self.life_symbol_empty,life_position(index))
-        if self.lives>6:self.text(f'× {self.lives}',(302,20),10,GOLD,max_width=36,outlined=True)
-        self.text('LES ABÎMES D’HADÈS' if self.in_hades else 'HOLLYWOOD · L’ENVERS DU RÊVE' if self.level_id>=17 else 'LES HAUTS DE MANHATTAN' if self.level_id>=13 else 'LES CIMES DU ROI' if self.level_id>=9 else 'LES HAUTEURS D’HÉLIOS' if self.level_id>=5 else 'LES SABLES D’HORUS',hud_layout.TITLE,18,center=True,max_width=432,outlined=True)
-        label={1:'NIVEAU 01  /  LE SEUIL DU DÉSERT',2:'NIVEAU 02  /  LE DÉSERT',3:'NIVEAU 03  /  LE TEMPLE',4:'NIVEAU 04  /  LA TOUR',**greece_levels.HUD_LABELS,**bavaria_levels.HUD_LABELS,**new_york_levels.HUD_LABELS,**hollywood_levels.HUD_LABELS}[self.level_id]
-        if self.in_malibu:
-            label='Malibu Beach'
-        elif self.in_sewers:
-            label=f'{self.sewer_stage} / '+sewer_levels.title(self.sewer_stage,self.settings.language)
-        elif self.in_crypt:
-            label=secret_crypt.LABELS[self.settings.language]
-        elif self.in_secret_excursion:
-            from jumpingjack.secret_olympus_catalog import LABELS as OLYMPUS_LABELS
-            from jumpingjack.secret_cave_catalog import LABELS as SECRET_LABELS
-            label=(OLYMPUS_LABELS if self.in_secret_olympus else SECRET_LABELS)[self.settings.language]
-        if self.in_hades:
-            from jumpingjack.hades_levels import TITLES
-            label=f'H{self.secret_hades["stage"]} / '+translate(TITLES[self.secret_hades['stage']-1],self.settings.language)
-        self.text(label,hud_layout.LEVEL,11,(198,209,199),center=True,max_width=432,outlined=True)
-        self.text('CYCLE',(968,70),12,GOLD,max_width=60,outlined=True)
-        self.text('×',(1110,70),12,GOLD,outlined=True)
-        factor=cycle_multiplier(self.cycle)
-        for start,value in ((1032,self.cycle),(1130,factor)):
-            for index,digit in enumerate(str(value)):
-                self.text(digit,(start+index*8,70),12,GOLD,outlined=True)
-        shown_score=self.score
-        if self.state=='win' and self.victory_started is not None:
-            shown_score-=self.victory_lives*100*factor-sample_life_bonus(self.time-self.victory_started,self.victory_lives,factor).points
-        digits=f'{shown_score:,}'.replace(',',' ')
-        label_width=min(100,self.cache_text('SCORE  ',20,GOLD).get_width()/SCALE)
-        score_x=hud_layout.SCORE[0]-(label_width+sum(6 if digit==' ' else 12 for digit in digits))/2
-        self.text('SCORE  ',(score_x,hud_layout.SCORE[1]),20,GOLD,max_width=100,outlined=True)
-        score_x+=label_width
-        for digit in digits:
-            if digit==' ':score_x+=6;continue
-            self.text(digit,(score_x,hud_layout.SCORE[1]),20,GOLD,outlined=True)
-            score_x+=12
-        animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*max(0.,min(1.,alpha))
-        self.crystal_sprites.draw(self.canvas,*hud_layout.CRYSTAL,animation_time,bob=False)
-        self.counter_text(f'{len(self.taken):02} / {len(self.gems)}',hud_layout.CRYSTAL_COUNT,23,GOLD,max_width=76)
-        self.medallion_sprites.draw(self.canvas,*hud_layout.MEDALLION,animation_time,hud=True)
-        medal_count=len(self.secret_state['collected']) if self.in_secret_excursion else self.medallions.count
-        self.counter_text(f'{medal_count} / {4 if self.in_hades else 3}',hud_layout.MEDALLION_COUNT,20,GOLD,max_width=62)
-        if self.extra_life_notice>0:self.text('VIE +1 OBTENUE',hud_layout.EXTRA_LIFE,10,GOLD,center=True,max_width=290,outlined=True)
-        self.draw_solar_gauge(alpha)
-        if getattr(self,'is_attract',False):
-            self.text(ATTRACT_NOTICE,(VIEW_W/2,682),16,GOLD,center=True,max_width=1100,outlined=True)
-        elif self.state=='play' and self.hero.x<1000 and (self.tower_config is None or self.hero.y>self.tower_config.BASE_Y-180):
-            self.canvas.blit(self.help_panel,((VIEW_W-self.help_panel.get_width())//2,665))
-            self.text('Stick / ← →  Bouger    A / Espace  Saut    Bas / S  Accroupir    RT / B / F  Tir    Maintenir A  Planer',(VIEW_W/2,682),16,center=True,max_width=1040)
-
-    def draw_solar_gauge(self,alpha=1.,low=None):
-        if low is None:low=self.energy.value<RAY_COST
-        color=(247,144,65) if low else GOLD
-        animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*max(0.,min(1.,alpha))
-        self.solar_gauge.draw(self.canvas,self.energy.fraction(alpha),animation_time,low)
-        if self.energy.value<=0:self.text('ÉPUISÉE',hud_layout.ENERGY_WARNING,10,color,center=True,max_width=200,outlined=True)
-        elif self.energy.warning>0:self.text('ÉNERGIE INSUFFISANTE',hud_layout.ENERGY_WARNING,10,(255,160,91),center=True,max_width=200,outlined=True)
 
     def title(self):
         self.menu.draw(self,'title')
