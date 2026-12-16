@@ -39,6 +39,18 @@ class StartupStateTests(unittest.TestCase):
         self.assertIs(restored['callback'],marker);self.assertIsNot(restored['hero'],g.hero)
         self.assertEqual(restored['hero'].x,g.hero.x)
 
+    def test_closing_waits_until_held_keys_are_released(self):
+        # Quitting by holding Enter must not leave its auto-repeat to the console.
+        g=self.g;naps=[]
+        with patch('jumpingjack.main.pg.key.get_pressed',side_effect=[(1,),(1,),(0,)]):
+            g.wait_for_key_release(sleep=naps.append)
+        self.assertEqual(len(naps),2)
+        now=[0.]
+        def clock():now[0]+=.5;return now[0]
+        with patch('jumpingjack.main.pg.key.get_pressed',return_value=(1,)):
+            g.wait_for_key_release(timeout=3.,clock=clock,sleep=naps.append)
+        self.assertLessEqual(len(naps),2+6)
+
     def test_startup_texts_and_textures_fit_their_caches(self):
         g=self.g
         self.assertLess(len(g.text_cache),TEXT_CACHE_LIMIT)

@@ -37,6 +37,13 @@ def detect_system_language():
     except (OSError,ValueError,TypeError):return 'en'
 
 
+def backup(path):
+    """Copy a damaged settings file next to it, as <name>.bak. Best effort."""
+    path=Path(path)
+    try:path.with_name(path.name+'.bak').write_bytes(path.read_bytes())
+    except OSError:pass
+
+
 def detected_settings(**options):
     settings=Settings(language=detect_system_language(),**options)
     settings._language_detected=True
@@ -63,7 +70,7 @@ class Settings:
         if path is None:return cls()
         try:
             values=json.loads(Path(path).read_text(encoding='utf-8'))
-            if not isinstance(values,dict):return cls(language='en')
+            if not isinstance(values,dict):raise ValueError('settings.json ne contient pas un objet JSON')
             options={key:value for key,value in values.items()
                      if key in ('fullscreen','sound','rumble','show_fps','music','vsync') and type(value) is bool}
             for key in ('sound_volume','music_volume'):
@@ -74,10 +81,17 @@ class Settings:
             options['controls']=validated_controls(values.get('controls'))
             if type(values.get('quick_slot')) is int and 0<=values['quick_slot']<5:options['quick_slot']=values['quick_slot']
             if 'language' not in values:return detected_settings(**options)
-            options['language']=values['language'] if isinstance(values['language'],str) and values['language'] in CODES else 'en'
-            return cls(**options)
+            if isinstance(values['language'],str) and values['language'] in CODES:
+                options['language']=values['language'];return cls(**options)
+            return detected_settings(**options)
         except FileNotFoundError:return detected_settings()
-        except (OSError,ValueError):return cls(language='en')
+        except ValueError:
+            # Unreadable JSON: keep the damaged file as settings.json.bak for
+            # inspection, then start again in the system language. The new
+            # settings are saved at startup, replacing the damaged file.
+            backup(path)
+            return detected_settings()
+        except OSError:return detected_settings()
 
     def save(self,path):
         if path is None:return True

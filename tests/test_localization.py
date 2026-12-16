@@ -50,7 +50,7 @@ class CatalogTests(unittest.TestCase):
             for value in ('ru','en','uk','invalid',None,False,[],{}):
                 path.write_text(json.dumps({'language':value,'sound':False}),encoding='utf-8')
                 settings=Settings.load(path)
-                self.assertEqual(settings.language,value if value in ('ru','en') else 'en');self.assertFalse(settings.sound)
+                self.assertEqual(settings.language,value if value in ('ru','en') else 'fr');self.assertFalse(settings.sound)
             choices=Settings(language='fi');self.assertTrue(choices.save(path));self.assertEqual(Settings.load(path),choices)
             path.write_text('{"sound": false}',encoding='utf-8');self.assertEqual(Settings.load(path).language,'fr')
 

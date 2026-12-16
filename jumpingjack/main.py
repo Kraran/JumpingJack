@@ -817,10 +817,25 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if hasattr(self,'screenshots'):self.screenshots.close()
         if hasattr(self,'menu'):self.menu.end_volume_drag(self)
         if hasattr(self,'menu_music'):self.menu_music.close()
+        if not getattr(self,'headless',True):self.wait_for_key_release()
         if canvas is not None:canvas.release()
         if hasattr(self,'gamepads'):self.gamepads.close()
         if pg.display.get_init():pg.mouse.set_visible(True)
         if pg.get_init():pg.quit()
+
+    def wait_for_key_release(self,timeout=3.,clock=time.perf_counter,sleep=time.sleep):
+        """Keep the window until held keys are released. Closing it while
+        Enter (Quitter, maintenir) is still down hands the keyboard focus, and the
+        key's auto-repeat, to the console that started the game."""
+        if not pg.display.get_init():return
+        deadline=clock()+timeout
+        try:
+            while clock()<deadline:
+                pg.event.pump()
+                if not any(pg.key.get_pressed()):break
+                sleep(.01)
+            pg.event.clear()
+        except pg.error:pass
 
     def create_display(self, fullscreen):
         """Rebuild the SDL window without retaining a previous SCALED renderer."""
