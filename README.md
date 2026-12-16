@@ -19,25 +19,25 @@ Jeu de plateforme développé en **Python / Pygame**, version **1.2.0**. Il réu
 
 ## Prérequis
 
-- Python **3.10 ou ultérieur** (vérifié sous Python 3.10 et 3.13 ; Windows, Ubuntu).
+- Python **3.10 à 3.13** (vérifié sous Python 3.10 et 3.13 ; Windows, Ubuntu). Pygame 2.6 ne s’installe pas encore sur Python 3.14 et plus.
 - Pygame 2.6.1 ou supérieur (voir `requirements.txt`).
 
 ## Installation
 
+Sous Windows, `Lancer.bat` s’occupe de tout : au premier lancement, il crée `.venv` avec Python 3.10 à 3.13 et y installe les dépendances. Pour le faire à la main :
+
 ```bash
 git clone https://github.com/Kraran/JumpingJack.git
 cd JumpingJack
-python -m venv .venv
-```
-
-Puis, selon le système :
-
-```bash
-# Windows (PowerShell)
+# Windows (PowerShell) : py -3.13 choisit une version compatible même si « python » est plus récent
+py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 # Linux / macOS
+python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
+
+Pygame 2.6 ne fournit des paquets précompilés que jusqu’à Python 3.13 : avec Python 3.14 ou plus récent, son installation échoue.
 
 `tools/requirements-dev.txt` ajoute les dépendances facultatives des scripts de prévisualisation et des tests. Le jeu ne s’installe pas avec `pip install .` : il est portable et se lance depuis son dossier (voir [Distribution](docs/distribution.md)).
 

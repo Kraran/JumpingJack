@@ -21,6 +21,24 @@ class StartupStateTests(unittest.TestCase):
         self.assertEqual((g.sewer_stage,g.sewer_medals),(0,[]))
         self.assertTrue(g.timeline.frames)
 
+    def test_rewind_snapshot_is_compact_and_keeps_shared_geometry(self):
+        from jumpingjack.time_control import Snapshot
+        g=self.g;g.start_level(1);g.state='play';p=g.platforms[0];g.hero.drop_support=p
+        snapshot=Snapshot(g,{'hero':g.hero,'score':g.score})
+        self.assertIsInstance(snapshot.data,bytes)
+        first,second=snapshot.load(),snapshot.load()
+        self.assertIsNot(first['hero'],g.hero);self.assertIsNot(first['hero'],second['hero'])
+        self.assertIs(first['hero'].drop_support,p);self.assertEqual(first['hero'].x,g.hero.x)
+
+    def test_rewind_snapshot_falls_back_to_a_deep_copy_for_unpicklable_state(self):
+        from jumpingjack.time_control import Snapshot
+        g=self.g;g.start_level(1);marker=lambda:None
+        snapshot=Snapshot(g,{'hero':g.hero,'callback':marker})
+        self.assertIsNone(snapshot.data)
+        restored=snapshot.load()
+        self.assertIs(restored['callback'],marker);self.assertIsNot(restored['hero'],g.hero)
+        self.assertEqual(restored['hero'].x,g.hero.x)
+
     def test_startup_texts_and_textures_fit_their_caches(self):
         g=self.g
         self.assertLess(len(g.text_cache),TEXT_CACHE_LIMIT)

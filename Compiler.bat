@@ -11,7 +11,7 @@ rem            --no-zip       ne cree pas l'archive .zip ni le fichier .sha256
 rem            --console      exe avec console (diagnostic)
 rem            --help         affiche cette aide
 rem
-rem  Prerequis : Python 3.10 ou plus recent (lanceur "py" ou "python" dans le PATH).
+rem  Prerequis : Python 3.10 a 3.13 (lanceur "py" ou "python" dans le PATH).
 rem  Tout se passe dans ce dossier : environnement isole .venv-build\, travail
 rem  dans build\, resultat dans dist\.
 rem ==========================================================================
@@ -58,15 +58,24 @@ echo Dossier : %CD%
 echo.
 
 rem --- 1. Environnement Python isole -----------------------------------------
+rem Un .venv-build cree avec un Python trop recent pour pygame est reconstruit.
+if exist "%PY%" (
+    "%PY%" -c "%SUPPORTED%" >nul 2>&1
+    if errorlevel 1 (
+        echo [INFO] .venv-build utilise une version de Python incompatible avec pygame : reconstruction.
+        rmdir /s /q "%VENV%"
+    )
+)
 if exist "%PY%" goto :venv_ready
 echo [1/6] Creation de l'environnement isole .venv-build ...
 rem pygame 2.6.1 fournit des paquets precompiles pour Python 3.10 a 3.13 :
 rem on prefere ces versions, sinon pip tenterait de compiler pygame.
 set "BASE_PY="
-for %%C in ("python" "py -3.13" "py -3.12" "py -3.11" "py -3.10") do if not defined BASE_PY %%~C -c "%SUPPORTED%" >nul 2>&1 && set "BASE_PY=%%~C"
-for %%C in ("python" "py -3") do if not defined BASE_PY %%~C -c "%RECENT%" >nul 2>&1 && set "BASE_PY=%%~C"
+rem "python" peut designer une version plus recente (3.14, 3.15...) : le
+rem lanceur "py" permet alors de choisir 3.13 a 3.10 explicitement.
+for %%C in ("py -3.13" "py -3.12" "py -3.11" "py -3.10" "python") do if not defined BASE_PY %%~C -c "%SUPPORTED%" >nul 2>&1 && set "BASE_PY=%%~C"
 if not defined BASE_PY (
-    set "FAIL_MSG=Python 3.10 a 3.13 est introuvable. Installez-le depuis https://www.python.org/downloads/ en cochant Add python.exe to PATH."
+    set "FAIL_MSG=Python 3.10 a 3.13 est introuvable : pygame ne s'installe pas sur une version plus recente. Installez Python 3.13 depuis https://www.python.org/downloads/ puis relancez."
     goto :fail
 )
 echo Python utilise :
@@ -80,7 +89,7 @@ echo [1/6] Environnement isole existant : .venv-build
 "%PY%" -c "%RECENT%"
 if errorlevel 1 (set "FAIL_MSG=.venv-build n'utilise pas Python 3.10+ : supprimez le dossier .venv-build puis relancez." & goto :fail)
 "%PY%" -c "%SUPPORTED%"
-if errorlevel 1 echo [ATTENTION] .venv-build utilise une version de Python plus recente que 3.13 : pygame risque de ne pas s'installer.
+if errorlevel 1 (set "FAIL_MSG=.venv-build n'utilise pas Python 3.10 a 3.13 : supprimez le dossier .venv-build puis relancez." & goto :fail)
 
 rem --- 2. Dependances -----------------------------------------------------------
 echo.
