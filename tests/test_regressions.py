@@ -73,4 +73,13 @@ class StartupStateTests(unittest.TestCase):
         self.assertEqual(g.state,'initials')
 
 
+class SplitModuleConstantsTests(unittest.TestCase):
+    def test_extracted_modules_use_the_same_constants_as_main(self):
+        from jumpingjack import main,game_input,hud
+        for name in ('W','H','STEP','GOLD'):
+            self.assertEqual(getattr(game_input,name),getattr(main,name),name)
+        self.assertEqual(hud.GOLD,main.GOLD)
+        self.assertEqual(hud.VIEW_W,main.VIEW_W)
+
+
 if __name__=='__main__':unittest.main()
