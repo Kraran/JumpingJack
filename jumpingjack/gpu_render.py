@@ -6,8 +6,8 @@ from jumpingjack.rendering import integer_viewport, pixel
 FULL_HD=(1920,1080)
 DESIGN=(1280,720)
 SCALE=1.5
-MAX_RESIDENT_TEXTURES=6144
-TEXT_CACHE_LIMIT=4096
+MAX_RESIDENT_TEXTURES=12288
+TEXT_CACHE_LIMIT=8192
 
 
 class NativeCanvas:

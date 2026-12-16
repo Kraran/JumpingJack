@@ -554,6 +554,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.hotseat=None
             self.level_id=1
             self.cycle=1
+            # Sewer progress must exist before any first frame, even with --play.
+            self.sewer_stage=0;self.sewer_medals=[]
             self.life_symbol=load_life_symbol(ROOT/'assets'/'hero-atlas-v2.png')
             self.life_symbol_empty=self.life_symbol.copy()
             self.life_symbol_empty.fill((85,102,120,130),special_flags=pg.BLEND_RGBA_MULT)
@@ -1178,6 +1180,10 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if hasattr(self,'bindings'):txt=self.bindings.hint(txt,self.settings.language)
         txt=translate(txt,self.settings.language)
         key=(txt,size,color,serif)+(('outlined',) if outlined else ())
+        cached=self.text_cache.pop(key,None)
+        if cached is not None:
+            # Least recently used eviction: a HUD text drawn every frame stays resident.
+            self.text_cache[key]=cached;return cached
         if key not in self.text_cache:
             if len(self.text_cache)>=TEXT_CACHE_LIMIT:self.text_cache.pop(next(iter(self.text_cache)))
             if outlined:
@@ -3063,7 +3069,9 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                         if self.state=='play':
                             self.menu.selected['pause']=0;self.enter_menu('pause')
                         elif self.state=='pause':self.resume_from_menu()
-                        else:running=False
+                        # Like the pad's main menu action: never quit from Game Over,
+                        # which would also skip the high score entry.
+                        elif self.state=='game_over':self.continue_or_restart()
                         self.acc=0
                     elif self.bindings.key('confirm',e.key,mods) and self.state in ('win','game_over'):
                         self.continue_or_restart()
