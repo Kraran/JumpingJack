@@ -1,6 +1,7 @@
 """Small warm emission atlases, confined to the gate's four painted lamps."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 
 FRAMES=64
 PERIOD=3.2
@@ -13,8 +14,20 @@ LAMPS=(
     (((851,737),(865,737),(861,754),(854,754)),(858,746),26))
 
 
+BAKE='bavaria-gate-lights'
+
+
 class CastleGateLights:
     def __init__(self,source,gateway):
+        """source: the original gateway illustration, or a callable returning it.
+        It is only read when the baked atlases are missing."""
+        baked=baked_art.load(BAKE,inputs=list(gateway.get_size()))
+        if baked is not None and len(baked[0])==len(LAMPS):
+            self.images,areas=baked[0],[pg.Rect(area) for area in baked[1]]
+            self.areas=areas;self.lamps=list(zip(self.images,areas))
+        else:self.compute(source() if callable(source) else source,gateway)
+
+    def compute(self,source,gateway):
         bounds=source.get_bounding_rect(min_alpha=32)
         sx=gateway.get_width()/bounds.w;sy=gateway.get_height()/bounds.h
         self.lamps=[];self.images=[];self.areas=[]
@@ -60,6 +73,8 @@ class CastleGateLights:
                             image.set_at((x,y),(max(old.r,color.r),max(old.g,color.g),max(old.b,color.b),255))
                 atlas.blit(image,((frame%CELL_COLUMNS)*area.w,(frame//CELL_COLUMNS)*area.h))
             self.lamps.append((atlas,area));self.areas.append(area);self.images.append(atlas)
+        baked_art.record(BAKE,self.images,[list(area) for area in self.areas],list(gateway.get_size()))
+
 
     def draw(self,native,left,top,time):
         frame=int((time%PERIOD)/PERIOD*FRAMES)
