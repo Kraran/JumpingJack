@@ -1,6 +1,7 @@
 """Soft ceiling shafts prepared once; deterministic light and drifting dust."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.rendering import pixel
 
 PERIOD=8.
@@ -12,8 +13,23 @@ OPENINGS=(((400,740,205,680),),
 
 
 class GallerySunlight:
-    def __init__(self,rooms,openings=OPENINGS,*,lean=-225,tint=(255,232,181),sway_range=90):
+    def __init__(self,rooms,openings=OPENINGS,*,lean=-225,tint=(255,232,181),sway_range=90,bake=None):
+        """bake: name of the saved shafts in assets/baked/, or None to always compute them."""
         self.images=[];self.shafts=[];self.lean=lean
+        # The shafts depend on the room layout only, never on the painted pixels.
+        inputs=[[[image.get_width(),room_x] for image,room_x,_ in rooms],
+                [[list(a) for a in apertures] for apertures in openings],lean,list(tint),sway_range]
+        baked=baked_art.load(bake,inputs) if bake else None
+        if baked is not None and len(baked[0])==3*len(baked[1])+1:
+            images,shafts=baked
+            for index,(x,top,left,right,depth) in enumerate(shafts):
+                self.shafts.append((tuple(images[index*3:index*3+3]),x,top,left,right,depth))
+            self.images=list(images);self.mote=images[-1]
+            return
+        self.compute(rooms,openings,lean,tint,sway_range)
+        if bake:baked_art.record(bake,self.images,[list(shaft[1:]) for shaft in self.shafts],inputs)
+
+    def compute(self,rooms,openings,lean,tint,sway_range):
         for room,((image,room_x,_),apertures) in enumerate(zip(rooms,openings)):
             limit=rooms[room+1][1]-room_x if room+1<len(rooms) else image.get_width()
             for left,right,top,depth in apertures:

@@ -55,7 +55,10 @@ def load(name,inputs=None,directory=BAKED_DIR):
 
 def record(name,surfaces,data=None,inputs=None):
     """Note a computed bake. Kept only while baking, never during play."""
-    if not enabled():COMPUTED[name]=(list(surfaces),data,inputs)
+    if enabled():return
+    if name in COMPUTED and COMPUTED[name][2]!=inputs:
+        raise ValueError(f'two different bakes are named {name}')
+    COMPUTED[name]=(list(surfaces),data,inputs)
 
 
 def save(name,surfaces,data=None,inputs=None,directory=BAKED_DIR):

@@ -32,5 +32,5 @@ class GreekGalleryScenery:
                      SceneryLayer('gallery-rooms',tuple(objects),6),
                      SceneryLayer('gallery-near',(*self.foundation,(column,780,0)),12))
         from jumpingjack.gallery_sunlight import GallerySunlight
-        self.sunlight=GallerySunlight(objects)
+        self.sunlight=GallerySunlight(objects,bake='sunlight-greek-gallery')
         self.images+=self.sunlight.images

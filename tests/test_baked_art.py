@@ -10,6 +10,8 @@ import pygame as pg
 from jumpingjack import baked_art
 
 ROOT=Path(__file__).resolve().parents[1]
+# Largest channel difference accepted between platforms (see below).
+PLATFORM_TOLERANCE=2
 
 
 def bake_tool():
@@ -48,8 +50,14 @@ class BakedArtTests(unittest.TestCase):
                     self.assertEqual(image.get_size(),original.get_size())
                     # Opaque scenes (boss victory tableaux) carry no meaningful alpha byte.
                     mode='RGBA' if original.get_flags()&pg.SRCALPHA else 'RGB'
-                    self.assertEqual(pg.image.tobytes(image,mode),pg.image.tobytes(original,mode),
-                                     f'{name}: run python tools/bake_art.py')
+                    saved,computed=pg.image.tobytes(image,mode),pg.image.tobytes(original,mode)
+                    if saved!=computed:
+                        # pygame's smoothscale is not bit-identical between
+                        # Linux and Windows builds: a bake sampled from a
+                        # smoothscaled painting may differ by a level or two.
+                        # A stale bake differs far more than that.
+                        self.assertLessEqual(max(abs(a-b) for a,b in zip(saved,computed)),PLATFORM_TOLERANCE,
+                                             f'{name}: run python tools/bake_art.py')
 
     def test_bavaria_loads_every_bake_without_recomputing_it(self):
         from jumpingjack import castle_route_scenery

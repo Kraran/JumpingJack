@@ -45,7 +45,8 @@ class CryptArt:
                 pg.draw.circle(self.glow,tuple(round(c*intensity) for c in (114,65,21)),(128*i+64,64),r)
         # The blue shafts start at the sill and fan out beside the chest.
         self.window=GallerySunlight(((self.plate,0,0),),(((3174,3302,218,448),),),
-                                    lean=-330,tint=(158,229,255),sway_range=54)
+                                    lean=-330,tint=(158,229,255),sway_range=54,
+                                    bake='sunlight-crypt')
         self.images=[self.plate,self.glow,*self.window.images]
         self.candles=[(round(x*self.plate.get_width()/2172),round(y*1120/724))
                       for x,y in ((368,374),(522,119),(846,363),(1115,119),

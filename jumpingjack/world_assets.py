@@ -144,6 +144,12 @@ LOADERS={'egypt':_egypt,'greece':_greece,'bavaria':_bavaria,'new_york':_new_york
 IMAGE_PLAN='world-images.json'
 
 
+def core_types(game):
+    """Classes of the art loaded at startup and kept for the whole session."""
+    return {type(value) for name,value in vars(game).items()
+            if name.endswith(('_art','_sprites')) and name not in ATTRIBUTE_WORLD}
+
+
 def image_plan(key,assets):
     """Names to decode ahead while key is prepared in the background, or None."""
     try:plans=json.loads((assets/IMAGE_PLAN).read_text(encoding='utf-8'))
@@ -223,19 +229,20 @@ def prepare_texts(game,key):
         for label in (encounter.intro_title,encounter.phase_title,encounter.defeat_title):text(label,22,outlined=True)
 
 
-def clear_load_caches(keep=('jumpingjack.localization',)):
+def clear_load_caches(keep=('jumpingjack.localization',),keep_types=()):
     """Forget the art that loaders keep in lru_caches (DesertArt.load…).
 
     Those caches let tests build many games cheaply; in play they would keep
-    a released world alive. Core art stays referenced by the game, so
-    clearing its caches only costs a reload that never happens."""
+    a released world alive. keep_types: classes of the core art. The game
+    keeps that art anyway, and boss lots load it again (SobekArt.load), so
+    their caches stay."""
     import sys
     for name,module in list(sys.modules.items()):
         if not name.startswith('jumpingjack.') or name in keep or module is None:continue
         for value in list(vars(module).values()):
             if getattr(value,'__module__',None)!=name:continue
             if callable(getattr(value,'cache_clear',None)):value.cache_clear()
-            elif isinstance(value,type):
+            elif isinstance(value,type) and value not in keep_types:
                 for member in vars(value).values():
                     target=getattr(member,'__func__',member)
                     if callable(getattr(target,'cache_clear',None)):target.cache_clear()
