@@ -255,7 +255,8 @@ class SceneDrawing:
         original=self.canvas
         tower=self.tower_config
         animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha
-        art=self.hades_art if self.in_hades else self.new_york_art if self.level_id==16 else self.bavaria_art if self.level_id==12 else self.tower_art
+        # The sewer shafts draw with sewer_art only; tower_art belongs to Egypt.
+        art=None if self.in_sewers else self.hades_art if self.in_hades else self.new_york_art if self.level_id==16 else self.bavaria_art if self.level_id==12 else self.tower_art
         if self.in_hades:
             art.background(self.native_canvas,4,0.,render_y,animation_time)
             if self.temple_exit.active or self.secret_hades['completed']:
