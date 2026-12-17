@@ -7,7 +7,7 @@ from unittest.mock import patch,Mock
 from jumpingjack.main import Game,STEP
 from jumpingjack.gamepad import RUMBLE_EFFECTS
 from jumpingjack.lives import game_over_tune
-from jumpingjack.localization import CODES,translate
+from jumpingjack.localization import CODES,fill
 from jumpingjack.savegame import capture,restore,validate
 
 
@@ -74,6 +74,6 @@ class GameOverTests(unittest.TestCase):
             g.sound_on=True;g.sound('game_over');play.assert_called_once()
             self.assertIs(play.call_args.args[0],g.sounds['game_over'])
         for language in CODES:
-            result=translate('14 éclats solaires   ·   02:05   ·   3 morts',language)
+            result=fill('{shards} éclats solaires   ·   {time}   ·   {deaths} morts',language,shards=14,time='02:05',deaths=3)
             for value in ('14','02:05','3'):self.assertIn(value,result)
             if language!='fr':self.assertNotIn('éclats solaires',result)

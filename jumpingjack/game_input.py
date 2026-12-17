@@ -5,6 +5,7 @@ import pygame as pg
 from jumpingjack.attract import input_event as attract_input,pad_activity as attract_pad
 from jumpingjack.cheat_codes import BOSSES as BOSS_CODES,HADES_STAGES,SEWER_STAGES
 from jumpingjack.gamepad import merge_axis
+from jumpingjack.localization import fill
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.menu import PAGES as MENU_PAGES
 from jumpingjack.rendering import integer_viewport
@@ -54,7 +55,7 @@ class GameInput:
             if typed and self.menu.feed_code(character,self.time):
                 code=self.menu.code_used;level_id=self.menu.code_level
                 if code in BOSS_CODES and self.encounter_class(level_id) is None:
-                    self.menu.message=f'{code} : ce boss n’est pas encore disponible.'
+                    self.menu.message=fill('{code} : ce boss n’est pas encore disponible.',self.settings.language,code=code)
                     self.cache_text(self.menu.message,12,GOLD)
                     self.menu_sound('denied')
                     return

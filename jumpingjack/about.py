@@ -13,6 +13,7 @@ PROFILE_URL='https://github.com/Kraran'
 REPOSITORY_URL='https://github.com/Kraran/JumpingJack'
 PORTRAIT=pg.Rect(900,218,240,342)
 LABELS=('Profil Kraran','Dépôt GitHub','Retour')
+ACTIONS=('profile','repository','back')
 RECTANGLES=(PORTRAIT,pg.Rect(108,578,340,42),pg.Rect(108,632,280,42))
 TEXTS={
     'À propos':'About','À PROPOS':'ABOUT','Profil Kraran':'Kraran profile','Dépôt GitHub':'GitHub repository',

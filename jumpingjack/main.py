@@ -766,8 +766,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if device=='pad' or device is None and getattr(getattr(self,'pad',None),'connected',False):return 'pad'
         return 'keyboard'
 
-    def text(self,txt,pos,size=20,color=(246,236,210),serif=False,center=False,max_width=None,outlined=False):
-        s=self.cache_text(txt,size,color,serif,outlined=outlined)
+    def text(self,txt,pos,size=20,color=(246,236,210),serif=False,center=False,max_width=None,outlined=False,translated=False):
+        s=self.cache_text(txt,size,color,serif,outlined=outlined,translated=translated)
         if outlined:
             w,h=s.get_width()-6,s.get_height()-6
             factor=min(1.,max_width*SCALE/w) if max_width is not None and w else 1.

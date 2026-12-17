@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
-from jumpingjack.localization import CODES,LANGUAGES,CORE,CORE_KEYS,SENTENCES,SENTENCE_KEYS,translate,LOADING_CATEGORIES
+from jumpingjack.localization import CODES,LANGUAGES,CORE,CORE_KEYS,SENTENCES,SENTENCE_KEYS,translate,fill,LOADING_CATEGORIES
 from jumpingjack.settings import Settings
 from jumpingjack.main import Game
 from jumpingjack.savegame import capture
@@ -17,12 +17,16 @@ from jumpingjack.version import VERSION
 
 
 class CatalogTests(unittest.TestCase):
-    def test_formatted_load_confirmation_translates_for_every_slot(self):
-        template='Reprendre la case {slot} et remplacer la partie en cours.'
+    def test_message_templates_keep_their_fields_in_every_language(self):
+        import string
+        from jumpingjack.ui_catalog import ROWS
+        templates=[*ROWS['fr']['templates'],'Reprendre la case {slot} et remplacer la partie en cours.']
+        def fields(text):return sorted(name for _literal,name,_spec,_conversion in string.Formatter().parse(text) if name)
         for language in CODES:
-            for slot in range(1,6):
-                self.assertEqual(translate(template.format(slot=slot),language),
-                                 translate(template,language).format(slot=slot))
+            for template in templates:
+                translated=translate(template,language)
+                self.assertEqual(fields(translated),fields(template),(language,template))
+                if language!='fr':self.assertNotEqual(translated,template,(language,template))
 
     def test_all_twenty_languages_have_complete_catalogs(self):
         self.assertEqual(len(CODES),20)
@@ -35,13 +39,14 @@ class CatalogTests(unittest.TestCase):
                     self.assertNotEqual(translate(source,code),source)
 
     def test_cyrillic_and_latin_saved_summaries_keep_numbers_and_translate_labels(self):
-        header='Emplacement 2 · Niveau 03 · 4 vies'
-        detail='Parcours 90 % · Éclats 12/79 · Médaillons 2/3 · Énergie 70 % · Temps 04:21'
+        header='Emplacement {slot} · Niveau {level} · {lives} vies'
+        detail='Parcours {progress} % · Éclats {shards} · Médaillons {medallions} · Énergie {energy} % · Temps {time}'
         for code in CODES[1:]:
-            result=translate(header,code)+' '+translate(detail,code)
+            result=(fill(header,code,slot=2,level='03',lives=4)+' '
+                    +fill(detail,code,progress=90,shards='12/79',medallions='2/3',energy=70,time='04:21'))
             for number in ('03','90','12/79','2/3','70','04:21'):self.assertIn(number,result)
             self.assertNotIn('Emplacement',result);self.assertNotIn('Énergie',result)
-        self.assertIn('Ячейка',translate(header,'ru'));self.assertIn('ХРАМ',translate('NIVEAU 03  /  LE TEMPLE','ru'))
+        self.assertIn('Ячейка',fill(header,'ru',slot=2,level='03',lives=4));self.assertIn('ХРАМ',translate('NIVEAU 03  /  LE TEMPLE','ru'))
 
     @patch('jumpingjack.settings.detect_system_language',return_value='fr')
     def test_settings_accept_only_supported_language_codes_and_keep_old_files_compatible(self,detect):
@@ -119,7 +124,7 @@ class LanguageMenuTests(unittest.TestCase):
             image=g.menu.flags.atlas.subsurface(g.menu.flags.areas[code])
             flags.append(pg.image.tobytes(image,'RGB'))
             self.assertNotEqual(translate('Configuration',code),'Configuration')
-            self.assertNotIn('morts',translate('1 / 79 éclats solaires   ·   04:21   ·   2 morts',code))
+            self.assertNotIn('morts',fill('{shards} éclats solaires   ·   {time}   ·   {deaths} morts',code,shards=1,time='04:21',deaths=2))
             g.set_language(code);g.enter_menu('languages');g.draw(1,present=False)
         self.assertEqual(len(set(flags)),5)
 
@@ -132,7 +137,8 @@ class LanguageMenuTests(unittest.TestCase):
                 g.enter_menu(page);g.draw(1,present=False)
             g.state='play';g.extra_life_notice=1;g.energy.warning=1;g.draw(1,present=False)
             g.state='pause';g.controller_lost=True;g.draw(1,present=False)
-            sources={call.args[0] for call in text.call_args_list}
+            # Texts filled from a catalogue template arrive already translated.
+            sources={call.args[0] for call in text.call_args_list if not call.kwargs.get('translated')}
         allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran'}
         for source in sources:
             # "Score" has the same spelling in French and English.
@@ -144,9 +150,8 @@ class LanguageMenuTests(unittest.TestCase):
             self.assertNotEqual(translate(source,'en'),source,source)
 
     def test_hades_and_two_player_slot_headers_and_boss_notice_are_translated(self):
-        from jumpingjack.localization import translate
-        self.assertEqual(translate('Emplacement 2 · H3 · 3 vies','en'),'Slot 2 · H3 · Lives: 3')
-        self.assertEqual(translate('Emplacement 1 · Niveau 07 · 2 vies · 2P / P2','en'),'Slot 1 · Level 07 · Lives: 2 · 2P / P2')
-        self.assertEqual(translate('BOS1 : ce boss n’est pas encore disponible.','en'),'BOS1 : this boss is not available yet.')
+        self.assertEqual(fill('Emplacement {slot} · {stage} · {lives} vies','en',slot=2,stage='H3',lives=3),'Slot 2 · H3 · Lives: 3')
+        self.assertEqual(fill('Emplacement {slot} · Niveau {level} · {lives} vies','en',slot=1,level='07',lives=2),'Slot 1 · Level 07 · Lives: 2')
+        self.assertEqual(fill('{code} : ce boss n’est pas encore disponible.','en',code='BOS1'),'BOS1 : this boss is not available yet.')
         for source in ('IGNORER CE SCORE ?','Votre score ne sera pas enregistré dans le classement.','Ignorer ce score','Revenir aux initiales','Nouvelle partie'):
             for language in ('en','de','ru','sr'):self.assertNotEqual(translate(source,language),source,(source,language))

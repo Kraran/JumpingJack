@@ -5,8 +5,8 @@ import pygame as pg
 from jumpingjack import about
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES
 from jumpingjack.gpu_render import DESIGN
-from jumpingjack.localization import translate,CODES
-from jumpingjack.menu import PAGES as MENU_PAGES,LABELS
+from jumpingjack.localization import translate,fill,CODES
+from jumpingjack.menu import PAGES as MENU_PAGES,ACTIONS,row
 from jumpingjack.savegame import capture as capture_save,restore as restore_save
 from jumpingjack.high_scores import Initials
 
@@ -194,6 +194,19 @@ class MenuFlow:
         elif before!=(self.menu.selected[page],vars(self.settings).copy(),self.fullscreen,self.show_fps,self.sound_on,self.gamepads.rumble_enabled):
             self.menu_sound('move')
 
+    # Back from each page that does not handle it itself; a callable target is
+    # resolved when Back is pressed.
+    MENU_BACK={
+        'help':lambda self:self.enter_menu(self.menu.help_origin),
+        'players':'title','matchover':'title','about':'title',
+        'highscores':lambda self:self.leave_score_page(),
+        'skip_score':'initials','controls':'settings','languages':'settings','bezels':'settings',
+        'settings':lambda self:self.enter_menu(self.menu.origin),
+        'load':lambda self:self.enter_menu(self.menu.origin),
+        'save':'win','overwrite':'save','load_confirm':'load',
+        'pause':lambda self:self.resume_from_menu(),
+    }
+
     def _menu_action(self,action):
         page=self.state
         if page not in MENU_PAGES:return
@@ -204,144 +217,145 @@ class MenuFlow:
         if action in ('up','down'):
             self.menu.move(page,-1 if action=='up' else 1);return
         if action=='back':
-            if page=='help':self.enter_menu(self.menu.help_origin)
-            elif page in ('players','matchover','about'):self.enter_menu('title')
-            elif page=='highscores':self.leave_score_page()
-            elif page=='skip_score':self.enter_menu('initials')
-            elif page=='controls':self.enter_menu('settings')
-            elif page=='settings':self.enter_menu(self.menu.origin)
-            elif page=='save':self.enter_menu('win')
-            elif page=='load':self.enter_menu(self.menu.origin)
-            elif page=='overwrite':self.enter_menu('save')
-            elif page=='languages':self.enter_menu('settings')
-            elif page=='bezels':self.enter_menu('settings')
-            elif page=='pause':self.resume_from_menu()
-            else:self.quit_requested=True
+            target=self.MENU_BACK.get(page)
+            if callable(target):target(self)
+            elif target is not None:self.enter_menu(target)
             return
+        handler=getattr(self,'_menu_'+page,None)
+        if handler is None:return
         index=self.menu.selected[page]
-        if page=='pause' and action=='activate':
-            label=LABELS[page][index]
-            if label=='Reprendre':self.resume_from_menu()
-            elif label=='Configuration':self.menu.origin=page;self.enter_menu('settings')
-            elif label=='Charger une partie':
-                if not self.saves_available():return self.no_save_yet()
-                self.enter_menu('load')
-            elif label=='Nouvelle partie':self.resume_from_menu(new_game=True)
-            elif label=='Menu principal':
-                self.menu.selected['title']=0
-                if not self.offer_high_score('title'):self.enter_menu('title')
-            elif label=='Aide':self.menu.help_origin=page;self.enter_menu('help')
-            elif not self.offer_high_score('quit'):self.quit_requested=True
-            return
-        if page=='help':
-            if action in ('left','right'):
-                self.menu.help_tab=(self.menu.help_tab+(-1 if action=='left' else 1))%len(self.menu.help_tabs)
-                self.menu.selected['help']=self.menu.help_tab
-            elif action=='activate':
-                if index==len(self.menu.help_tabs):self.enter_menu(self.menu.help_origin)
-                else:self.menu.help_tab=index
-            return
-        if page=='about':
-            if action=='activate':
-                if index==2:self.enter_menu('title')
-                else:
-                    try:opened=about.open_link(index)
-                    except OSError:opened=False
-                    if not opened:
-                        self.menu.message='Impossible d’ouvrir le navigateur.'
-                        return False
-                    self.menu.message=''
-            return
-        if page=='skip_score':
-            if action=='activate':
-                if index==0:self.leave_score_page()
-                else:self.enter_menu('initials')
-            return
-        if page in ('players','handoff','matchover'):
-            if action!='activate':return
-            if page=='players':
-                if index==2:self.enter_menu('title')
-                else:self.start_players(index+1)
-            elif page=='handoff':self.resume_from_menu()
-            else:self.enter_menu('title')
-            return
-        if page=='bezels':
-            if action=='activate':
-                if index==len(BEZEL_MODES):self.enter_menu('settings')
-                else:self.set_bezel(BEZEL_MODES[index])
-            elif action in ('left','right'):
-                offset=-1 if action=='left' else 1
-                self.set_bezel(BEZEL_MODES[(BEZEL_MODES.index(self.settings.bezel)+offset)%len(BEZEL_MODES)])
-                self.menu.selected['bezels']=BEZEL_MODES.index(self.settings.bezel)
-            return
-        if page=='languages':
-            if action in ('left','right') and index<len(CODES):self.menu.selected[page]=index^1
-            elif action=='activate':
-                if index==len(CODES):self.enter_menu('settings')
-                else:self.set_language(CODES[index])
-            return
-        if page in ('save','load','overwrite'):
-            if action!='activate':return
-            if page=='overwrite':
-                if index==0:return self.save_slot(self.menu.slot_index)
-                else:self.enter_menu('save')
-            elif index==5:self.enter_menu('win' if page=='save' else self.menu.origin)
-            elif page=='save':
-                self.menu.slot_index=index
-                if self.menu.slots[index].status!='empty':
-                    self.menu.selected['overwrite']=1;self.enter_menu('overwrite')
-                else:return self.save_slot(index)
-            elif self.menu.origin=='pause' and self.menu.slots[index].status=='ready':
-                self.quick_operation='quick_load';self.quick_return='load'
-                self.menu.slot_index=index;self.menu.selected['load_confirm']=1
-                self.enter_menu('load_confirm')
-            else:return self.load_slot(index)
-            return
-        if page=='settings':
-            if index==0:self.toggle_fullscreen()
-            elif index==1:self.toggle_vsync()
-            elif index==2:
-                if action=='activate':self.toggle_sound()
-                else:self.adjust_volume('sound',-1 if action=='left' else 1)
-            elif index==3:
-                self.gamepads.rumble_enabled=not self.gamepads.rumble_enabled
-                if not self.gamepads.rumble_enabled:self.gamepads.stop_rumble()
-                self.save_settings()
-            elif index==4:
-                self.show_fps=not self.show_fps;self.save_settings()
-            elif action=='activate' and index==5:self.enter_menu('controls')
-            elif action=='activate' and index==6:
-                self.menu.selected['languages']=CODES.index(self.settings.language);self.enter_menu('languages')
-            elif action in ('left','right') and index==6:
-                offset=-1 if action=='left' else 1
-                self.set_language(CODES[(CODES.index(self.settings.language)+offset)%len(CODES)])
-            elif index==7:
-                if action=='activate':self.toggle_music()
-                else:self.adjust_volume('music',-1 if action=='left' else 1)
-            elif action=='activate' and index==8:
-                self.menu.selected['bezels']=BEZEL_MODES.index(self.settings.bezel);self.enter_menu('bezels')
-            elif action in ('left','right') and index==8:
-                offset=-1 if action=='left' else 1
-                self.set_bezel(BEZEL_MODES[(BEZEL_MODES.index(self.settings.bezel)+offset)%len(BEZEL_MODES)])
-            elif action=='activate' and index==9:self.enter_menu(self.menu.origin)
+        return handler(action,ACTIONS[page][index],index)
+
+    def _menu_title(self,action,choice,index):
+        if action!='activate':return
+        if choice=='play':self.enter_menu('players')
+        elif choice=='settings':self.menu.origin='title';self.enter_menu('settings')
+        elif choice=='load':
+            if not self.saves_available():return self.no_save_yet()
+            self.enter_menu('load')
+        elif choice=='highscores':
+            self.score_origin='title';self.score_highlight=None;self.enter_menu('highscores')
+        elif choice=='help':
+            self.menu.help_origin='title';self.menu.selected['help']=self.menu.help_tab;self.enter_menu('help')
+        elif choice=='about':self.menu.selected['about']=row('about','back');self.enter_menu('about')
+        elif choice=='quit':self.quit_requested=True
+
+    def _menu_pause(self,action,choice,index):
+        if action!='activate':return
+        if choice=='resume':self.resume_from_menu()
+        elif choice=='settings':self.menu.origin='pause';self.enter_menu('settings')
+        elif choice=='load':
+            if not self.saves_available():return self.no_save_yet()
+            self.enter_menu('load')
+        elif choice=='new_game':self.resume_from_menu(new_game=True)
+        elif choice=='main_menu':
+            self.menu.selected['title']=0
+            if not self.offer_high_score('title'):self.enter_menu('title')
+        elif choice=='help':self.menu.help_origin='pause';self.enter_menu('help')
+        elif choice=='quit' and not self.offer_high_score('quit'):self.quit_requested=True
+
+    def _menu_help(self,action,choice,index):
+        if action in ('left','right'):
+            self.menu.help_tab=(self.menu.help_tab+(-1 if action=='left' else 1))%len(self.menu.help_tabs)
+            self.menu.selected['help']=self.menu.help_tab
         elif action=='activate':
-            if page=='title' and index==4:
-                self.menu.help_origin=page;self.menu.selected['help']=self.menu.help_tab;self.enter_menu('help')
-            elif page=='highscores':self.leave_score_page()
-            elif page=='controls':self.enter_menu('settings')
-            elif index==0:
-                if page=='title':self.enter_menu('players')
-                else:self.resume_from_menu()
-            elif index==1:
-                self.menu.origin=page;self.enter_menu('settings')
-            elif index==2:
-                if page=='title' and not self.saves_available():return self.no_save_yet()
-                self.enter_menu('load')
-            elif page=='title' and index==3:
-                self.score_origin='title';self.score_highlight=None;self.enter_menu('highscores')
-            elif page=='title' and index==5:
-                self.menu.selected['about']=2;self.enter_menu('about')
-            else:self.quit_requested=True
+            if choice=='back':self.enter_menu(self.menu.help_origin)
+            else:self.menu.help_tab=index
+
+    def _menu_about(self,action,choice,index):
+        if action!='activate':return
+        if choice=='back':self.enter_menu('title');return
+        try:opened=about.open_link(index)
+        except OSError:opened=False
+        if not opened:
+            self.menu.message='Impossible d’ouvrir le navigateur.'
+            return False
+        self.menu.message=''
+
+    def _menu_skip_score(self,action,choice,index):
+        if action!='activate':return
+        if choice=='skip':self.leave_score_page()
+        else:self.enter_menu('initials')
+
+    def _menu_players(self,action,choice,index):
+        if action!='activate':return
+        if choice=='back':self.enter_menu('title')
+        else:self.start_players(2 if choice=='two_players' else 1)
+
+    def _menu_handoff(self,action,choice,index):
+        if action=='activate':self.resume_from_menu()
+
+    def _menu_matchover(self,action,choice,index):
+        if action=='activate':self.enter_menu('title')
+
+    def _menu_highscores(self,action,choice,index):
+        if action=='activate':self.leave_score_page()
+
+    def _menu_bezels(self,action,choice,index):
+        if action=='activate':
+            if choice=='back':self.enter_menu('settings')
+            else:self.set_bezel(BEZEL_MODES[index])
+        elif action in ('left','right'):
+            self.step_bezel(-1 if action=='left' else 1)
+            self.menu.selected['bezels']=BEZEL_MODES.index(self.settings.bezel)
+
+    def _menu_languages(self,action,choice,index):
+        if action in ('left','right') and choice=='language':self.menu.selected['languages']=index^1
+        elif action=='activate':
+            if choice=='back':self.enter_menu('settings')
+            else:self.set_language(CODES[index])
+
+    def _menu_save(self,action,choice,index):
+        if action!='activate':return
+        if choice=='back':self.enter_menu('win');return
+        self.menu.slot_index=index
+        if self.menu.slots[index].status!='empty':
+            self.menu.selected['overwrite']=row('overwrite','cancel');self.enter_menu('overwrite')
+        else:return self.save_slot(index)
+
+    def _menu_load(self,action,choice,index):
+        if action!='activate':return
+        if choice=='back':self.enter_menu(self.menu.origin);return
+        if self.menu.origin=='pause' and self.menu.slots[index].status=='ready':
+            # Loading from a run asks first: it replaces the game in progress.
+            self.quick_operation='quick_load';self.quick_return='load'
+            self.menu.slot_index=index;self.menu.selected['load_confirm']=row('load_confirm','cancel')
+            self.enter_menu('load_confirm');return
+        return self.load_slot(index)
+
+    def _menu_overwrite(self,action,choice,index):
+        if action!='activate':return
+        if choice=='confirm':return self.save_slot(self.menu.slot_index)
+        self.enter_menu('save')
+
+    def _menu_load_confirm(self,action,choice,index):
+        if action!='activate':return
+        if choice=='confirm':return self.load_slot(self.menu.slot_index)
+        self.enter_menu('load')
+
+    def step_bezel(self,offset):
+        self.set_bezel(BEZEL_MODES[(BEZEL_MODES.index(self.settings.bezel)+offset)%len(BEZEL_MODES)])
+
+    def _menu_settings(self,action,choice,index):
+        activate=action=='activate';offset=-1 if action=='left' else 1
+        if choice=='display':self.toggle_fullscreen()
+        elif choice=='vsync':self.toggle_vsync()
+        elif choice=='rumble':
+            self.gamepads.rumble_enabled=not self.gamepads.rumble_enabled
+            if not self.gamepads.rumble_enabled:self.gamepads.stop_rumble()
+            self.save_settings()
+        elif choice=='fps':self.show_fps=not self.show_fps;self.save_settings()
+        elif choice in ('sound','music'):
+            if activate:self.toggle_sound() if choice=='sound' else self.toggle_music()
+            else:self.adjust_volume(choice,offset)
+        elif choice=='language':
+            if activate:self.menu.selected['languages']=CODES.index(self.settings.language);self.enter_menu('languages')
+            else:self.set_language(CODES[(CODES.index(self.settings.language)+offset)%len(CODES)])
+        elif choice=='bezel':
+            if activate:self.menu.selected['bezels']=BEZEL_MODES.index(self.settings.bezel);self.enter_menu('bezels')
+            else:self.step_bezel(offset)
+        elif activate and choice=='controls':self.enter_menu('controls')
+        elif activate and choice=='back':self.enter_menu(self.menu.origin)
 
     def save_slot(self,index):
         if not self.can_save():return False
@@ -353,7 +367,7 @@ class MenuFlow:
             self.settings.quick_slot=index;self.save_settings()
             self.menu.refresh_slots(self)
             self.menu.selected['win']=0;self.finish_results_reveal()
-            self.enter_menu('win');self.menu.message=f'Partie sauvegardée dans l’emplacement {index+1}.'
+            self.enter_menu('win');self.menu.message=fill('Partie sauvegardée dans l’emplacement {slot}.',self.settings.language,slot=index+1)
             return True
 
     def load_slot(self,index):
@@ -400,7 +414,8 @@ class MenuFlow:
             while parent is not None:
                 shards+=parent['level_stats']['shards'];elapsed+=int(parent['elapsed']);deaths+=parent['deaths']
                 parent=parent.get('secret_olympus',{}).get('parent')
-        return f'{shards} éclats solaires   ·   {elapsed//60:02}:{elapsed%60:02}   ·   {deaths} morts'
+        return fill('{shards} éclats solaires   ·   {time}   ·   {deaths} morts',self.settings.language,
+                    shards=shards,time=f'{elapsed//60:02}:{elapsed%60:02}',deaths=deaths)
 
     def draw_game_over(self):
         self.canvas.blit(self.overlay_shade,(0,0))
@@ -409,7 +424,7 @@ class MenuFlow:
         self.text('Vous avez perdu toutes vos vies.',(VIEW_W/2,330),24,center=True)
         self.text(f'{translate("Niveau",self.settings.language)} {self.level_id:02}',(VIEW_W/2,379),18,GOLD,center=True)
         self.text(self.game_over_results(),
-                  (VIEW_W/2,420),22,center=True,max_width=VIEW_W-100)
+                  (VIEW_W/2,420),22,center=True,max_width=VIEW_W-100,translated=True)
         self.text(f'SCORE  {self.score:,}'.replace(',',' '),(VIEW_W/2,461),24,GOLD,center=True,max_width=VIEW_W-100)
         self.text('Entrée, Start ou A pour continuer' if self.hotseat is not None else 'Entrée, Start ou A pour une nouvelle partie',(VIEW_W/2,505),18,center=True,max_width=VIEW_W-100)
 

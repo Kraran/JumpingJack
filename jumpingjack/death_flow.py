@@ -109,7 +109,7 @@ class HeroDeathFlow:
     def finish_death(self):
         if self.lives==0:
             self.state='game_over'
-            self.cache_text(self.game_over_results(),22)
+            self.cache_text(self.game_over_results(),22,translated=True)
             self.cache_text(f'{translate("Niveau",self.settings.language)} {self.level_id:02}',18,GOLD)
             self.sound('game_over')
             self.hero_animation.reset()
