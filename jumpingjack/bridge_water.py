@@ -1,6 +1,7 @@
 """Preloaded alpine stream: moving reflections and foam, fixed stone banks."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
 
@@ -18,8 +19,18 @@ class BridgeWater:
         return (7+3.4*math.sin(x*.027-phase)+2.1*math.sin(x*.061+phase*2)
                 +.9*math.sin(x*.127-phase*3))
 
+    BAKE='bavaria-bridge-water'
+
     def __init__(self,structure,texture):
+        """texture: the stream material, or a callable returning it. It is only
+        read when the baked mask and frames are missing."""
         self.width=structure.get_width()
+        baked=baked_art.load(self.BAKE,inputs=list(structure.get_size()))
+        if baked is not None and len(baked[0])==2:
+            self.mask,self.atlas=baked[0];self.images=[self.atlas]
+        else:self.compute(structure,texture() if callable(texture) else texture)
+
+    def compute(self,structure,texture):
         # One continuous river crosses all three differently carved modules.
         tile=pg.transform.smoothscale(texture,(903,self.HEIGHT)).convert_alpha()
         joined=tile.subsurface((0,0,855,self.HEIGHT)).copy()
@@ -82,6 +93,7 @@ class BridgeWater:
             image.blit(surface,(0,0),special_flags=pg.BLEND_RGBA_MULT)
             self.atlas.blit(image,(0,frame*self.HEIGHT))
         self.images=[self.atlas]
+        baked_art.record(self.BAKE,(self.mask,self.atlas),inputs=list(structure.get_size()))
 
     def sample(self,time):
         phase=(time/self.PERIOD%1)*self.FRAMES

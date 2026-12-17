@@ -94,7 +94,7 @@ class BavariaArt:
         self.bridge_abutments=load_abutments(assets,self.stones[0])
         structure.blit(self.bridge_abutments[0],(0,0))
         structure.blit(self.bridge_abutments[1],(structure.get_width()-self.bridge_abutments[1].get_width(),0))
-        self.bridge_water=BridgeWater(structure,opaque('bavaria-alpine-stream-v1.png'))
+        self.bridge_water=BridgeWater(structure,lambda:opaque('bavaria-alpine-stream-v1.png'))
         self.bridge=pg.Surface(structure.get_size(),pg.SRCALPHA).convert_alpha()
         # Water is supplied entirely by its animated alpha contour. A static
         # opaque band here would show through above the receding wave edge.

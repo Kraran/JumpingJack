@@ -5,6 +5,7 @@ The render path only crops and blits resident images at absolute camera offsets.
 """
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.image_loading import load_image
 from jumpingjack.rendering import pixel
 from jumpingjack.gpu_render import SCALE
@@ -40,13 +41,23 @@ def material_strip(source,height,sample_width=768):
     return joined(strip)
 
 
-def supported_structure(image,ground,paving,walkline,height,origin,banks,margin=SUPPORT_MARGIN):
+def supported_structure(image,ground,paving,walkline,height,origin,banks,margin=SUPPORT_MARGIN,bake=None):
     """Bake solid terrain under the complete lower contour, including corners.
 
     The source illustration, its rock foundation and its forecourt become a
     single image. No slower layer can show through beneath a raised corner.
     The low outer slopes meet the continuous ground beyond the building.
+    bake: name under which tools/bake_art.py saves the result.
     """
+    inputs=[list(image.get_size()),walkline,height,origin,margin]
+    baked=baked_art.load(bake,inputs) if bake else None
+    if baked is not None and len(baked[0])==1:return baked[0][0],tuple(baked[1])
+    result,profile=compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin)
+    if bake:baked_art.record(bake,(result,),list(profile),inputs)
+    return result,profile
+
+
+def compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin):
     source_width,source_height=image.get_size();width=source_width+2*margin
     art=pg.Surface((width,height),pg.SRCALPHA).convert_alpha()
     # Real illustrated slopes bridge each imported lower corner to the common
@@ -169,7 +180,7 @@ class CastleRouteScenery:
                     self.images+=self.drain_water.images
                 if numerator==12:
                     sides=tuple(banks[index] for index in pairs[name])
-                    image,profile=supported_structure(image,ground,paving,930-y,1080-y,x,sides)
+                    image,profile=supported_structure(image,ground,paving,930-y,1080-y,x,sides,bake=f'bavaria-support-{name}')
                     self.supports[name]=(image,profile,930-y,SUPPORT_MARGIN)
                     objects.append((image,x-SUPPORT_MARGIN,y))
                 else:objects.append((image,x,y))
@@ -184,12 +195,12 @@ class CastleRouteScenery:
         shell.blit(self.curtain,(0,gateway.get_height()-self.curtain.get_height()))
         shell.blit(gateway,(self.gate_offset,0))
         self.entrance,profile=supported_structure(shell,ground,paving,
-            gateway.get_height()-8,gateway.get_height()+150,0,(banks[1],banks[2]))
+            gateway.get_height()-8,gateway.get_height()+150,0,(banks[1],banks[2]),bake='bavaria-support-entrance')
         self.entrance_top=gateway.get_height()-8
         self.supports['entrance']=(self.entrance,profile,self.entrance_top,SUPPORT_MARGIN)
         self.images.append(self.entrance)
         from jumpingjack.castle_gate_lights import CastleGateLights
-        self.lights=CastleGateLights(load_image(assets/'bavaria-gateway-v1.png').convert_alpha(),gateway)
+        self.lights=CastleGateLights(lambda:load_image(assets/'bavaria-gateway-v1.png').convert_alpha(),gateway)
         self.images+=self.lights.images
 
     def draw_entrance(self,native,camera,camera_y,gate_left,time=0):

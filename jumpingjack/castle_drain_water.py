@@ -1,6 +1,7 @@
 """Prebaked falling water and small splashes, locked to the castle drains."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.rendering import pixel
 
 FRAMES=48
@@ -15,8 +16,19 @@ CHANNELS=(
       (1503,645),(1521,629),(1539,617)),(1550,624)))
 
 
+BAKE='bavaria-drain-water'
+
+
 class CastleDrainWater:
     def __init__(self,source,fitted,world_x,world_y):
+        baked=baked_art.load(BAKE,inputs=list(fitted.get_size()))
+        if baked is not None and len(baked[0])==len(CHANNELS):
+            self.images=baked[0];self.outlets=[]
+            for index,(atlas,(x,y)) in enumerate(zip(self.images,baked[1])):
+                self.outlets.append((atlas,world_x+x,world_y+y,atlas.get_width(),atlas.get_height()//FRAMES,index*.37))
+        else:self.compute(source,fitted,world_x,world_y)
+
+    def compute(self,source,fitted,world_x,world_y):
         bounds=source.get_bounding_rect(min_alpha=32)
         scale_x=fitted.get_width()/bounds.w;scale_y=fitted.get_height()/bounds.h
         self.outlets=[];self.images=[]
@@ -67,6 +79,8 @@ class CastleDrainWater:
                 atlas.blit(image,(0,frame*area.h))
             self.outlets.append((atlas,world_x+area.x,world_y+area.y,area.w,area.h,index*.37))
             self.images.append(atlas)
+        baked_art.record(BAKE,self.images,[[x-world_x,y-world_y] for _atlas,x,y,*_rest in self.outlets],
+                         list(fitted.get_size()))
 
     def draw(self,native,camera,time):
         offset=pixel(camera*.48)
