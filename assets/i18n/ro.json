@@ -7,5 +7,6 @@
   "notice": "DEMONSTRAȚIE · Apasă o tastă, folosește controlerul sau mișcă mouse-ul pentru a reveni la meniu",
   "time_control": "SCOR ÎN AFARA CLASAMENTULUI|DERULARE ÎNAPOI|DERULARE RAPIDĂ ×3|Guide + cruce ←: înapoi · Guide + cruce →: înainte ×3 · În afara clasamentului",
   "retrobat": "Secțiunea anterioară|Secțiunea următoare|Meniu principal / pauză|Derulare înapoi|Derulare rapidă (ține apăsat)|Salvare rapidă|Încărcare rapidă|Slotul anterior|Slotul următor|Ieșire (ține apăsat)|Profil RetroBat|Aplici profilul RetroBat?|Pentru combinație: ține HOTKEY și apasă al doilea buton.|ÎNCARCI SALVAREA?|Încarcă această salvare|Încarcă slotul {slot} și înlocuiește jocul curent.|Slot de salvare: {slot}/5|Salvat în slotul {slot}|Slotul {slot} încărcat|Aplică",
-  "retrobat_footer": "Confirmă: {confirm} · Înapoi: {cancel} · Tab: secțiune."
+  "retrobat_footer": "Confirmă: {confirm} · Înapoi: {cancel} · Tab: secțiune.",
+  "menu_flow": "IGNORI ACEST SCOR?|Scorul tău nu va fi înregistrat în clasament.|Ignoră scorul|Înapoi la inițiale|acest boss nu este încă disponibil."
 }

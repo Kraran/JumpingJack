@@ -7,5 +7,6 @@
   "notice": "DEMONSTRAÇÃO · Prima uma tecla, use o comando ou mova o rato para voltar ao menu",
   "time_control": "PONTUAÇÃO FORA DO RANKING|REBOBINAR|AVANÇO RÁPIDO ×3|Guide + direcional ←: rebobinar · Guide + direcional →: avanço ×3 · Fora do ranking",
   "retrobat": "Secção anterior|Secção seguinte|Menu principal / pausa|Rebobinar|Avanço rápido (manter)|Gravação rápida|Carregamento rápido|Posição anterior|Posição seguinte|Sair (manter)|Perfil RetroBat|Aplicar o perfil RetroBat?|Para uma combinação: mantém HOTKEY e prime o segundo botão.|CARREGAR PARTIDA?|Carregar esta partida|Carregar a posição {slot} e substituir a partida atual.|Posição de gravação: {slot}/5|Gravado na posição {slot}|Carregada a posição {slot}|Aplicar",
-  "retrobat_footer": "Confirmar: {confirm} · Voltar: {cancel} · Tab: secção."
+  "retrobat_footer": "Confirmar: {confirm} · Voltar: {cancel} · Tab: secção.",
+  "menu_flow": "IGNORAR ESTA PONTUAÇÃO?|A tua pontuação não será registada na classificação.|Ignorar pontuação|Voltar às iniciais|este chefe ainda não está disponível."
 }

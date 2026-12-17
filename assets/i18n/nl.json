@@ -7,5 +7,6 @@
   "notice": "DEMONSTRATIE · Druk op een toets, gebruik de controller of beweeg de muis om terug te keren naar het menu",
   "time_control": "SCORE BUITEN KLASSEMENT|TERUGSPOELEN|VOORUITSPOELEN ×3|Guide + D-pad ←: terugspoelen · Guide + D-pad →: vooruit ×3 · Buiten klassement",
   "retrobat": "Vorige rubriek|Volgende rubriek|Hoofdmenu / pauze|Terugspoelen|Vooruitspoelen (vasthouden)|Snel opslaan|Snel laden|Vorig opslagvak|Volgend opslagvak|Afsluiten (vasthouden)|RetroBat-profiel|RetroBat-profiel toepassen?|Voor een combinatie: houd HOTKEY vast en druk op de tweede knop.|OPGESLAGEN SPEL LADEN?|Dit opgeslagen spel laden|Laad vak {slot} en vervang het huidige spel.|Opslagvak: {slot}/5|Opgeslagen in vak {slot}|Vak {slot} geladen|Toepassen",
-  "retrobat_footer": "Bevestigen: {confirm} · Terug: {cancel} · Tab: rubriek."
+  "retrobat_footer": "Bevestigen: {confirm} · Terug: {cancel} · Tab: rubriek.",
+  "menu_flow": "DEZE SCORE OVERSLAAN?|Je score wordt niet in de ranglijst opgenomen.|Score overslaan|Terug naar initialen|deze baas is nog niet beschikbaar."
 }

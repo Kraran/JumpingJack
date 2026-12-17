@@ -603,4 +603,42 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(texts,set(g.text_cache));self.assertEqual(before,(g.elapsed,g.lives,g.hero.x,g.hero.y))
 
 
+    def test_arrows_on_a_muted_volume_start_from_the_shown_zero(self):
+        g=self.g;g.state='settings';g.settings.sound_volume=70;g.settings.music_volume=50
+        for index,kind in ((2,'sound'),(7,'music')):
+            g.menu.selected['settings']=index;g.menu_action('activate')
+            self.assertEqual(g.menu.values(g)[index],'0 %')
+            g.menu_action('left');self.assertEqual(g.menu.values(g)[index],'0 %')
+            self.assertEqual(getattr(g.settings,kind+'_volume'),70 if kind=='sound' else 50)
+            g.menu_action('right');self.assertEqual(g.menu.values(g)[index],'10 %')
+
+    def test_pause_new_game_is_named_apart_from_the_restart_level_key(self):
+        from jumpingjack.menu import LABELS
+        self.assertIn('Nouvelle partie',LABELS['pause']);self.assertNotIn('Recommencer',LABELS['pause'])
+        g=self.g;g.start_level(3);g.state='play';g.enter_menu('pause')
+        g.menu.selected['pause']=LABELS['pause'].index('Nouvelle partie')
+        self.assertTrue(g.menu.needs_hold('pause'))
+        g.menu_action('activate',confirmed=True);self.assertEqual(g.level_id,1)
+
+    def test_pause_does_not_repeat_the_world_name_under_the_hud(self):
+        g=self.g;g.start_level(1);g.state='play';g.enter_menu('pause')
+        drawn=[]
+        with patch.object(g,'text',side_effect=lambda text,*a,**k:drawn.append(text)):g.menu.draw(g,'pause')
+        self.assertNotIn('LES SABLES D’HORUS',drawn)
+        drawn.clear()
+        with patch.object(g,'text',side_effect=lambda text,*a,**k:drawn.append(text)):g.menu.draw(g,'title')
+        self.assertIn('LES SABLES D’HORUS',drawn)
+
+    def test_back_on_the_handoff_screen_is_silent_and_stays(self):
+        g=self.g;g.state='handoff'
+        with patch.object(g,'menu_sound') as sound:g.menu_action('back')
+        self.assertEqual(g.state,'handoff');sound.assert_not_called()
+
+    def test_a_click_on_game_over_continues_like_enter(self):
+        g=self.g;g.state='game_over';g.run_score_handled=True
+        with patch.object(g,'continue_or_restart') as proceed:
+            self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(500,500),button=1)])
+        proceed.assert_called_once()
+
+
 if __name__=='__main__':unittest.main()

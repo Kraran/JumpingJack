@@ -39,7 +39,7 @@ class GameInput:
         if self.state=='controls':self.menu.controls.key(self,key,mods=mods);return
         if self.state=='initials':
             if key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_SPACE):self.initials_action('submit')
-            elif key==pg.K_ESCAPE:self.leave_score_page();self.menu_sound('back')
+            elif key==pg.K_ESCAPE:self.ask_skip_score()
             elif key==pg.K_BACKSPACE:self.initials.index=max(0,self.initials.index-1);self.menu_sound('back')
             elif key in (pg.K_LEFT,pg.K_RIGHT,pg.K_UP,pg.K_DOWN):
                 self.initials_action({pg.K_LEFT:'left',pg.K_RIGHT:'right',pg.K_UP:'up',pg.K_DOWN:'down'}[key])
@@ -225,6 +225,9 @@ class GameInput:
                     if self.state=='play':self.menu.selected['pause']=0;self.enter_menu('pause')
                 elif self.state=='travel' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                     if self.world_journey.can_skip:self.finish_world_journey()
+                elif self.state=='game_over' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                    # Same as Enter / A: the results and world journey screens accept a click too.
+                    self.continue_or_restart()
                 elif e.type==pg.MOUSEBUTTONUP and e.button==1:
                     if self.menu.hold.source==('mouse',0):self.menu.hold.cancel()
                     self.menu.drag_volume(self,self.menu_pointer(e.pos))

@@ -7,5 +7,6 @@
   "notice": "UKÁZKA · Stiskněte klávesu, použijte ovladač nebo pohněte myší pro návrat do nabídky",
   "time_control": "SKÓRE MIMO ŽEBŘÍČEK|PŘEVINOUT ZPĚT|RYCHLÝ POSUN ×3|Guide + křížový ovladač ←: zpět · Guide + křížový ovladač →: vpřed ×3 · Mimo žebříček",
   "retrobat": "Předchozí sekce|Další sekce|Hlavní nabídka / pauza|Převinout zpět|Rychlý posun (držet)|Rychlé uložení|Rychlé načtení|Předchozí pozice|Další pozice|Ukončit (držet)|Profil RetroBat|Použít profil RetroBat?|Pro kombinaci držte HOTKEY a stiskněte druhé tlačítko.|NAČÍST HRU?|Načíst tuto hru|Načíst pozici {slot} a nahradit probíhající hru.|Pozice pro uložení: {slot}/5|Uloženo na pozici {slot}|Načtena pozice {slot}|Použít",
-  "retrobat_footer": "Potvrdit: {confirm} · Zpět: {cancel} · Tab: sekce."
+  "retrobat_footer": "Potvrdit: {confirm} · Zpět: {cancel} · Tab: sekce.",
+  "menu_flow": "ZAHODIT TOTO SKÓRE?|Tvé skóre nebude zapsáno do žebříčku.|Zahodit skóre|Zpět k iniciálám|tento boss zatím není dostupný."
 }

@@ -7,5 +7,6 @@
   "notice": "GÖSTERİ · Menüye dönmek için bir tuşa bas, kumandayı kullan veya fareyi hareket ettir",
   "time_control": "SIRALAMA DIŞI PUAN|GERİ SAR|HIZLI İLERİ ×3|Guide + yön tuşu ←: geri sar · Guide + yön tuşu →: hızlı ileri ×3 · Sıralama dışı",
   "retrobat": "Önceki bölüm|Sonraki bölüm|Ana menü / duraklat|Geri sar|Hızlı ileri (basılı tut)|Hızlı kaydet|Hızlı yükle|Önceki kayıt yuvası|Sonraki kayıt yuvası|Çık (basılı tut)|RetroBat profili|RetroBat profili uygulansın mı?|Birleşim için HOTKEY tuşunu tutup ikinci düğmeye basın.|KAYIT YÜKLENSİN Mİ?|Bu kaydı yükle|{slot}. yuvayı yükle ve mevcut oyunun yerine koy.|Kayıt yuvası: {slot}/5|{slot}. yuvaya kaydedildi|{slot}. yuva yüklendi|Uygula",
-  "retrobat_footer": "Onayla: {confirm} · Geri: {cancel} · Tab: bölüm."
+  "retrobat_footer": "Onayla: {confirm} · Geri: {cancel} · Tab: bölüm.",
+  "menu_flow": "BU SKOR ATLANSIN MI?|Skorun sıralamaya kaydedilmeyecek.|Skoru atla|Baş harflere dön|bu boss henüz kullanılamıyor."
 }

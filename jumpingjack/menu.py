@@ -18,7 +18,7 @@ from jumpingjack.controls_menu import ControlsMenu
 GOLD=(237,194,105)
 WHITE=(246,236,210)
 MUTED=(174,191,191)
-PAGES=('title','settings','controls','pause','save','load','overwrite','load_confirm','languages','bezels','highscores','initials','players','handoff','matchover','about','help')
+PAGES=('title','settings','controls','pause','save','load','overwrite','load_confirm','languages','bezels','highscores','initials','players','handoff','matchover','about','help','skip_score')
 LABELS={
     'players':('Un joueur','Deux joueurs à tour de rôle','Retour'),
     'handoff':('Commencer mon tour',),
@@ -26,7 +26,7 @@ LABELS={
     'title':('Jouer','Configuration','Charger une partie','High Score','Aide','À propos','Quitter'),
     'help':(*game_help.TABS,'Retour'),
     'about':about.LABELS,
-    'pause':('Reprendre','Configuration','Charger une partie','Recommencer','Menu principal','Aide','Quitter'),
+    'pause':('Reprendre','Configuration','Charger une partie','Nouvelle partie','Menu principal','Aide','Quitter'),
     'win':('Continuer','Sauvegarder'),
     'settings':('Affichage','Synchro verticale','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
     'bezels':(*BEZEL_LABELS,'Retour'),
@@ -38,6 +38,7 @@ LABELS={
     'languages':tuple(name for code,name in LANGUAGES)+('Retour',),
     'highscores':('Retour',),
     'initials':('Enregistrer','Ignorer'),
+    'skip_score':('Ignorer ce score','Revenir aux initiales'),
 }
 CONTROL_ROWS=(
     ('Se déplacer','← → / Q D','Stick gauche / croix'),
@@ -201,7 +202,7 @@ class StartMenu:
 
     def needs_hold(self,page,index=None):
         index=self.selected[page] if index is None else index
-        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Recommencer','Menu principal')
+        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Nouvelle partie','Menu principal')
 
     def initials_boxes(self):return [pg.Rect(474+i*116,310,100,110) for i in range(3)]
 
@@ -382,7 +383,8 @@ class StartMenu:
                 score_text(game,label,rect.inflate(-32,0),20,GOLD if active else WHITE,'center' if page=='initials' else 'left')
             if self.message:game.text(self.message,(108,665),16,GOLD,max_width=1060)
             return
-        game.text('LES SABLES D’HORUS',(110,88),14,GOLD)
+        # The pause HUD already shows the world name at this spot.
+        if page!='pause':game.text('LES SABLES D’HORUS',(110,88),14,GOLD)
         if page=='title':
             game.text('JUMPING JACK',(104,152),62,WHITE,True)
             game.text('Un saut vers les dieux. Une cape contre le vent.',(110,248),17,MUTED)
@@ -433,6 +435,9 @@ class StartMenu:
             game.text('REMPLACER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
             game.text(f'L’emplacement {self.slot_index+1} contient déjà une partie.',(110,238),18,MUTED)
             game.text('Cette action remplace uniquement cette case.',(110,274),16,MUTED)
+        elif page=='skip_score':
+            game.text('IGNORER CE SCORE ?',(108,156),34,WHITE,True,max_width=1060)
+            game.text('Votre score ne sera pas enregistré dans le classement.',(110,238),18,MUTED,max_width=1060)
         elif page=='load_confirm':
             game.text('CHARGER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
             from jumpingjack.localization import translate

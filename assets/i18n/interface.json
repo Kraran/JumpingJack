@@ -148,6 +148,13 @@
     ],
     "retrobat_footer": [
       "Valider : {confirm} · Retour : {cancel} · Tab : onglet."
+    ],
+    "menu_flow": [
+      "IGNORER CE SCORE ?",
+      "Votre score ne sera pas enregistré dans le classement.",
+      "Ignorer ce score",
+      "Revenir aux initiales",
+      "ce boss n’est pas encore disponible."
     ]
   },
   "en": {
@@ -299,6 +306,13 @@
     ],
     "retrobat_footer": [
       "Confirm: {confirm} · Back: {cancel} · Tab: section."
+    ],
+    "menu_flow": [
+      "SKIP THIS SCORE?",
+      "Your score will not be added to the high score table.",
+      "Skip this score",
+      "Back to initials",
+      "this boss is not available yet."
     ]
   }
 }
