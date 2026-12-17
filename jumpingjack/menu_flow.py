@@ -35,7 +35,7 @@ class MenuFlow:
     def sync_menu_music(self):
         attract_music=(getattr(self,'is_attract',False) or
                        getattr(self,'attract',None) is not None and self.attract.active)
-        paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','handoff','matchover','travel') or
+        paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','skip_score','handoff','matchover','travel') or
                      self.state=='help' and self.menu.help_origin=='pause' or
                      self.state=='highscores' and self.score_origin in ('win','game_over') or
                      self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause')
@@ -43,7 +43,11 @@ class MenuFlow:
                                                   volume=self.settings.music_volume/100*(.7 if paused_menu else 1.))
 
     def adjust_volume(self,kind,direction):
-        self.set_volume(kind,getattr(self.settings,kind+'_volume')+direction*10)
+        # Start from the shown value: a muted channel reads 0 %, whatever volume it remembers.
+        enabled=self.sound_on if kind=='sound' else self.settings.music
+        if not enabled and direction<0:return
+        current=getattr(self.settings,kind+'_volume') if enabled else 0
+        self.set_volume(kind,current+direction*10)
 
     def set_volume(self,kind,value,persist=True):
         key=kind+'_volume'
@@ -104,8 +108,12 @@ class MenuFlow:
             self.last_menu_move=self.time
         self.sound('menu_'+kind)
 
+    def ask_skip_score(self):
+        # A reflex Back press must not throw away a high score: ask first, Cancel preselected.
+        self.menu.selected['skip_score']=1;self.enter_menu('skip_score');self.menu_sound('back')
+
     def leave_score_page(self):
-        if self.state=='initials':self.run_score_handled=True;self.pending_high_score=None
+        if self.state in ('initials','skip_score'):self.run_score_handled=True;self.pending_high_score=None
         if self.score_origin in ('win','game_over'):
             self.state=self.score_origin;self.sync_menu_music()
         else:self.enter_menu('title')
@@ -129,7 +137,7 @@ class MenuFlow:
             if self.initials.index==2:self.submit_high_score();return
             self.initials.index+=1
         elif action=='back':
-            if self.initials.index==0:self.leave_score_page();self.menu_sound('back');return
+            if self.initials.index==0:self.ask_skip_score();return
             self.initials.index-=1
         else:self.initials.step(horizontal={'left':-1,'right':1}.get(action,0),vertical={'up':-1,'down':1}.get(action,0))
         self.menu_sound('move')
@@ -141,10 +149,11 @@ class MenuFlow:
         if page=='initials':
             if action=='activate':
                 if self.menu.selected[page]==0:self.initials_action('submit')
-                else:self.leave_score_page();self.menu_sound('back')
-            elif action=='back':self.leave_score_page();self.menu_sound('back')
+                else:self.ask_skip_score()
+            elif action=='back':self.ask_skip_score()
             else:self.initials_action(action)
             return
+        if page=='handoff' and action=='back':return
         if action=='back' and page=='title':
             self.menu.hold.cancel();self.menu.selected['title']=len(self.menu.rectangles('title'))-1;self.menu_sound('move');return
         if action=='activate' and self.menu.needs_hold(page) and not confirmed:
@@ -170,8 +179,8 @@ class MenuFlow:
         if action=='back':
             if page=='help':self.enter_menu(self.menu.help_origin)
             elif page in ('players','matchover','about'):self.enter_menu('title')
-            elif page=='handoff':return
             elif page=='highscores':self.leave_score_page()
+            elif page=='skip_score':self.enter_menu('initials')
             elif page=='controls':self.enter_menu('settings')
             elif page=='settings':self.enter_menu(self.menu.origin)
             elif page=='save':self.enter_menu('win')
@@ -188,7 +197,7 @@ class MenuFlow:
             if label=='Reprendre':self.resume_from_menu()
             elif label=='Configuration':self.menu.origin=page;self.enter_menu('settings')
             elif label=='Charger une partie':self.enter_menu('load')
-            elif label=='Recommencer':self.resume_from_menu(new_game=True)
+            elif label=='Nouvelle partie':self.resume_from_menu(new_game=True)
             elif label=='Menu principal':self.menu.selected['title']=0;self.enter_menu('title')
             elif label=='Aide':self.menu.help_origin=page;self.enter_menu('help')
             else:self.quit_requested=True
@@ -211,6 +220,11 @@ class MenuFlow:
                         self.menu.message='Impossible d’ouvrir le navigateur.'
                         return False
                     self.menu.message=''
+            return
+        if page=='skip_score':
+            if action=='activate':
+                if index==0:self.leave_score_page()
+                else:self.enter_menu('initials')
             return
         if page in ('players','handoff','matchover'):
             if action!='activate':return

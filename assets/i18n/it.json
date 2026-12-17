@@ -7,5 +7,6 @@
   "notice": "DIMOSTRAZIONE · Premi un tasto, usa il controller o muovi il mouse per tornare al menu",
   "time_control": "PUNTEGGIO FUORI CLASSIFICA|RIAVVOLGI|AVANTI VELOCE ×3|Guide + croce ←: riavvolgi · Guide + croce →: avanti ×3 · Fuori classifica",
   "retrobat": "Sezione precedente|Sezione successiva|Menu principale / pausa|Riavvolgi|Avanti veloce (tieni premuto)|Salvataggio rapido|Caricamento rapido|Slot precedente|Slot successivo|Esci (tieni premuto)|Profilo RetroBat|Applicare il profilo RetroBat?|Per una combinazione: tieni premuto HOTKEY e premi il secondo pulsante.|CARICARE LA PARTITA?|Carica questa partita|Carica lo slot {slot} e sostituisci la partita attuale.|Slot di salvataggio: {slot}/5|Salvato nello slot {slot}|Caricato lo slot {slot}|Applica",
-  "retrobat_footer": "Conferma: {confirm} · Indietro: {cancel} · Tab: sezione."
+  "retrobat_footer": "Conferma: {confirm} · Indietro: {cancel} · Tab: sezione.",
+  "menu_flow": "IGNORARE QUESTO PUNTEGGIO?|Il tuo punteggio non verrà registrato in classifica.|Ignora punteggio|Torna alle iniziali|questo boss non è ancora disponibile."
 }

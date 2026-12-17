@@ -7,5 +7,6 @@
   "notice": "DEMONSTRACJA · Naciśnij klawisz, użyj pada lub porusz myszą, aby wrócić do menu",
   "time_control": "WYNIK POZA RANKINGIEM|COFANIE|PRZEWIJANIE ×3|Guide + krzyżak ←: cofanie · Guide + krzyżak →: przewijanie ×3 · Poza rankingiem",
   "retrobat": "Poprzednia sekcja|Następna sekcja|Menu główne / pauza|Cofanie|Przewijanie (przytrzymaj)|Szybki zapis|Szybkie wczytanie|Poprzednie miejsce|Następne miejsce|Wyjdź (przytrzymaj)|Profil RetroBat|Zastosować profil RetroBat?|Kombinacja: przytrzymaj HOTKEY, potem naciśnij drugi przycisk.|WCZYTAĆ ZAPIS?|Wczytaj ten zapis|Wczytaj miejsce {slot} i zastąp bieżącą grę.|Miejsce zapisu: {slot}/5|Zapisano w miejscu {slot}|Wczytano miejsce {slot}|Zastosuj",
-  "retrobat_footer": "Zatwierdź: {confirm} · Wstecz: {cancel} · Tab: sekcja."
+  "retrobat_footer": "Zatwierdź: {confirm} · Wstecz: {cancel} · Tab: sekcja.",
+  "menu_flow": "POMINĄĆ TEN WYNIK?|Twój wynik nie zostanie zapisany w rankingu.|Pomiń wynik|Wróć do inicjałów|ten boss nie jest jeszcze dostępny."
 }

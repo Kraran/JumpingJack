@@ -7,5 +7,6 @@
   "notice": "SÝNIKENNSLA · Ýttu á lykil, notaðu stýringu eða hreyfðu músina til að fara aftur í valmyndina",
   "time_control": "STIG UTAN STIGATÖFLU|SPÓLA TIL BAKA|SPÓLA ÁFRAM ×3|Guide + stefnuhnappar ←: til baka · Guide + stefnuhnappar →: áfram ×3 · Utan stigatöflu",
   "retrobat": "Fyrri hluti|Næsti hluti|Aðalvalmynd / hlé|Spóla til baka|Spóla áfram (halda)|Hraðvistun|Hraðhleðsla|Fyrra vistunarhólf|Næsta vistunarhólf|Hætta (halda)|RetroBat-snið|Nota RetroBat-sniðið?|Fyrir samsetningu: haltu HOTKEY og ýttu á seinni hnappinn.|HLAÐA VISTUÐUM LEIK?|Hlaða þessum leik|Hlaða hólfi {slot} og skipta út núverandi leik.|Vistunarhólf: {slot}/5|Vistað í hólfi {slot}|Hólf {slot} hlaðið|Nota",
-  "retrobat_footer": "Staðfesta: {confirm} · Til baka: {cancel} · Tab: hluti."
+  "retrobat_footer": "Staðfesta: {confirm} · Til baka: {cancel} · Tab: hluti.",
+  "menu_flow": "SLEPPA ÞESSUM STIGUM?|Stigin þín verða ekki skráð á stigatöfluna.|Sleppa stigum|Aftur í upphafsstafi|þessi endakall er ekki enn í boði."
 }

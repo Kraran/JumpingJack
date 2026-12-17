@@ -7,5 +7,6 @@
   "notice": "ESITTELY · Paina näppäintä, käytä ohjainta tai liikuta hiirtä palataksesi valikkoon",
   "time_control": "PISTEET ILMAN SIJOITUSTA|KELAA TAAKSE|PIKAKELAUS ×3|Guide + ristiohjain ←: kelaa taakse · Guide + ristiohjain →: pikakelaus ×3 · Ei sijoitusta",
   "retrobat": "Edellinen osio|Seuraava osio|Päävalikko / tauko|Kelaa taakse|Pikakelaus (pidä)|Pikatallennus|Pikalataus|Edellinen tallennuspaikka|Seuraava tallennuspaikka|Lopeta (pidä)|RetroBat-profiili|Otetaanko RetroBat-profiili käyttöön?|Yhdistelmä: pidä HOTKEY painettuna ja paina toista painiketta.|LADATAANKO TALLENNUS?|Lataa tämä tallennus|Lataa paikka {slot} ja korvaa nykyinen peli.|Tallennuspaikka: {slot}/5|Tallennettu paikkaan {slot}|Paikka {slot} ladattu|Ota käyttöön",
-  "retrobat_footer": "Vahvista: {confirm} · Takaisin: {cancel} · Tab: osio."
+  "retrobat_footer": "Vahvista: {confirm} · Takaisin: {cancel} · Tab: osio.",
+  "menu_flow": "OHITETAANKO TÄMÄ PISTEMÄÄRÄ?|Pistemäärääsi ei tallenneta tulostaululle.|Ohita pistemäärä|Takaisin nimikirjaimiin|tämä pomo ei ole vielä saatavilla."
 }

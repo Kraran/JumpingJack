@@ -332,10 +332,13 @@ def translate(text,language='fr'):
               'Bas + A':f'{c["down"]} + A','Bas / S':f'{c["down"]} / S',
               'Stick / croix bas':f'Stick / {c["dpad"]} ↓','Espace / ↑':f'{c["space"]} / ↑','Échap':'Esc'}
     if text in controls:return controls[text]
-    match=re.fullmatch(r'Emplacement (\d+)(?: · Niveau (\d+) · (\d+) vies)?',text)
+    match=re.fullmatch(r'Emplacement (\d+)(?: · (?:Niveau (\d+)|(H\d+)) · (\d+) vies)?( · 2P / P[12])?',text)
     if match:
-        slot,level,lives=match.groups()
-        return f'{c["slot"]} {slot}'+(f' · {c["level"]} {level} · {c["lives"]}: {lives}' if level else '')
+        slot,level,hades,lives,players=match.groups()
+        stage=f'{c["level"]} {level}' if level else hades
+        return f'{c["slot"]} {slot}'+(f' · {stage} · {c["lives"]}: {lives}' if stage else '')+(players or '')
+    match=re.fullmatch(r'(\w+) : ce boss n’est pas encore disponible\.',text)
+    if match:return f'{match[1]} : '+translate('ce boss n’est pas encore disponible.',language)
     match=re.fullmatch(r'Parcours (\d+) % · Éclats (\d+/\d+) · Médaillons (\d+/3) · Énergie (\d+) % · Temps (\d+:\d+)',text)
     if match:
         p,shards,medals,energy,duration=match.groups()

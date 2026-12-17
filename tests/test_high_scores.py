@@ -102,6 +102,10 @@ class ScoreGameTests(unittest.TestCase):
 
     def test_only_terminal_positive_scores_prompt_and_skip_is_final(self):
         g=self.game;g.continue_or_restart();g.menu_action('back')
+        # Back asks first, with "return to initials" preselected; only an explicit choice skips.
+        self.assertEqual((g.state,g.menu.selected['skip_score']),('skip_score',1))
+        g.menu_action('activate');self.assertEqual(g.state,'initials')
+        g.menu_action('back');g.menu.selected['skip_score']=0;g.menu_action('activate')
         self.assertEqual(g.state,'game_over');g.continue_or_restart();self.assertEqual(g.state,'travel');g.finish_world_journey();self.assertEqual(g.state,'play')
         g.state='win';g.level_id=5;g.score=1234;g.continue_or_restart()
         self.assertEqual((g.state,g.level_id),('play',6))

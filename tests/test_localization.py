@@ -142,3 +142,11 @@ class LanguageMenuTests(unittest.TestCase):
             if source in allowed or (len(source)==1 and source in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') or not any(character.isalpha() for character in source):continue
             if source in ('VERSION',VERSION):continue
             self.assertNotEqual(translate(source,'en'),source,source)
+
+    def test_hades_and_two_player_slot_headers_and_boss_notice_are_translated(self):
+        from jumpingjack.localization import translate
+        self.assertEqual(translate('Emplacement 2 · H3 · 3 vies','en'),'Slot 2 · H3 · Lives: 3')
+        self.assertEqual(translate('Emplacement 1 · Niveau 07 · 2 vies · 2P / P2','en'),'Slot 1 · Level 07 · Lives: 2 · 2P / P2')
+        self.assertEqual(translate('BOS1 : ce boss n’est pas encore disponible.','en'),'BOS1 : this boss is not available yet.')
+        for source in ('IGNORER CE SCORE ?','Votre score ne sera pas enregistré dans le classement.','Ignorer ce score','Revenir aux initiales','Nouvelle partie'):
+            for language in ('en','de','ru','sr'):self.assertNotEqual(translate(source,language),source,(source,language))

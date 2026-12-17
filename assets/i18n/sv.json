@@ -7,5 +7,6 @@
   "notice": "DEMONSTRATION · Tryck på en tangent, använd handkontrollen eller rör musen för att återgå till menyn",
   "time_control": "POÄNG UTANFÖR TOPPLISTAN|SPOLA TILLBAKA|SNABBSPOLNING ×3|Guide + styrkors ←: spola tillbaka · Guide + styrkors →: snabbspola ×3 · Utanför topplistan",
   "retrobat": "Föregående avsnitt|Nästa avsnitt|Huvudmeny / paus|Spola tillbaka|Snabbspolning (håll)|Snabbspara|Snabbladda|Föregående sparplats|Nästa sparplats|Avsluta (håll)|RetroBat-profil|Använd RetroBat-profilen?|För en kombination: håll HOTKEY och tryck på den andra knappen.|LADDA SPARAT SPEL?|Ladda detta sparade spel|Ladda plats {slot} och ersätt det pågående spelet.|Sparplats: {slot}/5|Sparat på plats {slot}|Plats {slot} laddad|Använd",
-  "retrobat_footer": "Bekräfta: {confirm} · Tillbaka: {cancel} · Tab: avsnitt."
+  "retrobat_footer": "Bekräfta: {confirm} · Tillbaka: {cancel} · Tab: avsnitt.",
+  "menu_flow": "HOPPA ÖVER DENNA POÄNG?|Din poäng läggs inte till i topplistan.|Hoppa över poängen|Tillbaka till initialerna|denna boss är inte tillgänglig än."
 }

@@ -7,5 +7,6 @@
   "notice": "DEMOSTRACIÓN · Pulsa una tecla, usa el mando o mueve el ratón para volver al menú",
   "time_control": "PUNTUACIÓN SIN RÉCORD|REBOBINAR|AVANCE RÁPIDO ×3|Guide + cruceta ←: rebobinar · Guide + cruceta →: avance ×3 · Sin récords",
   "retrobat": "Sección anterior|Sección siguiente|Menú principal / pausa|Rebobinar|Avance rápido (mantener)|Guardado rápido|Carga rápida|Ranura anterior|Ranura siguiente|Salir (mantener)|Perfil RetroBat|¿Aplicar el perfil RetroBat?|Para una combinación: mantén HOTKEY y pulsa el segundo botón.|¿CARGAR PARTIDA?|Cargar esta partida|Cargar la ranura {slot} y reemplazar la partida actual.|Ranura de guardado: {slot}/5|Guardado en ranura {slot}|Cargada la ranura {slot}|Aplicar",
-  "retrobat_footer": "Confirmar: {confirm} · Volver: {cancel} · Tab: sección."
+  "retrobat_footer": "Confirmar: {confirm} · Volver: {cancel} · Tab: sección.",
+  "menu_flow": "¿DESCARTAR ESTA PUNTUACIÓN?|Tu puntuación no se guardará en la clasificación.|Descartar puntuación|Volver a las iniciales|este jefe aún no está disponible."
 }

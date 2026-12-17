@@ -7,5 +7,6 @@
   "notice": "DEMONSTRATION · Tryk på en tast, brug controlleren eller bevæg musen for at vende tilbage til menuen",
   "time_control": "SCORE UDEN FOR HITLISTEN|SPOL TILBAGE|SPOL FREM ×3|Guide + retningsknap ←: spol tilbage · Guide + retningsknap →: spol frem ×3 · Uden for hitlisten",
   "retrobat": "Forrige afsnit|Næste afsnit|Hovedmenu / pause|Spol tilbage|Spol frem (hold)|Hurtig gemning|Hurtig indlæsning|Forrige gemmeplads|Næste gemmeplads|Afslut (hold)|RetroBat-profil|Anvend RetroBat-profilen?|For en kombination: hold HOTKEY og tryk på den anden knap.|INDLÆS GEMT SPIL?|Indlæs dette gemte spil|Indlæs plads {slot} og erstat det igangværende spil.|Gemmeplads: {slot}/5|Gemt på plads {slot}|Plads {slot} indlæst|Anvend",
-  "retrobat_footer": "Bekræft: {confirm} · Tilbage: {cancel} · Tab: afsnit."
+  "retrobat_footer": "Bekræft: {confirm} · Tilbage: {cancel} · Tab: afsnit.",
+  "menu_flow": "SPRING DENNE SCORE OVER?|Din score bliver ikke skrevet på ranglisten.|Spring scoren over|Tilbage til initialerne|denne boss er ikke tilgængelig endnu."
 }

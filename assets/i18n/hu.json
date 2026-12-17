@@ -7,5 +7,6 @@
   "notice": "BEMUTATÓ · Billentyűvel, kontrollerrel vagy egérmozgatással visszatérhetsz a menübe",
   "time_control": "PONTSZÁM RANGLISTÁN KÍVÜL|VISSZATEKERÉS|ELŐRETEKERÉS ×3|Guide + D-pad ←: visszatekerés · Guide + D-pad →: előretekerés ×3 · Ranglistán kívül",
   "retrobat": "Előző rész|Következő rész|Főmenü / szünet|Visszatekerés|Előretekerés (tartsd)|Gyorsmentés|Gyors betöltés|Előző mentési hely|Következő mentési hely|Kilépés (tartsd)|RetroBat-profil|Alkalmazod a RetroBat-profilt?|Kombinációhoz tartsd a HOTKEY gombot, majd nyomd meg a második gombot.|MENTÉS BETÖLTÉSE?|Ezen mentés betöltése|A(z) {slot}. hely betöltése és a jelenlegi játék lecserélése.|Mentési hely: {slot}/5|Mentve a(z) {slot}. helyre|A(z) {slot}. hely betöltve|Alkalmaz",
-  "retrobat_footer": "Megerősítés: {confirm} · Vissza: {cancel} · Tab: rész."
+  "retrobat_footer": "Megerősítés: {confirm} · Vissza: {cancel} · Tab: rész.",
+  "menu_flow": "ELVETED EZT A PONTSZÁMOT?|A pontszámod nem kerül fel a ranglistára.|Pontszám elvetése|Vissza a monogramhoz|ez a főellenség még nem érhető el."
 }

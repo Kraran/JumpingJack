@@ -26,7 +26,7 @@ class SystemControls:
             self.text(self.control_message,(1096,160),14,(237,194,105),center=True,max_width=330,outlined=True)
 
     def system_action(self,action,source=None):
-        if self.state in ('travel','handoff','matchover','initials'):return False
+        if self.state in ('travel','handoff','matchover','initials','skip_score'):return False
         if self.state=='controls' and self.menu.controls.mode:return False
         if action=='quit':
             if self.state not in ('play','pause','title'):return False
