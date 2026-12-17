@@ -172,7 +172,12 @@ class AssetLoading:
             for label in ('Capture enregistrée dans data/captures/.','Échec de la capture d’écran.'):
                 self.cache_text(label,14,GOLD,outlined=True)
             self.cache_text('Vous avez perdu toutes vos vies.',24)
-            self.cache_text('Entrée, Start ou A pour une nouvelle partie',18)
+            # Control hints name only the device in use: warm the keyboard and controller versions.
+            device=getattr(self,'input_device',None)
+            for self.input_device in ('keyboard','pad'):
+                for hint in ('Entrée, Start ou A pour une nouvelle partie','Entrée, Start ou A pour continuer'):self.cache_text(hint,18)
+                self.cache_text('Stick / ← →  Bouger    A / Espace  Saut    Bas / S  Accroupir    RT / B / F  Tir    Maintenir A  Planer',16)
+            self.input_device=device
             self.native_canvas.begin()
             self.menu.prepare(self)
             self.draw_solar_gauge(low=True)
