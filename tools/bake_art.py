@@ -15,20 +15,23 @@ os.environ.setdefault('SDL_AUDIODRIVER','dummy')
 
 
 def compute_all():
-    """Compute every bake with the original code; return {name: (surfaces, data, inputs)}."""
-    import pygame as pg
+    """Compute every bake with the original code; return {name: (surfaces, data, inputs)}.
+
+    A headless game built with JJ_BAKED_ART=0 computes each bake where the
+    game itself uses it: the results screen reads every world's guards,
+    props and bosses, so all five lots are built along the way."""
     from jumpingjack import baked_art
-    from jumpingjack.bavaria_art import BavariaArt
-    if not pg.display.get_surface():pg.display.set_mode((1,1))
+    from jumpingjack.main import Game
     baked_art.COMPUTED.clear()
-    BavariaArt.load(ROOT/'assets')
+    game=Game(headless=True)
+    try:game.load_world('bavaria')
+    finally:game.close()
     return dict(baked_art.COMPUTED)
 
 
 def main():
     import pygame as pg
     from jumpingjack import baked_art
-    pg.init()
     bakes=compute_all()
     for name,(surfaces,data,inputs) in sorted(bakes.items()):
         baked_art.save(name,surfaces,data,inputs)

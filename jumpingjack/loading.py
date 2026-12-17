@@ -13,7 +13,10 @@ class LoadingCancelled(Exception):
 
 
 class LoadingScreen:
-    def __init__(self,enabled=True,language='fr'):
+    def __init__(self,enabled=True,language='fr',cancellable=True):
+        # cancellable=False (between two worlds): Escape is ignored and closing
+        # the window is only noted in quit_requested, never raised.
+        self.cancellable=cancellable;self.quit_requested=False
         self.enabled=enabled;self.active=True;self.progress=0.;self.labels={}
         self.language=language
         self.minimum_interval=0.;self.last_present=-math.inf;self.last_label=None
@@ -56,7 +59,9 @@ class LoadingScreen:
         self.progress=max(self.progress,min(1.,progress))
         if not self.enabled or not self.active:return
         for event in pg.event.get([pg.QUIT,pg.KEYDOWN]):
-            if event.type==pg.QUIT or event.key==pg.K_ESCAPE:raise LoadingCancelled()
+            if not self.cancellable:
+                self.quit_requested=self.quit_requested or event.type==pg.QUIT
+            elif event.type==pg.QUIT or event.key==pg.K_ESCAPE:raise LoadingCancelled()
         now=time.perf_counter()
         if label==self.last_label and self.progress<1 and now-self.last_present<self.minimum_interval:return
         self.last_present=now;self.last_label=label

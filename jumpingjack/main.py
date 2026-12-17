@@ -37,9 +37,9 @@ from jumpingjack import temple_level
 from jumpingjack import tower_level
 from jumpingjack.campaign import CONFIGS,LAST_LEVEL,PLAYABLE_LEVELS
 from jumpingjack.royal_barrel import create_obstacles
-from jumpingjack.temple_exit import TempleExit
+from jumpingjack.temple_exit import TempleExit,TempleExitSprites
 from jumpingjack.hades_exit import TartarusExit
-from jumpingjack.castle_exit import CastleExit
+from jumpingjack.castle_exit import CastleExit,CastleExitSprites
 from jumpingjack.city_exit import CityExit
 from jumpingjack.hero_death import HeroDeath,CrocodileDeathSprites
 from jumpingjack.beetle_death import BeetleDeathSprites
@@ -98,7 +98,8 @@ from jumpingjack.death_flow import HeroDeathFlow
 from jumpingjack.scene_drawing import SceneDrawing
 from jumpingjack.menu_flow import MenuFlow
 from jumpingjack.asset_loading import AssetLoading
-from jumpingjack.world_assets import WORLDS
+from jumpingjack.world_assets import BY_KEY,world_for_level
+from jumpingjack.world_loader import WorldLoader
 
 
 from jumpingjack.secret_cave import SecretCaveGame
@@ -211,6 +212,9 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.crocodile_sprites=CrocodileSprites.load(ROOT/'assets')
             # Shared core: Hades reuses Sobek's fireballs and effects.
             self.sobek_art=SobekArt.load(ROOT/'assets')
+            # Shared core: the level exit is played in every world (castle exit: Bavaria and New York).
+            self.temple_exit_sprites=TempleExitSprites.load(ROOT/'assets')
+            self.castle_exit_sprites=CastleExitSprites.load(ROOT/'assets')
             self.hero_death_sprites=CrocodileDeathSprites.load(ROOT/'assets')
             self.beetle_death_sprites=BeetleDeathSprites.load(ROOT/'assets')
             self.blade_death_sprites=BladeDeathSprites.load(ROOT/'assets')
@@ -234,11 +238,13 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.loading_stage(.33,'Préparation des cristaux et des médaillons…')
             self.crystal_sprites=SolarCrystals(ROOT/'assets'/'solar-crystal-v1.png')
             self.medallion_sprites=MedallionSprites(ROOT/'assets'/'ra-medallion-v1.png')
-            # Every world is still loaded at startup; world_assets groups their art.
-            self.loaded_worlds=set()
-            for index,world in enumerate(WORLDS):
-                self.loading_stage(.35+.09*index,world.label)
-                self.load_world(world.key)
+            # Startup loads the shared core and Egypt only. Other worlds are
+            # prepared behind level results, the map journey or the menus.
+            self.loaded_worlds=set();self.headless_assets=headless;self.demo_world='egypt'
+            self.pending_uploads=[];self.world_loading_screen=None
+            self.world_loader=WorldLoader(self,ROOT/'assets')
+            self.loading_stage(.40,BY_KEY['egypt'].label)
+            self.load_world('egypt')
             self.medallions=MedallionInventory()
             self.lives=STARTING_LIVES
             self.hotseat=None
@@ -335,6 +341,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if hasattr(self,'menu'):self.menu.end_volume_drag(self)
         if hasattr(self,'menu_music'):self.menu_music.close()
         if not getattr(self,'headless',True):self.wait_for_key_release()
+        loader=self.__dict__.get('world_loader')
+        if loader is not None:loader.cancel()
         if canvas is not None:canvas.release()
         if hasattr(self,'gamepads'):self.gamepads.close()
         if pg.display.get_init():pg.mouse.set_visible(True)
@@ -481,7 +489,9 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.lives=STARTING_LIVES
         self.medallions=MedallionInventory()
         self.level_id=1
-        self.reset()
+        # The caller usually starts another level right away (codes, saves):
+        # entering Egypt here could free the world that level needs.
+        self.reset(enter=False)
         if players==2:
             first=capture_save(self,session=False)
             self.new_game()
@@ -490,7 +500,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             restore_save(self,first,restore_session=False)
 
     def start_players(self,players):
-        self.new_game(players)
+        self.new_game(players);self.enter_world(world_for_level(self.level_id))
         self.pending_world_intro=True
         if players==2:self.enter_menu('handoff')
         else:self.resume_from_menu()
@@ -590,7 +600,9 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.bank_run_stats(include_malibu=False)
         self.reset()
 
-    def reset(self,preserve_energy=False):
+    def reset(self,preserve_energy=False,enter=True):
+        # A level only ever starts with its world's lot ready (and the others freed).
+        if enter:self.enter_world(world_for_level(self.level_id))
         self.timeline.clear(self)
         self.malibu_fade=0.
         self.sobek=None

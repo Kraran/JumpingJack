@@ -29,6 +29,7 @@ class BakedArtTests(unittest.TestCase):
         pg.init();pg.display.set_mode((1,1))
         cls.tool=bake_tool()
         with patch.dict(os.environ,{baked_art.ENV:'0'}):cls.computed=cls.tool.compute_all()
+        pg.init();pg.display.set_mode((1,1))
 
     @classmethod
     def tearDownClass(cls):pg.quit()
@@ -45,7 +46,9 @@ class BakedArtTests(unittest.TestCase):
                 self.assertEqual(len(images),len(surfaces))
                 for image,original in zip(images,surfaces):
                     self.assertEqual(image.get_size(),original.get_size())
-                    self.assertEqual(pg.image.tobytes(image,'RGBA'),pg.image.tobytes(original,'RGBA'),
+                    # Opaque scenes (boss victory tableaux) carry no meaningful alpha byte.
+                    mode='RGBA' if original.get_flags()&pg.SRCALPHA else 'RGB'
+                    self.assertEqual(pg.image.tobytes(image,mode),pg.image.tobytes(original,mode),
                                      f'{name}: run python tools/bake_art.py')
 
     def test_bavaria_loads_every_bake_without_recomputing_it(self):

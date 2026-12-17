@@ -49,6 +49,29 @@ def panel(size,base,gold,active=False):
     return image
 
 
+WORLD_ICONS=('hoplite','knight','guard','film','vase','barrel','press','bin')
+ICON_BAKE='results-world-icons'
+STAGE_BAKE='results-boss-stages'
+
+
+def world_icons(game,assets):
+    """Guards and breakable props of the five worlds, as drawn on the results.
+
+    They come from tools/bake_art.py, so the results never need a world's lot;
+    without the bake they are taken from the lots themselves."""
+    from jumpingjack import baked_art
+    baked=baked_art.load(ICON_BAKE)
+    if baked is not None and len(baked[0])==len(WORLD_ICONS):return dict(zip(WORLD_ICONS,baked[0]))
+    icons={}
+    for name,sprites in (('hoplite',game.hoplite_sprites),('knight',game.knight_sprites),
+                         ('guard',game.city_guard_sprites),('film',game.film_guard_sprites)):
+        pose=sprites.clips['walk'][0];icons[name]=pose.atlas.subsurface(pose.areas[0]).copy()
+    for name,sprites in (('vase',game.vase_sprites),('barrel',game.barrel_sprites),
+                         ('press',game.press_sprites),('bin',game.bin_sprites)):icons[name]=sprites.intact
+    baked_art.record(ICON_BAKE,[icons[name] for name in WORLD_ICONS])
+    return icons
+
+
 class ResultsArt:
     def __init__(self,game,assets):
         self.images=[];self.icons={};self.frames=[];self.stages={};self.numbers={}
@@ -64,11 +87,7 @@ class ResultsArt:
              'medal':game.medallion_sprites.atlas.subsurface(game.medallion_sprites.world[12]),
              'croc':game.crocodile_sprites.walk[0].images[0]}
         raw['lost']=raw['life'].copy();raw['lost'].fill((140,155,163,255),special_flags=pg.BLEND_RGBA_MULT)
-        for name,sprites in (('hoplite',game.hoplite_sprites),('knight',game.knight_sprites),
-                             ('guard',game.city_guard_sprites),('film',game.film_guard_sprites)):
-            pose=sprites.clips['walk'][0];raw[name]=pose.atlas.subsurface(pose.areas[0])
-        for name,sprites in (('vase',game.vase_sprites),('barrel',game.barrel_sprites),
-                             ('press',game.press_sprites),('bin',game.bin_sprites)):raw[name]=sprites.intact
+        raw.update(world_icons(game,assets))
         for name,image in raw.items():
             for size in (132,48):
                 inset=112 if size==132 and name in ('shard','time') else size
@@ -130,6 +149,18 @@ class ResultsArt:
         return sum(self.numbers[size][1][c].w for c in str(value))/SCALE
 
     def prepare_stages(self,game):
+        """Boss victory tableaux, baked by tools/bake_art.py so the results need no world lot."""
+        from jumpingjack import baked_art
+        from jumpingjack.boss_encounters import LEVELS
+        levels=sorted(LEVELS.values())
+        baked=baked_art.load(STAGE_BAKE)
+        if baked is not None and len(baked[0])==len(levels):
+            for level,stage in zip(levels,baked[0]):self.stages[level]=stage;self.images.append(stage)
+            return
+        self.compute_stages(game)
+        baked_art.record(STAGE_BAKE,[self.stages[level] for level in levels])
+
+    def compute_stages(self,game):
         """A separate victory tableau: original poses/materials, no gameplay actors moved."""
         from jumpingjack.boss_encounters import LEVELS,encounter_class
         from jumpingjack.main import Platform

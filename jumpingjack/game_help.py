@@ -101,6 +101,9 @@ def localized(text,language):
     return text
 
 
+BOSS_ICON_BAKE='help-boss-icons'
+
+
 class HelpBook:
     def __init__(self):
         self.icons={};self.boss_icons=[];self.panels=[];self.language=None
@@ -116,13 +119,14 @@ class HelpBook:
         icon('shard',game.crystal_sprites.atlas.subsurface(game.crystal_sprites.areas[12]))
         icon('medal',game.medallion_sprites.atlas.subsurface(game.medallion_sprites.world[12]))
         icon('life',game.life_symbol)
-        for name,sprites in (('vase',game.vase_sprites),('barrel',game.barrel_sprites),('press',game.press_sprites),('bin',game.bin_sprites)):
-            icon(name,sprites.intact)
+        # Guards and props of the five worlds come baked: the help needs no world lot.
+        from jumpingjack.portable_data import ASSETS_DIR
+        from jumpingjack.results_art import world_icons
+        worlds=world_icons(game,ASSETS_DIR)
+        for name in ('vase','barrel','press','bin'):icon(name,worlds[name])
         icon('beetle',game.beetle_sprites.frame(('flight',1,0,0)))
         icon('croc',game.crocodile_sprites.walk[0].images[0])
-        for name,sprites in (('hoplite',game.hoplite_sprites),('knight',game.knight_sprites),('guard',game.city_guard_sprites),('film',game.film_guard_sprites)):
-            pose=sprites.clips['walk'][0]
-            icon(name,pose.atlas.subsurface(pose.areas[0]))
+        for name in ('hoplite','knight','guard','film'):icon(name,worlds[name])
         icon('vulture',game.vulture_sprites.atlas.subsurface(game.vulture_sprites.areas[('flight',1,0,0)]))
         from jumpingjack.gyrosphere import DIAMETER
         icon('gyro',game.gyrosphere_sprites.atlas.subsurface((0,0,DIAMETER,DIAMETER)))
@@ -135,6 +139,16 @@ class HelpBook:
 
     def prepare_boss_icons(self,game):
         if self.boss_icons:return
+        from jumpingjack import baked_art
+        from jumpingjack.boss_encounters import LEVELS,encounter_class
+        baked=baked_art.load(BOSS_ICON_BAKE)
+        if baked is not None and len(baked[0])==len(LEVELS):
+            names=[encounter_class(level).name for level in LEVELS.values()]
+            self.boss_icons=list(zip(names,baked[0]));return
+        self.compute_boss_icons(game)
+        baked_art.record(BOSS_ICON_BAKE,[image for _name,image in self.boss_icons])
+
+    def compute_boss_icons(self,game):
         from jumpingjack.boss_encounters import LEVELS,encounter_class
         native=NativeCanvas();native.surface=pg.Surface(native.size,pg.SRCALPHA).convert_alpha()
         canvas=DesignCanvas(native)

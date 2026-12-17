@@ -60,7 +60,7 @@ class LevelResults:
         if not hasattr(self,'cycle_art'):self.cycle_art=CycleFinaleArt(self,ASSETS_DIR)
         from copy import copy
         from jumpingjack.results_view import draw_results
-        preview=copy(self);preview.sound_on=False;preview.victory_started=None;preview.sobek=None
+        preview=copy(self);preview.asset_owner=self;preview.sound_on=False;preview.victory_started=None;preview.sobek=None
         preview.level_stats=empty_stats();preview.score=preview.level_score=0
         boss_layout=self.menu.results_boss;cycle_layout=self.menu.results_cycle
         try:
@@ -77,7 +77,7 @@ class LevelResults:
     def prepare_results_labels(self):
         from copy import copy
         from jumpingjack.results_view import draw_results
-        preview=copy(self);preview.sound_on=False
+        preview=copy(self);preview.asset_owner=self;preview.sound_on=False
         if self.cycle_finale:
             from jumpingjack.cycle_finale import draw_finale
             draw_finale(preview)

@@ -322,6 +322,7 @@ class GameInput:
                 self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             if self.quit_requested:running=False
             mode=self.advance_simulation(dt,axis,held,down,any(keys))
+            self.update_world_loading()
             self.update_cursor(time.perf_counter())
             self.draw(self.acc/STEP if self.state=='play' and mode>=0 else 1)
             count+=1

@@ -14,6 +14,13 @@ NOTICE='DÉMONSTRATION · Clavier, manette ou souris pour revenir au menu'
 SEQUENCES=tuple(('level',level) for level in PLAYABLE_LEVELS)+tuple(('boss',level) for level in sorted(BOSS_LEVELS.values()))
 
 
+def world_sequences(key):
+    """The demonstrations of one world: its four levels and its boss."""
+    from jumpingjack.world_assets import BY_KEY
+    levels=BY_KEY[key].levels
+    return tuple(selection for selection in SEQUENCES if selection[1] in levels)
+
+
 def startup_menu(game):
     if game.state=='controls' and game.menu.controls.mode:return False
     if game.state in ('title','players','about'):return True
@@ -222,7 +229,7 @@ class AttractMode:
     def __init__(self,game,rng=None):
         self.game=game;self.rng=rng or random.Random()
         self.idle=0.;self.elapsed=0.;self.scene=None;self.pilot=None
-        self.selection=None;self.acc=0.;self.focused=True
+        self.selection=None;self.acc=0.;self.focused=True;self.world='egypt'
         self.transition=None;self.fade_elapsed=0.;self.fade_duration=0.
         self.fade_from=self.fade_to=self.opacity=0.;self.input_blocked=False
         self.black=pg.Surface((1920,1080),pg.SRCALPHA).convert_alpha()
@@ -253,6 +260,10 @@ class AttractMode:
         if was_active:
             self.scene.spatial_audio.stop();self.scene.gamepads.close()
             self.scene=None;self.pilot=None;self.acc=0.
+            # The next demonstration shows the next world, prepared by the menu.
+            from jumpingjack.world_assets import ORDER
+            world=getattr(self,'world','egypt')
+            if hasattr(self.game,'demo_world'):self.game.demo_world=ORDER[(ORDER.index(world)+1)%len(ORDER)]
             self.game.sync_bezel();self.game.sync_menu_music()
 
     def begin_fade(self,phase,target,duration):
@@ -299,20 +310,25 @@ class AttractMode:
         from jumpingjack.world_journey import WorldJourney
         # Share immutable art and the GPU renderer; all run state is independent.
         scene=object.__new__(type(self.game));scene.__dict__=self.game.__dict__.copy()
-        scene.attract=None;scene.is_attract=True
+        scene.attract=None;scene.is_attract=True;scene.asset_owner=self.game
         scene.world_journey=WorldJourney()
         scene.energy=SolarEnergy();scene.solar=SolarRay(self.game.solar.effect)
         scene.rest=RestPose();scene.hero_animation=HeroAnimator();scene.rng=random.Random()
         scene.gamepads=Gamepads(False);scene.high_scores=HighScores();scene.saves=SaveSlots()
         scene.menu=copy.copy(self.game.menu);scene.menu.selected=self.game.menu.selected.copy()
         scene.menu.hold=HoldConfirmation();scene.menu.volume_drag=None
+        # One world per demonstration: the menu prepared it while idle.
+        loaded=getattr(self.game,'loaded_worlds',None)
+        demo=getattr(self.game,'demo_world','egypt')
+        self.world=demo if loaded is None or demo in loaded else 'egypt'
         scene.new_game();self.scene=scene;self.elapsed=0.;self.acc=0.
         self.next_level()
         self.opacity=0.;self.transition=None
         if fade:self.begin_fade('enter-out',1.,FADE_TIME)
 
     def next_level(self):
-        choices=[choice for choice in SEQUENCES if choice!=self.selection]
+        sequences=world_sequences(getattr(self,'world','egypt'))
+        choices=[choice for choice in sequences if choice!=self.selection]
         self.show_selection(self.rng.choice(choices))
 
     def show_selection(self,selection):
@@ -331,6 +347,10 @@ class AttractMode:
             if activity or self.input_blocked:
                 if not activity:self.input_blocked=False
                 return
+            # Wait while the next demo world is being prepared: starting the
+            # demo closes the loading gate, which would hold the menu.
+            loader=self.game.__dict__.get('world_loader')
+            if loader is not None and loader.running:return
             self.idle+=dt
             if self.idle+1e-9>=IDLE_TIME:self.start(fade=True)
             return

@@ -25,13 +25,13 @@ class World:
 WORLDS=(
     World('egypt',range(1,5),
           ('egypt_scenery','desert_art','temple_art','secret_cave_art','secret_entry_art','tower_art',
-           'vase_sprites','temple_exit_sprites'),
+           'vase_sprites'),
           'Préparation : Gizeh…'),
     World('greece',range(5,9),
           ('greece_art','secret_olympus_art','hades_art','ares_art','zeus_art','hades_boss_art','hoplite_sprites'),
           'Préparation : Athènes…'),
     World('bavaria',range(9,13),
-          ('bavaria_art','crypt_art','lohengrin_art','knight_sprites','barrel_sprites','castle_exit_sprites'),
+          ('bavaria_art','crypt_art','lohengrin_art','knight_sprites','barrel_sprites'),
           'Préparation : Neuschwanstein…'),
     World('new_york',range(13,17),
           ('new_york_art','sewer_art','m16_art','city_guard_sprites','press_sprites'),
@@ -53,6 +53,11 @@ def world_for_level(level_id):
 
 def load(game,key,assets):
     """Build the lot of world key; return {attribute: value} in loading order."""
+    return dict(steps(game,key,assets))
+
+
+def steps(game,key,assets):
+    """Yield (attribute, value) one at a time, so a loader can pause between them."""
     return LOADERS[key](game,assets)
 
 
@@ -62,18 +67,15 @@ def _egypt(game,assets):
     from jumpingjack.secret_cave_art import SecretCaveArt
     from jumpingjack.secret_entry_art import SecretEntryArt
     from jumpingjack.temple_art import TempleArt
-    from jumpingjack.temple_exit import TempleExitSprites
     from jumpingjack.tower_art import TowerArt
     from jumpingjack.vase import VaseSprites
-    lot={'egypt_scenery':EgyptScenery(assets,game.background_layers),
-         'desert_art':DesertArt.load(assets)}
-    lot['temple_art']=TempleArt.load(assets)
-    lot['secret_cave_art']=SecretCaveArt.load(assets,lot['temple_art'].gate)
-    lot['secret_entry_art']=SecretEntryArt(lot['secret_cave_art'].ground)
-    lot['tower_art']=TowerArt.load(assets)
-    lot['vase_sprites']=VaseSprites.load(assets)
-    lot['temple_exit_sprites']=TempleExitSprites.load(assets)
-    return lot
+    yield 'egypt_scenery',EgyptScenery(assets,game.background_layers)
+    yield 'desert_art',DesertArt.load(assets)
+    temple=TempleArt.load(assets);yield 'temple_art',temple
+    cave=SecretCaveArt.load(assets,temple.gate);yield 'secret_cave_art',cave
+    yield 'secret_entry_art',SecretEntryArt(cave.ground)
+    yield 'tower_art',TowerArt.load(assets)
+    yield 'vase_sprites',VaseSprites.load(assets)
 
 
 def _greece(game,assets):
@@ -84,30 +86,27 @@ def _greece(game,assets):
     from jumpingjack.hoplite import HopliteSprites
     from jumpingjack.secret_olympus_art import SecretOlympusArt
     from jumpingjack.zeus_art import ZeusArt
-    lot={'greece_art':GreekWorldArt(assets),
-         'secret_olympus_art':SecretOlympusArt.load(assets),
-         'hades_art':HadesArt.load(assets),
-         'ares_art':AresArt.load(assets),
-         'zeus_art':ZeusArt.load(assets)}
+    yield 'greece_art',GreekWorldArt(assets)
+    yield 'secret_olympus_art',SecretOlympusArt.load(assets)
+    hades=HadesArt.load(assets);yield 'hades_art',hades
+    yield 'ares_art',AresArt.load(assets)
+    zeus=ZeusArt.load(assets);yield 'zeus_art',zeus
     # Hades reuses Sobek's fireballs (shared core) and Zeus's charge and health bar.
-    lot['hades_boss_art']=HadesBossArt(assets,lot['hades_art'],game.sobek_art,lot['zeus_art'])
-    lot['hoplite_sprites']=HopliteSprites.load(assets)
-    return lot
+    yield 'hades_boss_art',HadesBossArt(assets,hades,game.sobek_art,zeus)
+    yield 'hoplite_sprites',HopliteSprites.load(assets)
 
 
 def _bavaria(game,assets):
     from jumpingjack import secret_crypt
     from jumpingjack.bavaria_art import BavariaArt
-    from jumpingjack.castle_exit import CastleExitSprites
     from jumpingjack.hoplite import HopliteSprites
     from jumpingjack.lohengrin_art import LohengrinArt
     from jumpingjack.royal_barrel import RoyalBarrelSprites
-    return {'bavaria_art':BavariaArt.load(assets),
-            'crypt_art':secret_crypt.CryptArt(assets),
-            'lohengrin_art':LohengrinArt.load(assets),
-            'knight_sprites':HopliteSprites.load(assets,'bavaria-knight'),
-            'barrel_sprites':RoyalBarrelSprites.load(assets),
-            'castle_exit_sprites':CastleExitSprites.load(assets)}
+    yield 'bavaria_art',BavariaArt.load(assets)
+    yield 'crypt_art',secret_crypt.CryptArt(assets)
+    yield 'lohengrin_art',LohengrinArt.load(assets)
+    yield 'knight_sprites',HopliteSprites.load(assets,'bavaria-knight')
+    yield 'barrel_sprites',RoyalBarrelSprites.load(assets)
 
 
 def _new_york(game,assets):
@@ -117,12 +116,11 @@ def _new_york(game,assets):
     from jumpingjack.m16_art import M16Art
     from jumpingjack.new_york_art import NewYorkArt
     from jumpingjack.sewer_art import SewerArt
-    lot={'new_york_art':NewYorkArt.load(assets)}
-    lot['sewer_art']=SewerArt(assets,lot['new_york_art'],Platform,game.pit_rims)
-    lot['m16_art']=M16Art.load(assets)
-    lot['city_guard_sprites']=HopliteSprites.load(assets,'new-york-guard')
-    lot['press_sprites']=CityPressSprites.load(assets)
-    return lot
+    city=NewYorkArt.load(assets);yield 'new_york_art',city
+    yield 'sewer_art',SewerArt(assets,city,Platform,game.pit_rims)
+    yield 'm16_art',M16Art.load(assets)
+    yield 'city_guard_sprites',HopliteSprites.load(assets,'new-york-guard')
+    yield 'press_sprites',CityPressSprites.load(assets)
 
 
 def _hollywood(game,assets):
@@ -131,24 +129,30 @@ def _hollywood(game,assets):
     from jumpingjack.hoplite import HopliteSprites
     from jumpingjack.malibu_art import MalibuArt
     from jumpingjack.pyroclaste_art import PyroclasteArt
-    lot={'hollywood_art':HollywoodArt.load(assets)}
-    lot['malibu_art']=MalibuArt(assets,lot['hollywood_art'])
-    lot['pyroclaste_art']=PyroclasteArt.load(assets)
-    lot['film_guard_sprites']=HopliteSprites.load(assets,'hollywood-guard')
-    lot['bin_sprites']=HollywoodBinSprites.load(assets)
-    return lot
+    studios=HollywoodArt.load(assets);yield 'hollywood_art',studios
+    yield 'malibu_art',MalibuArt(assets,studios)
+    yield 'pyroclaste_art',PyroclasteArt.load(assets)
+    yield 'film_guard_sprites',HopliteSprites.load(assets,'hollywood-guard')
+    yield 'bin_sprites',HollywoodBinSprites.load(assets)
 
 
 LOADERS={'egypt':_egypt,'greece':_greece,'bavaria':_bavaria,'new_york':_new_york,'hollywood':_hollywood}
 
 
-def images(game,key):
-    """Every image of a loaded lot, for the texture upload."""
+def images(game,key,lot=None):
+    """Every image of a lot (loaded on game, or the given dict), for the GPU."""
+    source=game.__dict__ if lot is None else lot
     result=[]
     for name in BY_KEY[key].attributes:
-        value=game.__dict__.get(name)
+        value=source.get(name)
         if value is not None:result+=list(value.images)
     return result
+
+
+def next_world(key):
+    """The world after key in the campaign, or None after Hollywood."""
+    index=ORDER.index(key)+1
+    return ORDER[index] if index<len(ORDER) else None
 
 
 LABEL=(198,209,199)
@@ -204,3 +208,21 @@ def prepare_texts(game,key):
     for encounter in bosses:
         text(encounter.name,19,outlined=True)
         for label in (encounter.intro_title,encounter.phase_title,encounter.defeat_title):text(label,22,outlined=True)
+
+
+def clear_load_caches(keep=('jumpingjack.localization',)):
+    """Forget the art that loaders keep in lru_caches (DesertArt.load…).
+
+    Those caches let tests build many games cheaply; in play they would keep
+    a released world alive. Core art stays referenced by the game, so
+    clearing its caches only costs a reload that never happens."""
+    import sys
+    for name,module in list(sys.modules.items()):
+        if not name.startswith('jumpingjack.') or name in keep or module is None:continue
+        for value in list(vars(module).values()):
+            if getattr(value,'__module__',None)!=name:continue
+            if callable(getattr(value,'cache_clear',None)):value.cache_clear()
+            elif isinstance(value,type):
+                for member in vars(value).values():
+                    target=getattr(member,'__func__',member)
+                    if callable(getattr(target,'cache_clear',None)):target.cache_clear()

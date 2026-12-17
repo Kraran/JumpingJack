@@ -40,7 +40,7 @@ class AttractTests(unittest.TestCase):
         mode.update(SEQUENCE_FADE_TIME)
         self.assertEqual(mode.elapsed,0)
 
-    def test_twenty_five_choices_exclude_only_the_immediate_predecessor(self):
+    def test_demo_choices_stay_in_one_world_and_exclude_only_the_immediate_predecessor(self):
         self.assertEqual(len(SEQUENCES),25);self.assertEqual(len(set(SEQUENCES)),25)
         self.assertEqual({i for kind,i in SEQUENCES if kind=='level'},set(range(1,21)))
         self.assertEqual({i for kind,i in SEQUENCES if kind=='boss'},{4,8,12,16,20})
@@ -52,7 +52,9 @@ class AttractTests(unittest.TestCase):
             mode.start();self.assertEqual(mode.selection,a);self.assertIsNone(mode.scene.sobek)
             mode.next_level();self.assertEqual(mode.selection,b);self.assertIsNotNone(mode.scene.sobek)
             mode.next_level();self.assertEqual(mode.selection,a);self.assertIsNone(mode.scene.sobek)
-        self.assertEqual([len(pool) for pool in pools],[25,24,24])
+        # One world per passage: its four levels and its boss.
+        self.assertEqual([len(pool) for pool in pools],[5,4,4])
+        self.assertTrue(all(i in range(1,5) for pool in pools for kind,i in pool))
         self.assertNotIn(a,pools[1]);self.assertNotIn(b,pools[2]);self.assertIn(a,pools[2])
 
     def test_all_twenty_five_scenes_start_and_are_independent_of_live_run(self):
