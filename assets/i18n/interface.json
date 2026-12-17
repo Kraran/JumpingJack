@@ -169,6 +169,17 @@
       "Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.",
       "Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.",
       "Revenir au menu précédent."
+    ],
+    "templates": [
+      "Emplacement {slot}",
+      "Emplacement {slot} · Niveau {level} · {lives} vies",
+      "Emplacement {slot} · {stage} · {lives} vies",
+      "Parcours {progress} % · Éclats {shards} · Médaillons {medallions} · Énergie {energy} % · Temps {time}",
+      "L’emplacement {slot} contient déjà une partie.",
+      "Partie sauvegardée dans l’emplacement {slot}.",
+      "{shards} éclats solaires   ·   {time}   ·   {deaths} morts",
+      "Dernière sauvegarde : {save}",
+      "{code} : ce boss n’est pas encore disponible."
     ]
   },
   "en": {
@@ -341,6 +352,17 @@
       "Menu music volume. ← → sets the volume, Enter mutes or restores it.",
       "Artwork in the bars around the picture when the screen is not 16:9.",
       "Return to the previous menu."
+    ],
+    "templates": [
+      "Slot {slot}",
+      "Slot {slot} · Level {level} · Lives: {lives}",
+      "Slot {slot} · {stage} · Lives: {lives}",
+      "Progress {progress} % · Shards {shards} · Medallions {medallions} · Energy {energy} % · Time {time}",
+      "Slot {slot} · Overwrite this save?",
+      "Saved · Slot {slot}",
+      "Shards {shards}   ·   Time {time}   ·   Deaths {deaths}",
+      "Last save: {save}",
+      "{code} : this boss is not available yet."
     ]
   }
 }

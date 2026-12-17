@@ -173,9 +173,6 @@ def translate(text,language='fr'):
     from jumpingjack.ui_catalog import translated as ui_text
     interface=ui_text(text,language)
     if interface is not None:return interface
-    match=re.fullmatch(r'Reprendre la case ([1-5]) et remplacer la partie en cours\.',text)
-    if match:
-        return ui_text('Reprendre la case {slot} et remplacer la partie en cours.',language).format(slot=match[1])
     if language!='fr' and text=='Sauter':return translate('Saut',language)
     if language!='fr' and text=='← → / Stick : rubriques · Échap / B : retour':
         return '← → · '+translate('Rubriques',language)+' · '+translate('Échap',language)+' / B · '+translate('Retour',language)
@@ -326,36 +323,14 @@ def translate(text,language='fr'):
         return f'↑ ↓ / Stick  {c["choose"]}     Enter / A  {c["confirm"]}     Esc / B  {translate(back,language)}'
     if text.startswith('Stick / ← →  Bouger'):
         return f'← →  {c["move"]}    A / {c["space"]}  {c["jump"]}    ↓ / S  {c["crouch"]}    RT / B / F  {c["shoot"]}    A  {c["glide"]}'
-    if text.startswith('R / View  Recommencer'):return f'R / View  {c["restart"]}     M / RB  {c["sound"]}     F11  {c["display"]}     F12  {translate("Capture d’écran",language)}'
     controls={'Stick gauche / croix':f'{c["left_stick"]} / {c["dpad"]}',
               'A / croix haut':f'A / {c["dpad"]} ↑','Bas + saut':f'{c["down"]} + {c["jump"]}',
               'Bas + A':f'{c["down"]} + A','Bas / S':f'{c["down"]} / S',
               'Stick / croix bas':f'Stick / {c["dpad"]} ↓','Espace / ↑':f'{c["space"]} / ↑','Échap':'Esc'}
     if text in controls:return controls[text]
-    match=re.fullmatch(r'Emplacement (\d+)(?: · (?:Niveau (\d+)|(H\d+)) · (\d+) vies)?( · 2P / P[12])?',text)
-    if match:
-        slot,level,hades,lives,players=match.groups()
-        stage=f'{c["level"]} {level}' if level else hades
-        return f'{c["slot"]} {slot}'+(f' · {stage} · {c["lives"]}: {lives}' if stage else '')+(players or '')
-    match=re.fullmatch(r'Dernière sauvegarde : (.+)',text)
-    if match:return translate('Dernière sauvegarde',language)+(' : ' if language=='fr' else ': ')+translate(match[1],language)
-    match=re.fullmatch(r'(\w+) : ce boss n’est pas encore disponible\.',text)
-    if match:return f'{match[1]} : '+translate('ce boss n’est pas encore disponible.',language)
-    match=re.fullmatch(r'Parcours (\d+) % · Éclats (\d+/\d+) · Médaillons (\d+/3) · Énergie (\d+) % · Temps (\d+:\d+)',text)
-    if match:
-        p,shards,medals,energy,duration=match.groups()
-        return f'{c["progress"]} {p} % · {c["shards"]} {shards} · {c["medallions"]} {medals} · {c["energy"]} {energy} % · {c["time"]} {duration}'
-    match=re.fullmatch(r'L’emplacement (\d+) contient déjà une partie\.',text)
-    if match:return f'{c["slot"]} {match[1]} · {s["overwrite_title"]}'
-    match=re.fullmatch(r'Partie sauvegardée dans l’emplacement (\d+)\.',text)
-    if match:return f'{c["saved"]} · {c["slot"]} {match[1]}'
-    match=re.fullmatch(r'(\d+)(?: / (\d+))? éclats solaires   ·   (\d+:\d+)   ·   (\d+) morts',text)
-    if match:
-        shards,total,duration,deaths=match.groups()
-        death_label={'en':'Deaths','de':'Tode','es':'Muertes','it':'Morti','pt':'Mortes','nl':'Doden',
-                     'pl':'Śmierci','cs':'Úmrtí','ro':'Decese','hu':'Halálok','tr':'Ölümler',
-                     'sv':'Dödsfall','da':'Dødsfald','nb':'Dødsfall','fi':'Kuolemat','is':'Dauðsföll',
-                     'ru':'Смерти','bg':'Смърти','sr':'Смрти'}[language]
-        count=f'{shards} / {total}' if total else shards
-        return f'{c["shards"]} {count}   ·   {c["time"]} {duration}   ·   {death_label} {deaths}'
     return text
+
+
+def fill(template,language,**values):
+    """Traduit un gabarit du catalogue puis remplit ses champs {nom}."""
+    return translate(template,language).format(**values)

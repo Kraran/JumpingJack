@@ -1,6 +1,7 @@
 """Frozen end-of-level results and the only player-facing save boundary."""
 from jumpingjack.results_art import ResultsArt
 from jumpingjack.portable_data import ASSETS_DIR
+from jumpingjack.localization import fill
 
 STAT_KEYS=('shards','medallions','kills','props')
 WORLD_KEYS=(*STAT_KEYS,'elapsed','deaths','score')
@@ -68,7 +69,8 @@ class LevelResults:
                 if preview.encounter_class() is not None:
                     preview.sobek=preview.encounter_class()();draw_results(preview);preview.sobek=None
             draw_finale(preview)
-            for slot in range(1,6):self.cache_text(f'Partie sauvegardée dans l’emplacement {slot}.',18,GOLD)
+            for slot in range(1,6):
+                self.cache_text(fill('Partie sauvegardée dans l’emplacement {slot}.',self.settings.language,slot=slot),18,GOLD)
         finally:self.menu.results_boss=boss_layout;self.menu.results_cycle=cycle_layout
         self.native_canvas.preload([*self.results_art.images,*self.cycle_art.images])
 

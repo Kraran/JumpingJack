@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from jumpingjack.main import Game
 from jumpingjack.savegame import capture
-from jumpingjack.localization import CODES,translate
+from jumpingjack.localization import CODES,fill
 
 
 class VictoryTests(unittest.TestCase):
@@ -37,10 +37,10 @@ class VictoryTests(unittest.TestCase):
                 self.assertEqual(json.loads(json.dumps(capture(g))),before)
 
     def test_results_preserve_numbers_in_every_supported_language(self):
-        source='3 / 96 éclats solaires   ·   62:05   ·   2 morts'
+        source='{shards} éclats solaires   ·   {time}   ·   {deaths} morts'
         for language in CODES:
             with self.subTest(language=language):
-                result=translate(source,language)
+                result=fill(source,language,shards='3 / 96',time='62:05',deaths=2)
                 for number in ('3 / 96','62:05','2'):self.assertIn(number,result)
                 if language!='fr':
                     self.assertNotIn('éclats solaires',result);self.assertNotIn('morts',result)

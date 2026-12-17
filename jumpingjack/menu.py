@@ -5,7 +5,7 @@ from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS
 import pygame as pg
 from datetime import datetime
 from jumpingjack.gpu_render import draw
-from jumpingjack.localization import LANGUAGES,CODES
+from jumpingjack.localization import LANGUAGES,CODES,fill,translate
 from jumpingjack.language_flags import LanguageFlags
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES,LABELS as BEZEL_LABELS
 from jumpingjack.menu_confirmation import HoldConfirmation
@@ -21,39 +21,55 @@ WHITE=(246,236,210)
 MUTED=(174,191,191)
 DISABLED=(104,118,118)
 PAGES=('title','settings','controls','pause','save','load','overwrite','load_confirm','languages','bezels','highscores','initials','players','handoff','matchover','about','help','skip_score')
-LABELS={
-    'players':('Un joueur','Deux joueurs à tour de rôle','Retour'),
-    'handoff':('Commencer mon tour',),
-    'matchover':('Menu principal',),
-    'title':('Jouer','Configuration','Charger une partie','High Score','Aide','À propos','Quitter'),
-    'help':(*game_help.TABS,'Retour'),
-    'about':about.LABELS,
-    'pause':('Reprendre','Configuration','Charger une partie','Nouvelle partie','Menu principal','Aide','Quitter'),
-    'win':('Continuer','Sauvegarder'),
-    'settings':('Affichage','Synchro verticale','Effets sonores','Vibrations manette','Compteur FPS','Commandes','Langue','Musique des menus','Cadre d’écran','Retour'),
-    'bezels':(*BEZEL_LABELS,'Retour'),
-    'controls':('Retour',),
-    'save':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
-    'load':tuple(f'Emplacement {i+1}' for i in range(5))+('Retour',),
-    'overwrite':('Écraser cette sauvegarde','Annuler'),
-    'load_confirm':('Charger cette sauvegarde','Annuler'),
-    'languages':tuple(name for code,name in LANGUAGES)+('Retour',),
-    'highscores':('Retour',),
-    'initials':('Enregistrer','Ignorer'),
-    'skip_score':('Ignorer ce score','Revenir aux initiales'),
+# Every entry is (action id, label): code acts on the id, so adding or moving an
+# entry never shifts what another one does. Ids repeat only for lists of the same
+# kind (save slots, languages, bezels, help tabs), where the position is the value.
+ITEMS={
+    'players':(('one_player','Un joueur'),('two_players','Deux joueurs à tour de rôle'),('back','Retour')),
+    'handoff':(('start_turn','Commencer mon tour'),),
+    'matchover':(('main_menu','Menu principal'),),
+    'title':(('play','Jouer'),('settings','Configuration'),('load','Charger une partie'),('highscores','High Score'),
+             ('help','Aide'),('about','À propos'),('quit','Quitter')),
+    'help':(*(('tab',tab) for tab in game_help.TABS),('back','Retour')),
+    'about':tuple(zip(about.ACTIONS,about.LABELS)),
+    'pause':(('resume','Reprendre'),('settings','Configuration'),('load','Charger une partie'),('new_game','Nouvelle partie'),
+             ('main_menu','Menu principal'),('help','Aide'),('quit','Quitter')),
+    'win':(('continue','Continuer'),('save','Sauvegarder')),
+    'settings':(('display','Affichage'),('vsync','Synchro verticale'),('sound','Effets sonores'),('rumble','Vibrations manette'),
+                ('fps','Compteur FPS'),('controls','Commandes'),('language','Langue'),('music','Musique des menus'),
+                ('bezel','Cadre d’écran'),('back','Retour')),
+    'bezels':(*(('bezel',label) for label in BEZEL_LABELS),('back','Retour')),
+    'controls':(('back','Retour'),),
+    'save':(*(('slot',f'Emplacement {i+1}') for i in range(5)),('back','Retour')),
+    'load':(*(('slot',f'Emplacement {i+1}') for i in range(5)),('back','Retour')),
+    'overwrite':(('confirm','Écraser cette sauvegarde'),('cancel','Annuler')),
+    'load_confirm':(('confirm','Charger cette sauvegarde'),('cancel','Annuler')),
+    'languages':(*(('language',name) for code,name in LANGUAGES),('back','Retour')),
+    'highscores':(('back','Retour'),),
+    'initials':(('submit','Enregistrer'),('skip','Ignorer')),
+    'skip_score':(('skip','Ignorer ce score'),('cancel','Revenir aux initiales')),
 }
-SETTINGS_HELP=(
-    'Jouer en plein écran ou dans une fenêtre. F11 bascule à tout moment.',
-    'Cale les images sur l’écran pour éviter les déchirures. Coupée, la cadence peut monter.',
-    'Volume des bruitages. ← → règle le volume, Entrée coupe ou rétablit le son.',
-    'Fait vibrer la manette aux chocs, aux morts et aux explosions.',
-    'Affiche en jeu le nombre d’images par seconde.',
-    'Change les touches du clavier et les boutons de la manette.',
-    'Langue des textes du jeu. ← → change directement, Entrée ouvre la liste.',
-    'Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.',
-    'Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.',
-    'Revenir au menu précédent.',
-)
+LABELS={page:tuple(label for _action,label in items) for page,items in ITEMS.items()}
+ACTIONS={page:tuple(action for action,_label in items) for page,items in ITEMS.items()}
+
+
+def row(page,action):
+    """Position of an action on a page (its first one for repeated ids)."""
+    return ACTIONS[page].index(action)
+
+
+SETTINGS_HELP={
+    'display':'Jouer en plein écran ou dans une fenêtre. F11 bascule à tout moment.',
+    'vsync':'Cale les images sur l’écran pour éviter les déchirures. Coupée, la cadence peut monter.',
+    'sound':'Volume des bruitages. ← → règle le volume, Entrée coupe ou rétablit le son.',
+    'rumble':'Fait vibrer la manette aux chocs, aux morts et aux explosions.',
+    'fps':'Affiche en jeu le nombre d’images par seconde.',
+    'controls':'Change les touches du clavier et les boutons de la manette.',
+    'language':'Langue des textes du jeu. ← → change directement, Entrée ouvre la liste.',
+    'music':'Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.',
+    'bezel':'Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.',
+    'back':'Revenir au menu précédent.',
+}
 
 
 def wrap_text(game,text,size,width):
@@ -68,14 +84,6 @@ def wrap_text(game,text,size,width):
     return lines+([line] if line else [])
 
 
-CONTROL_ROWS=(
-    ('Se déplacer','← → / Q D','Stick gauche / croix'),
-    ('Sauter / planer','Espace / ↑','A / croix haut'),
-    ('Descendre d’une plateforme','Bas + saut','Bas + A'),
-    ('S’accroupir','Bas / S','Stick / croix bas'),
-    ('Rayon solaire','F','RT / B'),
-    ('Pause','Échap','Start'),
-)
 
 
 class StartMenu:
@@ -122,28 +130,30 @@ class StartMenu:
 
     def refresh_slots(self,game):
         self.slots=game.saves.list()
-        self.slot_rows=[self.slot_text(index) for index in range(5)]
+        language=game.settings.language
+        self.slot_rows=[self.slot_text(index,language) for index in range(5)]
         for header,detail,date in self.slot_rows:
-            for color in (GOLD,WHITE):game.cache_text(header,17,color)
-            game.cache_text(detail,12,MUTED)
+            for color in (GOLD,WHITE):game.cache_text(header,17,color,translated=True)
+            game.cache_text(detail,12,MUTED,translated=True)
             if date:game.cache_text(date,13,GOLD)
-        line=self.last_save_line()
-        if line:game.cache_text(line,12,GOLD)
+        line=self.last_save_line(language)
+        if line:game.cache_text(line,12,GOLD,translated=True)
         for color in (GOLD,WHITE):game.cache_text('Retour',20,color)
 
     def has_saves(self):return any(slot.status=='ready' for slot in self.slots)
 
-    def last_save_line(self):
+    def last_save_line(self,language='fr'):
         """Title-screen reminder of the most recent save, or nothing when there is none."""
         ready=[(slot.timestamp,index) for index,slot in enumerate(self.slots) if slot.status=='ready']
         if not ready:return ''
-        return 'Dernière sauvegarde : '+self.slot_rows[max(ready)[1]][0]
+        return fill('Dernière sauvegarde : {save}',language,save=self.slot_rows[max(ready)[1]][0])
 
-    def slot_text(self,index):
+    def slot_text(self,index,language='fr'):
+        """Translated header, detail and date of one save slot."""
         slot=self.slots[index]
         if slot.status!='ready':
             detail={'empty':'Case vide','corrupt':'Fichier illisible ou endommagé','incompatible':'Version de sauvegarde incompatible'}[slot.status]
-            return f'Emplacement {index+1}',detail,''
+            return fill('Emplacement {slot}',language,slot=index+1),translate(detail,language),''
         data=slot.data;level=data['level']
         # Get the actual collectible count from level geometry, without loading art.
         from jumpingjack.main import level as geometry
@@ -154,26 +164,27 @@ class StartMenu:
             from jumpingjack.tower_level import progress as ascent_progress
             progress=ascent_progress(data['hero']['y'])
         else:progress=max(0,min(100,round(data['hero']['x']/length*100)))
-        header=f'Emplacement {index+1} · Niveau {level:02} · {data["lives"]} vies'
+        header=fill('Emplacement {slot} · Niveau {level} · {lives} vies',language,slot=index+1,level=f'{level:02}',lives=data['lives'])
         if data.get('secret_hades',{}).get('active',False):
             from jumpingjack.hades_levels import LEVELS as HADES_LEVELS
             from jumpingjack.main import Platform
             stage=data['secret_hades']['stage'];config=HADES_LEVELS[stage]
             total=len(config.build(Platform)[1])
             progress=100 if data['secret_hades']['completed'] else config.progress(data['hero']['y']) if stage==4 else max(0,min(100,round(data['hero']['x']/config.LENGTH*100)))
-            header=f'Emplacement {index+1} · H{stage} · {data["lives"]} vies'
+            header=fill('Emplacement {slot} · {stage} · {lives} vies',language,slot=index+1,stage=f'H{stage}',lives=data['lives'])
         if data.get('between_levels',False) and not data.get('secret_hades',{}).get('active',False):
             from jumpingjack.boss_encounters import encounter_keys
             pending_boss=level%4==0 and not encounter_keys(data)
             next_level=level if pending_boss else 1 if level==20 else level+1
-            header=f'Emplacement {index+1} · Niveau {next_level:02} · {data["lives"]} vies'
+            header=fill('Emplacement {slot} · Niveau {level} · {lives} vies',language,slot=index+1,level=f'{next_level:02}',lives=data['lives'])
         if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
-        detail=(f'Parcours {progress} % · Éclats {len(data["taken"])}/{total} · Médaillons {data["medallions"]["count"]}/3'
-                f' · Énergie {round(data["energy"]["value"])} % · Temps {duration//60:02}:{duration%60:02}')
+        detail_template='Parcours {progress} % · Éclats {shards} · Médaillons {medallions} · Énergie {energy} % · Temps {time}'
+        medallions=f'{data["medallions"]["count"]}/3';energy=round(data['energy']['value'])
+        detail=fill(detail_template,language,progress=progress,shards=f'{len(data["taken"])}/{total}',medallions=medallions,
+                    energy=energy,time=f'{duration//60:02}:{duration%60:02}')
         if data.get('between_levels',False) and not data.get('secret_hades',{}).get('active',False):
             total=3 if pending_boss else len(geometry(next_level)[1])
-            detail=(f'Parcours 0 % · Éclats 0/{total} · Médaillons {data["medallions"]["count"]}/3'
-                    f' · Énergie {round(data["energy"]["value"])} % · Temps 00:00')
+            detail=fill(detail_template,language,progress=0,shards=f'0/{total}',medallions=medallions,energy=energy,time='00:00')
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
         return header,detail,date
 
@@ -240,7 +251,7 @@ class StartMenu:
 
     def needs_hold(self,page,index=None):
         index=self.selected[page] if index is None else index
-        return page in ('title','pause') and LABELS[page][index] in ('Quitter','Nouvelle partie','Menu principal')
+        return page in ('title','pause') and ACTIONS[page][index] in ('quit','new_game','main_menu')
 
     def initials_boxes(self):return [pg.Rect(474+i*116,310,100,110) for i in range(3)]
 
@@ -265,8 +276,8 @@ class StartMenu:
 
     def click_volume(self,game,position):
         if game.state!='settings':return False
-        for index,kind in ((2,'sound'),(7,'music')):
-            gauge=self.volume_gauge(index)
+        for kind in ('sound','music'):
+            index=row('settings',kind);gauge=self.volume_gauge(index)
             if gauge.inflate(2,30).collidepoint(position):
                 self.selected['settings']=index
                 self.volume_drag=index
@@ -278,7 +289,7 @@ class StartMenu:
         if self.volume_drag is None or game.state!='settings':return False
         index=self.volume_drag;gauge=self.volume_gauge(index)
         self.selected['settings']=index
-        kind='sound' if index==2 else 'music';before=getattr(game.settings,kind+'_volume')
+        kind=ACTIONS['settings'][index];before=getattr(game.settings,kind+'_volume')
         game.set_volume(kind,
                         round((position[0]-gauge.left)/gauge.width*100),persist=False)
         if before!=getattr(game.settings,kind+'_volume'):game.menu_sound('move')
@@ -304,13 +315,15 @@ class StartMenu:
         return not vertical and bool(horizontal) and changed
 
     def values(self,game):
-        return ('Plein écran' if game.fullscreen else 'Fenêtre',
-                'Activée' if game.settings.vsync else 'Coupée',
-                f'{game.settings.sound_volume if game.sound_on else 0} %',
-                'Activées' if game.gamepads.rumble_enabled else 'Coupées',
-                'Affiché' if game.show_fps else 'Masqué','',dict(LANGUAGES)[game.settings.language],
-                f'{game.settings.music_volume if game.settings.music else 0} %',
-                BEZEL_LABELS[BEZEL_MODES.index(game.settings.bezel)],'')
+        """Shown value of each settings row, in ACTIONS['settings'] order ('' for none)."""
+        values=dict(display='Plein écran' if game.fullscreen else 'Fenêtre',
+                    vsync='Activée' if game.settings.vsync else 'Coupée',
+                    sound=f'{game.settings.sound_volume if game.sound_on else 0} %',
+                    rumble='Activées' if game.gamepads.rumble_enabled else 'Coupées',
+                    fps='Affiché' if game.show_fps else 'Masqué',language=dict(LANGUAGES)[game.settings.language],
+                    music=f'{game.settings.music_volume if game.settings.music else 0} %',
+                    bezel=BEZEL_LABELS[BEZEL_MODES.index(game.settings.bezel)])
+        return tuple(values.get(action,'') for action in ACTIONS['settings'])
 
     def prepare(self,game):
         game.prepare_results()
@@ -321,17 +334,18 @@ class StartMenu:
             for label in LABELS[page]:
                 for color in (WHITE,GOLD):game.cache_text(label,20,color)
         for label in ('Maintenir','Maintenir le clic'):game.cache_text(label,16,GOLD)
-        for text in SETTINGS_HELP:
+        for text in SETTINGS_HELP.values():
             for line in wrap_text(game,text,15,250):game.cache_text(line,15,WHITE,translated=True)
         for text,size,color in (('Aucune sauvegarde pour l’instant.',12,GOLD),('Sauvegarde à la fin de chaque niveau.',12,MUTED),
                                 ('Sauvegarde à la fin de chaque niveau.',13,MUTED)):game.cache_text(text,size,color)
         self.prepare_scores(game)
         # Preload both choices, all rows and both highlight colors before play.
-        labels=[label for rows in LABELS.values() for label in rows]
+        # Save rows draw their own slot summaries, not these labels.
+        labels=[label for page,rows in ITEMS.items() for action,label in rows if action!='slot']
         game.cache_text('CHARGER LA SAUVEGARDE ?',34,WHITE,True)
-        from jumpingjack.localization import translate
         for slot in range(1,6):
-            game.cache_text(translate('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language).format(slot=slot),18,MUTED)
+            game.cache_text(fill('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language,slot=slot),18,MUTED,translated=True)
+            game.cache_text(fill('L’emplacement {slot} contient déjà une partie.',game.settings.language,slot=slot),18,MUTED,translated=True)
         for label in labels:
             for color in (WHITE,GOLD):game.cache_text(label,22,color)
         for value in ('Plein écran','Fenêtre','Activés','Coupés','Activées','Coupées','Activée','Coupée','Affiché','Masqué'):
@@ -439,8 +453,10 @@ class StartMenu:
             game.text('Un saut vers les dieux. Une cape contre le vent.',(110,248),17,MUTED)
             draw.line(game.canvas,GOLD,(110,299),(230,299),2)
             game.canvas.blit_native(self.hero,(970,670),'midbottom')
-            line=self.message or self.last_save_line()
-            if line:game.text(line,(110,640),12,GOLD,max_width=1060)
+            if self.message:game.text(self.message,(110,640),12,GOLD,max_width=1060)
+            else:
+                line=self.last_save_line(game.settings.language)
+                if line:game.text(line,(110,640),12,GOLD,max_width=1060,translated=True)
         elif page=='pause':
             game.text('PAUSE',(104,155),58,WHITE,True)
             message='Manette déconnectée. Rebranchez-la ou reprenez au clavier.' if game.controller_lost else 'L’aventure vous attend.'
@@ -472,12 +488,12 @@ class StartMenu:
                 selected=index==self.selected[page]
                 draw.rect(game.canvas,(34,52,58) if selected else (15,34,42),rect)
                 if selected:draw.rect(game.canvas,GOLD,rect,1)
-                if index==5:
+                if ACTIONS[page][index]=='back':
                     game.text('Retour',(rect.x+20,rect.y+12),20,GOLD if selected else WHITE)
                     continue
                 header,detail,date=self.slot_rows[index]
-                game.text(header,(rect.x+20,rect.y+4),17,GOLD if selected else WHITE,max_width=760)
-                game.text(detail,(rect.x+20,rect.y+29),12,MUTED,max_width=1020)
+                game.text(header,(rect.x+20,rect.y+4),17,GOLD if selected else WHITE,max_width=760,translated=True)
+                game.text(detail,(rect.x+20,rect.y+29),12,MUTED,max_width=1020,translated=True)
                 if date:game.text(date,(rect.right-245,rect.y+7),13,GOLD)
             if self.message:game.text(self.message,(110,638),13,GOLD)
             elif page=='load':game.text('Sauvegarde à la fin de chaque niveau.',(110,638),13,MUTED)
@@ -485,15 +501,14 @@ class StartMenu:
             return
         elif page=='overwrite':
             game.text('REMPLACER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
-            game.text(f'L’emplacement {self.slot_index+1} contient déjà une partie.',(110,238),18,MUTED)
+            game.text(fill('L’emplacement {slot} contient déjà une partie.',game.settings.language,slot=self.slot_index+1),(110,238),18,MUTED,translated=True)
             game.text('Cette action remplace uniquement cette case.',(110,274),16,MUTED)
         elif page=='skip_score':
             game.text('IGNORER CE SCORE ?',(108,156),34,WHITE,True,max_width=1060)
             game.text('Votre score ne sera pas enregistré dans le classement.',(110,238),18,MUTED,max_width=1060)
         elif page=='load_confirm':
             game.text('CHARGER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
-            from jumpingjack.localization import translate
-            game.text(translate('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language).format(slot=self.slot_index+1),(110,238),18,MUTED,max_width=1060)
+            game.text(fill('Reprendre la case {slot} et remplacer la partie en cours.',game.settings.language,slot=self.slot_index+1),(110,238),18,MUTED,max_width=1060,translated=True)
         elif page=='bezels':
             game.text('CADRE D’ÉCRAN',(108,156),42,WHITE,True,max_width=1040)
             game.text('Décor adapté aux marges de l’écran.',(110,222),17,MUTED,max_width=1040)
@@ -501,12 +516,12 @@ class StartMenu:
             game.text('CONFIGURATION',(108,156),42,WHITE,True)
             game.text('Réglez votre aventure.',(110,222),17,MUTED)
             # Right panel: what the selected row does, instead of repeating its value.
-            index=min(self.selected['settings'],len(SETTINGS_HELP)-1)
+            index=min(self.selected['settings'],len(LABELS['settings'])-1);action=ACTIONS['settings'][index]
             game.text(LABELS['settings'][index],(1026,286),22,GOLD,center=True,max_width=250)
             y=326
-            for line in wrap_text(game,SETTINGS_HELP[index],15,250):
+            for line in wrap_text(game,SETTINGS_HELP[action],15,250):
                 game.canvas.blit_native(game.cache_text(line,15,WHITE,translated=True),(1026,y),'center');y+=24
-            if index==0:
+            if action=='display':
                 width,height=game.output_size()
                 game.text(f'{width} × {height}',(1026,y+14),18,WHITE,center=True)
                 if (width,height)!=(1920,1080):game.text('Rendu 1920 × 1080',(1026,y+44),13,MUTED,center=True)
@@ -515,17 +530,6 @@ class StartMenu:
                 game.text(note,(1026,520),13,GOLD,center=True)
             game.text('Les choix sont conservés',(1026,560),13,MUTED,center=True)
             game.text('au prochain lancement.',(1026,583),13,MUTED,center=True)
-        else:
-            game.text('COMMANDES',(108,156),42,WHITE,True)
-            game.text('CLAVIER',(498,233),12,GOLD)
-            game.text('MANETTE',(858,233),12,GOLD)
-            for index,(action,key,pad) in enumerate(CONTROL_ROWS):
-                y=278+index*47
-                draw.rect(game.canvas,(15,34,42),(104,y-4,1060,42))
-                game.text(action,(110,y),17,WHITE,max_width=360)
-                game.text(key,(498,y),17,GOLD,max_width=330)
-                game.text(pad,(858,y),17,GOLD,max_width=300)
-            game.text('R / View  Recommencer     M / RB  Son     F11  Affichage     F12  Capture',(110,568),12,MUTED,max_width=1060)
         values=self.values(game) if page=='settings' else None
         for index,(label,rect) in enumerate(zip(LABELS[page],self.rectangles(page))):
             selected=index==self.selected[page]
@@ -545,12 +549,13 @@ class StartMenu:
                 draw.line(game.canvas,GOLD,(rect.right-38,rect.y+23),(rect.right-31,rect.y+30),3)
                 draw.line(game.canvas,GOLD,(rect.right-31,rect.y+30),(rect.right-19,rect.y+16),3)
             if values and values[index]:
-                if index in (2,7):
-                    amount=(game.settings.sound_volume if game.sound_on else 0) if index==2 else (game.settings.music_volume if game.settings.music else 0)
+                action=ACTIONS['settings'][index]
+                if action in ('sound','music'):
+                    amount=(game.settings.sound_volume if game.sound_on else 0) if action=='sound' else (game.settings.music_volume if game.settings.music else 0)
                     gauge=self.volume_gauge(index)
                     draw.rect(game.canvas,(65,78,78),gauge)
                     if amount:draw.rect(game.canvas,GOLD,(gauge.x,gauge.y,round(gauge.width*amount/100),gauge.h))
-                if index==6:self.flags.draw(game.canvas,game.settings.language,(rect.x+456,rect.y+8))
+                if action=='language':self.flags.draw(game.canvas,game.settings.language,(rect.x+456,rect.y+8))
                 game.text(values[index],(rect.x+500,rect.y+12),17,GOLD,max_width=185)
                 if selected:game.text('←  →',(rect.right-63,rect.y+14),17,GOLD)
         back='Quitter' if page=='title' else 'Reprendre' if page=='pause' else 'Retour'

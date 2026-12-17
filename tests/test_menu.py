@@ -689,11 +689,25 @@ class MenuTests(unittest.TestCase):
         g.menu_action('back');g.menu.selected['skip_score']=0;g.menu_action('activate')
         self.assertTrue(g.quit_requested)
 
+    def test_every_menu_row_has_an_action_and_every_page_a_handler(self):
+        from jumpingjack.menu import ITEMS,LABELS,ACTIONS,PAGES
+        from jumpingjack.menu_flow import MenuFlow
+        for page,items in ITEMS.items():
+            self.assertEqual(len(ACTIONS[page]),len(LABELS[page]),page)
+            self.assertTrue(all(isinstance(action,str) and action for action in ACTIONS[page]),page)
+        # Initials and Commandes read their own keys before the generic dispatch.
+        for page in PAGES:
+            if page in ITEMS and page not in ('initials','controls'):self.assertTrue(hasattr(MenuFlow,'_menu_'+page) or page in MenuFlow.MENU_BACK,page)
+        # An inserted row must not move the actions of the rows below it.
+        g=self.g;g.enter_menu('title');g.menu.selected['title']=ACTIONS['title'].index('help')
+        g.menu_action('activate');self.assertEqual(g.state,'help')
+        g.menu_action('back');self.assertEqual(g.state,'title')
+
     def test_settings_panel_explains_the_selected_row_in_every_language(self):
-        from jumpingjack.menu import SETTINGS_HELP,LABELS
+        from jumpingjack.menu import SETTINGS_HELP,ACTIONS
         from jumpingjack.localization import translate,CODES
-        self.assertEqual(len(SETTINGS_HELP),len(LABELS['settings']))
-        for text in SETTINGS_HELP:
+        self.assertEqual(set(SETTINGS_HELP),set(ACTIONS['settings']))
+        for text in SETTINGS_HELP.values():
             for language in CODES[1:]:self.assertNotEqual(translate(text,language),text,(text,language))
 
 
