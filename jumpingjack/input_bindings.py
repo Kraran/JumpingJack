@@ -198,14 +198,20 @@ class Bindings:
         values=self.data[device][action][:1] if first else self.data[device][action]
         return ' / '.join(name(token) for token in values) or '—'
 
-    def hint(self,text,language):
+    def hint(self,text,language,device=None):
+        """Footer hints; with a device ('keyboard' or 'pad') only its own controls are named."""
         from jumpingjack.localization import translate
         def tr(value):return translate(value,language)
         def pair(action):
+            if device in ('keyboard','pad'):return self.label(device,action,language,first=True)
             return self.label('keyboard',action,language,first=True)+' / '+self.label('pad',action,language,first=True)
         if text.startswith('↑ ↓ / Stick  Choisir'):
             back=text.rsplit('  ',1)[-1]
-            return pair('menu_up')+' · '+pair('menu_down')+'  '+tr('Choisir')+'     '+pair('confirm')+'  '+tr('Valider')+'     '+pair('cancel')+'  '+tr(back)
+            up,down=pair('menu_up'),pair('menu_down')
+            # Arrow keys, D-pad and stick all read as plain arrows; rebound letters stay named.
+            choose='↑ ↓' if up.endswith('↑') and down.endswith('↓') else up+' · '+down
+            back_label=tr(back)+(' ('+tr('Maintenir').lower()+')' if back=='Quitter' else '')
+            return choose+'  '+tr('Choisir')+'     '+pair('confirm')+'  '+tr('Valider')+'     '+pair('cancel')+'  '+back_label
         if text.startswith('Entrée, Start ou A pour '):
             suffix=text.removeprefix('Entrée, Start ou A pour ')
             label={'continuer':'Continuer','le cycle suivant':'Cycle suivant','une nouvelle partie':'Nouvelle partie'}.get(suffix,suffix)

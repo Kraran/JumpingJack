@@ -31,6 +31,8 @@ def run_modules(files,runner=subprocess.run):
 
 
 if __name__=='__main__':
+    # A Windows console (cp1252) cannot print ← or Cyrillic from a failing test: replace, don't crash.
+    sys.stdout.reconfigure(errors='replace')
     parser=argparse.ArgumentParser();parser.add_argument('--shard-index',type=int,default=0)
     parser.add_argument('--shard-count',type=int,default=1);parser.add_argument('--pattern',default='test*.py')
     args=parser.parse_args();files=selected_modules(ROOT/'tests',args.shard_index,args.shard_count,args.pattern)

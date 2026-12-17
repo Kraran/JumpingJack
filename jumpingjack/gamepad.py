@@ -65,6 +65,7 @@ class PadSnapshot:
     capture_inputs: frozenset = frozenset()
     mapped: bool = False
     time_direction: int = 0
+    cancel_held: bool = False
 
 
 class MenuStick:
@@ -382,6 +383,7 @@ class Gamepads:
             confirm,start,
             frozenset(actions-self._action_held),frozenset(actions),frozenset(raw_inputs),frozenset(capture_inputs),mapped,
             next(iter(time_directions)) if len(time_directions)==1 else 0,
+            cancel,
         )
         self._connected_ids=connected_ids;self._lost_ids.clear()
         self._shortcut_latches={i:tokens for i,tokens in self._shortcut_latches.items() if i in connected_ids}

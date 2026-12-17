@@ -8,6 +8,7 @@ from jumpingjack.gpu_render import DESIGN
 from jumpingjack.localization import translate,CODES
 from jumpingjack.menu import PAGES as MENU_PAGES,LABELS
 from jumpingjack.savegame import capture as capture_save,restore as restore_save
+from jumpingjack.high_scores import Initials
 
 # Same values as in main.py; tests/test_regressions.py checks that they match.
 GOLD=(237,194,105)
@@ -72,7 +73,7 @@ class MenuFlow:
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
         self.menu.enter(page,wait_for_release=bool(self.pad.menu_axis or (self.pad.axis if self.pad.menu_horizontal is None else self.pad.menu_horizontal)))
         self.controller_lost=False
-        if page in ('save','load'):self.menu.refresh_slots(self)
+        if page in ('save','load','title','pause'):self.menu.refresh_slots(self)
         if page in ('highscores','initials'):self.menu.prepare_scores(self)
 
     def update_cursor(self,now,moved=False):
@@ -108,6 +109,23 @@ class MenuFlow:
             self.last_menu_move=self.time
         self.sound('menu_'+kind)
 
+    def saves_available(self):
+        # The list read on entering the page can be stale (a save written since): read again before refusing.
+        if not self.menu.has_saves():self.menu.refresh_slots(self)
+        return self.menu.has_saves()
+
+    def no_save_yet(self):
+        self.menu.message='Aucune sauvegarde pour l’instant.';return False
+
+    def offer_high_score(self,then):
+        """Leaving a run (main menu or quit) first offers its high score, like Game Over does."""
+        if (self.hotseat is not None or self.cheats or self.time_assisted or self.run_score_handled
+                or not self.high_scores.qualifies(self.score,self.run_id)):return False
+        self.score_origin=then
+        self.pending_high_score=dict(score=self.score,level=self.level_id,outcome='game_over',run_id=self.run_id)
+        self.initials=Initials();self.menu.selected['initials']=0
+        self.enter_menu('initials');return True
+
     def ask_skip_score(self):
         # A reflex Back press must not throw away a high score: ask first, Cancel preselected.
         self.menu.selected['skip_score']=1;self.enter_menu('skip_score');self.menu_sound('back')
@@ -116,6 +134,7 @@ class MenuFlow:
         if self.state in ('initials','skip_score'):self.run_score_handled=True;self.pending_high_score=None
         if self.score_origin in ('win','game_over'):
             self.state=self.score_origin;self.sync_menu_music()
+        elif self.score_origin=='quit':self.quit_requested=True
         else:self.enter_menu('title')
 
     def submit_high_score(self):
@@ -142,7 +161,7 @@ class MenuFlow:
         else:self.initials.step(horizontal={'left':-1,'right':1}.get(action,0),vertical={'up':-1,'down':1}.get(action,0))
         self.menu_sound('move')
 
-    def menu_action(self,action,source=None,confirmed=False):
+    def menu_action(self,action,source=None,confirmed=False,repeat=False):
         if self.state=='win':return self.results_action(action)
         if self.state not in MENU_PAGES:return
         page=self.state
@@ -155,12 +174,20 @@ class MenuFlow:
             return
         if page=='handoff' and action=='back':return
         if action=='back' and page=='title':
-            self.menu.hold.cancel();self.menu.selected['title']=len(self.menu.rectangles('title'))-1;self.menu_sound('move');return
+            # Back moves to Quit; keeping Back held confirms it, as the footer says.
+            self.menu.hold.cancel();self.menu.selected['title']=len(self.menu.rectangles('title'))-1;self.menu_sound('move')
+            if source is not None:self.menu.hold.begin(page,self.menu.selected['title'],source)
+            return
         if action=='activate' and self.menu.needs_hold(page) and not confirmed:
             self.menu.hold.begin(page,self.menu.selected[page],source or ('keyboard',pg.K_RETURN));return
         if action!='activate':self.menu.hold.cancel()
         before=(self.menu.selected[page],vars(self.settings).copy(),self.fullscreen,self.show_fps,self.sound_on,self.gamepads.rumble_enabled)
         result=self._menu_action(action)
+        if repeat and action in ('up','down') and page!='controls' and self.state==page:
+            # A held key stops at the end of the list, like a held stick: only a new press wraps.
+            if (self.menu.selected[page]-before[0])*(1 if action=='down' else -1)<0:
+                self.menu.selected[page]=before[0]
+                if page=='help' and before[0]<len(self.menu.help_tabs):self.menu.help_tab=before[0]
         if result is False:self.menu_sound('denied')
         elif action=='back':self.menu_sound('back')
         elif action=='activate':self.menu_sound('confirm')
@@ -196,11 +223,15 @@ class MenuFlow:
             label=LABELS[page][index]
             if label=='Reprendre':self.resume_from_menu()
             elif label=='Configuration':self.menu.origin=page;self.enter_menu('settings')
-            elif label=='Charger une partie':self.enter_menu('load')
+            elif label=='Charger une partie':
+                if not self.saves_available():return self.no_save_yet()
+                self.enter_menu('load')
             elif label=='Nouvelle partie':self.resume_from_menu(new_game=True)
-            elif label=='Menu principal':self.menu.selected['title']=0;self.enter_menu('title')
+            elif label=='Menu principal':
+                self.menu.selected['title']=0
+                if not self.offer_high_score('title'):self.enter_menu('title')
             elif label=='Aide':self.menu.help_origin=page;self.enter_menu('help')
-            else:self.quit_requested=True
+            elif not self.offer_high_score('quit'):self.quit_requested=True
             return
         if page=='help':
             if action in ('left','right'):
@@ -303,7 +334,9 @@ class MenuFlow:
                 else:self.resume_from_menu()
             elif index==1:
                 self.menu.origin=page;self.enter_menu('settings')
-            elif index==2:self.enter_menu('load')
+            elif index==2:
+                if page=='title' and not self.saves_available():return self.no_save_yet()
+                self.enter_menu('load')
             elif page=='title' and index==3:
                 self.score_origin='title';self.score_highlight=None;self.enter_menu('highscores')
             elif page=='title' and index==5:

@@ -5,6 +5,7 @@ import webbrowser
 import pygame as pg
 from jumpingjack.gpu_render import draw,SCALE
 from jumpingjack.score_layout import draw_text
+from jumpingjack.menu_footer import draw_footer
 from jumpingjack.version import VERSION
 
 AUTHOR='Franck Fornasari (Kraran)'
@@ -66,5 +67,5 @@ def render(game,portrait,selected):
         draw.rect(game.canvas,(34,52,58) if active else (15,34,42),rect)
         if active:draw.rect(game.canvas,gold,rect,1)
         draw_text(game,LABELS[index],rect.inflate(-32,0),20,gold if active else white)
-    game.text('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Retour',(110,682),13,muted,max_width=1060)
+    draw_footer(game,'Retour',(110,682),muted)
     if game.menu.message:game.text(game.menu.message,(462,634),14,gold,max_width=390)
