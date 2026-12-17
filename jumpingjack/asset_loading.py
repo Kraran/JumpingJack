@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 import random
+import time
 import pygame as pg
 from jumpingjack.attract import NOTICE as ATTRACT_NOTICE
 from jumpingjack.campaign import LAST_LEVEL
@@ -33,21 +34,131 @@ class AssetLoading:
         key=ATTRIBUTE_WORLD.get(name)
         if key is None or 'loaded_worlds' not in self.__dict__:
             raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}')
+        owner=self.__dict__.get('asset_owner')
+        if owner is not None:
+            # A demonstration scene shares the game's lots.
+            value=getattr(owner,name);self.__dict__[name]=value;return value
         self.load_world(key)
         return self.__dict__[name]
 
     def load_world(self,key):
-        """Create the attributes of world key's lot, unless it is already loaded."""
+        """Make world key's lot available now, waiting for it if needed."""
         if key in self.loaded_worlds:return
-        for name,value in world_assets.load(self,key,ROOT/'assets').items():setattr(self,name,value)
+        loader=self.__dict__.get('world_loader')
+        if loader is not None and loader.key not in (None,key):loader.cancel()
+        if loader is not None and loader.key==key:
+            loader.finish(self.world_wait_screen(key))
+            key,lot=loader.take()
+        elif loader is not None and getattr(self,'loading',None) is not None and not self.loading.active and not self.headless_assets:
+            # Between two worlds: build in the thread behind a loading screen.
+            loader.request(key);loader.finish(self.world_wait_screen(key))
+            key,lot=loader.take()
+        else:lot=world_assets.load(self,key,ROOT/'assets')
+        self.install_world(key,lot)
+        self.flush_world_uploads()
+        self.close_world_wait_screen()
+
+    def install_world(self,key,lot):
+        """Put a complete lot on the game; its textures are uploaded over the next frames."""
+        for name,value in lot.items():setattr(self,name,value)
         self.loaded_worlds.add(key)
+        if 'text_cache' in self.__dict__ and 'settings' in self.__dict__:world_assets.prepare_texts(self,key)
+        if 'native_canvas' in self.__dict__:self.pending_uploads=getattr(self,'pending_uploads',[])+world_assets.images(self,key)
+
+    def upload_world_textures(self,budget=.004,clock=time.perf_counter):
+        """Send queued lot textures to the GPU for at most budget seconds."""
+        pending=getattr(self,'pending_uploads',None)
+        if not pending:return
+        if not self.native_canvas.gpu:pending.clear();return
+        started=clock()
+        while pending and clock()-started<budget:self.native_canvas.preload([pending.pop(0)])
+
+    def flush_world_uploads(self):self.upload_world_textures(budget=float('inf'))
 
     def unload_world(self,key):
         """Forget world key's lot and its GPU textures."""
         if key not in self.loaded_worlds:return
-        self.native_canvas.evict(world_assets.images(self,key))
+        images=world_assets.images(self,key)
+        self.native_canvas.evict(images)
+        dropped={id(image) for image in images}
+        self.pending_uploads=[image for image in getattr(self,'pending_uploads',[]) if id(image) not in dropped]
         for name in world_assets.BY_KEY[key].attributes:self.__dict__.pop(name,None)
         self.loaded_worlds.discard(key)
+        world_assets.clear_load_caches()
+
+    def release_worlds(self,keep):
+        if self.headless_assets:return  # tests and captures keep what they loaded
+        for key in [key for key in self.loaded_worlds if key not in keep]:self.unload_world(key)
+
+    def enter_world(self,key):
+        """Called when a level of world key starts: only that lot stays in memory."""
+        if self.__dict__.get('is_attract') or 'loaded_worlds' not in self.__dict__:return
+        loader=self.world_loader
+        if loader.key not in (None,key):loader.cancel()
+        if key not in self.loaded_worlds:self.load_world(key)
+        self.flush_world_uploads()
+        self.release_worlds({key})
+
+    def world_loading_allowed(self):
+        """Screens where preparing a world cannot disturb play or the demo."""
+        from jumpingjack.attract import startup_menu
+        if self.state in ('win','travel'):return True
+        attract=self.__dict__.get('attract')
+        return startup_menu(self) and attract is not None and not attract.active
+
+    def wanted_worlds(self):
+        """Worlds that should be in memory for the current screen, most urgent first."""
+        from jumpingjack.attract import startup_menu
+        current=world_assets.world_for_level(self.level_id)
+        if self.state in ('win','travel'):
+            following=world_assets.next_world(current)
+            journey=self.state=='travel' and self.world_journey.active and self.world_journey.target is not None
+            if journey:
+                target=self.world_journey.target
+                return (current,world_assets.ORDER[target]) if target<len(world_assets.ORDER) else (current,)
+            # Results after the world's boss: the next world is prepared behind them.
+            if following and self.level_id%4==0 and self.sobek is not None and not self.in_secret_excursion:
+                return (current,following)
+            return (current,)
+        if startup_menu(self):
+            return tuple(dict.fromkeys(('egypt',self.demo_world)))
+        return (current,)
+
+    def update_world_loading(self):
+        """Once per frame: open or close the loading gate, install a finished lot."""
+        if self.__dict__.get('is_attract') or 'world_loader' not in self.__dict__:return
+        loader=self.world_loader
+        allowed=self.world_loading_allowed()
+        wanted=self.wanted_worlds()
+        if loader.key is not None and loader.key not in wanted:loader.allow(False)
+        else:loader.allow(allowed)
+        if not allowed:
+            # Never let an attribute be built while the player plays.
+            if loader.running:loader.hold()
+            return
+        finished=loader.take()
+        if finished is not None:self.install_world(*finished)
+        self.upload_world_textures()
+        if loader.key is None and not getattr(self,'pending_uploads',None):
+            missing=[key for key in wanted if key not in self.loaded_worlds]
+            if missing:loader.request(missing[0]);loader.allow(True)
+            elif self.state not in ('win','travel'):self.release_worlds(set(wanted))
+
+    def world_wait_screen(self,key):
+        if getattr(self,'headless',True) or not hasattr(self,'screen'):return None
+        from jumpingjack.loading import LoadingScreen
+        if getattr(self,'world_loading_screen',None) is None:
+            self.world_loading_screen=LoadingScreen(language=self.settings.language,cancellable=False)
+        label=world_assets.BY_KEY[key].label
+        def wait(progress):
+            self.world_loading_screen.show(self.native_canvas,self.screen,progress,label)
+            if self.world_loading_screen.quit_requested:self.quit_requested=True
+        return wait
+
+    def close_world_wait_screen(self):
+        screen=getattr(self,'world_loading_screen',None)
+        if screen is not None:
+            screen.release(self.native_canvas);self.world_loading_screen=None
 
     def loading_stage(self,progress,label):
         try:self.loading.show(self.native_canvas,self.screen,progress,label)

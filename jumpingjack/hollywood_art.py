@@ -27,7 +27,8 @@ def malibu_sign(assets):
     pg.draw.polygon(image,(38,91,82),((15,43),(50,11),(254,11),(254,75),(50,75)))
     pg.draw.lines(image,(250,226,164),False,((10,43),(49,8),(255,8)),2)
     pg.draw.lines(image,(81,103,84),False,((51,73),(252,73),(252,14)),2)
-    font=pg.font.Font(str(assets/'fonts'/'DejaVuSans-Bold.ttf'),24)
+    from jumpingjack.portability import FONT_LOCK
+    with FONT_LOCK:font=pg.font.Font(str(assets/'fonts'/'DejaVuSans-Bold.ttf'),24)
     label=font.render('Malibu Beach',True,(255,239,189))
     label_position=(57,43-label.get_height()//2)
     image.blit(font.render('Malibu Beach',True,(23,48,44)),

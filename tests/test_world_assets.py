@@ -17,6 +17,10 @@ def play(g,frames=6):
 def level(number,frames=6):
     def scenario(g):
         g.new_game();g.start_level(number);play(g,frames)
+        # The level exit (temple, castle or city doorway) is drawn with its own sprites.
+        ending=g.temple_exit;ending.begin(g.hero)
+        for _ in range(60):ending.update(STEP,g.hero)
+        g.draw(1,present=False);ending.active=False
         # Pause, level results and Game Over are drawn over the world's scene.
         for state in ('pause','win','game_over'):
             g.state=state;g.draw(1,present=False)
@@ -73,15 +77,20 @@ class WorldAssetsTests(unittest.TestCase):
         names=[name for world in world_assets.WORLDS for name in world.attributes]
         self.assertEqual(len(names),len(set(names)))
 
-    def test_startup_loads_every_world_through_the_registry(self):
-        self.assertEqual(self.g.loaded_worlds,set(world_assets.ORDER))
-        for name in world_assets.ATTRIBUTE_WORLD:self.assertIn(name,self.g.__dict__,name)
+    def test_startup_loads_only_the_core_and_egypt(self):
+        g=Game(headless=True)
+        try:
+            self.assertEqual(g.loaded_worlds,{'egypt'})
+            for name,key in world_assets.ATTRIBUTE_WORLD.items():
+                self.assertEqual(name in g.__dict__,key=='egypt',name)
+        finally:g.close()
 
     def test_each_world_plays_with_only_its_own_lot_and_the_core(self):
         g=self.g
         for key,scenarios in SCENARIOS.items():
             with self.subTest(world=key):
-                others=[name for name,world in world_assets.ATTRIBUTE_WORLD.items() if world!=key]
+                g.load_world(key)
+                others=[name for name,world in world_assets.ATTRIBUTE_WORLD.items() if world!=key and name in g.__dict__]
                 stash={name:g.__dict__.pop(name) for name in others}
                 loaded=g.loaded_worlds;g.loaded_worlds={key}
                 def refuse(game,world,key=key):raise AssertionError(f'{key} uses the {world} lot')

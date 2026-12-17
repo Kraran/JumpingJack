@@ -1,5 +1,10 @@
 """Cross-platform helpers: font fallback chains and a safe desktop size."""
+import threading
 import pygame as pg
+
+# SDL_ttf shares one FreeType library: opening fonts from the world loading
+# thread and the display thread at once must not overlap.
+FONT_LOCK=threading.Lock()
 
 # pygame.font.SysFont tries each comma-separated name in order and keeps the first installed one.
 # Windows keeps Segoe UI and Georgia, so its rendering is unchanged; other systems fall through
@@ -22,7 +27,7 @@ def bundled_font_path(serif=False,bold=False):
 def bundled_font(size,serif=False,bold=False):
     path=bundled_font_path(serif,bold)
     if not path.is_file():raise FileNotFoundError(f'Police fournie absente : {path}')
-    return pg.font.Font(str(path),size)
+    with FONT_LOCK:return pg.font.Font(str(path),size)
 
 
 def _glyph_missing(font,char,stamp=None):
@@ -116,7 +121,8 @@ class FallbackFont:
 
 
 def sys_font(size,serif=False,bold=False):
-    return FallbackFont(pg.font.SysFont(SERIF if serif else SANS,size,bold=bold),bundled_font(size,serif,bold))
+    with FONT_LOCK:system=pg.font.SysFont(SERIF if serif else SANS,size,bold=bold)
+    return FallbackFont(system,bundled_font(size,serif,bold))
 
 
 def valid_size(size):
