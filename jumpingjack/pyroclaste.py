@@ -18,6 +18,7 @@ FLAME_RADIUS=40.
 SUMMON_WARNING=2.
 SUMMON_INTERVAL=(10.,8.5)
 MAX_SCORPIONS=2
+FLAME_REST=3.8
 DEFEAT_DURATION=5.2
 
 @lru_cache(maxsize=1)
@@ -54,6 +55,14 @@ class Pyroclaste(Sobek):
         dais.x=data['draw_origin'][0]+left/scale+margin
         dais.w=(right-left)/scale-2*margin
         return result
+
+    # The breath itself keeps its speed: only the delays between breaths shrink.
+    attack_states=('idle','aim','recover')
+
+    def attack_scale(self):
+        # Period = scaled delays + fixed breath, as for M-16's pulse.
+        rate=self.fire_rate();delays=FLAME_WARNING+max(2.+.65,FLAME_REST)
+        return delays/((delays+FLAME_DURATION)/rate-FLAME_DURATION)
 
     def __init__(self,seed=2020):
         super().__init__(seed)
@@ -97,7 +106,8 @@ class Pyroclaste(Sobek):
         self.head_pitch+=max(-maximum,min(maximum,step))
 
     def update(self,dt,hero,cycle,ray_busy=False):
-        self.px=self.x;self.timer+=dt;self.clock+=dt;self.flash=max(0.,self.flash-dt)
+        step=self.attack_step(dt)
+        self.px=self.x;self.timer+=step;self.clock+=dt;self.flash=max(0.,self.flash-dt)
         self.update_head(dt,hero)
         if self.shard_wait>0:
             self.shard_wait=max(0.,self.shard_wait-dt)
@@ -116,8 +126,8 @@ class Pyroclaste(Sobek):
             return
         self.update_guard(dt,ray_busy or self.state in ('aim','volley'))
         if self.guard_next!=self.guard and 0<self.guard_warning<.3:
-            self.timer=max(0.,self.timer-dt);return
-        self.invocation=max(0.,self.invocation-dt);self.flame_wait=max(0.,self.flame_wait-dt)
+            self.timer=max(0.,self.timer-step);return
+        self.invocation=max(0.,self.invocation-dt);self.flame_wait=max(0.,self.flame_wait-dt*self.attack_scale())
         if self.state=='idle' and self.timer>=.65:
             if not self.invocation and None in self.scorpions:
                 self.spawn_x=1120. if hero.x<640 else 144.
@@ -142,7 +152,7 @@ class Pyroclaste(Sobek):
                     self.target=[x-math.cos(a)*FLAME_RANGE,y+math.sin(a)*FLAME_RANGE]
                     self.change('volley');self.events.append('flame')
         elif self.state=='volley' and self.timer>=FLAME_DURATION:
-            self.flame_wait=3.8;self.change('recover')
+            self.flame_wait=FLAME_REST;self.change('recover')
         elif self.state=='recover' and self.timer>=2.:self.change('idle')
 
     def flame_segment(self,solids):
@@ -196,7 +206,7 @@ class Pyroclaste(Sobek):
     def update_death_effects(self,dt,solids=()):
         if self.state=='volley':
             self.timer+=dt
-            if self.timer>=FLAME_DURATION:self.flame_wait=3.8;self.change('recover')
+            if self.timer>=FLAME_DURATION:self.flame_wait=FLAME_REST;self.change('recover')
         # No frozen hostile bolts during the long burning death animation.
         self.scorpion_bolts=[]
 

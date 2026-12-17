@@ -26,6 +26,9 @@ SHARD_GROUPS=(SHARDS[:3],SHARDS[3:],
               ((135.,483.),(195.,483.),(255.,483.)),
               ((106.,343.),(166.,343.),(226.,343.)))
 SHARD_SURFACES=(0,3,1,2)
+# Wounded bosses fire faster, relative to their initial cadence: +50 % below
+# 60 % of their life, +100 % below 30 %. Derived from hp: no saved field.
+FURY_STEPS=((.3,2.),(.6,1.5))
 STATES={'intro','idle','guard_low','guard_high','aim','volley','recover','summon','phase','defeat','done'}
 
 
@@ -73,6 +76,22 @@ class Sobek:
         return geometry()
 
     def projectile_origin(self):return self.x-75,310.
+
+    # States whose clock belongs to the shooting cycle (summons keep theirs).
+    attack_states=('idle','aim','volley','recover')
+
+    def fire_rate(self):
+        """Shots per second, as a multiple of the boss's initial cadence."""
+        for limit,rate in FURY_STEPS:
+            if self.hp<limit*self.max_hp:return rate
+        return 1.
+
+    def attack_scale(self):
+        # Every delay of this cycle, shot spacing included, shrinks evenly.
+        return self.fire_rate()
+
+    def attack_step(self,dt):
+        return dt*self.attack_scale() if self.state in self.attack_states else dt
 
     def __init__(self,seed=4404):
         self.hp=self.max_hp;self.phase=1;self.state='intro';self.timer=0.
@@ -187,7 +206,8 @@ class Sobek:
         return None
 
     def update(self,dt,hero,cycle,ray_busy=False):
-        self.px=self.x;self.timer+=dt;self.clock+=dt
+        step=self.attack_step(dt)
+        self.px=self.x;self.timer+=step;self.clock+=dt
         self.flash=max(0.,self.flash-dt)
         if self.shard_wait>0:
             self.shard_wait=max(0.,self.shard_wait-dt)
@@ -204,7 +224,7 @@ class Sobek:
             return
         self.update_guard(dt,ray_busy)
         if self.guard_next!=self.guard and 0<self.guard_warning<.3:
-            self.timer=max(0.,self.timer-dt);return
+            self.timer=max(0.,self.timer-step);return
         self.invocation=max(0.,self.invocation-dt)
         if self.state=='idle' and self.timer>=self.idle_duration:
             if not self.invocation and not (self.minion and self.minion.alive):

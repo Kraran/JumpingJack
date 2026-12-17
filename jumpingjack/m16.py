@@ -43,6 +43,16 @@ class M16(Sobek):
 
     def geometry(self):return geometry()
 
+    # The pulse itself keeps its speed: only the delays between pulses shrink.
+    attack_states=('idle','aim','recover')
+
+    def attack_scale(self):
+        # Period = scaled delays + fixed pulse. Shrink the delays enough for
+        # the whole period to reach the requested cadence exactly.
+        rate=self.fire_rate()
+        delays=LASER_WARNING+max(1.2+.65,LASER_INTERVAL[self.phase-1])
+        return delays/((delays+LASER_DURATION)/rate-LASER_DURATION)
+
     def damage_arc_frame(self):
         if self.hp not in DAMAGE_ARC_PERIOD or self.state in ('defeat','done'):return None
         period=DAMAGE_ARC_PERIOD[self.hp];phase=self.clock%period
@@ -79,7 +89,8 @@ class M16(Sobek):
         return ArenaGyrosphere(index,(self.summon_position,)*MAX_GYROS)
 
     def update(self,dt,hero,cycle,ray_busy=False):
-        self.px=self.x;self.timer+=dt;self.clock+=dt;self.flash=max(0.,self.flash-dt)
+        step=self.attack_step(dt)
+        self.px=self.x;self.timer+=step;self.clock+=dt;self.flash=max(0.,self.flash-dt)
         if self.shard_wait>0:
             self.shard_wait=max(0.,self.shard_wait-dt)
             if not self.shard_wait:self.spawn_shards()
@@ -97,8 +108,8 @@ class M16(Sobek):
             return
         self.update_guard(dt,ray_busy or self.state in ('aim','volley'))
         if self.guard_next!=self.guard and 0<self.guard_warning<.3:
-            self.timer=max(0.,self.timer-dt);return
-        self.invocation=max(0.,self.invocation-dt);self.laser_wait=max(0.,self.laser_wait-dt)
+            self.timer=max(0.,self.timer-step);return
+        self.invocation=max(0.,self.invocation-dt);self.laser_wait=max(0.,self.laser_wait-dt*self.attack_scale())
         if self.state=='idle':
             if self.timer>=.65 and not self.invocation and None in self.gyros:
                 self.change('summon');self.events.append('summon')
@@ -113,7 +124,7 @@ class M16(Sobek):
                 self.invocation=SUMMON_INTERVAL[self.phase-1];self.laser_wait=max(self.laser_wait,1.);self.change('recover')
         elif self.state=='aim':
             if self.timer<LASER_WARNING-LASER_LOCK:self.target=self.aim_point(hero)
-            if self.timer-dt<LASER_WARNING-LASER_CUE_LEAD<=self.timer:self.events.append('laser_charge')
+            if self.timer-step<LASER_WARNING-LASER_CUE_LEAD<=self.timer:self.events.append('laser_charge')
             if self.timer>=LASER_WARNING:
                 if hero.x>=self.x-100:self.change('recover')
                 else:self.change('volley');self.events.append('laser')
