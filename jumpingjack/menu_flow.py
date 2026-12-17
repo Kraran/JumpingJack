@@ -109,6 +109,11 @@ class MenuFlow:
             self.last_menu_move=self.time
         self.sound('menu_'+kind)
 
+    def saves_available(self):
+        # The list read on entering the page can be stale (a save written since): read again before refusing.
+        if not self.menu.has_saves():self.menu.refresh_slots(self)
+        return self.menu.has_saves()
+
     def no_save_yet(self):
         self.menu.message='Aucune sauvegarde pour l’instant.';return False
 
@@ -219,7 +224,7 @@ class MenuFlow:
             if label=='Reprendre':self.resume_from_menu()
             elif label=='Configuration':self.menu.origin=page;self.enter_menu('settings')
             elif label=='Charger une partie':
-                if not self.menu.has_saves():return self.no_save_yet()
+                if not self.saves_available():return self.no_save_yet()
                 self.enter_menu('load')
             elif label=='Nouvelle partie':self.resume_from_menu(new_game=True)
             elif label=='Menu principal':
@@ -330,7 +335,7 @@ class MenuFlow:
             elif index==1:
                 self.menu.origin=page;self.enter_menu('settings')
             elif index==2:
-                if page=='title' and not self.menu.has_saves():return self.no_save_yet()
+                if page=='title' and not self.saves_available():return self.no_save_yet()
                 self.enter_menu('load')
             elif page=='title' and index==3:
                 self.score_origin='title';self.score_highlight=None;self.enter_menu('highscores')
