@@ -9,6 +9,7 @@ reading one of them before its lot is loaded loads it (AssetLoading.__getattr__)
 Order inside a lot matters: some art is built from art loaded just before it.
 """
 from dataclasses import dataclass
+import json
 from jumpingjack.campaign import LAST_LEVEL
 
 
@@ -137,6 +138,18 @@ def _hollywood(game,assets):
 
 
 LOADERS={'egypt':_egypt,'greece':_greece,'bavaria':_bavaria,'new_york':_new_york,'hollywood':_hollywood}
+
+
+# PNG files each lot reads, in order, written by tools/world_image_plan.py.
+IMAGE_PLAN='world-images.json'
+
+
+def image_plan(key,assets):
+    """Names to decode ahead while key is prepared in the background, or None."""
+    try:plans=json.loads((assets/IMAGE_PLAN).read_text(encoding='utf-8'))
+    except (OSError,ValueError):return None
+    names=plans.get(key) if isinstance(plans,dict) else None
+    return names if isinstance(names,list) else None
 
 
 def images(game,key,lot=None):

@@ -1,11 +1,16 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
+import json
+import tempfile
 import threading
+import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
 from jumpingjack import world_assets
+from jumpingjack.image_loading import load_image
 from jumpingjack.main import Game
 from jumpingjack.world_loader import WorldLoader
 
@@ -64,6 +69,68 @@ class LoaderGateTests(unittest.TestCase):
         with patch.object(world_assets,'steps',steps):
             loader=WorldLoader(object());loader.request('egypt');loader.finish()
             with self.assertRaises(OSError):loader.take()
+
+
+class LoaderDecodeTests(unittest.TestCase):
+    """The PNG files of a lot are decoded ahead, and only behind the same gate."""
+    @classmethod
+    def setUpClass(cls):pg.init();pg.display.set_mode((1,1))
+
+    def setUp(self):
+        self.directory=tempfile.TemporaryDirectory();self.root=Path(self.directory.name)
+        self.names=[f'image-{i}.png' for i in range(8)]
+        for name in self.names:pg.image.save(pg.Surface((8,8),pg.SRCALPHA),str(self.root/name))
+        (self.root/world_assets.IMAGE_PLAN).write_text(json.dumps({'bavaria':self.names}),encoding='utf-8')
+        self.decoded=[];load=pg.image.load
+        def decoding(path,*args,**kwargs):
+            self.decoded.append(Path(path).name);return load(path,*args,**kwargs)
+        self.patch=patch.object(pg.image,'load',decoding);self.patch.start()
+
+    def tearDown(self):self.patch.stop();self.directory.cleanup()
+
+    def loader(self,steps):
+        self.steps=patch.object(world_assets,'steps',steps);self.steps.start();self.addCleanup(self.steps.stop)
+        loader=WorldLoader(object(),self.root);loader.request('bavaria');return loader
+
+    def test_images_are_decoded_ahead_only_while_the_gate_is_open(self):
+        def steps(game,key,assets):
+            for name in ('image-0.png','image-5.png'):yield name,load_image(str(assets/name))
+        loader=self.loader(steps)
+        loader.thread.join(.2);self.assertEqual(self.decoded,[])
+        loader.allow(True);loader.finish()
+        key,lot=loader.take()
+        self.assertEqual(list(lot),['image-0.png','image-5.png'])
+        self.assertEqual(self.decoded.count('image-5.png'),1)  # read from the prefetch
+        self.assertGreater(len(self.decoded),2)
+
+    def test_hold_waits_for_decoding_and_nothing_is_decoded_after_it(self):
+        def steps(game,key,assets):
+            yield 'first',load_image(str(assets/'image-0.png'))
+            yield 'second',load_image(str(assets/'image-7.png'))
+        loader=self.loader(steps)
+        # Let the first attribute through, then close the gate behind it.
+        loader.allow(True)
+        while 'first' not in loader.lot:time.sleep(.001)
+        loader.hold()
+        self.assertEqual(loader.decoding,0)
+        count=len(self.decoded);time.sleep(.2);self.assertEqual(len(self.decoded),count)
+        loader.allow(True);loader.finish()
+        self.assertEqual(list(loader.take()[1]),['first','second'])
+
+    def test_an_attribute_in_progress_gets_its_images_after_the_gate_closes(self):
+        reading=threading.Event()
+        def steps(game,key,assets):
+            reading.wait(2)
+            yield 'first',[load_image(str(assets/name)) for name in self.names]
+        loader=self.loader(steps);loader.allow(True)
+        holder=threading.Thread(target=loader.hold)
+        reading.set();holder.start();holder.join(5)
+        self.assertFalse(holder.is_alive())  # no deadlock on the images of 'first'
+        loader.allow(True);loader.finish();self.assertEqual(list(loader.take()[1]),['first'])
+
+    def test_cancel_stops_the_decoders(self):
+        loader=self.loader(fake_steps());loader.cancel()
+        self.assertFalse(loader.running);self.assertEqual(self.decoded,[])
 
 
 class WorldFlowTests(unittest.TestCase):
