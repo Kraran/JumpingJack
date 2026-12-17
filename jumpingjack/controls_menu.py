@@ -96,7 +96,9 @@ class ControlsMenu:
                 buttons=(('Transférer' if self.add else 'Échanger'),'Annuler') if fr else (('Transfer' if self.add else 'Swap'),'Cancel')
             for i,line in enumerate(lines):self.render_text(game,dialog,line,24,22+i*40,22 if i==0 else 17,GOLD if i==0 else WHITE,width=910)
             for i,label in enumerate(buttons):
-                self.render_text(game,dialog,label,50+i*286,202,18,GOLD)
+                # Same boxes as dialog_rects(), in dialog coordinates, with the label centred.
+                pg.draw.rect(dialog,(24,46,54),pg.Rect(round((50+i*286)*SCALE),round(202*SCALE),round(250*SCALE),round(42*SCALE)))
+                self.render_text(game,dialog,label,50+i*286+125,212,18,GOLD,width=230,center=True)
             self.dialog=dialog
         game.native_canvas.preload(self.panels+([self.dialog] if self.dialog is not None else []))
 

@@ -340,6 +340,7 @@ class MenuTests(unittest.TestCase):
         self.assertTrue(g.menu.needs_hold('title',6))
         self.assertFalse(g.menu.needs_hold('matchover',0))
         g.new_game();g.start_level(1);g.score=1250;g.lives=2;g.elapsed=12.
+        g.run_score_handled=True  # The high score offer on leaving a run has its own test.
         g.enter_menu('pause');g.menu.selected['pause']=4
         g.menu_key(pg.K_RETURN)
         self.assertEqual(g.state,'pause');self.assertIsNotNone(g.menu.hold.target)
@@ -357,7 +358,7 @@ class MenuTests(unittest.TestCase):
         g=self.g
         for device in ('mouse','controller'):
             with self.subTest(device=device):
-                g.new_game();g.start_level(2);g.state='play';g.score=10
+                g.new_game();g.start_level(2);g.state='play';g.score=10;g.run_score_handled=True
                 g.enter_menu('pause');g.menu.selected['pause']=4
                 if device=='mouse':
                     self.assertTrue(g.menu.pointer('pause',g.menu.rectangles('pause')[4].center))
@@ -375,6 +376,9 @@ class MenuTests(unittest.TestCase):
     def test_quit_requires_continuous_hold_and_escape_only_selects_quit(self):
         g=self.g
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.menu.selected['title'],6)
+        # Escape starts the Quit hold; releasing it early only leaves Quit selected.
+        self.assertEqual(g.menu.hold.target,('title',6))
+        g.update_menu_hold(.1,{pg.K_ESCAPE:False})
         self.assertFalse(g.quit_requested);self.assertIsNone(g.menu.hold.target)
         g.menu_key(pg.K_RETURN);g.update_menu_hold(.4,{pg.K_RETURN:True})
         self.assertFalse(g.quit_requested);self.assertAlmostEqual(g.menu.hold.progress,.5)
@@ -639,6 +643,58 @@ class MenuTests(unittest.TestCase):
         with patch.object(g,'continue_or_restart') as proceed:
             self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(500,500),button=1)])
         proceed.assert_called_once()
+
+
+    def test_holding_back_on_the_title_quits_and_a_tap_only_selects_quit(self):
+        g=self.g;g.menu_key(pg.K_ESCAPE)
+        self.assertEqual(g.menu.selected['title'],len(g.menu.rectangles('title'))-1)
+        class Keys:
+            def __init__(self,down):self.down=down
+            def __getitem__(self,key):return self.down and key==pg.K_ESCAPE
+        g.update_menu_hold(.3,Keys(False));self.assertFalse(g.quit_requested)
+        g.menu_key(pg.K_ESCAPE)
+        for _ in range(10):g.update_menu_hold(.1,Keys(True))
+        self.assertTrue(g.quit_requested)
+
+    def test_short_footer_names_only_the_device_in_use(self):
+        g=self.g;g.input_device='keyboard'
+        keyboard=g.bindings.hint('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Quitter','fr',g.hint_device())
+        self.assertTrue(keyboard.startswith('↑ ↓  Choisir'));self.assertNotIn('Stick',keyboard);self.assertIn('(maintenir)',keyboard)
+        g.input_device='pad'
+        pad=g.bindings.hint('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Retour','fr',g.hint_device())
+        self.assertNotIn('Entrée',pad);self.assertTrue(pad.startswith('↑ ↓  Choisir'))
+
+    def test_held_arrow_stops_at_the_end_of_the_list(self):
+        g=self.g;g.menu.selected['title']=len(g.menu.rectangles('title'))-1
+        g.menu_key(pg.K_DOWN,repeat=True);self.assertEqual(g.menu.selected['title'],len(g.menu.rectangles('title'))-1)
+        g.menu_key(pg.K_DOWN);self.assertEqual(g.menu.selected['title'],0)
+
+    def test_load_is_unavailable_without_a_save_and_the_title_names_the_last_save(self):
+        g=self.g
+        with patch.object(g.menu,'has_saves',return_value=False):
+            g.menu.selected['title']=2;g.menu_action('activate')
+        self.assertEqual(g.state,'title');self.assertEqual(g.menu.message,'Aucune sauvegarde pour l’instant.')
+        from types import SimpleNamespace
+        g.menu.slots=[SimpleNamespace(status='empty',timestamp='')]*5
+        g.menu.slots[3]=SimpleNamespace(status='ready',timestamp='2026-12-17T10:00:00+00:00')
+        g.menu.slot_rows=[('Emplacement 1','',''),('Emplacement 2','',''),('Emplacement 3','',''),('Emplacement 4 · Niveau 07 · 3 vies','',''),('Emplacement 5','','')]
+        self.assertEqual(g.menu.last_save_line(),'Dernière sauvegarde : Emplacement 4 · Niveau 07 · 3 vies')
+
+    def test_leaving_a_run_offers_its_high_score_first(self):
+        from jumpingjack.high_scores import HighScores
+        from jumpingjack.menu import LABELS
+        g=self.g;g.high_scores=HighScores();g.score=800;g.state='play';g.enter_menu('pause')
+        g.menu.selected['pause']=LABELS['pause'].index('Quitter');g.menu_action('activate',confirmed=True)
+        self.assertEqual(g.state,'initials');self.assertFalse(g.quit_requested)
+        g.menu_action('back');g.menu.selected['skip_score']=0;g.menu_action('activate')
+        self.assertTrue(g.quit_requested)
+
+    def test_settings_panel_explains_the_selected_row_in_every_language(self):
+        from jumpingjack.menu import SETTINGS_HELP,LABELS
+        from jumpingjack.localization import translate,CODES
+        self.assertEqual(len(SETTINGS_HELP),len(LABELS['settings']))
+        for text in SETTINGS_HELP:
+            for language in CODES[1:]:self.assertNotEqual(translate(text,language),text,(text,language))
 
 
 if __name__=='__main__':unittest.main()

@@ -321,6 +321,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.gamepads.bindings=self.bindings
             self.gamepads.rumble_enabled=self.settings.rumble
             self.pad = PadSnapshot()
+            self.input_device=None
             self.state = 'title'
             self.attract=AttractMode(self)
             self.controller_lost=False
@@ -736,9 +737,11 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.fonts[key]=sys_font(pixel(size*SCALE),serif)
         return self.fonts[key]
 
-    def cache_text(self,txt,size=20,color=(246,236,210),serif=False,outlined=False):
-        if hasattr(self,'bindings'):txt=self.bindings.hint(txt,self.settings.language)
-        txt=translate(txt,self.settings.language)
+    def cache_text(self,txt,size=20,color=(246,236,210),serif=False,outlined=False,translated=False):
+        # translated=True: txt is already in the player's language (e.g. a wrapped line).
+        if not translated:
+            if hasattr(self,'bindings'):txt=self.bindings.hint(txt,self.settings.language,self.hint_device())
+            txt=translate(txt,self.settings.language)
         key=(txt,size,color,serif)+(('outlined',) if outlined else ())
         cached=self.text_cache.pop(key,None)
         if cached is not None:
@@ -756,6 +759,12 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                 image.blit(base,(3,3));self.text_cache[key]=image
             else:self.text_cache[key]=self.font(size,serif).render(txt,True,color).convert_alpha()
         return self.text_cache[key]
+
+    def hint_device(self):
+        """The device whose controls the footers name: the last one used, else a connected pad."""
+        device=getattr(self,'input_device',None)
+        if device=='pad' or device is None and getattr(getattr(self,'pad',None),'connected',False):return 'pad'
+        return 'keyboard'
 
     def text(self,txt,pos,size=20,color=(246,236,210),serif=False,center=False,max_width=None,outlined=False):
         s=self.cache_text(txt,size,color,serif,outlined=outlined)

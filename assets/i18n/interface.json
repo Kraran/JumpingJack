@@ -154,7 +154,21 @@
       "Votre score ne sera pas enregistré dans le classement.",
       "Ignorer ce score",
       "Revenir aux initiales",
-      "ce boss n’est pas encore disponible."
+      "ce boss n’est pas encore disponible.",
+      "Dernière sauvegarde",
+      "Aucune sauvegarde pour l’instant.",
+      "Sauvegarde à la fin de chaque niveau.",
+      "Maintenir le clic",
+      "Jouer en plein écran ou dans une fenêtre. F11 bascule à tout moment.",
+      "Cale les images sur l’écran pour éviter les déchirures. Coupée, la cadence peut monter.",
+      "Volume des bruitages. ← → règle le volume, Entrée coupe ou rétablit le son.",
+      "Fait vibrer la manette aux chocs, aux morts et aux explosions.",
+      "Affiche en jeu le nombre d’images par seconde.",
+      "Change les touches du clavier et les boutons de la manette.",
+      "Langue des textes du jeu. ← → change directement, Entrée ouvre la liste.",
+      "Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.",
+      "Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.",
+      "Revenir au menu précédent."
     ]
   },
   "en": {
@@ -312,7 +326,21 @@
       "Your score will not be added to the high score table.",
       "Skip this score",
       "Back to initials",
-      "this boss is not available yet."
+      "this boss is not available yet.",
+      "Last save",
+      "No saved game yet.",
+      "The game saves at the end of each level.",
+      "Keep the button pressed",
+      "Play fullscreen or in a window. F11 switches at any time.",
+      "Syncs frames with the screen to avoid tearing. When off, the frame rate can go higher.",
+      "Sound effects volume. ← → sets the volume, Enter mutes or restores the sound.",
+      "Makes the controller vibrate on hits, deaths and explosions.",
+      "Shows the number of frames per second during play.",
+      "Changes the keyboard keys and controller buttons.",
+      "Language of the game texts. ← → changes it directly, Enter opens the list.",
+      "Menu music volume. ← → sets the volume, Enter mutes or restores it.",
+      "Artwork in the bars around the picture when the screen is not 16:9.",
+      "Return to the previous menu."
     ]
   }
 }

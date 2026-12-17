@@ -14,10 +14,12 @@ from jumpingjack.score_layout import cached_image,draw_text as score_text,row_re
 from jumpingjack import about
 from jumpingjack import game_help
 from jumpingjack.controls_menu import ControlsMenu
+from jumpingjack.menu_footer import draw_footer
 
 GOLD=(237,194,105)
 WHITE=(246,236,210)
 MUTED=(174,191,191)
+DISABLED=(104,118,118)
 PAGES=('title','settings','controls','pause','save','load','overwrite','load_confirm','languages','bezels','highscores','initials','players','handoff','matchover','about','help','skip_score')
 LABELS={
     'players':('Un joueur','Deux joueurs à tour de rôle','Retour'),
@@ -40,6 +42,32 @@ LABELS={
     'initials':('Enregistrer','Ignorer'),
     'skip_score':('Ignorer ce score','Revenir aux initiales'),
 }
+SETTINGS_HELP=(
+    'Jouer en plein écran ou dans une fenêtre. F11 bascule à tout moment.',
+    'Cale les images sur l’écran pour éviter les déchirures. Coupée, la cadence peut monter.',
+    'Volume des bruitages. ← → règle le volume, Entrée coupe ou rétablit le son.',
+    'Fait vibrer la manette aux chocs, aux morts et aux explosions.',
+    'Affiche en jeu le nombre d’images par seconde.',
+    'Change les touches du clavier et les boutons de la manette.',
+    'Langue des textes du jeu. ← → change directement, Entrée ouvre la liste.',
+    'Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.',
+    'Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.',
+    'Revenir au menu précédent.',
+)
+
+
+def wrap_text(game,text,size,width):
+    """Translate, then split into lines no wider than width (design pixels)."""
+    from jumpingjack.localization import translate
+    from jumpingjack.gpu_render import SCALE
+    font=game.font(size);lines=[];line=''
+    for word in translate(text,game.settings.language).split():
+        candidate=f'{line} {word}'.strip()
+        if line and font.size(candidate)[0]>width*SCALE:lines.append(line);line=word
+        else:line=candidate
+    return lines+([line] if line else [])
+
+
 CONTROL_ROWS=(
     ('Se déplacer','← → / Q D','Stick gauche / croix'),
     ('Sauter / planer','Espace / ↑','A / croix haut'),
@@ -99,7 +127,17 @@ class StartMenu:
             for color in (GOLD,WHITE):game.cache_text(header,17,color)
             game.cache_text(detail,12,MUTED)
             if date:game.cache_text(date,13,GOLD)
+        line=self.last_save_line()
+        if line:game.cache_text(line,12,GOLD)
         for color in (GOLD,WHITE):game.cache_text('Retour',20,color)
+
+    def has_saves(self):return any(slot.status=='ready' for slot in self.slots)
+
+    def last_save_line(self):
+        """Title-screen reminder of the most recent save, or nothing when there is none."""
+        ready=[(slot.timestamp,index) for index,slot in enumerate(self.slots) if slot.status=='ready']
+        if not ready:return ''
+        return 'Dernière sauvegarde : '+self.slot_rows[max(ready)[1]][0]
 
     def slot_text(self,index):
         slot=self.slots[index]
@@ -282,7 +320,11 @@ class StartMenu:
         for page in ('players','handoff','matchover','about'):
             for label in LABELS[page]:
                 for color in (WHITE,GOLD):game.cache_text(label,20,color)
-        game.cache_text('Maintenir',12,GOLD)
+        for label in ('Maintenir','Maintenir le clic'):game.cache_text(label,16,GOLD)
+        for text in SETTINGS_HELP:
+            for line in wrap_text(game,text,15,250):game.cache_text(line,15,WHITE,translated=True)
+        for text,size,color in (('Aucune sauvegarde pour l’instant.',12,GOLD),('Sauvegarde à la fin de chaque niveau.',12,MUTED),
+                                ('Sauvegarde à la fin de chaque niveau.',13,MUTED)):game.cache_text(text,size,color)
         self.prepare_scores(game)
         # Preload both choices, all rows and both highlight colors before play.
         labels=[label for rows in LABELS.values() for label in rows]
@@ -299,7 +341,11 @@ class StartMenu:
         for _code,name in LANGUAGES:
             for color in (GOLD,WHITE):game.cache_text(name,19,color)
         self.refresh_slots(game)
-        for page in PAGES:self.draw(game,page)
+        # Footers name the device in use: warm both versions.
+        device=getattr(game,'input_device',None)
+        for game.input_device in ('keyboard','pad'):
+            for page in PAGES:self.draw(game,page)
+        game.input_device=device
         selected=self.selected['about']
         for index in range(3):
             self.selected['about']=index;self.draw(game,'about')
@@ -353,7 +399,11 @@ class StartMenu:
                 header=columns(pg.Rect(108,224,1064,28))
                 for label,rect,alignment in zip(('#','NOM','SCORE','NIVEAU'),header,('center','left','right','center')):
                     score_text(game,label,rect,13,GOLD,alignment)
-                for index in range(LIMIT):
+                if not self.score_rows:
+                    # Empty table: one centred line instead of fifteen rows of dashes.
+                    top,bottom=row_rect(0),row_rect(LIMIT-1)
+                    score_text(game,'Aucun score enregistré.',pg.Rect(top.x,top.y,top.w,bottom.bottom-top.y),22,MUTED,'center')
+                for index in range(LIMIT if self.score_rows else 0):
                     band=row_rect(index);cells=columns(band);row=self.score_rows[index] if index<len(self.score_rows) else None
                     fresh=row is not None and row['run_id']==game.score_highlight
                     color=GOLD if fresh else WHITE
@@ -362,7 +412,6 @@ class StartMenu:
                     score_text(game,row['initials'] if row else '—',cells[1],18,color)
                     score_text(game,f'{row["score"]:,}'.replace(',',' ') if row else '—',cells[2],18,color,'right',True)
                     score_text(game,f'{row["level"]:02}' if row else '—',cells[3],18,color,'center',True)
-                if not self.score_rows:score_text(game,'Aucun score enregistré.',pg.Rect(650,622,500,42),16,MUTED)
             else:
                 score=(game.pending_high_score or {}).get('score',game.score)
                 score_text(game,f'{score:,}'.replace(',',' '),pg.Rect(474,226,332,50),30,GOLD,'center',True)
@@ -390,11 +439,13 @@ class StartMenu:
             game.text('Un saut vers les dieux. Une cape contre le vent.',(110,248),17,MUTED)
             draw.line(game.canvas,GOLD,(110,299),(230,299),2)
             game.canvas.blit_native(self.hero,(970,670),'midbottom')
-            game.text(self.message or '01  /  LE SEUIL DU DÉSERT',(110,640),12,GOLD,max_width=1060)
+            line=self.message or self.last_save_line()
+            if line:game.text(line,(110,640),12,GOLD,max_width=1060)
         elif page=='pause':
             game.text('PAUSE',(104,155),58,WHITE,True)
             message='Manette déconnectée. Rebranchez-la ou reprenez au clavier.' if game.controller_lost else 'L’aventure vous attend.'
             game.text(message,(110,247),17,MUTED)
+            game.text(self.message or 'Sauvegarde à la fin de chaque niveau.',(110,640),12,GOLD if self.message else MUTED,max_width=1060)
         elif page=='languages':
             game.text('LANGUE',(108,156),42,WHITE,True,max_width=1040)
             game.text('Le changement est immédiat et conservé.',(110,222),17,MUTED,max_width=1040)
@@ -412,7 +463,7 @@ class StartMenu:
                         draw.line(game.canvas,GOLD,(rect.right-29,rect.y+17),(rect.right-24,rect.y+22),2)
                         draw.line(game.canvas,GOLD,(rect.right-24,rect.y+22),(rect.right-14,rect.y+10),2)
             if self.save_failed:game.text('Impossible d’enregistrer les réglages.',(110,648),12,GOLD,max_width=1060)
-            game.text('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Retour',(110,674),13,MUTED,max_width=1060)
+            draw_footer(game,'Retour')
             return
         elif page in ('save','load'):
             game.text('SAUVEGARDER' if page=='save' else 'CHARGER UNE PARTIE',(108,156),40,WHITE,True,max_width=1060)
@@ -429,7 +480,8 @@ class StartMenu:
                 game.text(detail,(rect.x+20,rect.y+29),12,MUTED,max_width=1020)
                 if date:game.text(date,(rect.right-245,rect.y+7),13,GOLD)
             if self.message:game.text(self.message,(110,638),13,GOLD)
-            game.text('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Retour',(110,674),13,MUTED)
+            elif page=='load':game.text('Sauvegarde à la fin de chaque niveau.',(110,638),13,MUTED)
+            draw_footer(game,'Retour')
             return
         elif page=='overwrite':
             game.text('REMPLACER LA SAUVEGARDE ?',(108,156),34,WHITE,True)
@@ -448,19 +500,21 @@ class StartMenu:
         elif page=='settings':
             game.text('CONFIGURATION',(108,156),42,WHITE,True)
             game.text('Réglez votre aventure.',(110,222),17,MUTED)
-            width,height=game.output_size()
-            game.text('Plein écran' if game.fullscreen else 'Fenêtre',(988,298),23,GOLD,center=True)
-            game.text(f'{width} × {height}',(988,343),18,WHITE,center=True)
-            if (width,height)!=(1920,1080):
-                game.text('Rendu 1920 × 1080',(988,378),13,MUTED,center=True)
-                persist_y=428
-            else:
-                persist_y=398
-            game.text('Les choix sont conservés',(988,persist_y),13,MUTED,center=True)
-            game.text('au prochain lancement.',(988,persist_y+23),13,MUTED,center=True)
+            # Right panel: what the selected row does, instead of repeating its value.
+            index=min(self.selected['settings'],len(SETTINGS_HELP)-1)
+            game.text(LABELS['settings'][index],(1026,286),22,GOLD,center=True,max_width=250)
+            y=326
+            for line in wrap_text(game,SETTINGS_HELP[index],15,250):
+                game.canvas.blit_native(game.cache_text(line,15,WHITE,translated=True),(1026,y),'center');y+=24
+            if index==0:
+                width,height=game.output_size()
+                game.text(f'{width} × {height}',(1026,y+14),18,WHITE,center=True)
+                if (width,height)!=(1920,1080):game.text('Rendu 1920 × 1080',(1026,y+44),13,MUTED,center=True)
             if game.settings.vsync and not game.presentation.vsync:
                 note='VSync au prochain changement' if getattr(game,'vsync_pending',False) else 'VSync : cadence logicielle'
-                game.text(note,(988,persist_y+52),13,GOLD,center=True)
+                game.text(note,(1026,520),13,GOLD,center=True)
+            game.text('Les choix sont conservés',(1026,560),13,MUTED,center=True)
+            game.text('au prochain lancement.',(1026,583),13,MUTED,center=True)
         else:
             game.text('COMMANDES',(108,156),42,WHITE,True)
             game.text('CLAVIER',(498,233),12,GOLD)
@@ -484,8 +538,9 @@ class StartMenu:
                 if progress:draw.rect(game.canvas,(63,58,40),(rect.x+5,rect.y+2,round((rect.w-10)*progress),rect.h-4))
                 draw.rect(game.canvas,(81,80,65),(rect.x+6,rect.bottom-7,rect.w-12,3))
                 if progress:draw.rect(game.canvas,GOLD,(rect.x+6,rect.bottom-7,round((rect.w-12)*progress),3))
-                game.text('Maintenir',(rect.right+18,rect.y+15),12,GOLD)
-            game.text(label,(rect.x+23,rect.y+8),22,GOLD if selected else WHITE,max_width=430)
+                game.text('Maintenir le clic' if getattr(game,'input_device',None)=='mouse' else 'Maintenir',(rect.right+18,rect.y+12),16,GOLD)
+            unavailable=label=='Charger une partie' and not self.has_saves()
+            game.text(label,(rect.x+23,rect.y+8),22,DISABLED if unavailable else GOLD if selected else WHITE,max_width=430)
             if page=='bezels' and index<len(BEZEL_MODES) and game.settings.bezel==BEZEL_MODES[index]:
                 draw.line(game.canvas,GOLD,(rect.right-38,rect.y+23),(rect.right-31,rect.y+30),3)
                 draw.line(game.canvas,GOLD,(rect.right-31,rect.y+30),(rect.right-19,rect.y+16),3)
@@ -499,6 +554,6 @@ class StartMenu:
                 game.text(values[index],(rect.x+500,rect.y+12),17,GOLD,max_width=185)
                 if selected:game.text('←  →',(rect.right-63,rect.y+14),17,GOLD)
         back='Quitter' if page=='title' else 'Reprendre' if page=='pause' else 'Retour'
-        game.text(f'↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  {back}',(110,674),13,MUTED,max_width=1060)
+        draw_footer(game,back)
         if self.save_failed:game.text('Impossible d’enregistrer les réglages.',(110,648),12,GOLD)
         elif game.pad.connected:game.text('MANETTE CONNECTÉE',(970,688) if page=='title' else (988,635),12,GOLD,center=True)

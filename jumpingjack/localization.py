@@ -337,6 +337,8 @@ def translate(text,language='fr'):
         slot,level,hades,lives,players=match.groups()
         stage=f'{c["level"]} {level}' if level else hades
         return f'{c["slot"]} {slot}'+(f' · {stage} · {c["lives"]}: {lives}' if stage else '')+(players or '')
+    match=re.fullmatch(r'Dernière sauvegarde : (.+)',text)
+    if match:return translate('Dernière sauvegarde',language)+(' : ' if language=='fr' else ': ')+translate(match[1],language)
     match=re.fullmatch(r'(\w+) : ce boss n’est pas encore disponible\.',text)
     if match:return f'{match[1]} : '+translate('ce boss n’est pas encore disponible.',language)
     match=re.fullmatch(r'Parcours (\d+) % · Éclats (\d+/\d+) · Médaillons (\d+/3) · Énergie (\d+) % · Temps (\d+:\d+)',text)

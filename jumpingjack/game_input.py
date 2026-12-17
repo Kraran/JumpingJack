@@ -26,11 +26,12 @@ class GameInput:
         elif source=='mouse':held=mouse_down
         elif button=='quit':held='quit' in self.pad.actions_held
         elif button=='start':held=self.pad.start_held
+        elif button=='cancel':held=self.pad.cancel_held or 'cancel' in self.pad.actions_held
         else:held=self.pad.jump_held if self.pad.confirm_held is None else self.pad.confirm_held
         if self.menu.hold.update(dt,self.state,self.menu.selected[self.state],held):
             self.menu_action('activate',confirmed=True)
 
-    def menu_key(self,key,text='',mods=0):
+    def menu_key(self,key,text='',mods=0,repeat=False):
         if self.system_key(key,mods):return
         if self.state=='win':
             for binding,action in (('menu_left','left'),('menu_right','right'),('menu_up','up'),('menu_down','down'),('confirm','activate'),('cancel','back')):
@@ -72,12 +73,12 @@ class GameInput:
                 self.resume_from_menu()
                 return
             if typed and self.menu.code and not any(self.bindings.key(action,key,mods) for action in ('menu_up','menu_down','menu_left','menu_right','confirm','cancel')):return
-        if self.bindings.key('menu_up',key,mods):self.menu_action('up')
-        elif self.bindings.key('menu_down',key,mods):self.menu_action('down')
+        if self.bindings.key('menu_up',key,mods):self.menu_action('up',repeat=repeat)
+        elif self.bindings.key('menu_down',key,mods):self.menu_action('down',repeat=repeat)
         elif self.bindings.key('menu_left',key,mods):self.menu_action('left')
         elif self.bindings.key('menu_right',key,mods):self.menu_action('right')
         elif self.bindings.key('confirm',key,mods):self.menu_action('activate',source=('keyboard',key))
-        elif self.bindings.key('cancel',key,mods) or self.state=='pause' and self.bindings.key('pause',key,mods):self.menu_action('back')
+        elif self.bindings.key('cancel',key,mods) or self.state=='pause' and self.bindings.key('pause',key,mods):self.menu_action('back',source=('keyboard',key))
         elif self.bindings.key('restart',key,mods) and self.state=='pause' and not (self.hero_death.active or self.resurrection.active):self.restart_level();self.state='play'
 
     def menu_pointer(self,position):
@@ -91,6 +92,8 @@ class GameInput:
         if attract is not None and attract_pad(pad):
             if attract.wake(fade=True):
                 self.pad=pad;return
+        if pad.activity or pad.menu_axis or pad.confirm_pressed or pad.cancel_pressed or pad.start_pressed or pad.back_pressed or pad.actions_pressed:
+            self.input_device='pad'
         if self.state=='controls':
             self.pad=pad
             if not self.menu.controls.mode and self.system_pad(pad):return
@@ -146,7 +149,7 @@ class GameInput:
             return
         if self.state in (*MENU_PAGES,'win'):
             if pad.cancel_pressed or (pad.back_pressed and not pad.mapped) or (pad.start_pressed and self.state=='pause'):
-                self.menu_action('back');return
+                self.menu_action('back',source=('pad','cancel') if pad.cancel_pressed else None);return
             horizontal=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal
             selected=self.menu.selected[self.state]
             adjust=self.menu.pad_move(self.state,pad.menu_axis,horizontal,self.time)
@@ -202,6 +205,8 @@ class GameInput:
             self.time+=dt
             attract_activity=False;attract_woke=False
             for e in pg.event.get():
+                if e.type==pg.KEYDOWN:self.input_device='keyboard'
+                elif e.type==pg.MOUSEBUTTONDOWN:self.input_device='mouse'
                 if self.state=='controls' and not self.attract.active and not self.attract.input_blocked and self.menu.controls.event(self,e):
                     attract_activity=True;continue
                 if e.type==pg.WINDOWFOCUSGAINED:self.attract.focused=True
@@ -271,7 +276,7 @@ class GameInput:
                     elif self.bindings.key('stats',e.key,mods):self.shortcut('stats')
                     elif self.bindings.key('fps',e.key,mods):self.shortcut('fps')
                     elif self.bindings.key('sound',e.key,mods):self.toggle_sound()
-                    elif self.state in (*MENU_PAGES,'win'):self.menu_key(e.key,getattr(e,'unicode',''),mods)
+                    elif self.state in (*MENU_PAGES,'win'):self.menu_key(e.key,getattr(e,'unicode',''),mods,getattr(e,'repeat',False))
                     elif self.bindings.key('fire',e.key,mods) and self.state=='play':self.pending_fire=True
                     elif self.bindings.key('pause',e.key,mods):
                         if self.state=='play':
