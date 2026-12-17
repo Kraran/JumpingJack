@@ -3,7 +3,6 @@ from __future__ import annotations
 import math
 import random
 import pygame as pg
-from jumpingjack import bavaria_levels,greece_levels,hollywood_levels,new_york_levels,secret_crypt,sewer_levels
 from jumpingjack.attract import NOTICE as ATTRACT_NOTICE
 from jumpingjack.campaign import LAST_LEVEL
 from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS
@@ -16,6 +15,8 @@ from jumpingjack.medallion import tune as medallion_tune
 from jumpingjack.menu_audio import load_sounds as load_menu_sounds
 from jumpingjack.portable_data import GAME_DIR as ROOT
 from jumpingjack.rendering import ParallaxLayer
+from jumpingjack import world_assets
+from jumpingjack.world_assets import ATTRIBUTE_WORLD
 from jumpingjack.robot_explosions import load_sounds as load_robot_sounds,GAINS as ROBOT_EXPLOSION_GAINS
 
 # Same values as in main.py; tests/test_regressions.py checks that they match.
@@ -25,6 +26,29 @@ COUNTER_GLYPHS='0123456789/'
 
 
 class AssetLoading:
+    def __getattr__(self,name):
+        # Only reached when normal lookup fails: a world attribute whose lot is
+        # not loaded yet. Loading it here keeps every path correct; planned
+        # loading (world_assets) avoids this ever happening during play.
+        key=ATTRIBUTE_WORLD.get(name)
+        if key is None or 'loaded_worlds' not in self.__dict__:
+            raise AttributeError(f'{type(self).__name__!r} object has no attribute {name!r}')
+        self.load_world(key)
+        return self.__dict__[name]
+
+    def load_world(self,key):
+        """Create the attributes of world key's lot, unless it is already loaded."""
+        if key in self.loaded_worlds:return
+        for name,value in world_assets.load(self,key,ROOT/'assets').items():setattr(self,name,value)
+        self.loaded_worlds.add(key)
+
+    def unload_world(self,key):
+        """Forget world key's lot and its GPU textures."""
+        if key not in self.loaded_worlds:return
+        self.native_canvas.evict(world_assets.images(self,key))
+        for name in world_assets.BY_KEY[key].attributes:self.__dict__.pop(name,None)
+        self.loaded_worlds.discard(key)
+
     def loading_stage(self,progress,label):
         try:self.loading.show(self.native_canvas,self.screen,progress,label)
         except LoadingCancelled:
@@ -34,37 +58,11 @@ class AssetLoading:
     def preload_textures(self):
         if not hasattr(self,'background_layers'):return
         images=[p.image for p in self.background_layers]+self.tiles
-        images += self.egypt_scenery.images
-        images += self.desert_art.images
         if hasattr(self,'cycle_art'):images += self.cycle_art.images
         images += self.hero_shadow.images
-        images += self.temple_art.images
-        images += self.secret_cave_art.images
-        images += self.crypt_art.images
-        images += self.secret_olympus_art.images
-        images += self.hades_art.images
-        images += self.sewer_art.images
-        images += self.malibu_art.images
-        images += self.secret_entry_art.images
-        images += self.tower_art.images
         images += self.sobek_art.images
-        images += self.ares_art.images
-        images += self.zeus_art.images+self.hades_boss_art.images
-        images += self.lohengrin_art.images
-        images += self.m16_art.images
-        images += self.pyroclaste_art.images
-        images += self.greece_art.images
-        images += self.bavaria_art.images
-        images += self.new_york_art.images
-        images += self.hollywood_art.images
         images += self.pit_rims.images
-        images += self.vase_sprites.images
-        images += self.barrel_sprites.images
-        images += self.press_sprites.images
-        images += self.bin_sprites.images
         images += [self.desert_sign]
-        images += self.temple_exit_sprites.images
-        images += self.castle_exit_sprites.images
         images += self.hero_death_sprites.images
         images += self.beetle_death_sprites.images
         images += self.blade_death_sprites.images
@@ -75,10 +73,6 @@ class AssetLoading:
         if self.solar.effect:images += self.solar.effect.images
         if self.solar.impact:images += self.solar.impact.images
         if self.crocodile_sprites:images += self.crocodile_sprites.images
-        images += self.hoplite_sprites.images
-        images += self.knight_sprites.images
-        images += self.city_guard_sprites.images
-        images += self.film_guard_sprites.images
         if self.beetle_sprites:images += self.beetle_sprites.images
         images += self.scorpion_sprites.images
         images += self.gyrosphere_sprites.images
@@ -99,9 +93,9 @@ class AssetLoading:
         images += self.world_atlas.images
         images += [self.haze,self.hud_panel,self.help_panel,self.title_shade,
                    self.overlay_shade,self.diagnostic_panel]
+        for key in sorted(self.loaded_worlds,key=world_assets.ORDER.index):
+            images+=world_assets.images(self,key)
         images += list(self.text_cache.values())
-        for label,size in (('SOBEK',19),('LE GARDIEN DES EAUX',22),('LA COLÈRE DU NIL',22),('SOBEK EST VAINCU',22)):
-            images.append(self.cache_text(label,size,outlined=True))
         if self.loading.active and self.loading.enabled:
             for start in range(0,len(images),40):
                 self.native_canvas.preload(images[start:start+40])
@@ -120,39 +114,10 @@ class AssetLoading:
             # outlined glyphs per size replace thousands of prepared strings.
             for size in (20,23):
                 for glyph in COUNTER_GLYPHS:self.cache_text(glyph,size,GOLD,outlined=True)
-            for label in ('NIVEAU 01  /  LE SEUIL DU DÉSERT','NIVEAU 02  /  LE DÉSERT','NIVEAU 03  /  LE TEMPLE','NIVEAU 04  /  LA TOUR'):
-                self.cache_text(label,11,(198,209,199),outlined=True)
-            from jumpingjack.secret_cave_catalog import LABELS as SECRET_LABELS
-            self.cache_text(secret_crypt.LABELS[self.settings.language],11,(198,209,199),outlined=True)
-            self.cache_text(SECRET_LABELS[self.settings.language],11,(198,209,199),outlined=True)
-            from jumpingjack.secret_olympus_catalog import LABELS as OLYMPUS_LABELS
-            self.cache_text(OLYMPUS_LABELS[self.settings.language],11,(198,209,199),outlined=True)
-            self.cache_text('LES HAUTEURS D’HÉLIOS',18,outlined=True)
-            from jumpingjack.hades_levels import TITLES as HADES_TITLES
-            self.cache_text('Malibu Beach',11,(198,209,199),outlined=True)
-            for stage in sewer_levels.LEVELS:
-                self.cache_text(f'{stage} / '+sewer_levels.title(stage,self.settings.language),11,(198,209,199),outlined=True)
-            self.cache_text('LES ABÎMES D’HADÈS',18,outlined=True)
-            for stage,title in enumerate(HADES_TITLES,1):
-                self.cache_text(f'H{stage} / '+translate(title,self.settings.language),11,(198,209,199),outlined=True)
-            from jumpingjack.sobek import Sobek
-            from jumpingjack.ares import Ares
-            from jumpingjack.lohengrin import Lohengrin
-            from jumpingjack.m16 import M16
-            from jumpingjack.pyroclaste import Pyroclaste
-            from jumpingjack.zeus import Zeus
-            from jumpingjack.hades import Hades
-            for encounter in (Sobek,Ares,Lohengrin,M16,Pyroclaste,Zeus,Hades):
-                self.cache_text(encounter.name,19,outlined=True)
-                for label in (encounter.intro_title,encounter.phase_title,encounter.defeat_title):
-                    self.cache_text(label,22,outlined=True)
-            self.cache_text('LES CIMES DU ROI',18,outlined=True)
-            self.cache_text('LES HAUTS DE MANHATTAN',18,outlined=True)
-            self.cache_text('HOLLYWOOD · L’ENVERS DU RÊVE',18,outlined=True)
+            # Level titles, boss names and secret areas belong to their world's lot.
+            for key in sorted(self.loaded_worlds,key=world_assets.ORDER.index):world_assets.prepare_texts(self,key)
             for code in CHEAT_LEVELS:
                 self.cache_text('CHEAT : '+code,12,GOLD,outlined=True)
-            for label in (*greece_levels.HUD_LABELS.values(),*bavaria_levels.HUD_LABELS.values(),*new_york_levels.HUD_LABELS.values(),*hollywood_levels.HUD_LABELS.values()):
-                self.cache_text(label,11,(198,209,199),outlined=True)
             # Illustrated results prepare their own labels; retired layouts waste HUD cache space.
             for label in ('CYCLE','×'):self.cache_text(label,12,GOLD,outlined=True)
             for digit in '0123456789':self.cache_text(digit,12,GOLD,outlined=True)

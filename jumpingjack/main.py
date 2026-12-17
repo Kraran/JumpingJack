@@ -15,7 +15,7 @@ from jumpingjack.portability import desktop_size,sys_font
 from jumpingjack.gpu_render import NativeCanvas, DesignCanvas, DESIGN, SCALE, draw,TEXT_CACHE_LIMIT
 from jumpingjack.hero_animation import load_bank, HeroAnimator
 from jumpingjack.crocodile import Crocodile,CrocodileSprites, create_crocodiles
-from jumpingjack.hoplite import Hoplite,HopliteSprites
+from jumpingjack.hoplite import Hoplite
 from jumpingjack.gamepad import Gamepads, PadSnapshot
 from jumpingjack.time_control import Timeline
 from jumpingjack.system_controls import SystemControls
@@ -24,10 +24,6 @@ from jumpingjack.input_bindings import Bindings
 from jumpingjack.solar import SolarRay
 from jumpingjack.sobek_game import SobekGame
 from jumpingjack.sobek_art import SobekArt
-from jumpingjack.ares_art import AresArt
-from jumpingjack.lohengrin_art import LohengrinArt
-from jumpingjack.m16_art import M16Art
-from jumpingjack.pyroclaste_art import PyroclasteArt
 from jumpingjack.rest import RestPose
 from jumpingjack.energy import SolarEnergy
 from jumpingjack.solar_gauge import SolarGauge
@@ -39,21 +35,11 @@ from jumpingjack.vulture import Vulture,VultureSprites,SPAWNS as VULTURE_SPAWNS
 from jumpingjack.crystal import SolarCrystals
 from jumpingjack import temple_level
 from jumpingjack import tower_level
-from jumpingjack.greece_art import GreekWorldArt
-from jumpingjack.bavaria_art import BavariaArt
-from jumpingjack.new_york_art import NewYorkArt
-from jumpingjack.hollywood_art import HollywoodArt
 from jumpingjack.campaign import CONFIGS,LAST_LEVEL,PLAYABLE_LEVELS
-from jumpingjack.tower_art import TowerArt
-from jumpingjack.desert_art import DesertArt
-from jumpingjack.vase import VaseSprites
-from jumpingjack.royal_barrel import RoyalBarrelSprites,create_obstacles
-from jumpingjack.city_press import CityPressSprites
-from jumpingjack.hollywood_bin import HollywoodBinSprites
-from jumpingjack.temple_art import TempleArt
-from jumpingjack.temple_exit import TempleExit,TempleExitSprites
+from jumpingjack.royal_barrel import create_obstacles
+from jumpingjack.temple_exit import TempleExit
 from jumpingjack.hades_exit import TartarusExit
-from jumpingjack.castle_exit import CastleExit,CastleExitSprites
+from jumpingjack.castle_exit import CastleExit
 from jumpingjack.city_exit import CityExit
 from jumpingjack.hero_death import HeroDeath,CrocodileDeathSprites
 from jumpingjack.beetle_death import BeetleDeathSprites
@@ -112,10 +98,10 @@ from jumpingjack.death_flow import HeroDeathFlow
 from jumpingjack.scene_drawing import SceneDrawing
 from jumpingjack.menu_flow import MenuFlow
 from jumpingjack.asset_loading import AssetLoading
+from jumpingjack.world_assets import WORLDS
 
 
 from jumpingjack.secret_cave import SecretCaveGame
-from jumpingjack import secret_crypt
 from jumpingjack.secret_hades import SecretHadesGame
 from jumpingjack.secret_sewer import SecretSewerGame
 from jumpingjack.secret_zeus import SecretZeusGame
@@ -191,37 +177,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.bezel_art.load()
             self.native_canvas.preload(self.bezel_art.images.values())
             self.background_layers=self.load_background_layers()
-            from jumpingjack.egypt_scenery import EgyptScenery
-            self.egypt_scenery=EgyptScenery(ROOT/'assets',self.background_layers)
-            self.loading_stage(.12,'Préparation : Gizeh…')
-            self.desert_art=DesertArt.load(ROOT/'assets')
-            self.loading_stage(.17,'Préparation de l’intérieur du temple…')
-            self.temple_art=TempleArt.load(ROOT/'assets')
-            from jumpingjack.secret_cave_art import SecretCaveArt
-            self.secret_cave_art=SecretCaveArt.load(ROOT/'assets',self.temple_art.gate)
-            self.crypt_art=secret_crypt.CryptArt(ROOT/'assets')
-            from jumpingjack.secret_olympus_art import SecretOlympusArt
-            self.secret_olympus_art=SecretOlympusArt.load(ROOT/'assets')
-            from jumpingjack.hades_art import HadesArt
-            self.hades_art=HadesArt.load(ROOT/'assets')
-            from jumpingjack.secret_entry_art import SecretEntryArt
-            self.secret_entry_art=SecretEntryArt(self.secret_cave_art.ground)
-            self.tower_art=TowerArt.load(ROOT/'assets')
-            self.loading_stage(.21,'Préparation : Athènes…')
-            self.greece_art=GreekWorldArt(ROOT/'assets')
-            self.loading_stage(.25,'Préparation : Neuschwanstein…')
-            self.bavaria_art=BavariaArt.load(ROOT/'assets')
-            self.loading_stage(.29,'Préparation : New York…')
-            self.new_york_art=NewYorkArt.load(ROOT/'assets')
-            self.loading_stage(.33,'Préparation : Hollywood…')
-            self.hollywood_art=HollywoodArt.load(ROOT/'assets')
-            from jumpingjack.malibu_art import MalibuArt
-            self.malibu_art=MalibuArt(ROOT/'assets',self.hollywood_art)
-            self.vase_sprites=VaseSprites.load(ROOT/'assets')
-            self.barrel_sprites=RoyalBarrelSprites.load(ROOT/'assets')
-            self.press_sprites=CityPressSprites.load(ROOT/'assets')
-            self.bin_sprites=HollywoodBinSprites.load(ROOT/'assets')
-            self.loading_stage(.35,'Assemblage du monde…')
+            self.loading_stage(.08,'Assemblage du monde…')
             self.tiles = [self.make_tile(128,128,i) for i in range(4)]
             self.desert_sign=pg.transform.smoothscale(
                 load_image(str(ROOT/'assets'/'desert-direction-sign-v1.png')).convert_alpha(),
@@ -244,30 +200,17 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.diagnostic_panel.fill((12,28,36,215))
             self.hero_sprites = self.load_hero()
             self.hero_shadow=ContactShadow()
-            self.loading_stage(.40,'Préparation des animations du héros…')
+            self.loading_stage(.12,'Préparation des animations du héros…')
             self.animation_bank=load_bank(ROOT/'assets')
             self.hero_animation=HeroAnimator()
-            self.temple_exit_sprites=TempleExitSprites.load(ROOT/'assets')
-            self.castle_exit_sprites=CastleExitSprites.load(ROOT/'assets')
             self.energy=SolarEnergy()
             self.solar_gauge=SolarGauge.load(ROOT/'assets')
             self.solar=SolarRay(PlasmaEffect.load(ROOT/'assets'))
             self.rest=RestPose()
-            self.loading_stage(.52,'Préparation des crocodiles…')
+            self.loading_stage(.20,'Préparation des crocodiles…')
             self.crocodile_sprites=CrocodileSprites.load(ROOT/'assets')
+            # Shared core: Hades reuses Sobek's fireballs and effects.
             self.sobek_art=SobekArt.load(ROOT/'assets')
-            self.ares_art=AresArt.load(ROOT/'assets')
-            from jumpingjack.zeus_art import ZeusArt
-            self.zeus_art=ZeusArt.load(ROOT/'assets')
-            from jumpingjack.hades_boss_art import HadesBossArt
-            self.hades_boss_art=HadesBossArt(ROOT/'assets',self.hades_art,self.sobek_art,self.zeus_art)
-            self.lohengrin_art=LohengrinArt.load(ROOT/'assets')
-            self.m16_art=M16Art.load(ROOT/'assets')
-            self.pyroclaste_art=PyroclasteArt.load(ROOT/'assets')
-            self.hoplite_sprites=HopliteSprites.load(ROOT/'assets')
-            self.knight_sprites=HopliteSprites.load(ROOT/'assets','bavaria-knight')
-            self.city_guard_sprites=HopliteSprites.load(ROOT/'assets','new-york-guard')
-            self.film_guard_sprites=HopliteSprites.load(ROOT/'assets','hollywood-guard')
             self.hero_death_sprites=CrocodileDeathSprites.load(ROOT/'assets')
             self.beetle_death_sprites=BeetleDeathSprites.load(ROOT/'assets')
             self.blade_death_sprites=BladeDeathSprites.load(ROOT/'assets')
@@ -278,21 +221,24 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.pit_death_sprites=PitDeathSprites.load(ROOT/'assets')
             self.pit_darkness=PitDarkness.load()
             self.pit_rims=PitRims.load(ROOT/'assets',level)
-            from jumpingjack.sewer_art import SewerArt
-            self.sewer_art=SewerArt(ROOT/'assets',self.new_york_art,Platform,self.pit_rims)
-            self.loading_stage(.60,'Préparation des scarabées…')
+            self.loading_stage(.26,'Préparation des scarabées…')
             self.beetle_sprites=BeetleSprites.load(ROOT/'assets')
             self.scorpion_sprites=ScorpionSprites.load(ROOT/'assets')
             self.gyrosphere_sprites=GyrosphereSprites.load(ROOT/'assets')
-            self.loading_stage(.65,'Préparation des plateformes et des pièges…')
+            self.loading_stage(.29,'Préparation des plateformes et des pièges…')
             self.obelisk_sprites=ObeliskSprites(ROOT/'assets'/'solar-obelisk-v1.png')
             self.platform_sprites=SacredPlatforms(ROOT/'assets'/'sacred-platforms-v1.png',PLATFORM_WIDTHS)
             self.spike_sprites=SpikeSprites(ROOT/'assets'/'platform-spike-v1.png',PLATFORM_WIDTHS)
-            self.loading_stage(.71,'Préparation des gardiens solaires…')
+            self.loading_stage(.31,'Préparation des gardiens solaires…')
             self.vulture_sprites=VultureSprites.load(ROOT/'assets')
-            self.loading_stage(.76,'Préparation des cristaux et des médaillons…')
+            self.loading_stage(.33,'Préparation des cristaux et des médaillons…')
             self.crystal_sprites=SolarCrystals(ROOT/'assets'/'solar-crystal-v1.png')
             self.medallion_sprites=MedallionSprites(ROOT/'assets'/'ra-medallion-v1.png')
+            # Every world is still loaded at startup; world_assets groups their art.
+            self.loaded_worlds=set()
+            for index,world in enumerate(WORLDS):
+                self.loading_stage(.35+.09*index,world.label)
+                self.load_world(world.key)
             self.medallions=MedallionInventory()
             self.lives=STARTING_LIVES
             self.hotseat=None

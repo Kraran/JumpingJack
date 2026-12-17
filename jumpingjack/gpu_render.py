@@ -58,6 +58,12 @@ class NativeCanvas:
         if len(self.textures)>MAX_RESIDENT_TEXTURES:self.textures.popitem(last=False)
         return entry[1]
 
+    def evict(self, images):
+        """Drop the textures of images about to be freed (their id may be reused)."""
+        ids={id(image) for image in images}
+        for key in ids:self.textures.pop(key,None)
+        for key in [key for key in self.scaled_images if key[0] in ids]:del self.scaled_images[key]
+
     def preload(self, images):
         if self.gpu:
             previous=self.renderer.target
