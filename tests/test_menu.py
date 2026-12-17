@@ -692,7 +692,7 @@ class MenuTests(unittest.TestCase):
     def test_every_menu_row_has_an_action_and_every_page_a_handler(self):
         from jumpingjack.menu import ITEMS,LABELS,ACTIONS,PAGES
         from jumpingjack.menu_flow import MenuFlow
-        for page,items in ITEMS.items():
+        for page in ITEMS:
             self.assertEqual(len(ACTIONS[page]),len(LABELS[page]),page)
             self.assertTrue(all(isinstance(action,str) and action for action in ACTIONS[page]),page)
         # Initials and Commandes read their own keys before the generic dispatch.
