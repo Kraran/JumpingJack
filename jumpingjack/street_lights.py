@@ -1,6 +1,7 @@
 """Preloaded scintillation confined to painted lamp glass, never window panes."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 
 FRAMES=96
 COLUMNS=8
@@ -20,7 +21,18 @@ FIXTURES={
 
 
 class LampLights:
-    def __init__(self,source,fitted,fixtures,phase=0):
+    def __init__(self,source,fitted,fixtures,phase=0,bake=None):
+        """bake: name of the saved atlases in assets/baked/, or None to always compute them."""
+        inputs=[list(source.get_size()),list(fitted.get_size()),[list(f) for f in fixtures],phase]
+        baked=baked_art.load(bake,inputs) if bake else None
+        if baked is not None and len(baked[0])==len(baked[1])==len(fixtures):
+            self.images=list(baked[0]);self.areas=[pg.Rect(area) for area in baked[1]]
+            self.lamps=list(zip(self.images,self.areas))
+            return
+        self.compute(source,fitted,fixtures,phase)
+        if bake:baked_art.record(bake,self.images,[list(area) for area in self.areas],inputs)
+
+    def compute(self,source,fitted,fixtures,phase):
         bounds=source.get_bounding_rect(min_alpha=32)
         sx=fitted.get_width()/bounds.w;sy=fitted.get_height()/bounds.h
         self.images=[];self.lamps=[];self.areas=[]

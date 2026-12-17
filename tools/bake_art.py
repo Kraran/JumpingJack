@@ -18,13 +18,14 @@ def compute_all():
     """Compute every bake with the original code; return {name: (surfaces, data, inputs)}.
 
     A headless game built with JJ_BAKED_ART=0 computes each bake where the
-    game itself uses it: the results screen reads every world's guards,
-    props and bosses, so all five lots are built along the way."""
+    game itself uses it: every world lot is built."""
     from jumpingjack import baked_art
+    from jumpingjack import world_assets
     from jumpingjack.main import Game
     baked_art.COMPUTED.clear()
     game=Game(headless=True)
-    try:game.load_world('bavaria')
+    try:
+        for key in world_assets.ORDER:game.load_world(key)
     finally:game.close()
     return dict(baked_art.COMPUTED)
 

@@ -67,7 +67,8 @@ class StreetScenery:
                     self.landmarks.append((name,x,y,image.get_width(),image.get_height(),ratio))
                     fixtures=facade_fixtures(name,source)
                     if fixtures:
-                        lights=LampLights(source,image,fixtures,phase=len(self.lights)*1.71)
+                        lights=LampLights(source,image,fixtures,phase=len(self.lights)*1.71,
+                                           bake=f'new-york-lamps-{name}')
                         self.lights.append((name,lights,x,y));self.images+=lights.images
                     if name=='maintenance':
                         # Rim centre in the untrimmed 1774x887 production sprite.
@@ -101,7 +102,8 @@ class StreetScenery:
         self.entrance.blit(gateway,(self.entrance_margin,0))
         self.images.append(self.entrance)
         gate_source=load_image(assets/'new-york-gateway-v1.png').convert_alpha()
-        self.gateway_lights=LampLights(gate_source,gateway,FIXTURES['gateway'],phase=2.3)
+        self.gateway_lights=LampLights(gate_source,gateway,FIXTURES['gateway'],phase=2.3,
+                                       bake='new-york-lamps-gateway')
         self.images+=self.gateway_lights.images
 
     def draw_lights(self,native,camera,time,left=0,right=1920):

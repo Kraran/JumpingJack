@@ -48,7 +48,7 @@ class SewerArt:
                 sx=source.get_width()/836
                 sy=source.get_height()/471
                 lamps=[(x*sx,y*sy,rx*sx,ry*sy) for x,y,rx,ry in SEWER_LAMPS[stage]]
-                self.lights[stage]=LampLights(source,backdrop,lamps,phase=stage)
+                self.lights[stage]=LampLights(source,backdrop,lamps,phase=stage,bake=f'sewer-lamps-{stage}')
                 self.images.extend(self.lights[stage].images)
 
         # Compose the real quay without the HUD or actors. The geometry,

@@ -84,7 +84,7 @@ class AssetLoading:
         self.pending_uploads=[image for image in getattr(self,'pending_uploads',[]) if id(image) not in dropped]
         for name in world_assets.BY_KEY[key].attributes:self.__dict__.pop(name,None)
         self.loaded_worlds.discard(key)
-        world_assets.clear_load_caches()
+        world_assets.clear_load_caches(keep_types=world_assets.core_types(self))
 
     def release_worlds(self,keep):
         if self.headless_assets:return  # tests and captures keep what they loaded

@@ -1,6 +1,7 @@
 """Prepared water-only motion on the garden's own architecture plane."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.rendering import pixel
 from jumpingjack.gpu_render import SCALE
 
@@ -55,7 +56,21 @@ def stream_frame(size,spans,progress):
     return image
 
 
+BAKE='olympus-water'
+
+
 class WaterPatch:
+    @classmethod
+    def baked(cls,atlas,data):
+        """A patch read back from its baked atlas: x, y, w, h, frames, period, columns."""
+        patch=cls.__new__(cls)
+        patch.x,patch.y,width,height,patch.frames,patch.period,patch.columns=data
+        patch.size=(width,height);patch.atlas=atlas;patch.images=[atlas]
+        return patch
+
+    def record(self):
+        return [self.x,self.y,*self.size,self.frames,self.period,self.columns]
+
     def __init__(self,painting,bounds,origin,outline,*,fall=False,exclusions=()):
         sx=painting.get_width()/bounds.w;sy=painting.get_height()/bounds.h
         def point(x,y):return round((x-bounds.x)*sx),round((y-bounds.y)*sy)
@@ -140,9 +155,17 @@ class WaterPatch:
 
 class OlympusWater:
     def __init__(self,painting,bounds,origin):
-        self.waterfalls=tuple(WaterPatch(painting,bounds,origin,outline,fall=True) for outline in FALLS)
+        inputs=[list(painting.get_size()),list(bounds),list(origin)]
+        baked=baked_art.load(BAKE,inputs)
+        if baked is not None and len(baked[0])==len(FALLS)+1:
+            patches=[WaterPatch.baked(atlas,data) for atlas,data in zip(*baked)]
+            self.waterfalls=tuple(patches[:-1]);self.pool=patches[-1]
+        else:
+            self.waterfalls=tuple(WaterPatch(painting,bounds,origin,outline,fall=True) for outline in FALLS)
+            self.pool=WaterPatch(painting,bounds,origin,POOL,exclusions=STILL)
+            patches=(*self.waterfalls,self.pool)
+            baked_art.record(BAKE,[patch.atlas for patch in patches],[patch.record() for patch in patches],inputs)
         self.sound_x=self.waterfalls[0].x+self.waterfalls[0].size[0]/2
-        self.pool=WaterPatch(painting,bounds,origin,POOL,exclusions=STILL)
         self.images=[image for patch in (*self.waterfalls,self.pool) for image in patch.images]
 
     def draw(self,native,camera,time):

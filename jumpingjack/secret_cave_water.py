@@ -1,14 +1,33 @@
 """Resident painted waterfall frames, attached to the distant cave panorama."""
 import math
 import pygame as pg
+from jumpingjack import baked_art
 from jumpingjack.rendering import pixel
 
 FRAMES=48
 PERIOD=1.6
 
 
+def baked_patch(patch,name,inputs,compute,*extra):
+    """Fill patch (atlas, x, y, size and extra attributes) from its bake, or compute and record it."""
+    baked=baked_art.load(name,inputs)
+    if baked is not None and len(baked[0])==1:
+        patch.atlas=baked[0][0];values=baked[1]
+        patch.x,patch.y=values[:2];patch.size=tuple(values[2:4])
+        for attribute,value in zip(extra,values[4:]):setattr(patch,attribute,value)
+    else:
+        compute()
+        values=[patch.x,patch.y,*patch.size,*(getattr(patch,attribute) for attribute in extra)]
+        baked_art.record(name,[patch.atlas],values,inputs)
+    patch.images=[patch.atlas]
+
+
 class CaveWaterfall:
     def __init__(self,painting,scale,crop_y,crop_x):
+        baked_patch(self,'secret-cave-waterfall',[list(painting.get_size()),scale,crop_y,crop_x],
+                    lambda:self.compute(painting,scale,crop_y,crop_x),'sound_x')
+
+    def compute(self,painting,scale,crop_y,crop_x):
         # Original lake illustration: water only, from the fixed lip to the
         # splash. Restrict pale/cool pixels as well, preserving the rock face.
         channel=((1328,315),(1355,312),(1356,355),(1357,410),(1353,463),
@@ -70,6 +89,10 @@ class CaveLake:
     AMPLITUDE=1.25
 
     def __init__(self,painting,panorama,scale,crop_y,crop_x):
+        baked_patch(self,'secret-cave-lake',[list(painting.get_size()),list(panorama.get_size()),scale,crop_y,crop_x],
+                    lambda:self.compute(painting,panorama,scale,crop_y,crop_x))
+
+    def compute(self,painting,panorama,scale,crop_y,crop_x):
         # A still-water margin surrounds the banks and islands. The small
         # displacement moves painted reflections, never a shoreline or rock.
         outline=((455,548),(623,535),(697,530),(770,535),(843,539),(905,536),
@@ -118,7 +141,7 @@ class CaveLake:
             image.blit(mask,(0,0),special_flags=pg.BLEND_RGBA_MULT)
             self.atlas.blit(image,(0,frame*area.h))
         self.x=1920+area.x;self.y=area.y;self.size=area.size
-        self.mask=mask;self.images=[self.atlas]
+        self.images=[self.atlas]
 
     def draw(self,native,offset,time):
         width,height=self.size;x=self.x-offset

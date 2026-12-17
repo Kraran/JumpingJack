@@ -16,6 +16,40 @@ FLAME_FRAMES=48
 FLAME_PERIOD=1.6
 
 
+@lru_cache(maxsize=2)
+def brazier_flames(assets):
+    """The looping brazier flame atlas, its burning masks and their bounds.
+
+    Kept apart from TempleArt: the Olympus braziers reuse the flames
+    without loading the whole temple."""
+    sheet=load_image(str(assets/'temple-flames-v2.png')).convert_alpha()
+    authored=[]
+    for i in range(24):
+        x0,x1=round(i%6*sheet.get_width()/6),round((i%6+1)*sheet.get_width()/6)
+        y0,y1=round(i//6*sheet.get_height()/4),round((i//6+1)*sheet.get_height()/4)
+        authored.append(pg.transform.smoothscale(sheet.subsurface((x0,y0,x1-x0,y1-y0)),FLAME_SIZE))
+    fw,fh=FLAME_SIZE
+    flames=pg.Surface((fw*8,fh*6),pg.SRCALPHA).convert_alpha()
+    masks=[];bounds_list=[]
+    for i in range(FLAME_FRAMES):
+        phase=i*24/FLAME_FRAMES;index=int(phase);weight=phase-index
+        image=authored[index].copy();other=authored[(index+1)%24].copy()
+        image.fill((round(255*(1-weight)),)*4,special_flags=pg.BLEND_RGBA_MULT)
+        other.fill((round(255*weight),)*4,special_flags=pg.BLEND_RGBA_MULT)
+        image.blit(other,(0,0),special_flags=pg.BLEND_RGBA_ADD)
+        flames.blit(image,(i%8*fw,i//8*fh))
+        # Warm, opaque fire burns; faint light and smoke do not.
+        mask=pg.mask.Mask(FLAME_SIZE)
+        for y in range(fh-9):
+            for x in range(fw):
+                r,g,b,a=image.get_at((x,y))
+                if a>=120 and r>=160 and g>=65 and b<r*.87:mask.set_at((x,y))
+        masks.append(mask)
+        bounds=mask.get_bounding_rects()
+        bounds_list.append(bounds[0].unionall(bounds) if bounds else pg.Rect(0,0,0,0))
+    return flames,masks,bounds_list
+
+
 class TempleArt:
     @classmethod
     @lru_cache(maxsize=2)
@@ -55,31 +89,7 @@ class TempleArt:
         self.stone.fill((165,151,126),special_flags=pg.BLEND_RGB_MULT)
         self.pit_walls={pixel((b-a)*SCALE):self.make_pit_wall(self.stone,pixel((b-a)*SCALE))
                        for (_,a),(b,_) in zip(FLOORS,FLOORS[1:])}
-        sheet=load_image(str(assets/'temple-flames-v2.png')).convert_alpha()
-        authored=[]
-        for i in range(24):
-            x0,x1=round(i%6*sheet.get_width()/6),round((i%6+1)*sheet.get_width()/6)
-            y0,y1=round(i//6*sheet.get_height()/4),round((i//6+1)*sheet.get_height()/4)
-            authored.append(pg.transform.smoothscale(sheet.subsurface((x0,y0,x1-x0,y1-y0)),FLAME_SIZE))
-        fw,fh=FLAME_SIZE
-        self.flames=pg.Surface((fw*8,fh*6),pg.SRCALPHA).convert_alpha()
-        self.flame_masks=[];self.flame_bounds=[]
-        for i in range(FLAME_FRAMES):
-            phase=i*24/FLAME_FRAMES;index=int(phase);weight=phase-index
-            image=authored[index].copy();other=authored[(index+1)%24].copy()
-            image.fill((round(255*(1-weight)),)*4,special_flags=pg.BLEND_RGBA_MULT)
-            other.fill((round(255*weight),)*4,special_flags=pg.BLEND_RGBA_MULT)
-            image.blit(other,(0,0),special_flags=pg.BLEND_RGBA_ADD)
-            self.flames.blit(image,(i%8*fw,i//8*fh))
-            # Warm, opaque fire burns; faint light and smoke do not.
-            mask=pg.mask.Mask(FLAME_SIZE)
-            for y in range(fh-9):
-                for x in range(fw):
-                    r,g,b,a=image.get_at((x,y))
-                    if a>=120 and r>=160 and g>=65 and b<r*.87:mask.set_at((x,y))
-            self.flame_masks.append(mask)
-            bounds=mask.get_bounding_rects()
-            self.flame_bounds.append(bounds[0].unionall(bounds) if bounds else pg.Rect(0,0,0,0))
+        self.flames,self.flame_masks,self.flame_bounds=brazier_flames(assets)
         self.images=[far,middle,near,self.brazier,self.gate,self.flames,self.stone,self.ceiling,*self.pit_walls.values()]
         self.images += self.scenery.images
 

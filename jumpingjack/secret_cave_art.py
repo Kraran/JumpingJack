@@ -57,10 +57,11 @@ class SecretCaveArt:
         self.images=[self.panorama,self.ground,apron]
         self.images+=self.waterfall.images
         self.images+=self.lake.images
-        self.sunlight=GallerySunlight(((self.panorama,0,0),),(((205,330,28,700),),),lean=180)
+        self.sunlight=GallerySunlight(((self.panorama,0,0),),(((205,330,28,700),),),lean=180,
+                                       bake='sunlight-secret-cave')
         self.images+=self.sunlight.images
         self.sanctuary_sunlight=GallerySunlight(((self.panorama,0,0),),
-            (((5468,5525,-45,850),),),lean=-310)
+            (((5468,5525,-45,850),),),lean=-310,bake='sunlight-cave-sanctuary')
         self.images+=self.sanctuary_sunlight.images
         for name,x,width,height in (('calcite-outcrop',1300,1250,440),
                                     ('lake-rock-arch',5300,1700,530),

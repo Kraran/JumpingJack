@@ -2,7 +2,7 @@
 import pygame as pg
 from jumpingjack.rendering import pixel
 from jumpingjack.gpu_render import SCALE
-from jumpingjack.temple_art import TempleArt,FLAME_SIZE,FLAME_FRAMES,FLAME_PERIOD
+from jumpingjack.temple_art import brazier_flames,FLAME_SIZE,FLAME_FRAMES,FLAME_PERIOD
 
 BRAZIERS=((617,425),(1194,425))
 CLEAN_AREAS=tuple(pg.Rect(x-35,396,70,30) for x,_y in BRAZIERS)
@@ -27,7 +27,7 @@ def clean_flame_background(painting,cleanplate):
 
 class OlympusBraziers:
     def __init__(self,assets,painting,bounds,origin):
-        source=TempleArt.load(assets).flames
+        source=brazier_flames(assets)[0]
         self.size=(68,64);width,height=self.size
         self.atlas=pg.Surface((width*8,height*6),pg.SRCALPHA).convert_alpha()
         for frame in range(FLAME_FRAMES):
