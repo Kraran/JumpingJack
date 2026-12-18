@@ -537,9 +537,11 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.state='title';g.update_cursor(10,moved=True)
         self.assertTrue(pg.mouse.get_visible())
         g.resume_from_menu();self.assertFalse(pg.mouse.get_visible())
-        for page in ('play','game_over'):
-            g.state=page;g.update_cursor(20,moved=True)
-            self.assertFalse(pg.mouse.get_visible());self.assertIsNone(g.mouse_last_motion)
+        g.state='play';g.update_cursor(20,moved=True)
+        self.assertFalse(pg.mouse.get_visible());self.assertIsNone(g.mouse_last_motion)
+        # Game Over has buttons to click: the pointer shows there.
+        g.state='game_over';g.update_cursor(20.5,moved=True);self.assertTrue(pg.mouse.get_visible())
+        g.state='play';g.update_cursor(20.6,moved=True);self.assertFalse(pg.mouse.get_visible())
         g.enter_menu('pause');g.update_cursor(21);self.assertFalse(pg.mouse.get_visible())
         g.update_cursor(22,moved=True);self.assertTrue(pg.mouse.get_visible())
 
@@ -644,11 +646,18 @@ class MenuTests(unittest.TestCase):
         with patch.object(g,'menu_sound') as sound:g.menu_action('back')
         self.assertEqual(g.state,'handoff');sound.assert_not_called()
 
-    def test_a_click_on_game_over_continues_like_enter(self):
-        g=self.g;g.state='game_over';g.run_score_handled=True
-        with patch.object(g,'continue_or_restart') as proceed:
-            self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(500,500),button=1)])
-        proceed.assert_called_once()
+    def test_a_click_on_game_over_acts_on_its_buttons_and_anywhere_in_a_match(self):
+        g=self.g;g.state='game_over';g.run_score_handled=True;g.menu.selected['game_over']=1
+        button=g.menu.rectangles('game_over')[0]
+        with patch.object(g,'continue_or_restart') as proceed,patch.object(g,'menu_pointer',side_effect=lambda p:p):
+            self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(640,650),button=1)])
+            proceed.assert_not_called()
+            self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=button.center,button=1)])
+            proceed.assert_called_once();self.assertEqual(g.menu.selected['game_over'],0)
+            g.hotseat=MagicMock()
+            try:self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,pos=(640,650),button=1)])
+            finally:g.hotseat=None
+            self.assertEqual(proceed.call_count,2)
 
 
     def test_holding_back_on_the_title_quits_and_a_tap_only_selects_quit(self):
