@@ -79,7 +79,8 @@ class MenuTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close()
     def setUp(self):
-        g=self.g;g.new_game();g.state='title';g.quit_requested=False
+        # Tests share one game: start without the initials of an earlier test.
+        g=self.g;g.player=None;g.hotseat=None;g.new_game();g.state='title';g.quit_requested=False
         g.menu.selected={page:0 for page in g.menu.selected}
         g.menu.origin='title';g.menu.enter('title');g.menu.save_failed=False
         g.sound_on=True;g.show_fps=False;g.show_stats=False;g.gamepads.rumble_enabled=True
@@ -151,6 +152,7 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.apply_sound_volume()
         self.assertAlmostEqual(g.sounds['menu_confirm'].get_length(),.12,delta=.001)
         g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'players')
+        g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'initials')
         with patch.object(g.spatial_audio,'play',wraps=g.spatial_audio.play) as play:
             g.menu_key(pg.K_RETURN)
             self.assertEqual(g.state,'travel');play.assert_called_once_with(g.sounds['menu_confirm'],None,g.hero.x)
@@ -272,6 +274,10 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'players')
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'initials')
+        # A moves to the next letter; on the last one it starts the game.
+        for _letter in range(3):
+            g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual(g.state,'play');self.assertFalse(g.pending_jump)
         self.run_events(pad=PadSnapshot(jump_held=True,activity=True),frames=2)

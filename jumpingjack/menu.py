@@ -28,7 +28,7 @@ ITEMS={
     'players':(('one_player','Un joueur'),('two_players','Deux joueurs à tour de rôle'),('back','Retour')),
     'handoff':(('start_turn','Commencer mon tour'),),
     'matchover':(('main_menu','Menu principal'),),
-    'title':(('play','Jouer'),('settings','Configuration'),('load','Charger une partie'),('highscores','High Score'),
+    'title':(('play','Nouvelle partie'),('settings','Configuration'),('load','Charger une partie'),('highscores','High Score'),
              ('help','Aide'),('about','À propos'),('quit','Quitter')),
     'help':(*(('tab',tab) for tab in game_help.TABS),('back','Retour')),
     'about':tuple(zip(about.ACTIONS,about.LABELS)),
@@ -50,6 +50,9 @@ ITEMS={
     'skip_score':(('skip','Ignorer ce score'),('cancel','Revenir aux initiales')),
 }
 LABELS={page:tuple(label for _action,label in items) for page,items in ITEMS.items()}
+# The initials page also opens a new game: same buttons, other words.
+PLAYER_INITIALS_LABELS=('Commencer','Retour')
+PLAYER_INITIALS_TEXTS=('Elles signeront vos sauvegardes et vos records.','Ces initiales sont déjà prises par le joueur 1.')
 ACTIONS={page:tuple(action for action,_label in items) for page,items in ITEMS.items()}
 
 
@@ -178,6 +181,7 @@ class StartMenu:
             next_level=level if pending_boss else 1 if level==20 else level+1
             header=fill('Emplacement {slot} · Niveau {level} · {lives} vies',language,slot=index+1,level=f'{next_level:02}',lives=data['lives'])
         if 'hotseat' in data:header+=f' · 2P / P{data["hotseat"]["active"]+1}'
+        if data.get('player'):header+=f' · {data["player"]}'
         detail_template='Parcours {progress} % · Éclats {shards} · Médaillons {medallions} · Énergie {energy} % · Temps {time}'
         medallions=f'{data["medallions"]["count"]}/3';energy=round(data['energy']['value'])
         detail=fill(detail_template,language,progress=progress,shards=f'{len(data["taken"])}/{total}',medallions=medallions,
@@ -266,7 +270,7 @@ class StartMenu:
             for level in PLAYABLE_LEVELS:cached_image(game,f'{level:02}',18,color,True)
             cached_image(game,'—',18,color)
             for letter in ALPHABET:cached_image(game,letter,44,color)
-            for label in ('Enregistrer','Ignorer','Retour'):cached_image(game,label,20,color)
+            for label in ('Enregistrer','Ignorer','Retour','Commencer'):cached_image(game,label,20,color)
         score=(game.pending_high_score or {}).get('score',game.score)
         cached_image(game,f'{score:,}'.replace(',',' '),30,GOLD,True)
 
@@ -359,7 +363,13 @@ class StartMenu:
         device=getattr(game,'input_device',None)
         for game.input_device in ('keyboard','pad'):
             for page in PAGES:self.draw(game,page)
+            # The initials page in its new-game form, for one and two players.
+            mode,players=game.initials_mode,game.new_players
+            game.initials_mode='player'
+            for game.new_players in (1,2):self.draw(game,'initials')
+            game.initials_mode,game.new_players=mode,players
         game.input_device=device
+        game.cache_text(PLAYER_INITIALS_TEXTS[1],16,GOLD)
         selected=self.selected['about']
         for index in range(3):
             self.selected['about']=index;self.draw(game,'about')
@@ -392,11 +402,17 @@ class StartMenu:
             elif page=='handoff':
                 game.text('À vous de jouer !',(110,238),24,GOLD,max_width=1060)
                 game.text('Passez le clavier ou la manette, puis confirmez.',(110,280),18,MUTED,max_width=1060)
+                if getattr(game,'player',None):game.text(game.player,(110,360),34,WHITE,True)
                 game.text(f'SCORE  {game.score:,}'.replace(',',' '),(110,430),24,GOLD)
                 game.text(f'Niveau {game.level_id:02}',(110,480),20,WHITE)
             else:
+                names=session.names if session else [None,None]
                 for index,result in enumerate(session.results if session else [dict(score=0,level=1)]*2):
                     game.text(f'JOUEUR {index+1}',(110+index*550,250),24,GOLD,True)
+                    if names[index]:
+                        from jumpingjack.gpu_render import SCALE
+                        width=game.cache_text(f'JOUEUR {index+1}',24,GOLD,True).get_width()/SCALE
+                        game.text(names[index],(110+index*550+width+22,246),30,WHITE,True)
                     game.text(f'SCORE  {result["score"]:,}'.replace(',',' '),(110+index*550,300),24,WHITE)
                     game.text(f'Niveau {result["level"]:02}',(110+index*550,350),20,MUTED)
             for index,(label,rect) in enumerate(zip(LABELS[page],self.rectangles(page))):
@@ -407,7 +423,10 @@ class StartMenu:
             return
         if page in ('highscores','initials'):
             game.text('High Score' if page=='highscores' else 'Vos initiales',(108,156),42,WHITE,True,max_width=1060)
-            if game.hotseat is not None and game.score_origin in ('win','game_over'):
+            choosing=page=='initials' and game.initials_mode=='player'
+            if choosing and game.new_players==2:
+                game.text(f'JOUEUR {len(game.new_names)+1}',(1070,180),23,GOLD,True,True,max_width=260)
+            elif game.hotseat is not None and game.score_origin in ('win','game_over'):
                 game.text(f'JOUEUR {game.hotseat.active+1}',(1070,180),23,GOLD,True,True,max_width=260)
             if page=='highscores':
                 header=columns(pg.Rect(108,224,1064,28))
@@ -427,8 +446,11 @@ class StartMenu:
                     score_text(game,f'{row["score"]:,}'.replace(',',' ') if row else '—',cells[2],18,color,'right',True)
                     score_text(game,f'{row["level"]:02}' if row else '—',cells[3],18,color,'center',True)
             else:
-                score=(game.pending_high_score or {}).get('score',game.score)
-                score_text(game,f'{score:,}'.replace(',',' '),pg.Rect(474,226,332,50),30,GOLD,'center',True)
+                if choosing:
+                    game.text(PLAYER_INITIALS_TEXTS[0],(640,251),18,MUTED,center=True,max_width=1060)
+                else:
+                    score=(game.pending_high_score or {}).get('score',game.score)
+                    score_text(game,f'{score:,}'.replace(',',' '),pg.Rect(474,226,332,50),30,GOLD,'center',True)
                 for index,rect in enumerate(self.initials_boxes()):
                     active=index==game.initials.index
                     draw.rect(game.canvas,(42,56,59) if active else (15,34,42),rect)
@@ -439,7 +461,8 @@ class StartMenu:
                         score_text(game,'↓',pg.Rect(rect.x,rect.bottom+8,rect.w,26),18,GOLD,'center')
                 game.text('Clavier : tapez vos trois lettres puis Entrée.',(108,580),16,MUTED,max_width=1060)
                 game.text('Manette : ↑ ↓ lettre · ← → position · A suivante · Start valider · B retour',(108,610),14,MUTED,max_width=1060)
-            for index,(label,rect) in enumerate(zip(LABELS[page],self.rectangles(page))):
+            labels=PLAYER_INITIALS_LABELS if page=='initials' and game.initials_mode=='player' else LABELS[page]
+            for index,(label,rect) in enumerate(zip(labels,self.rectangles(page))):
                 active=index==self.selected[page]
                 draw.rect(game.canvas,(34,52,58) if active else (15,34,42),rect)
                 if active:draw.rect(game.canvas,GOLD,rect,1)

@@ -9,6 +9,8 @@ class HotSeat:
         self.runs=[None,None]
         self.finished=[False,False]
         self.results=[dict(score=0,level=1),dict(score=0,level=1)]
+        # Each player's initials, kept after their run ends (None in older saves).
+        self.names=[None,None]
 
     def document(self,game):
         from jumpingjack.savegame import capture
@@ -33,7 +35,11 @@ class HotSeat:
 
 def validate(data):
     from jumpingjack.savegame import validate as validate_run,number
-    if not isinstance(data,dict) or data.keys()!={'active','runs','finished','results'}:raise ValueError('Session invalide')
+    from jumpingjack.high_scores import valid_initials
+    if not isinstance(data,dict) or data.keys()-{'names'}!={'active','runs','finished','results'}:raise ValueError('Session invalide')
+    names=data.get('names',[None,None])
+    if not isinstance(names,list) or len(names)!=2 or any(name is not None and not valid_initials(name) for name in names):
+        raise ValueError('Joueurs invalides')
     number(data['active'],0,1,integer=True)
     for key in ('runs','finished','results'):
         if not isinstance(data[key],list) or len(data[key])!=2:raise ValueError('Joueurs invalides')

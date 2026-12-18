@@ -4,7 +4,7 @@ import json
 import math
 from jumpingjack.atomic_io import write_text
 import hashlib
-from jumpingjack.high_scores import valid_run_id
+from jumpingjack.high_scores import valid_initials,valid_run_id
 from jumpingjack import greece_levels
 from jumpingjack.campaign import CONFIGS,TOWERS,TERRACED,LAST_LEVEL
 from jumpingjack.cheat_codes import LEVELS as CHEAT_LEVELS
@@ -112,6 +112,7 @@ def capture(game,session=True):
         data['sewers']={'stage':game.sewer_stage,'collected':list(game.sewer_medals)}
     for key in ('secret_cave','secret_olympus','secret_zeus','secret_hades','secret_crypt','secret_malibu'):
         if getattr(game,key,None) is not None:data[key]=copy.deepcopy(getattr(game,key))
+    if getattr(game,'player',None) is not None:data['player']=game.player
     if session and getattr(game,'hotseat',None) is not None:data['hotseat']=game.hotseat.document(game)
     return data
 
@@ -390,12 +391,13 @@ def validate(data, *, parked_malibu=False):
         data['vases']=[record(Vase(i),'vases') for i in range(len(VASE_SPAWNS))] if data.get('level')==3 else []
     if isinstance(data,dict) and 'temple_exit' not in data:
         data=copy.deepcopy(data);data['temple_exit']=record(TempleExit(),'temple_exit')
-    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale'}==required-{'scorpions','laser_bolts'}:
+    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale','player'}==required-{'scorpions','laser_bolts'}:
         data=copy.deepcopy(data)
         data['scorpions']=[record(Scorpion(i),'scorpions') for i in range(len(SCORPION_SPAWNS))] if data['level']==3 else []
         data['laser_bolts']=[]
-    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale'}!=required:raise ValueError('Sauvegarde incomplète')
+    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale','player'}!=required:raise ValueError('Sauvegarde incomplète')
     if 'cycle_finale' in data and type(data['cycle_finale']) is not bool:raise ValueError('Fin de cycle invalide')
+    if 'player' in data and not valid_initials(data['player']):raise ValueError('Initiales invalides')
     if 'cycle_totals' in data:
         from jumpingjack.level_results import empty_cycle_stats
         totals=data['cycle_totals']
@@ -702,7 +704,7 @@ def restore(game,data,restore_session=True):
         from jumpingjack.main import Platform
         key=encounter_keys(data)[0]
         game.sobek=class_for_key(key).from_document(data[key]);game.sobek_platforms=game.sobek.arena_platforms(Platform)
-    game.run_id=data['run_id'];game.run_score_handled=False
+    game.run_id=data['run_id'];game.run_score_handled=False;game.player=data.get('player')
     game.time_assisted=data['time_assisted'] or game.run_id in game.assisted_runs
     if game.time_assisted:game.assisted_runs.add(game.run_id)
     game.cheats=list(data['cheats'])

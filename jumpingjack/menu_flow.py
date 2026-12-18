@@ -121,14 +121,52 @@ class MenuFlow:
     def no_save_yet(self):
         self.menu.message='Aucune sauvegarde pour l’instant.';return False
 
+    def player_names(self):
+        """Initials of every player of the current game, in turn order (None when unknown)."""
+        player=getattr(self,'player',None);session=getattr(self,'hotseat',None)
+        if session is None:return [player]
+        names=list(session.names);names[session.active]=player
+        return names
+
+    def ask_player_initials(self,players):
+        """A new game first asks each player's initials: saves and high scores then carry them."""
+        self.new_players=players;self.new_names=[]
+        self.show_player_initials(self.settings.last_player or 'AAA')
+
+    def show_player_initials(self,text):
+        self.initials_mode='player';self.initials=Initials(text)
+        self.menu.selected['initials']=0;self.enter_menu('initials')
+
+    def confirm_player_initials(self):
+        if self.initials.text in self.new_names:
+            self.menu.message='Ces initiales sont déjà prises par le joueur 1.';self.menu_sound('denied');return
+        self.new_names.append(self.initials.text)
+        if len(self.new_names)<self.new_players:
+            self.show_player_initials('AAA');self.menu_sound('confirm');return
+        self.settings.last_player=self.new_names[0];self.save_settings()
+        # After the start, which stops the menu sounds: the click is heard in full.
+        self.start_players(self.new_players,self.new_names);self.menu_sound('confirm')
+
+    def cancel_initials(self):
+        if self.initials_mode!='player':self.ask_skip_score();return
+        # Back from player 2 returns to player 1's initials, as typed.
+        if self.new_names:self.show_player_initials(self.new_names.pop())
+        else:self.enter_menu('players')
+        self.menu_sound('back')
+
+    def claim_high_score(self,origin):
+        """Record the run's score: directly under the player's initials, or ask for them (old saves)."""
+        self.score_origin=origin
+        self.pending_high_score=dict(score=self.score,level=self.level_id,outcome='game_over',run_id=self.run_id)
+        self.initials_mode='score';self.initials=Initials(self.player or 'AAA');self.menu.selected['initials']=0
+        if self.player is not None:self.submit_high_score()
+        else:self.enter_menu('initials')
+
     def offer_high_score(self,then):
-        """Leaving a run (main menu or quit) first offers its high score, like Game Over does."""
+        """Leaving a run (main menu or quit) first records its high score, like Game Over does."""
         if (self.hotseat is not None or self.cheats or self.time_assisted or self.run_score_handled
                 or not self.high_scores.qualifies(self.score,self.run_id)):return False
-        self.score_origin=then
-        self.pending_high_score=dict(score=self.score,level=self.level_id,outcome='game_over',run_id=self.run_id)
-        self.initials=Initials();self.menu.selected['initials']=0
-        self.enter_menu('initials');return True
+        self.claim_high_score(then);return True
 
     def ask_skip_score(self):
         # A reflex Back press must not throw away a high score: ask first, Cancel preselected.
@@ -148,19 +186,25 @@ class MenuFlow:
         try:
             stored=self.high_scores.submit(self.initials.text,**self.pending_high_score)
         except (OSError,ValueError):
+            # The initials page lets the player retry or skip the score.
+            if self.state!='initials':self.enter_menu('initials')
             self.menu.message='Impossible d’enregistrer le score. Réessayez.'
             self.cache_text(self.menu.message,16,GOLD);self.menu_sound('denied');return
         self.score_highlight=self.run_id if stored else None
         self.run_score_handled=True;self.pending_high_score=None
+        if self.score_origin=='quit' and self.state!='initials':
+            # Quitting with known initials records the score without one more page.
+            self.quit_requested=True;return
         self.enter_menu('highscores');self.menu_sound('confirm')
 
     def initials_action(self,action):
-        if action=='submit':self.submit_high_score();return
+        submit=self.confirm_player_initials if self.initials_mode=='player' else self.submit_high_score
+        if action=='submit':submit();return
         if action=='next':
-            if self.initials.index==2:self.submit_high_score();return
+            if self.initials.index==2:submit();return
             self.initials.index+=1
         elif action=='back':
-            if self.initials.index==0:self.ask_skip_score();return
+            if self.initials.index==0:self.cancel_initials();return
             self.initials.index-=1
         else:self.initials.step(horizontal={'left':-1,'right':1}.get(action,0),vertical={'up':-1,'down':1}.get(action,0))
         self.menu_sound('move')
@@ -172,8 +216,8 @@ class MenuFlow:
         if page=='initials':
             if action=='activate':
                 if self.menu.selected[page]==0:self.initials_action('submit')
-                else:self.ask_skip_score()
-            elif action=='back':self.ask_skip_score()
+                else:self.cancel_initials()
+            elif action=='back':self.cancel_initials()
             else:self.initials_action(action)
             return
         if page=='handoff' and action=='back':return
@@ -284,7 +328,7 @@ class MenuFlow:
     def _menu_players(self,action,choice,index):
         if action!='activate':return
         if choice=='back':self.enter_menu('title')
-        else:self.start_players(2 if choice=='two_players' else 1)
+        else:self.ask_player_initials(2 if choice=='two_players' else 1)
 
     def _menu_handoff(self,action,choice,index):
         if action=='activate':self.resume_from_menu()
