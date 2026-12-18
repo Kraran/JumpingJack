@@ -6,7 +6,9 @@ Design retenu par Franck le 18/12/2026 : piste B « Chrome du bestiaire », arge
 - `shark-robot-v1.png` : planche de 2 × 3 cases de 400 × 170 px (lumières cyan / alerte × réacteurs repos, repos vacillant, poussée). Préparée par `python tools/prepare_shark.py` (numpy, Pillow). Le jeu en tire 5 inclinaisons et les 2 orientations au chargement du monde Hollywood.
 - `audio/shark-spool-v1.wav` (réacteurs qui montent pendant le piqué, annonce aussi une attaque par derrière) et `audio/shark-rush-v1.wav` (charge) : synthétisés par `python tools/prepare_shark_sound.py`.
 
-Comportement (`jumpingjack/shark.py`) : patrouille haute en S au-dessus de la mer, piqué vers le couloir de Jack (sans danger), repérage 0,6 s, charge horizontale à 50 px au-dessus de ses pieds (s'accroupir ou sauter), freinage en U, réarmement 3 s. Une attaque sur deux arrive dans le dos de Jack. Un coup de rayon solaire le détruit : 300 points.
+Comportement (`jumpingjack/shark.py`) : patrouille haute en S au-dessus de la mer, piqué vers le couloir de Jack (sans danger, 600 px/s), repérage 0,42 s, charge horizontale à 820 px/s à 50 px au-dessus de ses pieds (s'accroupir ou sauter), freinage en U, réarmement 3 s. Une attaque sur deux arrive dans le dos de Jack. Un coup de rayon solaire le détruit : 300 points.
+
+Placement : 3 requins à Malibu (`malibu_level.SHARKS`), et à partir du cycle 2 seulement (`CYCLE_SHARKS` des niveaux grecs) 2 au niveau 05 et 1 au début du niveau 08, où l'on voit la mer. Les sprites sont chargés avec le socle commun, pas avec un monde.
 
 ## Prompt pour une future planche animée
 

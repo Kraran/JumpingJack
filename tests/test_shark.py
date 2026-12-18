@@ -8,7 +8,7 @@ from unittest.mock import PropertyMock,patch
 from jumpingjack import malibu_level as beach
 from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.savegame import capture,restore,validate
-from jumpingjack.shark import Shark,LANE,DEATH_TIME,POINTS as SHARK_POINTS,SharkSprites
+from jumpingjack.shark import spawns as shark_spawns,Shark,LANE,DEATH_TIME,POINTS as SHARK_POINTS,SharkSprites
 
 
 def attack(shark,hero,crouch=False,jump_at=None,limit=6.):
@@ -54,7 +54,7 @@ class SharkBehaviourTests(unittest.TestCase):
     def test_standing_hero_is_bitten_and_crouching_or_jumping_avoids_it(self):
         self.assertEqual(attack(Shark(0,((900.,300.),)),self.hero()),'charge')
         self.assertIsNone(attack(Shark(0,((900.,300.),)),self.hero(),crouch=True))
-        self.assertIsNone(attack(Shark(0,((900.,300.),)),self.hero(),jump_at=160))
+        self.assertIsNone(attack(Shark(0,((900.,300.),)),self.hero(),jump_at=185))
 
     def test_patrol_and_swoop_are_harmless_and_invulnerability_cancels(self):
         shark=Shark(0,((900.,300.),));hero=self.hero(900.)
@@ -116,6 +116,22 @@ class SharkGameTests(unittest.TestCase):
         self.assertFalse(shark.alive);self.assertEqual(g.score-score,SHARK_POINTS)
         self.assertEqual(g.level_stats['kills'],kills+1)
         g.draw(1,present=False)
+
+    def test_levels_5_and_8_get_sharks_from_the_second_cycle_only(self):
+        from jumpingjack.greece_levels import LEVELS
+        g=self.game
+        for cycle,counts in ((1,(0,0)),(2,(2,1)),(3,(2,1))):
+            g.new_game();g.cycle=cycle
+            for level,count in zip((5,8),counts):
+                g.start_level(level)
+                self.assertEqual(len(g.sharks),count,(cycle,level))
+                self.assertEqual([s.home for s in g.sharks],list(shark_spawns(LEVELS[level],cycle)))
+                data=validate(capture(g));self.assertEqual(len(data['sharks']),count)
+                if count:
+                    # A cycle-2 save from before these sharks gets them intact.
+                    older=capture(g);older['sharks']=[]
+                    self.assertEqual(len(validate(older)['sharks']),count)
+            g.start_level(6);self.assertEqual(g.sharks,[])
 
     def test_save_round_trip_and_old_saves_get_intact_sharks(self):
         g=self.enter_malibu()

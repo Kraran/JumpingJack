@@ -24,6 +24,8 @@ class GreekLevel:
     VASES: tuple = ()
     START: tuple = (160., 620.)
     HOPLITES: tuple = ()
+    # Robot sharks over the sea, from the second cycle on only.
+    CYCLE_SHARKS: tuple = ()
 
     def build(self, platform_type, exit_margin=96):
         floors = [platform_type(a, y, b-a, 760-y, True, kind='greek_floor')
@@ -59,7 +61,8 @@ LEVELS = {
         ((1450,420),(2820,400),(4660,430),(6540,390),(8420,400),(10400,410)),
         ((6200,170),(10000,155)), GYROSPHERES=((8850.,320.),), SPIKED=(8710,),
         HOPLITES=((1100,900,1450,0,1700,620,-1),(4650,4150,5150,3690,5450,620,-1),
-                  (8550,8000,9000,7590,9350,620,-1))),
+                  (8550,8000,9000,7590,9350,620,-1)),
+        CYCLE_SHARKS=((2700.,300.),(7600.,290.))),
     6: GreekLevel(6, 'LA VOIE DES STATUES', 14400,
         ((0,1600,620),(1840,3200,620),(3460,4900,620),(5160,6600,620),
          (6860,8300,620),(8560,10000,620),(10260,11700,620),(11960,14400,620)),
@@ -118,7 +121,9 @@ LEVELS = {
         GYROSPHERES=((5030.,240.),(8620.,230.),(12220.,140.)),
         SPIKED=(4610, 8140, 11750),
         HOPLITES=((2600,2200,3000,1940,3500,620,-1),(6200,5900,6750,5540,7100,500,-1),
-                  (9900,9550,10300,9140,10700,440,-1),(13700,13000,14000,12740,14400,380,-1))),
+                  (9900,9550,10300,9140,10700,440,-1),(13700,13000,14000,12740,14400,380,-1)),
+        # The bay is only visible over the first third of the Acropolis.
+        CYCLE_SHARKS=((1800.,290.),)),
 }
 
 HUD_LABELS = {i: f'NIVEAU {i:02}  /  {config.TITLE}' for i, config in LEVELS.items()}

@@ -54,7 +54,7 @@ from jumpingjack.pit_darkness import PitDarkness,pit_regions
 from jumpingjack.pit_rims import PitRims
 from jumpingjack.scorpion import Scorpion,ScorpionSprites
 from jumpingjack.gyrosphere import Gyrosphere,GyrosphereSprites
-from jumpingjack.shark import Shark
+from jumpingjack.shark import Shark,SharkSprites,spawns as shark_spawns_for
 from jumpingjack.terrain import sand_height
 from jumpingjack.settings import Settings
 from jumpingjack.menu import StartMenu,PAGES as MENU_PAGES # noqa: F401  (re-exported for tools/verify_menu_music.py)
@@ -231,6 +231,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.beetle_sprites=BeetleSprites.load(ROOT/'assets')
             self.scorpion_sprites=ScorpionSprites.load(ROOT/'assets')
             self.gyrosphere_sprites=GyrosphereSprites.load(ROOT/'assets')
+            # Shared core: sharks fly over Malibu and, from cycle 2, Greece.
+            self.shark_sprites=SharkSprites.load(ROOT/'assets')
             self.loading_stage(.29,'Préparation des plateformes et des pièges…')
             self.obelisk_sprites=ObeliskSprites(ROOT/'assets'/'solar-obelisk-v1.png')
             self.platform_sprites=SacredPlatforms(ROOT/'assets'/'sacred-platforms-v1.png',PLATFORM_WIDTHS)
@@ -642,7 +644,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.laser_bolts=[]
         gyro_spawns=getattr(config,'GYROSPHERES',())
         self.gyrospheres=[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))]
-        shark_spawns=getattr(config,'SHARKS',())
+        shark_spawns=shark_spawns_for(config,self.cycle)
         self.sharks=[Shark(i,shark_spawns) for i in range(len(shark_spawns))]
         self.beetle_deaths=[]
         self.temple_exit=CastleExit() if self.level_id==10 else CityExit() if self.level_id==14 else TempleExit()

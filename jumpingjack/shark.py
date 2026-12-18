@@ -15,12 +15,13 @@ POINTS=300
 SIGHT=560.
 LANE=50.            # Charge height above Jack's feet: crouching (32 px) ducks under it.
 SIDE=380.           # Distance to Jack where the shark stops to aim.
-APPROACH_SPEED=430.
-APPROACH_TIME=1.5
-WARNING=.60
-AIM_LOCK=.15
-CHARGE_SPEED=640.
-CHARGE_TIME=1.5
+# Faster attack (Franck, 18/12/2026): quicker swoop, shorter warning, faster charge.
+APPROACH_SPEED=600.
+APPROACH_TIME=1.1
+WARNING=.42
+AIM_LOCK=.12
+CHARGE_SPEED=820.
+CHARGE_TIME=1.2
 BRAKE_TIME=.75
 REARM=3.
 DEATH_TIME=.9
@@ -34,6 +35,12 @@ SHEET_CELL=(400,170)
 LIGHTS=('cyan','alert')
 JETS=('idle','flicker','boost')
 TILTS=(-24,-12,0,12,24)
+
+
+def spawns(config,cycle=1):
+    """Sharks of a level: always SHARKS, plus CYCLE_SHARKS from the second cycle on."""
+    base=tuple(getattr(config,'SHARKS',()))
+    return base+tuple(getattr(config,'CYCLE_SHARKS',())) if cycle>=2 else base
 
 
 class Shark:

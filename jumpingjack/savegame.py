@@ -301,7 +301,7 @@ def validate(data, *, parked_malibu=False):
     from jumpingjack.rest import RestPose
     from jumpingjack.scorpion import Scorpion,LaserBolt,SPAWNS as SCORPION_SPAWNS
     from jumpingjack.gyrosphere import Gyrosphere,DEATH_TIME as GYRO_DEATH_TIME,SPEED as GYRO_SPEED
-    from jumpingjack.shark import Shark,REARM as SHARK_REARM
+    from jumpingjack.shark import Shark,REARM as SHARK_REARM,spawns as shark_spawns_for
     from jumpingjack import desert_level as desert
     from jumpingjack import temple_level as temple
     from jumpingjack import tower_level as tower
@@ -350,11 +350,16 @@ def validate(data, *, parked_malibu=False):
         if len(data['gyrospheres'])==old_count and len(spawns)>old_count:
             data=copy.deepcopy(data)
             data['gyrospheres'] += [record(Gyrosphere(i,spawns),'gyrospheres') for i in range(old_count,len(spawns))]
-    if isinstance(data,dict) and 'sharks' not in data:
-        # Saves written before the robot sharks: Malibu gets them intact.
-        data=copy.deepcopy(data)
-        spawns=getattr(branch if secret_active else None,'SHARKS',())
-        data['sharks']=[record(Shark(i,spawns),'sharks') for i in range(len(spawns))]
+    if isinstance(data,dict):
+        # Saves written before the robot sharks (Malibu), or before the
+        # second-cycle sharks of levels 5 and 8, get the missing ones intact.
+        shark_config=branch if secret_active else CONFIGS.get(data.get('level'))
+        cycle=data.get('cycle',1) if type(data.get('cycle',1)) is int else 1
+        spawns=shark_spawns_for(shark_config,cycle);base=len(shark_spawns_for(shark_config))
+        stored=data.get('sharks')
+        if stored is None or (isinstance(stored,list) and len(stored)==base<len(spawns)):
+            data=copy.deepcopy(data);kept=data.get('sharks') or []
+            data['sharks']=kept+[record(Shark(i,spawns),'sharks') for i in range(len(kept),len(spawns))]
     if isinstance(data,dict) and not {'score','level_score','level_bonus_awarded'} & data.keys():
         data=copy.deepcopy(data)
         data.update(score=0,level_score=0,level_bonus_awarded=False)
@@ -479,7 +484,7 @@ def validate(data, *, parked_malibu=False):
     homes=config.BEETLES if config else SPAWNS
     birds=config.VULTURES if config else VULTURES
     gyro_spawns=getattr(config,'GYROSPHERES',())
-    shark_spawns=getattr(config,'SHARKS',())
+    shark_spawns=shark_spawns_for(config,data.get('cycle',1))
     models={'hero':Hero(),'energy':SolarEnergy(),'solar':SolarRay(),'rest':RestPose(),'animation':HeroAnimator(),'temple_exit':TempleExit(),'hero_death':CrocodileDeath(),'resurrection':Resurrection(),
             'beetles':[BeetleMotion(i,spawns=homes) for i in range(len(homes))],
             'vultures':[Vulture(i,birds) for i in range(len(birds))],
