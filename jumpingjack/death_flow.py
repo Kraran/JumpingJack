@@ -12,6 +12,7 @@ from jumpingjack.hoplite import DEATH_TIME as HOPLITE_DEATH_TIME
 from jumpingjack.localization import translate
 from jumpingjack.obelisk import GROUND_Y
 from jumpingjack.vulture import Vulture
+from jumpingjack.shark import DEATH_TIME as SHARK_DEATH_TIME
 
 # Same values as in main.py; tests/test_regressions.py checks that they match.
 GOLD=(237,194,105)
@@ -19,11 +20,11 @@ VIEW_W=DESIGN[0]
 
 
 class HeroDeathFlow:
-    def kill_hero(self,crocodile=None,beetle=None,vulture=None,laser=None,scorpion=None,fire=None,water=False,pit=False,gyrosphere=None,hoplite=None,lightning=None):
+    def kill_hero(self,crocodile=None,beetle=None,vulture=None,laser=None,scorpion=None,fire=None,water=False,pit=False,gyrosphere=None,hoplite=None,lightning=None,shark=None):
         self.laser_bolts.clear();self.beetle_deaths.clear();self.particles.clear()
         self.hero_death=HeroDeath()
         self.deaths+=1;self.lives=max(0,self.lives-1)
-        if self.hero.spike_hit or hoplite is not None or pit or water or fire is not None or lightning is not None or laser is not None or (crocodile is not None and self.crocodile_sprites) or beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None:
+        if self.hero.spike_hit or hoplite is not None or pit or water or fire is not None or lightning is not None or laser is not None or (crocodile is not None and self.crocodile_sprites) or beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None or shark is not None:
             if self.hero.spike_hit:
                 self.hero_death.begin_blade(self.hero)
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
@@ -52,12 +53,14 @@ class HeroDeathFlow:
                 else:self.hero_death.begin_laser(laser,self.hero)
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
                 self.hero.drop_elapsed=None;self.hero.drop_support=self.hero.ignored_platform=None
-            elif beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None:
+            elif beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None or shark is not None:
                 if beetle is not None:self.hero_death.begin_beetle(beetle,self.hero)
                 elif vulture is not None:self.hero_death.begin_vulture(vulture,self.hero)
                 elif scorpion is not None:self.hero_death.begin_scorpion(scorpion,self.hero)
+                elif shark is not None:self.hero_death.begin_shark(shark,self.hero)
                 else:self.hero_death.begin_gyrosphere(gyrosphere,self.hero)
-                attacker=beetle if beetle is not None else vulture if vulture is not None else scorpion if scorpion is not None else gyrosphere
+                attacker=(beetle if beetle is not None else vulture if vulture is not None else scorpion if scorpion is not None
+                          else shark if shark is not None else gyrosphere)
                 attacker.px=attacker.x
                 if self.hero_death.kind!='scorpion':attacker.py=attacker.y
                 self.hero.coyote=self.hero.buffer=0.;self.hero.floating=False
@@ -134,6 +137,9 @@ class HeroDeathFlow:
         for enemy in self.gyrospheres:
             if enemy.alive:enemy.reset()
             else:enemy.previous_death_timer=enemy.death_timer=GYRO_DEATH_TIME
+        for enemy in self.sharks:
+            if enemy.alive:enemy.reset()
+            else:enemy.previous_timer=enemy.timer=SHARK_DEATH_TIME
         self.vultures=[Vulture(enemy.index,self.vulture_spawns) if enemy.alive else enemy for enemy in self.vultures]
         self.rest.reset();self.wake_blocked=False;self.crouch_fire=False
         for enemy in self.crocodiles:

@@ -372,6 +372,9 @@ class AssetLoading:
             except (pg.error,OSError):pass
             try:self.sounds['scorpion_shot']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'scorpion-shot-v1.ogg'))
             except (pg.error,OSError):pass
+            for key,filename in (('shark_spool','shark-spool-v1.wav'),('shark_rush','shark-rush-v1.wav')):
+                try:self.sounds[key]=pg.mixer.Sound(str(ROOT/'assets'/'audio'/filename))
+                except (pg.error,OSError):pass
             try:self.sounds['m16_laser_charge']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'m16-laser-charge-v1.wav'))
             except (pg.error,OSError):pass
             for key,filename in (('m16_explosion','m16-explosion-v1.wav'),('m16_laser_impact','m16-laser-impact-user-v1.wav')):

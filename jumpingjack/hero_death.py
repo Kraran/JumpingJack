@@ -52,7 +52,7 @@ class HeroDeath:
     landed_at:float|None=None
 
     @property
-    def electrical(self):return self.kind in ('beetle','vulture','scorpion','gyrosphere','lightning')
+    def electrical(self):return self.kind in ('beetle','vulture','scorpion','gyrosphere','shark','lightning')
 
     @property
     def duration(self):
@@ -96,6 +96,12 @@ class HeroDeath:
     def begin_gyrosphere(self,enemy,hero):
         self.begin(enemy.index,enemy,hero)
         self.kind='gyrosphere';self.facing=hero.face
+
+    def begin_shark(self,enemy,hero):
+        # The bite electrocutes Jack, as the other robots' contact does.
+        self.begin(enemy.index,enemy,hero)
+        self.kind='shark';self.facing=hero.face
+        self.x=enemy.x+max(-60.,min(60.,hero.x-enemy.x))
 
     def begin_blade(self,hero):
         self.landed_at=None

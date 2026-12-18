@@ -131,8 +131,8 @@ class Pilot:
             for _ in range(18):aim_hero.update(STEP,axis,held,False,solids)
         beam=probe.bounds(aim_hero,solids).inflate(2,2)
         boxes=[]
-        for name in ('crocodiles','hoplites','vultures','scorpions','gyrospheres'):
-            for enemy in getattr(game,name):
+        for name in ('crocodiles','hoplites','vultures','scorpions','gyrospheres','sharks'):
+            for enemy in getattr(game,name,()):
                 if enemy.alive:boxes.append(enemy.rect if name=='gyrospheres' else enemy.hurtbox)
         boxes.extend(pg.Rect(round(x-30),round(y-20),60,40) for _,x,y in game.beetles())
         boxes.extend(vase.rect for vase in game.vases if not vase.broken)

@@ -54,6 +54,7 @@ from jumpingjack.pit_darkness import PitDarkness,pit_regions
 from jumpingjack.pit_rims import PitRims
 from jumpingjack.scorpion import Scorpion,ScorpionSprites
 from jumpingjack.gyrosphere import Gyrosphere,GyrosphereSprites
+from jumpingjack.shark import Shark
 from jumpingjack.terrain import sand_height
 from jumpingjack.settings import Settings
 from jumpingjack.menu import StartMenu,PAGES as MENU_PAGES # noqa: F401  (re-exported for tools/verify_menu_music.py)
@@ -641,6 +642,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.laser_bolts=[]
         gyro_spawns=getattr(config,'GYROSPHERES',())
         self.gyrospheres=[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))]
+        shark_spawns=getattr(config,'SHARKS',())
+        self.sharks=[Shark(i,shark_spawns) for i in range(len(shark_spawns))]
         self.beetle_deaths=[]
         self.temple_exit=CastleExit() if self.level_id==10 else CityExit() if self.level_id==14 else TempleExit()
         if self.in_hades and self.tower_config is not None:self.temple_exit=TartarusExit()

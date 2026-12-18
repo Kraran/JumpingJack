@@ -10,7 +10,7 @@ SPEED=3
 # Keep actor graphs together: animation references and the current obelisk alias
 # must refer to the restored actors, not to objects from the abandoned future.
 FIELDS=tuple('hero energy solar rest hero_animation hero_death resurrection temple_exit '
-    'beetle_motions beetle_deaths vultures crocodiles hoplites scorpions gyrospheres '
+    'beetle_motions beetle_deaths vultures crocodiles hoplites scorpions gyrospheres sharks '
     'laser_bolts vases obelisks obelisk sobek medallions taken dead_beetles particles '
     'lives deaths elapsed previous_elapsed score level_score level_bonus_awarded run_totals '
     'cam prev_cam cam_y prev_cam_y invuln checkpoint check_index notice extra_life_notice '

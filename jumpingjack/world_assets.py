@@ -38,7 +38,7 @@ WORLDS=(
           ('new_york_art','sewer_art','m16_art','city_guard_sprites','press_sprites'),
           'Préparation : New York…'),
     World('hollywood',range(17,LAST_LEVEL+1),
-          ('hollywood_art','malibu_art','pyroclaste_art','film_guard_sprites','bin_sprites'),
+          ('hollywood_art','malibu_art','pyroclaste_art','film_guard_sprites','bin_sprites','shark_sprites'),
           'Préparation : Hollywood…'))
 BY_KEY={world.key:world for world in WORLDS}
 ORDER=tuple(world.key for world in WORLDS)
@@ -135,6 +135,8 @@ def _hollywood(game,assets):
     yield 'pyroclaste_art',PyroclasteArt.load(assets)
     yield 'film_guard_sprites',HopliteSprites.load(assets,'hollywood-guard')
     yield 'bin_sprites',HollywoodBinSprites.load(assets)
+    from jumpingjack.shark import SharkSprites
+    yield 'shark_sprites',SharkSprites.load(assets)
 
 
 LOADERS={'egypt':_egypt,'greece':_greece,'bavaria':_bavaria,'new_york':_new_york,'hollywood':_hollywood}

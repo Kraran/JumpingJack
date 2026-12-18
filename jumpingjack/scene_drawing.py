@@ -430,6 +430,8 @@ class SceneDrawing:
         for enemy in self.gyrospheres:
             if -100<enemy.x-cam<VIEW_W+100:self.gyrosphere_sprites.draw(self.canvas,enemy,alpha,self.beetle_sprites,cam)
         for bolt in self.laser_bolts:self.scorpion_sprites.draw_bolt(self.canvas,bolt,cam,alpha)
+        for enemy in self.sharks:
+            if -220<enemy.x-cam<VIEW_W+220:self.shark_sprites.draw(self.canvas,enemy,cam,alpha,self.beetle_sprites)
         for guardian in self.vultures:
             gx,gy=guardian.position(alpha)
             if -180<gx-cam<VIEW_W+180:self.vulture_sprites.draw(self.canvas,guardian,cam,alpha)
