@@ -102,6 +102,15 @@ class JourneyGameTests(unittest.TestCase):
         g.handle_pad(PadSnapshot(disconnected=True));g.finish_world_journey()
         self.assertEqual((g.level_id,g.state),(5,'pause'));self.assertTrue(g.controller_lost)
 
+    def test_boss_results_stay_silent_and_music_starts_on_the_map(self):
+        g=self.g;g.start_level(4);g.enter_sobek();g.complete_level()
+        self.assertEqual(g.state,'win');self.assertTrue(g.menu.results_boss)
+        g.music_ready=True;g.settings.music=True
+        with patch.object(g.menu_music,'update') as update:
+            g.sync_menu_music();self.assertFalse(update.call_args.args[0])
+            g.continue_or_restart();self.assertEqual(g.state,'travel')
+            self.assertTrue(update.call_args.args[0])
+
     def test_hotseat_keeps_the_same_player_and_music_uses_pause_volume(self):
         g=self.g;g.start_players(2);g.start_level(4);g.enter_sobek();g.state='win';g.continue_or_restart()
         self.assertEqual(g.hotseat.active,0)
