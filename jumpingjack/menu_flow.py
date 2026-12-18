@@ -40,7 +40,11 @@ class MenuFlow:
                      self.state=='help' and self.menu.help_origin=='pause' or
                      self.state=='highscores' and self.score_origin in ('win','game_over') or
                      self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause')
-        if self.music_ready:self.menu_music.update(self.settings.music and (attract_music or self.state in MENU_PAGES or self.state in ('win','game_over','travel')),
+        # After a boss falls, its results stay silent so its last line is heard alone;
+        # the music starts on the world map instead.
+        boss_results=self.state=='win' and self.menu.results_boss and not self.menu.results_cycle
+        if self.music_ready:self.menu_music.update(self.settings.music and not boss_results and
+                                                  (attract_music or self.state in MENU_PAGES or self.state in ('win','game_over','travel')),
                                                   volume=self.settings.music_volume/100*(.7 if paused_menu else 1.))
 
     def adjust_volume(self,kind,direction):
