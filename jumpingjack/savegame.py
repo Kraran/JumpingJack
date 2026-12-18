@@ -360,6 +360,14 @@ def validate(data, *, parked_malibu=False):
         if stored is None or (isinstance(stored,list) and len(stored)==base<len(spawns)):
             data=copy.deepcopy(data);kept=data.get('sharks') or []
             data['sharks']=kept+[record(Shark(i,spawns),'sharks') for i in range(len(kept),len(spawns))]
+        # Older sharks resume in profile, facing their saved direction.
+        if isinstance(stored,list):
+            for i, shark in enumerate(stored):
+                if isinstance(shark,dict) and 'yaw' not in shark and 'previous_yaw' not in shark:
+                    if data.get('sharks') is stored:
+                        data = dict(data, sharks=stored.copy())
+                    facing = shark.get('facing')
+                    data['sharks'][i] = dict(shark, yaw=facing, previous_yaw=facing)
     if isinstance(data,dict) and not {'score','level_score','level_bonus_awarded'} & data.keys():
         data=copy.deepcopy(data)
         data.update(score=0,level_score=0,level_bonus_awarded=False)
@@ -604,6 +612,7 @@ def validate(data, *, parked_malibu=False):
         for key in ('y','py','lane'):number(shark[key],-400,1400)
         for key in ('vx','vy'):number(shark[key],-1000,1000)
         for key in ('tilt','previous_tilt'):number(shark[key],-30,30)
+        for key in ('yaw','previous_yaw'):number(shark[key],-1,1)
         number(shark['goal_x'],-1000,length+1000)
         for key in ('timer','previous_timer'):number(shark[key],0)
         if shark['previous_timer']>shark['timer']:raise ValueError('Requin incohérent')

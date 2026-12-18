@@ -1,7 +1,7 @@
 """Malibu robot shark: high patrol, swoop to Jack's lane, glowing warning,
 horizontal charge, U-shaped climb, then rearm.
 
-Art: design B (chrome and cyan) baked by tools/prepare_shark.py from Franck's
+Art: design B (chrome and cyan) baked by tools/prepare_shark_flight.py from Franck's
 photo. Its lights turn orange from the warning to the end of the charge.
 """
 from functools import lru_cache
@@ -30,11 +30,15 @@ PATROL_RANGE=200.
 HIT=(-74,-12,78,12)
 HURT=(-92,-28,92,28)
 STATES=('patrol','approach','warning','charge','brake','return','dead')
-# Atlas: lights × jets × tilt × facing. Cell size and pivot match the sheet.
-SHEET_CELL=(400,170)
-LIGHTS=('cyan','alert')
-JETS=('idle','flicker','boost')
-TILTS=(-24,-12,0,12,24)
+# The second half of a turn mirrors the first around the frontal pose.
+SWIM_FRAMES = 40
+TURN_FRAMES = 30
+TURN_HALF = math.pi / 6
+
+
+def patrol_yaw(clock):
+    # Reach the frontal pose exactly at each extremum of the S patrol.
+    return max(-1., min(1., math.asin(math.cos(clock*.5))*2 / TURN_HALF))
 
 
 def spawns(config,cycle=1):
@@ -52,6 +56,7 @@ class Shark:
         self.x,self.y=self.patrol_position();self.px,self.py=self.x,self.y
         self.vx=self.vy=0.;self.facing=1 if math.cos(self.clock*.5)>=0 else -1
         self.state='patrol';self.alive=True
+        self.yaw = self.previous_yaw = patrol_yaw(self.clock)
         self.timer=self.previous_timer=0.;self.cooldown=0.
         self.lane=self.y;self.goal_x=self.x
         self.tilt=self.previous_tilt=0.
@@ -93,6 +98,7 @@ class Shark:
 
     def update(self,dt,hero,platforms,can_attack=True):
         self.px,self.py=self.x,self.y;self.previous_tilt=self.tilt
+        self.previous_yaw = self.yaw
         self.previous_clock=self.clock;self.clock+=dt
         self.previous_timer=self.timer;self.timer+=dt
         self.cooldown=max(0.,self.cooldown-dt)
@@ -159,6 +165,15 @@ class Shark:
         speed=abs(self.vx)+1e-6
         target_tilt=max(-24.,min(24.,math.degrees(math.atan2(-self.vy,speed)))) if self.state in ('approach','brake','return') else 0.
         self.tilt+=(target_tilt-self.tilt)*min(1.,dt*8)
+        # Aim and collision timing use facing. Visual yaw can reverse mid-turn.
+        target = patrol_yaw(self.clock) if self.state == 'patrol' else self.facing
+        duration = .62
+        if self.state == 'warning':
+            duration = min(duration, max(.10, WARNING-self.timer))
+        elif self.state == 'charge':
+            duration = .14
+        step = 2*dt/duration
+        self.yaw += max(-step, min(step, target-self.yaw))
         return event
 
     def hits(self,hero):
@@ -182,17 +197,35 @@ class Shark:
         alpha=max(0.,min(1.,alpha))
         return self.px+(self.x-self.px)*alpha,self.py+(self.y-self.py)*alpha
 
-    def sample(self,alpha=1.):
-        alpha=max(0.,min(1.,alpha))
-        light='alert' if self.state in ('warning','charge') or (self.state=='approach' and self.timer>.25) else 'cyan'
-        clock=self.previous_clock+(self.clock-self.previous_clock)*alpha
-        if not self.alive:jets='idle'
-        elif self.state in ('charge','approach','brake'):jets='boost'
-        elif self.state=='warning':jets='boost' if int(clock*24)%2 else 'flicker'
-        else:jets='idle' if int(clock*12)%2 else 'flicker'
-        tilt=self.previous_tilt+(self.tilt-self.previous_tilt)*alpha
-        tilt=min(TILTS,key=lambda value:abs(value-tilt))
-        return light,jets,tilt,self.facing
+    def sample(self, alpha=1.):
+        alpha = max(0., min(1., alpha))
+        clock = self.previous_clock + (self.clock-self.previous_clock)*alpha
+        yaw = self.previous_yaw + (self.yaw-self.previous_yaw)*alpha
+        tilt = self.previous_tilt + (self.tilt-self.previous_tilt)*alpha
+        turn = round((1-abs(yaw))*TURN_FRAMES)
+        # One full tail beat per sixth of the patrol period.
+        swim = round((clock+TURN_HALF)*6*SWIM_FRAMES/math.tau) % SWIM_FRAMES
+        frame = SWIM_FRAMES+turn-1 if turn else swim
+        alert = self.state in ('warning','charge') or (self.state=='approach' and self.timer>.25)
+        bank = 10*math.sin(math.pi*yaw) if turn else 0.
+        return int(alert), frame, 1 if yaw>=0 else -1, tilt*yaw+bank, clock
+
+
+def draw_rotated(native, image, rect, center, size, angle, flip):
+    dest = pg.Rect((0,0), size)
+    dest.center = center
+    if native.gpu:
+        native.draw_calls += 1
+        native.texture(image).draw(rect, dest, angle=-angle, flip_x=flip)
+    else:
+        sprite = image.subsurface(rect)
+        if size != rect.size:
+            sprite = pg.transform.smoothscale(sprite, size)
+        if flip:
+            sprite = pg.transform.flip(sprite, True, False)
+        if angle:
+            sprite = pg.transform.rotozoom(sprite, angle, 1.)
+        native.surface.blit(sprite, sprite.get_rect(center=center))
 
 
 class SharkSprites:
@@ -201,35 +234,57 @@ class SharkSprites:
     def load(cls,assets):return cls(assets)
 
     def __init__(self,assets):
-        sheet=load_image(str(assets/'shark-robot-v1.png')).convert_alpha()
-        frames={}
-        for row,light in enumerate(LIGHTS):
-            for column,jets in enumerate(JETS):
-                cell=sheet.subsurface((column*SHEET_CELL[0],row*SHEET_CELL[1],*SHEET_CELL))
-                for tilt in TILTS:
-                    # The sheet faces right; positive tilt raises the snout.
-                    image=pg.transform.rotozoom(cell,tilt,1.) if tilt else cell.copy()
-                    frames[(light,jets,tilt,1)]=image
-                    frames[(light,jets,-tilt,-1)]=pg.transform.flip(image,True,False)
-        self.cell=(max(i.get_width() for i in frames.values()),max(i.get_height() for i in frames.values()))
-        columns=10;keys=list(frames)
-        self.atlas=pg.Surface((columns*self.cell[0],math.ceil(len(keys)/columns)*self.cell[1]),pg.SRCALPHA).convert_alpha()
-        self.areas={}
-        for index,key in enumerate(keys):
-            image=frames[key];area=pg.Rect(index%columns*self.cell[0],index//columns*self.cell[1],*self.cell)
-            self.atlas.blit(image,image.get_rect(center=area.center));self.areas[key]=area
-        self.images=[self.atlas]
+        self.atlas = load_image(str(assets/'shark-flight-v2.png')).convert_alpha()
+        self.jets = load_image(str(assets/'shark-jets-v2.png')).convert_alpha()
+        self.images = [self.atlas, self.jets]
+        self.areas = {(light,i): pg.Rect(i%10*360, (light*7+i//10)*192, 360,192)
+                      for light in range(2) for i in range(SWIM_FRAMES+TURN_FRAMES)}
+
+    def exhaust(self, native, enemy, center, light, frame, facing, angle, clock, t):
+        turn = max(0, frame-SWIM_FRAMES+1)
+        yaw = turn*math.pi/(2*TURN_FRAMES)
+        visibility = max(0., 1-turn/19)
+        if not visibility:
+            return
+        power = .30
+        if enemy.state == 'approach':
+            power += .48*min(1., t/.3)
+        elif enemy.state == 'warning':
+            power = .78+.15*t/WARNING+.06*math.sin(38*clock)
+        elif enemy.state == 'charge':
+            power = 1.20+.12*math.exp(-t*9)
+        elif enemy.state == 'brake':
+            power += .9*math.exp(-t*6)
+        phase = frame*math.tau/SWIM_FRAMES if not turn else 0
+        hinge = .18*math.sin(phase)
+        pitch = math.radians(angle)
+        tail = (-55-80*math.cos(hinge)-14*math.sin(hinge),
+                7-80*math.sin(hinge)+14*math.cos(hinge))
+        for engine, (x,y) in enumerate((tail,(-69,32))):
+            x = facing*(x*math.cos(yaw)-max(0,x+110)*.38*math.sin(yaw))
+            nozzle_x = center[0]+x*math.cos(pitch)+y*math.sin(pitch)
+            nozzle_y = center[1]-x*math.sin(pitch)+y*math.cos(pitch)
+            length = round(116*power*visibility*(.82 if engine else 1))
+            height = round((19+25*power)*visibility)
+            jet_angle = angle+facing*(17-math.degrees(hinge) if not engine else 16)
+            a = math.radians(jet_angle)
+            offset = facing*(length/2-4)
+            mid = (round(nozzle_x-offset*math.cos(a)), round(nozzle_y+offset*math.sin(a)))
+            i = int(clock*80+engine*13)%32
+            rect = pg.Rect(i%8*128, (light*4+i//8)*48,128,48)
+            draw_rotated(native, self.jets, rect, mid, (length,height), jet_angle, facing<0)
 
     def draw(self,canvas,enemy,cam,alpha,explosions=None):
         t=enemy.previous_timer+(enemy.timer-enemy.previous_timer)*max(0.,min(1.,alpha))
         if not enemy.alive and t>=DEATH_TIME:return
         x,y=enemy.position(alpha)
         if enemy.alive or t<DEATH_TIME*.7:
-            light,jets,tilt,facing=enemy.sample(alpha)
-            # Facing left mirrors the image, so the stored tilt is mirrored too.
-            key=(light,jets,tilt if facing>0 else -tilt,facing)
-            px,py=canvas.point((x-cam,y))
-            canvas.native.blit(self.atlas,(px-self.cell[0]//2,py-self.cell[1]//2),self.areas[key])
+            light, frame, facing, angle, clock = enemy.sample(alpha)
+            center = canvas.point((x-cam,y))
+            if enemy.alive:
+                self.exhaust(canvas.native,enemy,center,light,frame,facing,angle,clock,t)
+            rect = self.areas[light,frame]
+            draw_rotated(canvas.native,self.atlas,rect,center,rect.size,angle,facing<0)
         if not enemy.alive and explosions is not None:
             for offset,delay in ((-50,0.),(30,.12),(70,.28)):
                 age=t-delay

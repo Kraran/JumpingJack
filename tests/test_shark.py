@@ -28,6 +28,18 @@ def attack(shark,hero,crouch=False,jump_at=None,limit=6.):
 
 
 class SharkBehaviourTests(unittest.TestCase):
+    def test_patrol_turn_passes_through_front_in_both_directions(self):
+        shark=Shark(0,beach.SHARKS)
+        hero=self.hero()
+        turns=[]
+        for _ in range(round(11/STEP)):
+            shark.update(STEP,hero,(),can_attack=False)
+            self.assertLessEqual(abs(shark.yaw-shark.previous_yaw),.017)
+            if shark.previous_yaw*shark.yaw<0:
+                turns.append(shark.sample()[2])
+                self.assertEqual(shark.sample()[1],69)
+        self.assertEqual(turns,[-1,1])
+
     def hero(self,x=1000.,face=-1):
         hero=Hero(x,620.);hero.grounded=True;hero.face=face;hero.px,hero.py=hero.x,hero.y
         return hero
@@ -94,7 +106,7 @@ class SharkGameTests(unittest.TestCase):
         self.assertEqual(len(g.sharks),len(beach.SHARKS))
         self.assertEqual([s.home for s in g.sharks],list(beach.SHARKS))
         sprites=SharkSprites.load(Path(__file__).resolve().parents[1]/'assets')
-        self.assertEqual(len(sprites.areas),2*3*5*2)
+        self.assertEqual(len(sprites.areas),2*(40+30))
         g.start_level(18);self.assertEqual(g.sharks,[])
 
     def test_bite_kills_with_an_electric_death_and_beam_scores(self):
@@ -136,9 +148,18 @@ class SharkGameTests(unittest.TestCase):
     def test_save_round_trip_and_old_saves_get_intact_sharks(self):
         g=self.enter_malibu()
         g.sharks[0].ignite();g.sharks[1].attacks=3;g.sharks[2].state='charge'
+        g.sharks[1].yaw=.34
+        g.sharks[1].previous_yaw=.35
+        pose=g.sharks[1].sample(.5)
         data=validate(capture(g))
         self.assertEqual(len(data['sharks']),3)
         restore(g,data)
+        self.assertEqual(g.sharks[1].sample(.5),pose)
+        legacy=capture(g)
+        for shark in legacy['sharks']:
+            del shark['yaw'],shark['previous_yaw']
+        migrated=validate(legacy)['sharks'][1]
+        self.assertEqual(migrated['yaw'],migrated['facing'])
         self.assertFalse(g.sharks[0].alive);self.assertEqual(g.sharks[1].attacks,3)
         older=capture(g);del older['sharks']
         self.assertEqual(len(validate(older)['sharks']),3)
