@@ -160,6 +160,9 @@ class DropGameTests(unittest.TestCase):
         game.handle_pad(PadSnapshot())
         game.menu.selected['players']=0
         game.handle_pad(PadSnapshot(jump_pressed=True,jump_held=True,down_held=True))
+        # The new game asks the initials first: Start accepts them.
+        self.assertEqual(game.state,'initials')
+        game.handle_pad(PadSnapshot(down_held=True));game.handle_pad(PadSnapshot(start_pressed=True,down_held=True))
         self.assertEqual(game.state,'travel');game.finish_world_journey()
         self.assertEqual(game.state,'play')
         self.assertFalse(game.pending_drop)

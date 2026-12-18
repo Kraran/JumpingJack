@@ -62,7 +62,8 @@ class HighScores:
 
 
 class Initials:
-    def __init__(self):self.text='AAA';self.index=0;self.direction=(0,0)
+    def __init__(self,text='AAA'):
+        self.text=text if valid_initials(text) else 'AAA';self.index=0;self.direction=(0,0)
 
     def type_letter(self,letter):
         letter=letter.upper()

@@ -180,6 +180,11 @@
       "{shards} éclats solaires   ·   {time}   ·   {deaths} morts",
       "Dernière sauvegarde : {save}",
       "{code} : ce boss n’est pas encore disponible."
+    ],
+    "players": [
+      "Commencer",
+      "Elles signeront vos sauvegardes et vos records.",
+      "Ces initiales sont déjà prises par le joueur 1."
     ]
   },
   "en": {
@@ -363,6 +368,11 @@
       "Shards {shards}   ·   Time {time}   ·   Deaths {deaths}",
       "Last save: {save}",
       "{code} : this boss is not available yet."
+    ],
+    "players": [
+      "Start",
+      "They will sign your saves and your high scores.",
+      "Player 1 already uses these initials."
     ]
   }
 }

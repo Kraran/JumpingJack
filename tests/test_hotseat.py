@@ -16,14 +16,22 @@ class HotSeatTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.g.close()
     def setUp(self):
-        self.g.high_scores=HighScores();self.g.start_players(2)
+        # Tests share one game: start without the initials of an earlier test.
+        self.g.high_scores=HighScores();self.g.player=None;self.g.hotseat=None;self.g.start_players(2)
         self.g.menu_action('activate');self.g.finish_world_journey()
 
     def test_mode_selection_and_handoff_wait_for_confirmation(self):
         g=self.g;g.enter_menu('title');g.menu.selected['title']=0;g.menu_action('activate')
         self.assertEqual(g.state,'players')
         g.menu.selected['players']=1;g.menu_action('activate')
+        # Each player gives initials before the first turn.
+        self.assertEqual((g.state,g.initials_mode),('initials','player'))
+        for letter in 'AIA':g.initials.type_letter(letter)
+        g.menu_action('activate');self.assertEqual((g.state,g.new_names),('initials',['AIA']))
+        for letter in 'JOE':g.initials.type_letter(letter)
+        g.menu_action('activate')
         self.assertEqual((g.state,g.hotseat.active),('handoff',0))
+        self.assertEqual((g.player,g.hotseat.names),('AIA',['AIA','JOE']))
         elapsed=g.elapsed;g.draw(1,present=False)
         self.assertEqual(g.elapsed,elapsed)
         g.menu_action('activate');self.assertEqual(g.state,'travel')

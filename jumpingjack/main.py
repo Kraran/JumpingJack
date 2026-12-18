@@ -128,6 +128,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
         self.pending_world_intro=False
         self.score_origin='title';self.score_highlight=None;self.pending_high_score=None;self.initials=Initials()
+        # Initials of the player of this run (None for old saves and command-line runs).
+        self.player=None;self.initials_mode='score';self.new_players=1;self.new_names=[]
         self.quit_requested=False
         self.screenshots=Screenshots(DATA_DIR/'captures')
         if headless:
@@ -471,13 +473,16 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.acc=0.
         self.save_settings()
 
-    def new_game(self,players=1):
+    def new_game(self,players=1,names=None):
+        # Without names (restart from pause or Game Over), the same players play again.
+        names=list(names) if names is not None else self.player_names()
+        names=(names+[None,None])[:players]
         self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
         self.timeline.set_mode(self,0)
         self.timeline=Timeline();self.time_assisted=False
         self.world_journey.cancel()
         self.pending_world_intro=False
-        self.hotseat=None
+        self.hotseat=None;self.player=names[0]
         self.run_id=uuid4().hex;self.run_score_handled=False;self.pending_high_score=None
         self.cheats=[]
         self.secret_cave=None;self.secret_olympus=None;self.secret_zeus=None;self.secret_hades=None;self.secret_crypt=None
@@ -498,13 +503,13 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.reset(enter=False)
         if players==2:
             first=capture_save(self,session=False)
-            self.new_game()
+            self.new_game(names=names[1:])
             second=capture_save(self,session=False)
-            self.hotseat=HotSeat();self.hotseat.runs=[first,second]
+            self.hotseat=HotSeat();self.hotseat.runs=[first,second];self.hotseat.names=names
             restore_save(self,first,restore_session=False)
 
-    def start_players(self,players):
-        self.new_game(players);self.enter_world(world_for_level(self.level_id))
+    def start_players(self,players,names=None):
+        self.new_game(players,names);self.enter_world(world_for_level(self.level_id))
         self.pending_world_intro=True
         if players==2:self.enter_menu('handoff')
         else:self.resume_from_menu()
@@ -545,10 +550,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             return
         if self.state=='game_over':
             if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
-                self.score_origin=self.state
-                self.pending_high_score=dict(score=self.score,level=self.level_id,outcome=self.state,run_id=self.run_id)
-                self.initials=Initials();self.menu.selected['initials']=0
-                self.enter_menu('initials');self.menu_sound('confirm');return
+                self.claim_high_score(self.state);self.menu_sound('confirm');return
             self.run_score_handled=True
             if self.hotseat is not None:
                 self.hotseat.next_turn(self,finished=True)

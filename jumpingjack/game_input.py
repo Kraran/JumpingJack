@@ -41,7 +41,7 @@ class GameInput:
         if self.state=='controls':self.menu.controls.key(self,key,mods=mods);return
         if self.state=='initials':
             if key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_SPACE):self.initials_action('submit')
-            elif key==pg.K_ESCAPE:self.ask_skip_score()
+            elif key==pg.K_ESCAPE:self.cancel_initials()
             elif key==pg.K_BACKSPACE:self.initials.index=max(0,self.initials.index-1);self.menu_sound('back')
             elif key in (pg.K_LEFT,pg.K_RIGHT,pg.K_UP,pg.K_DOWN):
                 self.initials_action({pg.K_LEFT:'left',pg.K_RIGHT:'right',pg.K_UP:'up',pg.K_DOWN:'down'}[key])

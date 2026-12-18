@@ -64,6 +64,8 @@ class Settings:
     vsync:bool=True
     controls:dict=field(default_factory=default_controls)
     quick_slot:int=0
+    # Initials of the last player who started a game, offered first on the next one.
+    last_player:str=''
 
     @classmethod
     def load(cls,path):
@@ -80,6 +82,8 @@ class Settings:
             if isinstance(bezel,str) and bezel in BEZEL_MODES:options['bezel']=bezel
             options['controls']=validated_controls(values.get('controls'))
             if type(values.get('quick_slot')) is int and 0<=values['quick_slot']<5:options['quick_slot']=values['quick_slot']
+            from jumpingjack.high_scores import valid_initials
+            if valid_initials(values.get('last_player')):options['last_player']=values['last_player']
             if 'language' not in values:return detected_settings(**options)
             if isinstance(values['language'],str) and values['language'] in CODES:
                 options['language']=values['language'];return cls(**options)

@@ -226,6 +226,9 @@ class GamepadGameTests(unittest.TestCase):
         self.assertEqual(self.g.state,'players')
         self.g.handle_pad(PadSnapshot())
         self.g.handle_pad(PadSnapshot(jump_pressed=True))
+        # The new game asks the initials first: Start accepts them.
+        self.assertEqual(self.g.state,'initials')
+        self.g.handle_pad(PadSnapshot());self.g.handle_pad(PadSnapshot(start_pressed=True))
         self.assertEqual(self.g.state,'travel');self.g.finish_world_journey()
         self.assertEqual(self.g.state,'play')
 
