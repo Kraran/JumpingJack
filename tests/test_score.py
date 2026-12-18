@@ -72,7 +72,7 @@ class ScoreTests(unittest.TestCase):
             for level in (1,3,5,12,16,20):
                 g.new_game();g.cycle=cycle;g.start_level(level);g.solar.elapsed=.2;g.solar.powered=True
                 base=(len(g.beetle_motions)*100+len(g.vultures)*200+len(g.crocodiles)*100+
-                      len(g.hoplites)*100+len(g.scorpions)*300+len(g.gyrospheres)*200+len(g.vases)*10)
+                      len(g.hoplites)*100+len(g.scorpions)*300+len(g.gyrospheres)*200+len(g.sharks)*300+len(g.vases)*10)
                 with patch.object(g.solar,'bounds',return_value=pg.Rect(-1000,-100000,100000,200000)):
                     g.solar_hits();self.assertEqual((g.score,g.level_score),(base*cycle,base*cycle),(cycle,level))
                     g.solar_hits();self.assertEqual(g.score,base*cycle)

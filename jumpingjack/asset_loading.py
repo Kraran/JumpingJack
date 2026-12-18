@@ -187,6 +187,7 @@ class AssetLoading:
         if self.beetle_sprites:images += self.beetle_sprites.images
         images += self.scorpion_sprites.images
         images += self.gyrosphere_sprites.images
+        images += self.shark_sprites.images
         images += self.fire_death_sprites.images
         images += self.water_death_sprites.images
         images += self.pit_death_sprites.images
