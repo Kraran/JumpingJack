@@ -1,4 +1,4 @@
-"""Sobek and Ares speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
+"""Sobek, Ares and Hades speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
@@ -9,6 +9,7 @@ import imageio_ffmpeg
 from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.sobek import Sobek
 from jumpingjack.ares import Ares
+from jumpingjack.hades import Hades
 from jumpingjack.solar import SolarRay
 from jumpingjack.energy import SolarEnergy
 from jumpingjack import boss_voices
@@ -34,7 +35,7 @@ def hit_until_dead(boss):
 class VoiceFiles(unittest.TestCase):
     def test_every_line_is_an_optimised_vorbis_file(self):
         # Each boss keeps its recording's format: Sobek in stereo, Ares in mono.
-        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono'}
+        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono','hades':'44100 Hz, stereo'}
         self.assertEqual(set(VOICED),set(formats))
         for boss in VOICED:
             for line in LINES:
@@ -54,6 +55,9 @@ class FuryEvent(unittest.TestCase):
             # 12 hp: below 60 % from 7 hp (< 7.2), below 30 % from 3 hp (< 3.6).
             self.assertEqual(fury,[7,3],cls.__name__)
             self.assertIn('defeat',events[-1][1]);self.assertNotIn('fury',events[-1][1])
+        # Hades has 15 hp: below 60 % from 8 hp (< 9), below 30 % from 4 hp (< 4.5).
+        events=hit_until_dead(Hades())
+        self.assertEqual([hp for hp,names in events if 'fury' in names],[8,4])
 
 
 class FakeChannel:
@@ -114,7 +118,7 @@ class VoiceIntegration(unittest.TestCase):
     def test_sounds_are_loaded_when_the_mixer_works(self):
         if not self.g.sounds:self.skipTest('pas de mixeur audio')
         for line in LINES:self.assertIn(sound_key('sobek',line),self.g.sounds)
-        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key(boss,line) for boss in VOICED for line in LINES})
+        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key(boss,line) for boss in VOICED for line in LINES+boss_voices.EXTRA_LINES.get(boss,())})
         for line in LINES:self.assertIn(sound_key('ares',line),self.g.sounds)
 
     def test_intro_at_arena_entry_but_not_after_a_death(self):
@@ -140,6 +144,44 @@ class VoiceIntegration(unittest.TestCase):
     def test_game_over_outside_an_arena_is_silent(self):
         g=self.g;g.lives=1;g.resurrection.active=False;g.kill_hero()
         self.assertEqual(g.state,'game_over');self.assertEqual(self.lines,[])
+
+
+
+class HadesDistantVoice(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.g=Game(True)
+    @classmethod
+    def tearDownClass(cls):cls.g.close()
+    def setUp(self):
+        g=self.g;g.hotseat=None;g.new_game();g.start_level(8);g.state='play';g.enter_secret_olympus()
+        self.played=[];g.sound=lambda name,x=None:self.played.append((name,x))
+        g.hero=Hero(1700,621);g.hero.vy=220;g.hero.grounded=False
+        g.update(STEP,0,False,False);self.assertTrue(g.in_hades)
+    def tearDown(self):del self.g.sound
+
+    def distant(self):return [x for name,x in self.played if name=='hades_voice_distant']
+
+    def test_file_is_loaded_with_the_other_lines(self):
+        self.assertIn('hades_voice_distant',boss_voices.load(AUDIO))
+        path=AUDIO/'hades-voice-distant-v1.ogg';self.assertLess(path.stat().st_size,100_000)
+
+    def test_heard_once_three_seconds_into_the_fall_slightly_from_the_right(self):
+        from jumpingjack.spatial_audio import StereoPan
+        g=self.g;g.invuln=99
+        start=g.elapsed
+        while g.elapsed-start<3.-2*STEP:
+            g.update(STEP,0,False,False);self.assertEqual(self.distant(),[],g.elapsed)
+        for _ in range(3):g.update(STEP,0,False,False)
+        self.assertEqual(len(self.distant()),1)
+        pan=self.distant()[0];self.assertIsInstance(pan,StereoPan);self.assertTrue(0<pan.value<.5)
+        for _ in range(300):g.update(STEP,0,False,False)
+        self.assertEqual(len(self.distant()),1)
+
+
+    def test_leaving_before_three_seconds_cancels_it(self):
+        g=self.g;g.new_game();g.start_level(1);g.state='play'
+        for _ in range(400):g.update(STEP,0,False,False)
+        self.assertEqual(self.distant(),[])
 
 
 if __name__=='__main__':unittest.main()

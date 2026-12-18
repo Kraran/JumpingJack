@@ -6,7 +6,9 @@ tools/prepare_boss_voices.py. A boss without files simply stays silent.
 import pygame as pg
 
 LINES=('intro','fury60','fury30','defeat','victory')
-VOICED=('sobek','ares')
+VOICED=('sobek','ares','hades')
+# Lines said outside the fight, played by their own scene.
+EXTRA_LINES={'hades':('distant',)}
 # Fire-rate step reached (see sobek.FURY_STEPS) -> line announcing it.
 FURY_LINES={1.5:'fury60',2.:'fury30'}
 # Game states where a line keeps playing; anywhere else (pause and its
@@ -20,7 +22,7 @@ def sound_key(boss,line):return f'{boss}_voice_{line}'
 def load(folder):
     sounds={}
     for boss in VOICED:
-        for line in LINES:
+        for line in LINES+EXTRA_LINES.get(boss,()):
             try:sounds[sound_key(boss,line)]=pg.mixer.Sound(str(folder/f'{boss}-voice-{line}-v1.ogg'))
             except (pg.error,OSError,FileNotFoundError):pass
     return sounds
