@@ -16,6 +16,7 @@ class SobekGame:
         self.laser_bolts.clear();self.particles.clear();self.beetle_deaths.clear()
         self.cam=self.prev_cam=self.cam_y=self.prev_cam_y=0.
         self.checkpoint=START;self.invuln=2.4;self.sound('checkpoint',300.)
+        self.boss_voice('intro')
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
 
     def encounter_class(self,level_id=None):
@@ -160,6 +161,8 @@ class SobekGame:
                 position=(bird.x if event=='air_burn' and bird is not None else
                           boss.spawn_x if event=='spawn' else minion.x if event=='minion_burn' and minion is not None else boss.x)
                 self.sound(sound,position)
+            if event=='fury':self.fury_voice(boss.fire_rate())
+            elif event=='defeat':self.boss_voice('defeat')
             if event=='hit':self.gamepads.rumble('head_bump')
             elif event=='defeat':self.gamepads.rumble('land_heavy')
         boss.events.clear()
