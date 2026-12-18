@@ -69,6 +69,8 @@ les bilans ; aucun nouveau format obligatoire ni migration.
 
 Hadès parle aux mêmes moments que Sobek et Arès (détails dans `assets/SOBEK-BOSS.md`) : introduction à l'entrée de son arène, fureur à 8 PV sur 15 (tirs ×1,5) puis à 4 PV (×2), défaite au dernier coup, victoire au Game Over dans l'arène. Fichiers `assets/audio/hades-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py hades DOSSIER` : stéréo 44,1 kHz gardé, silences retirés, -16 LUFS. 24,3 s au total, 316 Ko.
 
+Au premier niveau secret, 3 s de jeu après le début de la chute depuis l'Olympe, Hadès appelle le héros de loin (`hades-voice-distant-v1.ogg`, source « Hades Special intro lointaine.ogg »). Volume plus bas que ses répliques de combat (-22 LUFS), légèrement à droite (panoramique 0,35), une seule fois par entrée. Le compte à rebours suit le temps de jeu : il s'arrête en pause, et quitter le niveau avant l'annule. Il n'est pas sauvegardé.
+
 ## Vérification et limites
 
 - 123 tests de régression réussis, dont 11 consacrés à l’Hadès : sauts réels,

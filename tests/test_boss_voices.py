@@ -118,7 +118,7 @@ class VoiceIntegration(unittest.TestCase):
     def test_sounds_are_loaded_when_the_mixer_works(self):
         if not self.g.sounds:self.skipTest('pas de mixeur audio')
         for line in LINES:self.assertIn(sound_key('sobek',line),self.g.sounds)
-        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key(boss,line) for boss in VOICED for line in LINES})
+        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key(boss,line) for boss in VOICED for line in LINES+boss_voices.EXTRA_LINES.get(boss,())})
         for line in LINES:self.assertIn(sound_key('ares',line),self.g.sounds)
 
     def test_intro_at_arena_entry_but_not_after_a_death(self):
@@ -144,6 +144,44 @@ class VoiceIntegration(unittest.TestCase):
     def test_game_over_outside_an_arena_is_silent(self):
         g=self.g;g.lives=1;g.resurrection.active=False;g.kill_hero()
         self.assertEqual(g.state,'game_over');self.assertEqual(self.lines,[])
+
+
+
+class HadesDistantVoice(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.g=Game(True)
+    @classmethod
+    def tearDownClass(cls):cls.g.close()
+    def setUp(self):
+        g=self.g;g.hotseat=None;g.new_game();g.start_level(8);g.state='play';g.enter_secret_olympus()
+        self.played=[];g.sound=lambda name,x=None:self.played.append((name,x))
+        g.hero=Hero(1700,621);g.hero.vy=220;g.hero.grounded=False
+        g.update(STEP,0,False,False);self.assertTrue(g.in_hades)
+    def tearDown(self):del self.g.sound
+
+    def distant(self):return [x for name,x in self.played if name=='hades_voice_distant']
+
+    def test_file_is_loaded_with_the_other_lines(self):
+        self.assertIn('hades_voice_distant',boss_voices.load(AUDIO))
+        path=AUDIO/'hades-voice-distant-v1.ogg';self.assertLess(path.stat().st_size,100_000)
+
+    def test_heard_once_three_seconds_into_the_fall_slightly_from_the_right(self):
+        from jumpingjack.spatial_audio import StereoPan
+        g=self.g;g.invuln=99
+        start=g.elapsed
+        while g.elapsed-start<3.-2*STEP:
+            g.update(STEP,0,False,False);self.assertEqual(self.distant(),[],g.elapsed)
+        for _ in range(3):g.update(STEP,0,False,False)
+        self.assertEqual(len(self.distant()),1)
+        pan=self.distant()[0];self.assertIsInstance(pan,StereoPan);self.assertTrue(0<pan.value<.5)
+        for _ in range(300):g.update(STEP,0,False,False)
+        self.assertEqual(len(self.distant()),1)
+
+
+    def test_leaving_before_three_seconds_cancels_it(self):
+        g=self.g;g.new_game();g.start_level(1);g.state='play'
+        for _ in range(400):g.update(STEP,0,False,False)
+        self.assertEqual(self.distant(),[])
 
 
 if __name__=='__main__':unittest.main()

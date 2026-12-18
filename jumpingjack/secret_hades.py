@@ -3,6 +3,12 @@ import copy
 from jumpingjack.campaign import TOWERS
 from jumpingjack.level_results import empty_cycle_stats
 from jumpingjack.hades_levels import LEVELS
+from jumpingjack.spatial_audio import StereoPan
+
+# Hades calls from afar, slightly from the right, 3 s of play after the
+# hero starts falling into his first stage. Not saved: a load skips it.
+DISTANT_VOICE_DELAY=3.
+DISTANT_VOICE_PAN=StereoPan(.35)
 
 
 class SecretHadesGame:
@@ -27,9 +33,19 @@ class SecretHadesGame:
         self.reset(preserve_energy=True);self.state='play';self.invuln=2.
         if stage==1:
             self.hero.y=self.hero.py=-40.;self.hero.vy=120.;self.hero.grounded=False
+            self.hades_voice_at=self.elapsed+DISTANT_VOICE_DELAY
         self.hero_animation.update(0.,self.hero,False,self.solar,self.rest)
         self.sound('checkpoint',self.hero.x)
         return True
+
+    def update_hades_voice(self):
+        due=getattr(self,'hades_voice_at',None)
+        if due is None:return
+        if not self.in_hades or self.secret_hades['stage']!=1:
+            self.hades_voice_at=None
+        elif self.elapsed>=due:
+            self.hades_voice_at=None
+            if not getattr(self,'is_attract',False):self.sound('hades_voice_distant',DISTANT_VOICE_PAN)
 
     def complete_hades_stage(self):
         if not self.in_hades or self.secret_hades['completed']:return False

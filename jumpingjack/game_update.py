@@ -166,6 +166,7 @@ class GameUpdate:
             return
         self.previous_elapsed=self.elapsed
         self.elapsed+=dt
+        self.update_hades_voice()
         speed_factor=cycle_multiplier(self.cycle);enemy_dt=dt*speed_factor
         self.extra_life_notice=max(0.,self.extra_life_notice-dt)
         solids=self.collision_platforms()

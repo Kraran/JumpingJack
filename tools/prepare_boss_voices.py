@@ -19,6 +19,9 @@ ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets'/'audio'
 SOURCES={'intro':'{name} intro','fury60':'{name} 60','fury30':'{name} 30',
          'defeat':'{name} Defaite','victory':'{name} Victoire'}
 TARGET=dict(I=-16.,TP=-1.5,LRA=11.)
+# Lines outside the fight, used only when their recording is in the folder.
+# Hades calls from afar as the hero lands in his first stage: quieter (-22).
+EXTRA={'hades':{'distant':('Hades Special intro lointaine',-22.)}}
 TRIM=('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,'
       'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse')
 
@@ -28,8 +31,8 @@ def ffmpeg(*args):
                           capture_output=True,text=True,check=True)
 
 
-def measure(path):
-    norm='loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json'.format(**TARGET)
+def measure(path,lufs):
+    norm='loudnorm=I={I}:TP={TP}:LRA={LRA}:print_format=json'.format(**dict(TARGET,I=lufs))
     log=ffmpeg('-i',str(path),'-af',f'{TRIM},{norm}','-f','null','-').stderr
     return json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}',log).group())
 
@@ -48,27 +51,34 @@ def find_source(folder,prefix):
     return found[0]
 
 
+def encode(source,target,lufs=TARGET['I']):
+    rate,channels=source_format(source)
+    stats=measure(source,lufs)
+    norm=('loudnorm=I={I}:TP={TP}:LRA={LRA}:linear=true'.format(**dict(TARGET,I=lufs))+
+          f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"
+          f":measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}"
+          f":offset={stats['target_offset']}")
+    # loudnorm works at 192 kHz: fades go last, after the resampling.
+    chain=f'{TRIM},{norm},aresample={rate},afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse'
+    ffmpeg('-y','-i',str(source),'-af',chain,'-ac',str(channels),'-ar',str(rate),'-c:a','libvorbis','-q:a','3',
+           '-map_metadata','-1',str(target))
+    probe=ffmpeg('-i',str(target),'-af','ebur128=peak=true','-f','null','-').stderr
+    loudness=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',probe)[-1])
+    duration=re.search(r'Duration: (\d+):(\d+):([\d.]+)',ffmpeg('-i',str(target),'-f','null','-').stderr)
+    seconds=int(duration[1])*3600+int(duration[2])*60+float(duration[3])
+    return dict(file=target.name,source=source.name,rate=rate,channels=channels,seconds=round(seconds,2),
+                bytes_before=source.stat().st_size,bytes_after=target.stat().st_size,lufs=loudness)
+
+
 def prepare(boss,source_dir):
     report={}
     for line,pattern in SOURCES.items():
         source=find_source(source_dir,pattern.format(name=boss.capitalize()))
-        rate,channels=source_format(source)
-        stats=measure(source)
-        norm=('loudnorm=I={I}:TP={TP}:LRA={LRA}:linear=true'.format(**TARGET)+
-              f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"
-              f":measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}"
-              f":offset={stats['target_offset']}")
-        target=OUT/f'{boss}-voice-{line}-v1.ogg'
-        # loudnorm works at 192 kHz: fades go last, after the resampling.
-        chain=f'{TRIM},{norm},aresample={rate},afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse'
-        ffmpeg('-y','-i',str(source),'-af',chain,'-ac',str(channels),'-ar',str(rate),'-c:a','libvorbis','-q:a','3',
-               '-map_metadata','-1',str(target))
-        probe=ffmpeg('-i',str(target),'-af','ebur128=peak=true','-f','null','-').stderr
-        loudness=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',probe)[-1])
-        duration=re.search(r'Duration: (\d+):(\d+):([\d.]+)',ffmpeg('-i',str(target),'-f','null','-').stderr)
-        seconds=int(duration[1])*3600+int(duration[2])*60+float(duration[3])
-        report[line]=dict(file=target.name,source=source.name,rate=rate,channels=channels,seconds=round(seconds,2),
-                          bytes_before=source.stat().st_size,bytes_after=target.stat().st_size,lufs=loudness)
+        report[line]=encode(source,OUT/f'{boss}-voice-{line}-v1.ogg')
+    for line,(pattern,lufs) in EXTRA.get(boss,{}).items():
+        try:source=find_source(source_dir,pattern)
+        except SystemExit:continue
+        report[line]=encode(source,OUT/f'{boss}-voice-{line}-v1.ogg',lufs)
     print(json.dumps(report,indent=2,ensure_ascii=False))
     return report
 
