@@ -112,6 +112,7 @@ class HeroDeathFlow:
             self.cache_text(self.game_over_results(),22,translated=True)
             self.cache_text(f'{translate("Niveau",self.settings.language)} {self.level_id:02}',18,GOLD)
             self.sound('game_over')
+            if self.sobek is not None:self.boss_voice('victory')
             self.hero_animation.reset()
             self.solar.reset();self.rest.reset();self.crouch_fire=False
             self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False

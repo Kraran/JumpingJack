@@ -23,6 +23,7 @@ from jumpingjack.image_loading import startup_images,start_image_prefetch,close_
 from jumpingjack.input_bindings import Bindings
 from jumpingjack.solar import SolarRay
 from jumpingjack.sobek_game import SobekGame
+from jumpingjack.boss_voices import BossVoice
 from jumpingjack.sobek_art import SobekArt
 from jumpingjack.rest import RestPose
 from jumpingjack.energy import SolarEnergy
@@ -108,7 +109,7 @@ from jumpingjack.secret_sewer import SecretSewerGame
 from jumpingjack.secret_zeus import SecretZeusGame
 
 
-class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGame,SystemControls,LevelResults,Hud,GameInput,GameUpdate,HeroDeathFlow,SceneDrawing,MenuFlow,AssetLoading):
+class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGame,BossVoice,SystemControls,LevelResults,Hud,GameInput,GameUpdate,HeroDeathFlow,SceneDrawing,MenuFlow,AssetLoading):
     @startup_images
     def __init__(self, headless=False, fullscreen=None,settings_path=None,saves_path=None,highscores_path=None):
         self._closed=False

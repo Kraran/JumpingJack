@@ -197,7 +197,10 @@ class Sobek:
             lane='high' if 319<=center<=369 else 'low' if 459<=center<=509 else None
             if lane is None:
                 self.ray_touched=True;self.events.append('parry');return 'blocked'
+            rate=self.fire_rate()
             self.ray_touched=True;self.hp-=1;self.flash=.16;self.events.append('hit')
+            # The boss speeds up: announce it once, when the step is crossed.
+            if self.hp and self.fire_rate()!=rate:self.events.append('fury')
             if self.hp==0:
                 self.bolts.clear();self.minion=None;self.change('defeat');self.events.append('defeat')
             elif self.hp<=self.phase_threshold and self.phase==1:

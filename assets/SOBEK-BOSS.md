@@ -38,6 +38,22 @@ Contrôles de cette version : 65 tests ciblés réussis, dont les masques de par
 
 Le replay de combat reste séparé dans `output/sobek-shield-gameplay-validation.json` : pilote non protégé, énergie initiale nulle, essais bornés aux cycles 1, 2 et 3. Ses échecs n'ont pas conduit à réduire les paramètres du boss ; l'audit de géométrie et les captures ne prouvent pas l'équilibrage humain de cette version.
 
+### Voix de Sobek
+
+Sobek parle à cinq moments, au centre, au volume des effets sonores :
+
+| Réplique | Fichier | Déclencheur |
+|---|---|---|
+| Introduction | `sobek-voice-intro-v1.ogg` | Entrée dans l'arène (pas après une mort) |
+| Fureur 60 % | `sobek-voice-fury60-v1.ogg` | Passage à 7 PV sur 12 : ses tirs accélèrent (×1,5) |
+| Fureur 30 % | `sobek-voice-fury30-v1.ogg` | Passage à 3 PV sur 12 (×2) |
+| Défaite | `sobek-voice-defeat-v1.ogg` | Dernier coup du héros |
+| Victoire | `sobek-voice-victory-v1.ogg` | Game Over dans l'arène |
+
+Une seule réplique à la fois : une nouvelle coupe la précédente. Une réplique attend pendant la pause et ses sous-menus, puis reprend. Pas de voix dans la démo de l'écran titre. Les autres boss restent muets tant que leurs fichiers `<boss>-voice-<réplique>-v1.ogg` n'existent pas (liste `VOICED` de `jumpingjack/boss_voices.py`).
+
+Les enregistrements bruts passent par `python tools/prepare_boss_voices.py sobek DOSSIER` : silences retirés au début et à la fin, -16 LUFS et pic réel sous -1,5 dBTP, 48 kHz stéréo, Vorbis qualité 3. Total 1,15 Mo au lieu de 1,51 Mo ; chargés au démarrage en 0,25 s, 16 Mo en mémoire.
+
 ## Révision précédente — historique remplacé ci-dessus
 
 ## Gameplay révisé : estrade, deux lignes de tir et énergie alternée

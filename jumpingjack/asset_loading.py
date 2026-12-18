@@ -356,6 +356,8 @@ class AssetLoading:
             self.sounds['life']=pg.mixer.Sound(buffer=life_tune(rate,channels))
             self.sounds.update(load_menu_sounds(rate,channels))
             self.sounds.update(load_robot_sounds(ROOT/'assets'/'audio'))
+            from jumpingjack.boss_voices import load as load_boss_voices
+            self.sounds.update(load_boss_voices(ROOT/'assets'/'audio'))
             try:self.sounds['barrel']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'royal-barrel-break-v1.wav'))
             except (pg.error,OSError):pass
             try:self.sounds['press_break']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'city-press-break-v1.wav'))
@@ -413,6 +415,7 @@ class AssetLoading:
 
     def update_sound_positions(self):
         self.update_waterfall_audio()
+        self.update_boss_voice()
         self.spatial_audio.update(self.hero.x,self.sound_on)
 
     def apply_sound_volume(self):
