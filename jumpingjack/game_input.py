@@ -159,7 +159,16 @@ class GameInput:
             if pad.confirm_pressed or (pad.start_pressed and not pad.mapped) or (pad.jump_pressed and not pad.menu_axis and not pad.mapped):
                 self.menu_action('activate',source=('pad','start' if pad.start_pressed else 'confirm'))
             return
-        if self.state in ('win','game_over') and (pad.confirm_pressed or (not pad.mapped and (pad.start_pressed or pad.jump_pressed))):
+        if self.state=='game_over':
+            horizontal=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal
+            before=self.menu.selected['game_over']
+            # Either stick direction switches between the two buttons, with its sound.
+            moved=self.menu.pad_move('game_over',pad.menu_axis,horizontal,self.time) or before!=self.menu.selected['game_over']
+            self.menu.selected['game_over']=before
+            if moved:self.game_over_action('right')
+            if pad.confirm_pressed or (not pad.mapped and (pad.start_pressed or pad.jump_pressed)):
+                self.game_over_action('activate')
+        elif self.state=='win' and (pad.confirm_pressed or (not pad.mapped and (pad.start_pressed or pad.jump_pressed))):
             self.continue_or_restart()
         elif self.state=='play' and pad.start_pressed:
             self.menu.selected['pause']=0;self.enter_menu('pause')
@@ -231,9 +240,14 @@ class GameInput:
                     if self.state=='play':self.menu.selected['pause']=0;self.enter_menu('pause')
                 elif self.state=='travel' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                     if self.world_journey.can_skip:self.finish_world_journey()
-                elif self.state=='game_over' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                elif self.state=='game_over' and self.hotseat is not None and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                     # Same as Enter / A: the results and world journey screens accept a click too.
                     self.continue_or_restart()
+                elif self.state=='game_over' and self.hotseat is None and e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN):
+                    selected=self.menu.selected['game_over']
+                    hovered=self.menu.pointer('game_over',self.menu_pointer(e.pos))
+                    if hovered and selected!=self.menu.selected['game_over']:self.menu.message='';self.menu_sound('move')
+                    if hovered and e.type==pg.MOUSEBUTTONDOWN and e.button==1:self.game_over_action('activate')
                 elif e.type==pg.MOUSEBUTTONUP and e.button==1:
                     if self.menu.hold.source==('mouse',0):self.menu.hold.cancel()
                     self.menu.drag_volume(self,self.menu_pointer(e.pos))
@@ -287,7 +301,11 @@ class GameInput:
                         # which would also skip the high score entry.
                         elif self.state=='game_over':self.continue_or_restart()
                         self.acc=0
-                    elif self.bindings.key('confirm',e.key,mods) and self.state in ('win','game_over'):
+                    elif self.bindings.key('confirm',e.key,mods) and self.state=='game_over':
+                        self.game_over_action('activate')
+                    elif self.state=='game_over' and any(self.bindings.key(b,e.key,mods) for b in ('menu_left','menu_right','menu_up','menu_down')):
+                        self.game_over_action('right')
+                    elif self.bindings.key('confirm',e.key,mods) and self.state=='win':
                         self.continue_or_restart()
                     elif self.bindings.key('restart',e.key,mods) and self.state in ('play','pause') and not (self.hero_death.active or self.resurrection.active):
                         self.restart_level();self.state='play'

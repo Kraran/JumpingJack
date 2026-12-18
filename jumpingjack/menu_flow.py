@@ -4,9 +4,9 @@ import time
 import pygame as pg
 from jumpingjack import about
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES
-from jumpingjack.gpu_render import DESIGN
+from jumpingjack.gpu_render import DESIGN,draw
 from jumpingjack.localization import translate,fill,CODES
-from jumpingjack.menu import PAGES as MENU_PAGES,ACTIONS,row
+from jumpingjack.menu import PAGES as MENU_PAGES,ACTIONS,LABELS,DISABLED,WHITE,row
 from jumpingjack.savegame import capture as capture_save,restore as restore_save
 from jumpingjack.high_scores import Initials
 
@@ -39,7 +39,8 @@ class MenuFlow:
         paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','skip_score','handoff','matchover','travel') or
                      self.state=='help' and self.menu.help_origin=='pause' or
                      self.state=='highscores' and self.score_origin in ('win','game_over') or
-                     self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause')
+                     self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause' or
+                     self.state=='load' and self.menu.origin=='game_over')
         # After a boss falls, its results stay silent so its last line is heard alone;
         # the music starts on the world map instead.
         boss_results=self.state=='win' and self.menu.results_boss and not self.menu.results_cycle
@@ -81,7 +82,7 @@ class MenuFlow:
         if page in ('highscores','initials'):self.menu.prepare_scores(self)
 
     def update_cursor(self,now,moved=False):
-        if self.state not in (*MENU_PAGES,'win'):self.mouse_last_motion=None
+        if self.state not in (*MENU_PAGES,'win','game_over'):self.mouse_last_motion=None
         elif moved:self.mouse_last_motion=now
         visible=self.mouse_last_motion is not None and now-self.mouse_last_motion<3.
         if pg.mouse.get_visible()!=visible:pg.mouse.set_visible(visible)
@@ -474,7 +475,35 @@ class MenuFlow:
         self.text(self.game_over_results(),
                   (VIEW_W/2,420),22,center=True,max_width=VIEW_W-100,translated=True)
         self.text(f'SCORE  {self.score:,}'.replace(',',' '),(VIEW_W/2,461),24,GOLD,center=True,max_width=VIEW_W-100)
-        self.text('Entrée, Start ou A pour continuer' if self.hotseat is not None else 'Entrée, Start ou A pour une nouvelle partie',(VIEW_W/2,505),18,center=True,max_width=VIEW_W-100)
+        if self.hotseat is not None:
+            # A match goes on with the next player: nothing to choose.
+            self.text('Entrée, Start ou A pour continuer',(VIEW_W/2,505),18,center=True,max_width=VIEW_W-100);return
+        for index,(label,rect) in enumerate(zip(LABELS['game_over'],self.menu.rectangles('game_over'))):
+            selected=index==self.menu.selected['game_over']
+            draw.rect(self.canvas,(34,52,58) if selected else (15,34,42),rect)
+            draw.rect(self.canvas,GOLD if selected else (58,76,80),rect,1)
+            unavailable=ACTIONS['game_over'][index]=='load' and not self.menu.has_saves()
+            self.text(label,rect.center,21,DISABLED if unavailable else GOLD if selected else WHITE,center=True,max_width=rect.w-24)
+        if self.menu.message:self.text(self.menu.message,(VIEW_W/2,566),16,GOLD,center=True,max_width=VIEW_W-100)
+
+    def game_over_action(self,action):
+        """Game Over offers a new game or loading a save; a match only goes on."""
+        if self.hotseat is not None:
+            if action=='activate':self.continue_or_restart()
+            return
+        if action in ('left','right','up','down'):
+            self.menu.selected['game_over']^=1;self.menu.message='';self.menu_sound('move');return
+        if action!='activate':return
+        if ACTIONS['game_over'][self.menu.selected['game_over']]=='new_game':
+            self.continue_or_restart();return
+        # The lost run's high score is recorded first, as for a new game:
+        # its page comes back here, still on « Charger une partie ».
+        if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
+            self.claim_high_score('game_over');self.menu_sound('confirm');return
+        self.run_score_handled=True
+        if not self.saves_available():
+            self.no_save_yet();self.cache_text(self.menu.message,16,GOLD);self.menu_sound('denied');return
+        self.menu.origin='game_over';self.enter_menu('load');self.menu_sound('confirm')
 
     def overlay(self,title,sub,helptext,subtitle_y=365):
         self.canvas.blit(self.overlay_shade,(0,0))

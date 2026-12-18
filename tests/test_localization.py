@@ -139,7 +139,7 @@ class LanguageMenuTests(unittest.TestCase):
             g.state='pause';g.controller_lost=True;g.draw(1,present=False)
             # Texts filled from a catalogue template arrive already translated.
             sources={call.args[0] for call in text.call_args_list if not call.kwargs.get('translated')}
-        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran'}
+        allowed={name for code,name in LANGUAGES}|{'JUMPING JACK','FPS','PAUSE','Pause','Start','F','RT / B','← → / Q D','High Score','SCORE','ABC','Franck Fornasari (Kraran)','Franck Fornasari','Kraran','GAME OVER'}
         for source in sources:
             # "Score" has the same spelling in French and English.
             if source in ('CYCLE','Score') or source.startswith(('SCORE  ','Python ')):

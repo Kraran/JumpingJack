@@ -11,6 +11,7 @@ from jumpingjack.gpu_render import draw
 from jumpingjack.image_loading import load_image
 from jumpingjack.lives import game_over_tune,life_tune
 from jumpingjack.loading import LoadingCancelled
+from jumpingjack.menu import WHITE as MENU_WHITE,DISABLED as MENU_DISABLED
 from jumpingjack.localization import translate
 from jumpingjack.medallion import tune as medallion_tune
 from jumpingjack.menu_audio import load_sounds as load_menu_sounds
@@ -249,6 +250,9 @@ class AssetLoading:
             for label in ('Capture enregistrée dans data/captures/.','Échec de la capture d’écran.'):
                 self.cache_text(label,14,GOLD,outlined=True)
             self.cache_text('Vous avez perdu toutes vos vies.',24)
+            for label in ('Nouvelle partie','Charger une partie'):
+                for color in (GOLD,MENU_WHITE,MENU_DISABLED):self.cache_text(label,21,color)
+            self.cache_text('Aucune sauvegarde pour l’instant.',16,GOLD)
             # Control hints name only the device in use: warm the keyboard and controller versions.
             device=getattr(self,'input_device',None)
             for self.input_device in ('keyboard','pad'):

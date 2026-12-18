@@ -111,7 +111,9 @@ class HeroDeathFlow:
 
     def finish_death(self):
         if self.lives==0:
-            self.state='game_over'
+            self.state='game_over';self.menu.selected['game_over']=0;self.menu.message=''
+            # « Charger une partie » is greyed when no slot can be loaded: read them now.
+            self.menu.refresh_slots(self)
             self.cache_text(self.game_over_results(),22,translated=True)
             self.cache_text(f'{translate("Niveau",self.settings.language)} {self.level_id:02}',18,GOLD)
             self.sound('game_over')
