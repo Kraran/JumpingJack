@@ -1,0 +1,13 @@
+# Requin robot volant de Malibu
+
+Design retenu par Franck le 18/12/2026 : piste B « Chrome du bestiaire », argent poli et cyan comme la gyrosphère et le vautour. Les lumières passent à l'orange (œil jaune) du repérage à la fin de la charge.
+
+- `shark-robot-cut-v1.png` : la photo fournie par Franck, détourée de son ciel (rembg), réduite à 696 px.
+- `shark-robot-v1.png` : planche de 2 × 3 cases de 400 × 170 px (lumières cyan / alerte × réacteurs repos, repos vacillant, poussée). Préparée par `python tools/prepare_shark.py` (numpy, Pillow). Le jeu en tire 5 inclinaisons et les 2 orientations au chargement du monde Hollywood.
+- `audio/shark-spool-v1.wav` (réacteurs qui montent pendant le piqué, annonce aussi une attaque par derrière) et `audio/shark-rush-v1.wav` (charge) : synthétisés par `python tools/prepare_shark_sound.py`.
+
+Comportement (`jumpingjack/shark.py`) : patrouille haute en S au-dessus de la mer, piqué vers le couloir de Jack (sans danger), repérage 0,6 s, charge horizontale à 50 px au-dessus de ses pieds (s'accroupir ou sauter), freinage en U, réarmement 3 s. Une attaque sur deux arrive dans le dos de Jack. Un coup de rayon solaire le détruit : 300 points.
+
+## Prompt pour une future planche animée
+
+Use case: stylized-concept. Asset type: 6 COLUMN by 4 ROW animation sprite sheet, 24 frames, 1536x1024, TRUE transparent background. Reference: the approved robot shark (polished silver chrome armor plates, exposed black turbine ribs mid-body, cyan luminous circuit lines on head, flank and dorsal fin, small red eye, open jaw with steel teeth, two rear blue-cyan jet nozzles), side view facing right. Animate a smooth swimming flight cycle: the tail fin and rear body sway gently up and down, pectoral fins flex slightly, jaw opens and closes once, jets flicker. Same scale, same body axis and pivot in every cell, warm sunset light from upper left. No text, no ground, no shadow, no checkerboard.

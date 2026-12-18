@@ -25,6 +25,7 @@ SKIP={
     'obelisks':{'x','y'},'vases':{'index','center','floor'},
     'scorpions':{'index','spawn','left','right','y'},'laser_bolts':set(),
     'gyrospheres':{'index','home','route','plan_timer'},
+    'sharks':{'index','home'},
 }
 for _kind in ('beetles','vultures','crocodiles','hoplites','scorpions'):SKIP[_kind].add('difficulty')
 STATES={
@@ -34,9 +35,10 @@ STATES={
     'crocodiles':{key:{'patrol','turn','warning','lunge','recover','burn'} for key in ('state','previous_state','turn_next')},
     'hoplites':{key:{'patrol','turn','alert','chase','return','attack','dead'} for key in ('state','previous_state','turn_next')},
     'rest':{'state':{'awake','sitting','seated','rising'}},
-    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','lightning','blade','sword','laser','fire','water','water_fall','pit','secret_pit'}},
+    'hero_death':{'kind':{'crocodile','beetle','vulture','scorpion','gyrosphere','shark','lightning','blade','sword','laser','fire','water','water_fall','pit','secret_pit'}},
     'scorpions':{key:{'patrol','turn','charge','recoil','dead'} for key in ('state','previous_state')},
     'gyrospheres':{'state':{'idle','chase','dead'}},
+    'sharks':{'state':{'patrol','approach','warning','charge','brake','return','dead'}},
 }
 
 
@@ -100,7 +102,7 @@ def capture(game,session=True):
            (('hero','hero'),('energy','energy'),('solar','solar'),('rest','rest'),('animation','hero_animation'),('temple_exit','temple_exit'),('hero_death','hero_death'),('resurrection','resurrection'))},
         **{kind:[record(obj,kind) for obj in getattr(game,attr)] for kind,attr in
            (('beetles','beetle_motions'),('vultures','vultures'),('crocodiles','crocodiles'),('hoplites','hoplites'),('obelisks','obelisks'),
-            ('scorpions','scorpions'),('gyrospheres','gyrospheres'),('laser_bolts','laser_bolts'),('vases','vases'))},
+            ('scorpions','scorpions'),('gyrospheres','gyrospheres'),('sharks','sharks'),('laser_bolts','laser_bolts'),('vases','vases'))},
     }
     # Deterministic regional props store only changed state. An empty collection
     # is a complete intact world, including in current saves and hot-seat runs.
@@ -299,6 +301,7 @@ def validate(data, *, parked_malibu=False):
     from jumpingjack.rest import RestPose
     from jumpingjack.scorpion import Scorpion,LaserBolt,SPAWNS as SCORPION_SPAWNS
     from jumpingjack.gyrosphere import Gyrosphere,DEATH_TIME as GYRO_DEATH_TIME,SPEED as GYRO_SPEED
+    from jumpingjack.shark import Shark,REARM as SHARK_REARM
     from jumpingjack import desert_level as desert
     from jumpingjack import temple_level as temple
     from jumpingjack import tower_level as tower
@@ -347,6 +350,11 @@ def validate(data, *, parked_malibu=False):
         if len(data['gyrospheres'])==old_count and len(spawns)>old_count:
             data=copy.deepcopy(data)
             data['gyrospheres'] += [record(Gyrosphere(i,spawns),'gyrospheres') for i in range(old_count,len(spawns))]
+    if isinstance(data,dict) and 'sharks' not in data:
+        # Saves written before the robot sharks: Malibu gets them intact.
+        data=copy.deepcopy(data)
+        spawns=getattr(branch if secret_active else None,'SHARKS',())
+        data['sharks']=[record(Shark(i,spawns),'sharks') for i in range(len(spawns))]
     if isinstance(data,dict) and not {'score','level_score','level_bonus_awarded'} & data.keys():
         data=copy.deepcopy(data)
         data.update(score=0,level_score=0,level_bonus_awarded=False)
@@ -471,10 +479,12 @@ def validate(data, *, parked_malibu=False):
     homes=config.BEETLES if config else SPAWNS
     birds=config.VULTURES if config else VULTURES
     gyro_spawns=getattr(config,'GYROSPHERES',())
+    shark_spawns=getattr(config,'SHARKS',())
     models={'hero':Hero(),'energy':SolarEnergy(),'solar':SolarRay(),'rest':RestPose(),'animation':HeroAnimator(),'temple_exit':TempleExit(),'hero_death':CrocodileDeath(),'resurrection':Resurrection(),
             'beetles':[BeetleMotion(i,spawns=homes) for i in range(len(homes))],
             'vultures':[Vulture(i,birds) for i in range(len(birds))],
             'gyrospheres':[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))],
+            'sharks':[Shark(i,shark_spawns) for i in range(len(shark_spawns))],
             'crocodiles':[Crocodile(*spawn) for spawn in config.CROCODILES] if config else create_crocodiles(),
             'hoplites':[Hoplite(*spawn) for spawn in getattr(config,'HOPLITES',())],
             'obelisks':([Obelisk(x,y) for x,y in config.CHECKPOINTS] if level_id>=4 else
@@ -507,7 +517,7 @@ def validate(data, *, parked_malibu=False):
         if data['hero_death']['active'] or data['lives']<1 or data['deaths']<1:raise ValueError('Résurrection invalide')
         if revival['spawned']!=(revival['elapsed']>=REAPPEAR-1e-9):raise ValueError('Résurrection incohérente')
     death=data['hero_death']
-    electrical=death['kind'] in ('beetle','vulture','scorpion','gyrosphere','lightning')
+    electrical=death['kind'] in ('beetle','vulture','scorpion','gyrosphere','shark','lightning')
     if death['kind']=='lightning' and encounter_key!='zeus':raise ValueError('Foudre hors du combat de Zeus')
     number(death['elapsed'],0,PIT_DURATION if death['kind'] in ('pit','secret_pit') else WATER_DURATION if death['kind']=='water' else WATER_FALL_DURATION if death['kind']=='water_fall' else LASER_LIMIT if death['kind'] in ('laser','fire','sword') else BLADE_DURATION if death['kind']=='blade' else BEETLE_DURATION if electrical else DEATH_DURATION)
     number(death['previous_elapsed'],0,death['elapsed'])
@@ -525,7 +535,8 @@ def validate(data, *, parked_malibu=False):
     maximum=(0 if death['kind'] in ('blade','laser','lightning','fire','water','water_fall','pit','secret_pit') else len(models['beetles'])-1 if death['kind']=='beetle' else
              len(models['vultures'])-1 if death['kind']=='vulture' else
              len(models['scorpions'])-1 if death['kind']=='scorpion' else
-             len(models['gyrospheres'])-1 if death['kind']=='gyrosphere' else 2)
+             len(models['gyrospheres'])-1 if death['kind']=='gyrosphere' else
+             len(models['sharks'])-1 if death['kind']=='shark' else 2)
     if death['kind']=='sword':maximum=0 if encounter is not None and encounter.minion_kind=='hoplites' else len(models['hoplites'])-1
     if death['kind']=='crocodile' and sewers is not None:maximum=len(models['crocodiles'])-1
     if death['kind']=='vulture' and encounter is not None and encounter.save_key=='lohengrin':maximum=0
@@ -556,6 +567,8 @@ def validate(data, *, parked_malibu=False):
                     gyro=encounter.gyros[death['index']]
                     if gyro is None or not gyro.alive:raise ValueError('Gyrosphère invoquée invalide')
             elif not data['gyrospheres'][death['index']]['alive']:raise ValueError('Gyrosphère invalide')
+        elif death['kind']=='shark':
+            if not data['sharks'] or not data['sharks'][death['index']]['alive']:raise ValueError('Requin invalide')
         elif death['kind']=='sword':
             if encounter is not None and encounter.minion_kind=='hoplites':
                 if encounter.minion is None or not encounter.minion.alive:raise ValueError('Invocation invalide')
@@ -581,6 +594,16 @@ def validate(data, *, parked_malibu=False):
         if orb['facing'] not in (-1,1):raise ValueError('Orientation de gyrosphère invalide')
         if orb['previous_death_timer']>orb['death_timer']:raise ValueError('Explosion de gyrosphère invalide')
         if orb['alive']!=(orb['state']!='dead'):raise ValueError('Gyrosphère incohérente')
+    for shark in data['sharks']:
+        for key in ('x','px'):number(shark[key],-400,length+400)
+        for key in ('y','py','lane'):number(shark[key],-400,1400)
+        for key in ('vx','vy'):number(shark[key],-1000,1000)
+        for key in ('tilt','previous_tilt'):number(shark[key],-30,30)
+        number(shark['goal_x'],-1000,length+1000)
+        for key in ('timer','previous_timer'):number(shark[key],0)
+        if shark['previous_timer']>shark['timer']:raise ValueError('Requin incohérent')
+        number(shark['cooldown'],0,SHARK_REARM);number(shark['attacks'],0,10**6,integer=True)
+        if shark['alive']!=(shark['state']!='dead'):raise ValueError('Requin incohérent')
     ending=data['temple_exit']
     from jumpingjack.castle_exit import DURATION as CASTLE_DURATION
     ending_duration=CASTLE_DURATION if level_id in (10,14) else DURATION
@@ -671,7 +694,7 @@ def restore(game,data,restore_session=True):
     game.cheats=list(data['cheats'])
     for kind,attr in (('hero','hero'),('energy','energy'),('solar','solar'),('rest','rest'),('animation','hero_animation'),('temple_exit','temple_exit'),('hero_death','hero_death'),('resurrection','resurrection')):
         vars(getattr(game,attr)).update(copy.deepcopy(data[kind]))
-    for kind,attr in (('beetles','beetle_motions'),('vultures','vultures'),('crocodiles','crocodiles'),('hoplites','hoplites'),('obelisks','obelisks'),('scorpions','scorpions'),('gyrospheres','gyrospheres'),('vases','vases')):
+    for kind,attr in (('beetles','beetle_motions'),('vultures','vultures'),('crocodiles','crocodiles'),('hoplites','hoplites'),('obelisks','obelisks'),('scorpions','scorpions'),('gyrospheres','gyrospheres'),('sharks','sharks'),('vases','vases')):
         if kind=='vases' and game.level_id in SPARSE_LEVELS:
             for values in data[kind]:vars(game.vases[values['index']]).update(copy.deepcopy(values))
             continue
@@ -699,7 +722,7 @@ def restore(game,data,restore_session=True):
         # Existing slots keep their progress; reconstruct counters already represented in them.
         game.level_stats.update(shards=len(game.taken),medallions=int(game.level_id in game.medallions.claimed_levels),
                                 kills=len(game.dead_beetles)+sum(not enemy.alive for enemies in
-                                    (game.vultures,game.crocodiles,game.hoplites,game.scorpions,game.gyrospheres) for enemy in enemies),
+                                    (game.vultures,game.crocodiles,game.hoplites,game.scorpions,game.gyrospheres,game.sharks) for enemy in enemies),
                                 props=sum(v.broken for v in game.vases))
 
 

@@ -10,6 +10,7 @@ from jumpingjack.cheat_codes import invincible
 from jumpingjack.city_press import LEVELS as PRESS_LEVELS
 from jumpingjack.gpu_render import DESIGN
 from jumpingjack.gyrosphere import POINTS as GYRO_POINTS
+from jumpingjack.shark import POINTS as SHARK_POINTS
 from jumpingjack.hades_exit import TartarusExit
 from jumpingjack.hero_death import BEETLE_STUN,LASER_IMPACT,LASER_DURATION,LASER_LIMIT,SWORD_DURATION,SWORD_IMPACT,SWORD_LAND,WATER_FALL_DEPTH,FIRE_REACTION,FIRE_DURATION
 from jumpingjack.hollywood_bin import LEVELS as BIN_LEVELS
@@ -77,7 +78,7 @@ class GameUpdate:
                         enemy=self.sobek.scorpions[self.hero_death.index]
                     elif enemy is None:
                         enemy={'beetle':self.beetle_motions,'vulture':self.vultures,
-                               'scorpion':self.scorpions,'gyrosphere':self.gyrospheres}[self.hero_death.kind][self.hero_death.index]
+                               'scorpion':self.scorpions,'gyrosphere':self.gyrospheres,'shark':self.sharks}[self.hero_death.kind][self.hero_death.index]
                     if enemy is not None:enemy.previous_clock=enemy.clock;enemy.clock+=dt
                     if self.hero_death.kind=='vulture':enemy.previous_timer=enemy.timer;enemy.timer+=dt
                 sword=self.hero_death.kind=='sword'
@@ -251,6 +252,10 @@ class GameUpdate:
                 self.cam_y+=(target_y-self.cam_y)*(1-math.exp(-5.8*dt))
         self.invuln=max(0,self.invuln-dt)
         for enemy in self.gyrospheres:enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,self.cam_y,self.cam)
+        for enemy in self.sharks:
+            event=enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,can_attack=self.invuln<=0)
+            if event=='approach':self.sound('shark_spool',lambda enemy=enemy:enemy.x)
+            elif event=='charge':self.sound('shark_rush',lambda enemy=enemy:enemy.x)
         self.notice=max(0,self.notice-dt)
         for enemy in self.crocodiles:
             event=enemy.update(enemy_dt if enemy.alive else dt,self.hero,can_attack=self.invuln<=0)
@@ -315,11 +320,14 @@ class GameUpdate:
         gyro_hit=next((enemy for enemy in self.gyrospheres if enemy.hits(self.hero)),None) if enemy_vulnerable else None
         gyro_killer=gyro_hit if not hit else None
         if gyro_hit is not None:hit=True
+        shark_hit=next((enemy for enemy in self.sharks if enemy.hits(self.hero)),None) if enemy_vulnerable else None
+        shark_killer=shark_hit if not hit else None
+        if shark_hit is not None:hit=True
         hoplite_hit=next((enemy for enemy in self.hoplites if enemy.hits(self.hero)),None) if enemy_vulnerable else None
         hoplite_killer=hoplite_hit if not hit else None
         if hoplite_hit is not None:hit=True
         if hit:
-            self.kill_hero(killer,beetle_hit,vulture_killer,laser_killer,scorpion_killer,fire_killer,water_hit,pit_hit,gyro_killer,hoplite_killer)
+            self.kill_hero(killer,beetle_hit,vulture_killer,laser_killer,scorpion_killer,fire_killer,water_hit,pit_hit,gyro_killer,hoplite_killer,shark=shark_killer)
             if self.hero_death.active or self.resurrection.active or self.state=='game_over':return
         elif self.hero.head_bump:
             self.gamepads.rumble('head_bump')
@@ -430,6 +438,9 @@ class GameUpdate:
         for enemy in self.scorpions:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
                 enemy.ignite();self.level_stats['kills']+=1;self.award_points(300);self.sound('robot_scorpion',enemy.x)
+        for enemy in self.sharks:
+            if enemy.alive and beam.colliderect(enemy.hurtbox):
+                enemy.ignite();self.level_stats['kills']+=1;self.award_points(SHARK_POINTS);self.sound('robot_scorpion',enemy.x)
         for enemy in self.gyrospheres:
             if enemy.alive and beam.colliderect(enemy.rect):
                 enemy.destroy();self.level_stats['kills']+=1;self.award_points(GYRO_POINTS);self.sound('robot_gyrosphere',enemy.x)
