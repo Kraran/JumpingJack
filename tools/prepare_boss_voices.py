@@ -1,12 +1,14 @@
 """Optimise les voix d'un boss pour le jeu.
 
 Usage : python tools/prepare_boss_voices.py sobek DOSSIER_SOURCE
-Le dossier source contient les enregistrements bruts nommés comme dans
-SOURCES (« Sobek intro.ogg », « Sobek 60.ogg »…). Pour chaque réplique :
+Le dossier source contient les enregistrements bruts dont le nom commence
+comme dans SOURCES (« Sobek intro.ogg », « Ares 60_grave_echo.ogg »…).
+Pour chaque réplique :
 silence retiré au début et à la fin, volume ramené à -16 LUFS avec un pic
 réel sous -1,5 dBTP (même niveau perçu pour toutes les répliques, sans
-écrêtage au décodage), fondus de 10 ms et 40 ms, 48 kHz stéréo comme les
-autres sons du jeu, Vorbis qualité 3. Les fichiers vont dans assets/audio
+écrêtage au décodage), fondus de 10 ms et 40 ms, Vorbis qualité 3. La
+fréquence et le nombre de canaux de la source sont gardés : une voix mono
+reste mono (moitié moins lourde, rien à perdre). Les fichiers vont dans assets/audio
 sous le nom <boss>-voice-<réplique>-v1.ogg.
 """
 import json,re,subprocess,sys
@@ -14,8 +16,8 @@ from pathlib import Path
 import imageio_ffmpeg
 
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets'/'audio'
-SOURCES={'intro':'{name} intro.ogg','fury60':'{name} 60.ogg','fury30':'{name} 30.ogg',
-         'defeat':'{name} Defaite.ogg','victory':'{name} Victoire.ogg'}
+SOURCES={'intro':'{name} intro','fury60':'{name} 60','fury30':'{name} 30',
+         'defeat':'{name} Defaite','victory':'{name} Victoire'}
 TARGET=dict(I=-16.,TP=-1.5,LRA=11.)
 TRIM=('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,'
       'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse')
@@ -32,10 +34,25 @@ def measure(path):
     return json.loads(re.search(r'\{[^{}]*"input_i"[^{}]*\}',log).group())
 
 
+def source_format(path):
+    log=ffmpeg('-i',str(path),'-f','null','-').stderr
+    stream=re.search(r'Audio: \w+, (\d+) Hz, (mono|stereo)',log)
+    return int(stream[1]),1 if stream[2]=='mono' else 2
+
+
+def find_source(folder,prefix):
+    # « Ares 60 » must not match « Ares 600 » : the prefix ends the name or is followed by a separator.
+    found=[path for path in sorted(Path(folder).glob('*.ogg'))
+           if re.fullmatch(re.escape(prefix.lower())+r'([ _\-.].*)?',path.stem.lower())]
+    if len(found)!=1:raise SystemExit(f'{prefix} : {len(found)} fichier(s) trouvé(s) dans {folder}')
+    return found[0]
+
+
 def prepare(boss,source_dir):
     report={}
     for line,pattern in SOURCES.items():
-        source=Path(source_dir)/pattern.format(name=boss.capitalize())
+        source=find_source(source_dir,pattern.format(name=boss.capitalize()))
+        rate,channels=source_format(source)
         stats=measure(source)
         norm=('loudnorm=I={I}:TP={TP}:LRA={LRA}:linear=true'.format(**TARGET)+
               f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"
@@ -43,14 +60,14 @@ def prepare(boss,source_dir):
               f":offset={stats['target_offset']}")
         target=OUT/f'{boss}-voice-{line}-v1.ogg'
         # loudnorm works at 192 kHz: fades go last, after the resampling.
-        chain=f'{TRIM},{norm},aresample=48000,afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse'
-        ffmpeg('-y','-i',str(source),'-af',chain,'-ac','2','-ar','48000','-c:a','libvorbis','-q:a','3',
+        chain=f'{TRIM},{norm},aresample={rate},afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse'
+        ffmpeg('-y','-i',str(source),'-af',chain,'-ac',str(channels),'-ar',str(rate),'-c:a','libvorbis','-q:a','3',
                '-map_metadata','-1',str(target))
         probe=ffmpeg('-i',str(target),'-af','ebur128=peak=true','-f','null','-').stderr
         loudness=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',probe)[-1])
         duration=re.search(r'Duration: (\d+):(\d+):([\d.]+)',ffmpeg('-i',str(target),'-f','null','-').stderr)
         seconds=int(duration[1])*3600+int(duration[2])*60+float(duration[3])
-        report[line]=dict(file=target.name,source=source.name,seconds=round(seconds,2),
+        report[line]=dict(file=target.name,source=source.name,rate=rate,channels=channels,seconds=round(seconds,2),
                           bytes_before=source.stat().st_size,bytes_after=target.stat().st_size,lufs=loudness)
     print(json.dumps(report,indent=2,ensure_ascii=False))
     return report

@@ -6,7 +6,7 @@ tools/prepare_boss_voices.py. A boss without files simply stays silent.
 import pygame as pg
 
 LINES=('intro','fury60','fury30','defeat','victory')
-VOICED=('sobek',)
+VOICED=('sobek','ares')
 # Fire-rate step reached (see sobek.FURY_STEPS) -> line announcing it.
 FURY_LINES={1.5:'fury60',2.:'fury30'}
 # Game states where a line keeps playing; anywhere else (pause and its

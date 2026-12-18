@@ -1,4 +1,4 @@
-"""Sobek speaks: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
+"""Sobek and Ares speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
@@ -8,10 +8,11 @@ from pathlib import Path
 import imageio_ffmpeg
 from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.sobek import Sobek
+from jumpingjack.ares import Ares
 from jumpingjack.solar import SolarRay
 from jumpingjack.energy import SolarEnergy
 from jumpingjack import boss_voices
-from jumpingjack.boss_voices import BossVoice,LINES,sound_key
+from jumpingjack.boss_voices import BossVoice,LINES,VOICED,sound_key
 
 AUDIO=Path(__file__).resolve().parents[1]/'assets'/'audio'
 
@@ -31,23 +32,28 @@ def hit_until_dead(boss):
 
 
 class VoiceFiles(unittest.TestCase):
-    def test_every_line_is_an_optimised_stereo_vorbis_file(self):
-        for line in LINES:
-            path=AUDIO/f'sobek-voice-{line}-v1.ogg'
-            self.assertTrue(path.is_file(),path)
-            self.assertLess(path.stat().st_size,400_000,path)
-            info=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-i',str(path)],
-                                capture_output=True,text=True).stderr
-            self.assertIn('Audio: vorbis, 48000 Hz, stereo',info,path)
+    def test_every_line_is_an_optimised_vorbis_file(self):
+        # Each boss keeps its recording's format: Sobek in stereo, Ares in mono.
+        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono'}
+        self.assertEqual(set(VOICED),set(formats))
+        for boss in VOICED:
+            for line in LINES:
+                path=AUDIO/f'{boss}-voice-{line}-v1.ogg'
+                self.assertTrue(path.is_file(),path)
+                self.assertLess(path.stat().st_size,400_000,path)
+                info=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-i',str(path)],
+                                    capture_output=True,text=True).stderr
+                self.assertIn(f'Audio: vorbis, {formats[boss]}',info,path)
 
 
 class FuryEvent(unittest.TestCase):
     def test_fury_is_announced_once_when_crossing_60_then_30_percent(self):
-        events=hit_until_dead(Sobek())
-        fury=[hp for hp,names in events if 'fury' in names]
-        # 12 hp: below 60 % from 7 hp (< 7.2), below 30 % from 3 hp (< 3.6).
-        self.assertEqual(fury,[7,3])
-        self.assertIn('defeat',events[-1][1]);self.assertNotIn('fury',events[-1][1])
+        for cls in (Sobek,Ares):
+            events=hit_until_dead(cls())
+            fury=[hp for hp,names in events if 'fury' in names]
+            # 12 hp: below 60 % from 7 hp (< 7.2), below 30 % from 3 hp (< 3.6).
+            self.assertEqual(fury,[7,3],cls.__name__)
+            self.assertIn('defeat',events[-1][1]);self.assertNotIn('fury',events[-1][1])
 
 
 class FakeChannel:
@@ -89,7 +95,7 @@ class VoiceMixin(unittest.TestCase):
         g.boss_voice('defeat');self.assertIs(channel.get_sound(),other)
 
     def test_silent_bosses_and_the_title_demo(self):
-        g=FakeGame();g.sobek.save_key='ares';self.assertIsNone(g.boss_voice('intro'))
+        g=FakeGame();g.sobek.save_key='m16';self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.is_attract=True;self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.sobek=None;self.assertIsNone(g.boss_voice('intro'))
         self.assertEqual(g.played,[])
@@ -108,11 +114,16 @@ class VoiceIntegration(unittest.TestCase):
     def test_sounds_are_loaded_when_the_mixer_works(self):
         if not self.g.sounds:self.skipTest('pas de mixeur audio')
         for line in LINES:self.assertIn(sound_key('sobek',line),self.g.sounds)
-        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key('sobek',line) for line in LINES})
+        self.assertEqual(set(boss_voices.load(AUDIO)),{sound_key(boss,line) for boss in VOICED for line in LINES})
+        for line in LINES:self.assertIn(sound_key('ares',line),self.g.sounds)
 
     def test_intro_at_arena_entry_but_not_after_a_death(self):
         g=self.g;g.enter_sobek();self.assertEqual(self.lines,['intro'])
         g.kill_hero();g.respawn_hero();self.assertEqual(self.lines,['intro'])
+
+    def test_ares_speaks_at_his_arena_entry(self):
+        g=self.g;g.start_level(8);g.state='play';g.enter_sobek()
+        self.assertEqual(g.sobek.save_key,'ares');self.assertEqual(self.lines,['intro'])
 
     def test_fury_and_defeat_lines_follow_the_boss_events(self):
         g=self.g;g.enter_sobek();self.lines.clear();g.invuln=100;g.sobek.state='idle'

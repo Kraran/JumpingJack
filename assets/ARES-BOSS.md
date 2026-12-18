@@ -30,6 +30,10 @@ L'état d'Arès est facultatif sous la clé `ares` dans la sauvegarde, distinct 
 
 Aux cycles suivants : mêmes PV, délais, énergie et minion ; vitesse des projectiles 340/374/408 puis plafond, comme Sobek. Les règles de cycles hors arène, le retour 20→01 et les autres fins de monde sont inchangés.
 
+## Voix d'Arès
+
+Mêmes moments que Sobek (détails dans `SOBEK-BOSS.md`) : introduction à l'entrée dans l'arène, fureur à 7 PV sur 12 (tirs ×1,5) puis à 3 PV (×2), défaite au dernier coup, victoire au Game Over dans l'arène. Fichiers `ares-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py ares DOSSIER` depuis les enregistrements « Ares … _grave_echo.ogg » : mono 44,1 kHz gardé, silences retirés, volume relevé de -24 à -16 LUFS comme Sobek. 17,4 s au total, 154 Ko.
+
 ## Ressources et outils
 
 `ares.py` adapte le modèle commun sans dupliquer sa simulation. `ares_art.py` charge le marbre, les consoles et l'atlas d'Arès. `tools/prepare_ares.py` prépare hors rendu un atlas de 20 images comprenant actions, transitions, invocations et défaite, ainsi que les masques et le sol à sa hauteur physique. L'estrade utilise `ares-dais-v2.png`, avec surface horizontale jusqu'aux deux extrémités. Les consoles s'ancrent dans la pile de marbre gauche, jamais dans le ciel. Les images et légendes sont préchargées sur GPU ; aucune transformation de ressource dans le rendu.
