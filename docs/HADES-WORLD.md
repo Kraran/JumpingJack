@@ -65,6 +65,10 @@ parcours indépendants en hot seat et prise en compte dans le Rewind.
 Les transitions vident l’historique temporel. Sauvegardes uniquement sur
 les bilans ; aucun nouveau format obligatoire ni migration.
 
+## Voix d'Hadès
+
+Hadès parle aux mêmes moments que Sobek et Arès (détails dans `assets/SOBEK-BOSS.md`) : introduction à l'entrée de son arène, fureur à 8 PV sur 15 (tirs ×1,5) puis à 4 PV (×2), défaite au dernier coup, victoire au Game Over dans l'arène. Fichiers `assets/audio/hades-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py hades DOSSIER` : stéréo 44,1 kHz gardé, silences retirés, -16 LUFS. 24,3 s au total, 316 Ko.
+
 ## Vérification et limites
 
 - 123 tests de régression réussis, dont 11 consacrés à l’Hadès : sauts réels,
