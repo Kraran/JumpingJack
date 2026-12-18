@@ -487,15 +487,23 @@ class MenuFlow:
         if self.menu.message:self.text(self.menu.message,(VIEW_W/2,566),16,GOLD,center=True,max_width=VIEW_W-100)
 
     def game_over_action(self,action):
-        """Game Over offers a new game or loading a save; a match only goes on."""
+        """Game Over offers a new game, loading a save or the main menu; a match only goes on."""
         if self.hotseat is not None:
             if action=='activate':self.continue_or_restart()
             return
         if action in ('left','right','up','down'):
-            self.menu.selected['game_over']^=1;self.menu.message='';self.menu_sound('move');return
+            step=-1 if action in ('left','up') else 1
+            self.menu.selected['game_over']=(self.menu.selected['game_over']+step)%len(ACTIONS['game_over'])
+            self.menu.message='';self.menu_sound('move');return
         if action!='activate':return
-        if ACTIONS['game_over'][self.menu.selected['game_over']]=='new_game':
+        choice=ACTIONS['game_over'][self.menu.selected['game_over']]
+        if choice=='new_game':
             self.continue_or_restart();return
+        if choice=='main_menu':
+            # Like the pause's main menu: the high score page, if any, leads to the title.
+            self.menu.selected['title']=0
+            if not self.offer_high_score('title'):self.run_score_handled=True;self.enter_menu('title')
+            self.menu_sound('confirm');return
         # The lost run's high score is recorded first, as for a new game:
         # its page comes back here, still on « Charger une partie ».
         if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):

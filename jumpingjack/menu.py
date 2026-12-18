@@ -35,7 +35,7 @@ ITEMS={
     'pause':(('resume','Reprendre'),('settings','Configuration'),('load','Charger une partie'),('new_game','Nouvelle partie'),
              ('main_menu','Menu principal'),('help','Aide'),('quit','Quitter')),
     'win':(('continue','Continuer'),('save','Sauvegarder')),
-    'game_over':(('new_game','Nouvelle partie'),('load','Charger une partie')),
+    'game_over':(('new_game','Nouvelle partie'),('load','Charger une partie'),('main_menu','Menu principal')),
     'settings':(('display','Affichage'),('vsync','Synchro verticale'),('sound','Effets sonores'),('rumble','Vibrations manette'),
                 ('fps','Compteur FPS'),('controls','Commandes'),('language','Langue'),('music','Musique des menus'),
                 ('bezel','Cadre d’écran'),('back','Retour')),
@@ -214,7 +214,7 @@ class StartMenu:
                 return buttons()
             from jumpingjack.results_art import buttons
             return buttons(self.results_boss)
-        if page=='game_over':return [pg.Rect(328,492,300,48),pg.Rect(652,492,300,48)]
+        if page=='game_over':return [pg.Rect(230+i*280,492,260,48) for i in range(3)]
         if page=='help':return list(game_help.RECTANGLES)
         if page=='about':return list(about.RECTANGLES)
         if page in ('handoff','matchover'):return [pg.Rect(108,570,460,54)]

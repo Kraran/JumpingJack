@@ -162,10 +162,12 @@ class GameInput:
         if self.state=='game_over':
             horizontal=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal
             before=self.menu.selected['game_over']
-            # Either stick direction switches between the two buttons, with its sound.
-            moved=self.menu.pad_move('game_over',pad.menu_axis,horizontal,self.time) or before!=self.menu.selected['game_over']
+            # Either stick direction steps through the buttons, with its sound.
+            sideways=self.menu.pad_move('game_over',pad.menu_axis,horizontal,self.time)
+            stepped=before!=self.menu.selected['game_over']
             self.menu.selected['game_over']=before
-            if moved:self.game_over_action('right')
+            if sideways:self.game_over_action('right' if horizontal>0 else 'left')
+            elif stepped:self.game_over_action('down' if pad.menu_axis>0 else 'up')
             if pad.confirm_pressed or (not pad.mapped and (pad.start_pressed or pad.jump_pressed)):
                 self.game_over_action('activate')
         elif self.state=='win' and (pad.confirm_pressed or (not pad.mapped and (pad.start_pressed or pad.jump_pressed))):
@@ -304,7 +306,7 @@ class GameInput:
                     elif self.bindings.key('confirm',e.key,mods) and self.state=='game_over':
                         self.game_over_action('activate')
                     elif self.state=='game_over' and any(self.bindings.key(b,e.key,mods) for b in ('menu_left','menu_right','menu_up','menu_down')):
-                        self.game_over_action('right')
+                        self.game_over_action('left' if self.bindings.key('menu_left',e.key,mods) or self.bindings.key('menu_up',e.key,mods) else 'right')
                     elif self.bindings.key('confirm',e.key,mods) and self.state=='win':
                         self.continue_or_restart()
                     elif self.bindings.key('restart',e.key,mods) and self.state in ('play','pause') and not (self.hero_death.active or self.resurrection.active):
