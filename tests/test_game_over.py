@@ -135,12 +135,16 @@ class GameOverLoadTests(unittest.TestCase):
         g=self.g;g.saves.write(0,self.saved)
         g.handle_pad(PadSnapshot(menu_horizontal=1));g.handle_pad(PadSnapshot())
         self.assertEqual(g.menu.selected['game_over'],1)
+        g.handle_pad(PadSnapshot(menu_horizontal=1));g.handle_pad(PadSnapshot())
+        self.assertEqual(g.menu.selected['game_over'],2)
+        g.handle_pad(PadSnapshot(menu_horizontal=-1));g.handle_pad(PadSnapshot())
+        self.assertEqual(g.menu.selected['game_over'],1)
         g.handle_pad(PadSnapshot(menu_axis=1));g.handle_pad(PadSnapshot())
-        self.assertEqual(g.menu.selected['game_over'],0)
-        g.handle_pad(PadSnapshot(menu_axis=1))
+        self.assertEqual(g.menu.selected['game_over'],2)
+        g.handle_pad(PadSnapshot(menu_axis=-1))
         g.handle_pad(PadSnapshot(confirm_pressed=True));self.assertEqual(g.state,'load')
         g.menu_action('back')
-        # A click outside both buttons does nothing; on one, it acts.
+        # A click outside the buttons does nothing; on one, it acts.
         with patch.object(g,'menu_pointer',return_value=(640,650)):
             self.assertFalse(g.menu.pointer('game_over',g.menu_pointer((0,0))))
         rect=g.menu.rectangles('game_over')[0]
@@ -151,3 +155,24 @@ class GameOverLoadTests(unittest.TestCase):
         g.game_over_action('right');self.assertEqual(g.menu.selected['game_over'],0)
         g.game_over_action('activate');g.hotseat.next_turn.assert_called_once_with(g,finished=True)
         g.hotseat=None
+
+    def test_main_menu_records_the_high_score_then_shows_the_title(self):
+        g=self.g;g.player='ABC';g.score=4321
+        g.game_over_action('left');self.assertEqual(g.menu.selected['game_over'],2)
+        g.game_over_action('activate')
+        self.assertEqual(g.state,'highscores');self.assertEqual(g.high_scores.entries[0]['initials'],'ABC')
+        g.menu_action('back');self.assertEqual((g.state,g.menu.selected['title']),('title',0))
+        g.player=None;g.new_game();g.start_level(3);g.state='game_over';g.score=0;g.menu.selected['game_over']=2
+        g.game_over_action('activate');self.assertEqual(g.state,'title')
+
+    def test_keyboard_arrows_step_both_ways(self):
+        import pygame as pg
+        from jumpingjack.gamepad import PadSnapshot
+        g=self.g
+        for key,expected in ((pg.K_RIGHT,1),(pg.K_RIGHT,2),(pg.K_RIGHT,0),(pg.K_LEFT,2),(pg.K_UP,1)):
+            event=pg.event.Event(pg.KEYDOWN,key=key,mod=0,unicode='')
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'),\
+                 patch('jumpingjack.main.pg.event.get',return_value=[event]),\
+                 patch.object(g.gamepads,'poll',return_value=PadSnapshot()):
+                g.run(frames=1)
+            self.assertEqual((g.state,g.menu.selected['game_over']),('game_over',expected))

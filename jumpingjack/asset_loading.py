@@ -250,7 +250,7 @@ class AssetLoading:
             for label in ('Capture enregistrée dans data/captures/.','Échec de la capture d’écran.'):
                 self.cache_text(label,14,GOLD,outlined=True)
             self.cache_text('Vous avez perdu toutes vos vies.',24)
-            for label in ('Nouvelle partie','Charger une partie'):
+            for label in ('Nouvelle partie','Charger une partie','Menu principal'):
                 for color in (GOLD,MENU_WHITE,MENU_DISABLED):self.cache_text(label,21,color)
             self.cache_text('Aucune sauvegarde pour l’instant.',16,GOLD)
             # Control hints name only the device in use: warm the keyboard and controller versions.
