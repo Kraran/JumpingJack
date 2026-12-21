@@ -1,4 +1,4 @@
-"""Sobek, Ares, Hades and Lohengrin speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
+"""Sobek, Ares, Hades, Lohengrin and M-16 speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
@@ -11,6 +11,7 @@ from jumpingjack.sobek import Sobek
 from jumpingjack.ares import Ares
 from jumpingjack.hades import Hades
 from jumpingjack.lohengrin import Lohengrin
+from jumpingjack.m16 import M16
 from jumpingjack.solar import SolarRay
 from jumpingjack.energy import SolarEnergy
 from jumpingjack import boss_voices
@@ -36,7 +37,7 @@ def hit_until_dead(boss):
 class VoiceFiles(unittest.TestCase):
     def test_every_line_is_an_optimised_vorbis_file(self):
         # Each boss keeps its recording's format: Sobek in stereo, Ares in mono.
-        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono','hades':'44100 Hz, stereo','lohengrin':'44100 Hz, mono'}
+        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono','hades':'44100 Hz, stereo','lohengrin':'44100 Hz, mono','m16':'44100 Hz, mono'}
         self.assertEqual(set(VOICED),set(formats))
         for boss in VOICED:
             for line in LINES:
@@ -51,7 +52,7 @@ class VoiceFiles(unittest.TestCase):
 class FuryEvent(unittest.TestCase):
     def test_fury_is_announced_once_when_crossing_60_then_30_percent(self):
         # Lohengrin never shoots, but still announces each step of his fury.
-        for cls in (Sobek,Ares,Lohengrin):
+        for cls in (Sobek,Ares,Lohengrin,M16):
             events=hit_until_dead(cls())
             fury=[hp for hp,names in events if 'fury' in names]
             # 12 hp: below 60 % from 7 hp (< 7.2), below 30 % from 3 hp (< 3.6).
@@ -101,7 +102,7 @@ class VoiceMixin(unittest.TestCase):
         g.boss_voice('defeat');self.assertIs(channel.get_sound(),other)
 
     def test_silent_bosses_and_the_title_demo(self):
-        g=FakeGame();g.sobek.save_key='m16';self.assertIsNone(g.boss_voice('intro'))
+        g=FakeGame();g.sobek.save_key='pyroclaste';self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.is_attract=True;self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.sobek=None;self.assertIsNone(g.boss_voice('intro'))
         self.assertEqual(g.played,[])

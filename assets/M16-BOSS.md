@@ -92,6 +92,10 @@ le plafond de huit. Aucun multiplicateur général n’est appliqué à ces atta
 Après neutralisation et une explosion de 2,5 s suivie d’une courte accalmie, récompense de niveau
 une seule fois, puis Atlas vers Hollywood, niveau 17.
 
+## Voix de M-16
+
+Mêmes moments que les autres boss (détails dans `SOBEK-BOSS.md`) : introduction à l'entrée dans l'arène, fureur à 7 PV sur 12 (lasers ×1,5) puis à 3 PV (×2), défaite au dernier coup (avec l'explosion finale), victoire au Game Over dans l'arène. Fichiers `m16-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py m16 DOSSIER` : mono 44,1 kHz gardé, silences retirés, -16 LUFS (intro à -17,7, limitée par son pic). 15,6 s au total, 151 Ko.
+
 ## Ressources et contrôles
 
 Sources, prompts exacts et images préparées : `assets/m16/`. Images générées
