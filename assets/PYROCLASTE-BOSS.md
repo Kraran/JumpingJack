@@ -97,6 +97,10 @@ spatialisation existante conservés. Préparation reproductible :
 `tools/prepare_pyroclaste_user_flame.py`. L'ancien souffle synthétique et le
 brasier final sont préservés.
 
+## Voix de Pyroclaste
+
+Mêmes moments que les autres boss (détails dans `SOBEK-BOSS.md`) : introduction à l'entrée dans l'arène, fureur à 8 PV sur 15 (flammes ×1,5) puis à 4 PV (×2), défaite au dernier coup, victoire au Game Over dans l'arène. Trois enregistrements seulement : l'introduction sert aussi pour la victoire, et la réplique de fureur pour les deux seuils (`SHARED_LINES` de `jumpingjack/boss_voices.py`). Fichiers `pyroclaste-voice-{intro,fury60,defeat}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py pyroclaste DOSSIER` depuis « Pyroclaste intro et Victoire », « Pyroclaste 60 et 30 » et « Pyroclaste Defaite » : image de pochette retirée, format gardé (intro et défaite en stéréo, fureur en mono), silences retirés, -16 LUFS (les sources stéréo étaient à -8 et -9,6, avec un pic au-dessus de 0 dB). 20 s au total, 219 Ko.
+
 ## Arène, énergie et reprise
 
 Écran fixe, plateformes contre le mur gauche à y=525/385/245, largeurs

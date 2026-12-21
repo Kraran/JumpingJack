@@ -50,7 +50,7 @@ Sobek parle à cinq moments, au centre, au volume des effets sonores :
 | Défaite | `sobek-voice-defeat-v1.ogg` | Dernier coup du héros |
 | Victoire | `sobek-voice-victory-v1.ogg` | Game Over dans l'arène |
 
-Une seule réplique à la fois : une nouvelle coupe la précédente. Une réplique attend pendant la pause et ses sous-menus, puis reprend. Pas de voix dans la démo de l'écran titre. Arès, Hadès, Lohengrin, M-16 et Zeus parlent aux mêmes moments (voir `ARES-BOSS.md`, `docs/HADES-WORLD.md`, `LOHENGRIN-BOSS.md`, `M16-BOSS.md` et `docs/ZEUS-SECRET-BOSS.md`). Les autres boss restent muets tant que leurs fichiers `<boss>-voice-<réplique>-v1.ogg` n'existent pas et que leur clé manque à la liste `VOICED` de `jumpingjack/boss_voices.py`.
+Une seule réplique à la fois : une nouvelle coupe la précédente. Une réplique attend pendant la pause et ses sous-menus, puis reprend. Pas de voix dans la démo de l'écran titre. Tous les boss parlent aux mêmes moments (voir `ARES-BOSS.md`, `docs/HADES-WORLD.md`, `LOHENGRIN-BOSS.md`, `M16-BOSS.md`, `docs/ZEUS-SECRET-BOSS.md` et `PYROCLASTE-BOSS.md`). Un boss peut dire le même enregistrement à deux moments (`SHARED_LINES`). Les autres boss restent muets tant que leurs fichiers `<boss>-voice-<réplique>-v1.ogg` n'existent pas et que leur clé manque à la liste `VOICED` de `jumpingjack/boss_voices.py`.
 
 Les enregistrements bruts passent par `python tools/prepare_boss_voices.py sobek DOSSIER` : silences retirés au début et à la fin, -16 LUFS et pic réel sous -1,5 dBTP, fréquence et canaux de la source gardés (ici 48 kHz stéréo), Vorbis qualité 3. Total 1,15 Mo au lieu de 1,51 Mo ; chargés au démarrage en 0,25 s, 16 Mo en mémoire.
 

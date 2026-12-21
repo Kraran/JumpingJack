@@ -11,11 +11,13 @@ fréquence et le nombre de canaux de la source sont gardés : une voix mono
 reste mono (moitié moins lourde, rien à perdre). Les fichiers vont dans assets/audio
 sous le nom <boss>-voice-<réplique>-v1.ogg.
 """
-import json,re,subprocess,sys
+import json,os,re,subprocess,sys
 from pathlib import Path
 import imageio_ffmpeg
 
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'assets'/'audio'
+sys.path.insert(0,str(ROOT));os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT','1')
+from jumpingjack.boss_voices import SHARED_LINES  # noqa: E402
 SOURCES={'intro':'{name} intro','fury60':'{name} 60','fury30':'{name} 30',
          'defeat':'{name} Defaite','victory':'{name} Victoire'}
 TARGET=dict(I=-16.,TP=-1.5,LRA=11.)
@@ -60,7 +62,7 @@ def encode(source,target,lufs=TARGET['I']):
           f":offset={stats['target_offset']}")
     # loudnorm works at 192 kHz: fades go last, after the resampling.
     chain=f'{TRIM},{norm},aresample={rate},afade=t=in:d=0.01,areverse,afade=t=in:d=0.04,areverse'
-    ffmpeg('-y','-i',str(source),'-af',chain,'-ac',str(channels),'-ar',str(rate),'-c:a','libvorbis','-q:a','3',
+    ffmpeg('-y','-i',str(source),'-vn','-af',chain,'-ac',str(channels),'-ar',str(rate),'-c:a','libvorbis','-q:a','3',
            '-map_metadata','-1',str(target))
     probe=ffmpeg('-i',str(target),'-af','ebur128=peak=true','-f','null','-').stderr
     loudness=float(re.findall(r'I:\s+(-?[\d.]+) LUFS',probe)[-1])
@@ -73,6 +75,8 @@ def encode(source,target,lufs=TARGET['I']):
 def prepare(boss,source_dir):
     report={}
     for line,pattern in SOURCES.items():
+        # One recording for two moments (« Pyroclaste intro et Victoire ») : one file.
+        if line in SHARED_LINES.get(boss,{}):continue
         source=find_source(source_dir,pattern.format(name=boss.capitalize()))
         report[line]=encode(source,OUT/f'{boss}-voice-{line}-v1.ogg')
     for line,(pattern,lufs) in EXTRA.get(boss,{}).items():
