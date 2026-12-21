@@ -58,6 +58,10 @@ des éclats et minion ne sont pas multipliés aux cycles suivants ; vitesse des
 éclairs 340/374/408 puis plafond, comme les projectiles d’Arès. La vie offerte
 reste une seule vie à chaque victoire, indépendamment du cycle.
 
+## Voix de Zeus
+
+Mêmes moments que les autres boss (détails dans `assets/SOBEK-BOSS.md`) : introduction à l'entrée dans l'arène, fureur à 8 PV sur 15 (tirs ×1,5) puis à 4 PV (×2), défaite au dernier coup, victoire au Game Over dans l'arène. Fichiers `assets/audio/zeus-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py zeus DOSSIER` : stéréo 44,1 kHz gardé, silences retirés, -16 LUFS (les sources allaient de -11,5 à -16,4). 24,4 s au total, 329 Ko.
+
 ## Ressources et état
 
 Les ressources sources sont produites avec imagegen intégré depuis la maquette
