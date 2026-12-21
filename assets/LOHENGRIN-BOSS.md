@@ -53,6 +53,10 @@ l’attaquant de l’arène. Le hot seat conserve les rencontres indépendamment
 Les sauvegardes actuelles hors arène restent hors arène ; aucun changement
 de tracé, de version de sauvegarde ou migration n’est ajouté.
 
+## Voix de Lohengrin
+
+Mêmes moments que Sobek, Arès et Hadès (détails dans `SOBEK-BOSS.md`) : introduction à l'entrée dans l'arène, fureur à 7 PV sur 12 puis à 3 PV, défaite au dernier coup, victoire au Game Over dans l'arène. Lohengrin ne tire pas : ses répliques de fureur suivent seulement les seuils de vie. Fichiers `lohengrin-voice-{intro,fury60,fury30,defeat,victory}-v1.ogg`, préparés par `python tools/prepare_boss_voices.py lohengrin DOSSIER` : mono 44,1 kHz gardé, silences retirés, volume ramené à -16 LUFS (les sources allaient de -17 à -28). 21,2 s au total, 200 Ko.
+
 ## Ressources et animation
 
 Sources et prompts exacts : [lohengrin/PROMPTS.json](lohengrin/PROMPTS.json).

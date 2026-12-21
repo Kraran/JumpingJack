@@ -6,7 +6,7 @@ tools/prepare_boss_voices.py. A boss without files simply stays silent.
 import pygame as pg
 
 LINES=('intro','fury60','fury30','defeat','victory')
-VOICED=('sobek','ares','hades')
+VOICED=('sobek','ares','hades','lohengrin')
 # Lines said outside the fight, played by their own scene.
 EXTRA_LINES={'hades':('distant',)}
 # Fire-rate step reached (see sobek.FURY_STEPS) -> line announcing it.
