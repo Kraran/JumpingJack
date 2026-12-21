@@ -1,4 +1,4 @@
-"""Sobek, Ares and Hades speak: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
+"""Every boss speaks: intro, fury at 60 % and 30 % of life, defeat, and the hero's game over."""
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
@@ -10,10 +10,14 @@ from jumpingjack.main import Game,Hero,STEP
 from jumpingjack.sobek import Sobek
 from jumpingjack.ares import Ares
 from jumpingjack.hades import Hades
+from jumpingjack.lohengrin import Lohengrin
+from jumpingjack.m16 import M16
+from jumpingjack.zeus import Zeus
+from jumpingjack.pyroclaste import Pyroclaste
 from jumpingjack.solar import SolarRay
 from jumpingjack.energy import SolarEnergy
 from jumpingjack import boss_voices
-from jumpingjack.boss_voices import BossVoice,LINES,VOICED,sound_key
+from jumpingjack.boss_voices import BossVoice,LINES,VOICED,sound_key,voice_file
 
 AUDIO=Path(__file__).resolve().parents[1]/'assets'/'audio'
 
@@ -34,30 +38,47 @@ def hit_until_dead(boss):
 
 class VoiceFiles(unittest.TestCase):
     def test_every_line_is_an_optimised_vorbis_file(self):
-        # Each boss keeps its recording's format: Sobek in stereo, Ares in mono.
-        formats={'sobek':'48000 Hz, stereo','ares':'44100 Hz, mono','hades':'44100 Hz, stereo'}
+        # Each recording keeps its format: Sobek in stereo, Ares in mono…
+        stereo,mono='44100 Hz, stereo','44100 Hz, mono'
+        formats={'sobek':'48000 Hz, stereo','ares':mono,'hades':stereo,'lohengrin':mono,'m16':mono,'zeus':stereo,
+                 'pyroclaste':{'intro':stereo,'defeat':stereo,'fury60':mono}}
         self.assertEqual(set(VOICED),set(formats))
         for boss in VOICED:
             for line in LINES:
-                path=AUDIO/f'{boss}-voice-{line}-v1.ogg'
+                path=AUDIO/voice_file(boss,line)
                 self.assertTrue(path.is_file(),path)
                 self.assertLess(path.stat().st_size,400_000,path)
                 info=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-i',str(path)],
                                     capture_output=True,text=True).stderr
-                self.assertIn(f'Audio: vorbis, {formats[boss]}',info,path)
+                expected=formats[boss] if isinstance(formats[boss],str) else formats[boss][path.stem.split('-')[2]]
+                self.assertIn(f'Audio: vorbis, {expected}',info,path)
+                # No cover picture left in the file (some recordings carry one).
+                self.assertNotIn('Video:',info,path)
+
+    def test_pyroclaste_says_one_recording_at_two_moments(self):
+        self.assertEqual(voice_file('pyroclaste','victory'),voice_file('pyroclaste','intro'))
+        self.assertEqual(voice_file('pyroclaste','fury30'),voice_file('pyroclaste','fury60'))
+        self.assertEqual(voice_file('sobek','victory'),'sobek-voice-victory-v1.ogg')
+        sounds=boss_voices.load(AUDIO)
+        if sounds:
+            for line in LINES:self.assertIn(sound_key('pyroclaste',line),sounds)
+        self.assertEqual(sorted(p.name for p in AUDIO.glob('pyroclaste-voice-*.ogg')),
+                         ['pyroclaste-voice-defeat-v1.ogg','pyroclaste-voice-fury60-v1.ogg','pyroclaste-voice-intro-v1.ogg'])
 
 
 class FuryEvent(unittest.TestCase):
     def test_fury_is_announced_once_when_crossing_60_then_30_percent(self):
-        for cls in (Sobek,Ares):
+        # Lohengrin never shoots, but still announces each step of his fury.
+        for cls in (Sobek,Ares,Lohengrin,M16):
             events=hit_until_dead(cls())
             fury=[hp for hp,names in events if 'fury' in names]
             # 12 hp: below 60 % from 7 hp (< 7.2), below 30 % from 3 hp (< 3.6).
             self.assertEqual(fury,[7,3],cls.__name__)
             self.assertIn('defeat',events[-1][1]);self.assertNotIn('fury',events[-1][1])
-        # Hades has 15 hp: below 60 % from 8 hp (< 9), below 30 % from 4 hp (< 4.5).
-        events=hit_until_dead(Hades())
-        self.assertEqual([hp for hp,names in events if 'fury' in names],[8,4])
+        # Hades, Zeus and Pyroclaste have 15 hp: below 60 % from 8 hp (< 9), below 30 % from 4 hp (< 4.5).
+        for cls in (Hades,Zeus,Pyroclaste):
+            events=hit_until_dead(cls())
+            self.assertEqual([hp for hp,names in events if 'fury' in names],[8,4],cls.__name__)
 
 
 class FakeChannel:
@@ -99,7 +120,7 @@ class VoiceMixin(unittest.TestCase):
         g.boss_voice('defeat');self.assertIs(channel.get_sound(),other)
 
     def test_silent_bosses_and_the_title_demo(self):
-        g=FakeGame();g.sobek.save_key='m16';self.assertIsNone(g.boss_voice('intro'))
+        g=FakeGame();g.sobek.save_key='unknown';self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.is_attract=True;self.assertIsNone(g.boss_voice('intro'))
         g=FakeGame();g.sobek=None;self.assertIsNone(g.boss_voice('intro'))
         self.assertEqual(g.played,[])

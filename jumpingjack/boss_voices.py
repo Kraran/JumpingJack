@@ -6,7 +6,9 @@ tools/prepare_boss_voices.py. A boss without files simply stays silent.
 import pygame as pg
 
 LINES=('intro','fury60','fury30','defeat','victory')
-VOICED=('sobek','ares','hades')
+VOICED=('sobek','ares','hades','lohengrin','m16','zeus','pyroclaste')
+# A boss may say the same recording at two moments: line -> line whose file it uses.
+SHARED_LINES={'pyroclaste':{'victory':'intro','fury30':'fury60'}}
 # Lines said outside the fight, played by their own scene.
 EXTRA_LINES={'hades':('distant',)}
 # Fire-rate step reached (see sobek.FURY_STEPS) -> line announcing it.
@@ -23,9 +25,13 @@ def load(folder):
     sounds={}
     for boss in VOICED:
         for line in LINES+EXTRA_LINES.get(boss,()):
-            try:sounds[sound_key(boss,line)]=pg.mixer.Sound(str(folder/f'{boss}-voice-{line}-v1.ogg'))
+            try:sounds[sound_key(boss,line)]=pg.mixer.Sound(str(folder/voice_file(boss,line)))
             except (pg.error,OSError,FileNotFoundError):pass
     return sounds
+
+
+def voice_file(boss,line):
+    return f'{boss}-voice-{SHARED_LINES.get(boss,{}).get(line,line)}-v1.ogg'
 
 
 class BossVoice:
