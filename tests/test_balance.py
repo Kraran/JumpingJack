@@ -65,7 +65,9 @@ class BalanceIntegrationTests(unittest.TestCase):
         g=self.g
         for level in range(1,9):
             g.start_level(level);g.state='play';snapshot=json.loads(json.dumps(capture(g)))
-            self.assertNotIn('difficulty',json.dumps(snapshot))
+            # Only the player's mode is saved. Enemy profiles come from the level.
+            self.assertEqual(snapshot['difficulty'],'normal')
+            self.assertNotIn('"difficulty":',json.dumps(list(snapshot.values())))
             g.new_game();restore(g,snapshot);self.assertEqual(json.loads(json.dumps(capture(g))),snapshot)
             g.respawn_hero()
             for name in ('beetle_motions','crocodiles','vultures','scorpions','hoplites'):

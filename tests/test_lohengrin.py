@@ -181,6 +181,8 @@ class SwanKnightGame(unittest.TestCase):
             g.sound('knight_destruction',760)
             self.assertIs(play.call_args.args[0],g.sounds['knight_destruction'])
             self.assertTrue(g.enter_crypt())
+            self.assertIs(play.call_args.args[0],g.sounds['secret_discovery'])
+            g.sound('checkpoint',760)
             self.assertIs(play.call_args.args[0],g.cave_sounds['checkpoint'])
             for name in ('jump','gem','medallion','life','knight_destruction','sword_death'):
                 g.sound(name,760)

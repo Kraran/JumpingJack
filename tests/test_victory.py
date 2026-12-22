@@ -33,7 +33,7 @@ class VictoryTests(unittest.TestCase):
                 for label in ('Continuer','Sauvegarder','Éclats ramassés','Ennemis vaincus','Vies perdues','Temps'):
                     self.assertIn(label,calls)
                 values=[call.args[1] for call in number.call_args_list]
-                for value in (3,1,7,4,2,'02:05'):self.assertIn(value,values)
+                for value in (3,1,7,4,2,'02:05.90'):self.assertIn(value,values)
                 self.assertEqual(json.loads(json.dumps(capture(g))),before)
 
     def test_results_preserve_numbers_in_every_supported_language(self):

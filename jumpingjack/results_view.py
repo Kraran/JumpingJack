@@ -119,7 +119,7 @@ def draw_results(game):
         else:
             world_heading=translate('MONDE {world} TERMINÉ',language).format(world=world+1)
             caption=f'{world_heading} · {subtitle}'
-        text(caption,(382,108),16,center=True,max_width=690,outlined=bool(secret))
+        game.text(caption,(382,108),16,center=True,max_width=690,outlined=bool(secret),translated=True)
         game.canvas.blit_native(art.wings,(382,154),'midtop')
         art.number(game,f'{shown:,}'.replace(',',' '),(1012,30),68,450)
         game.canvas.blit_native(art.small_wings,(1012,111),'midtop')
@@ -145,7 +145,7 @@ def draw_results(game):
         text(destination,(1012,598),13,MUTED,center=True,max_width=445)
     else:
         text(heading,(640,36),36,gold,center=True,serif=True,max_width=1090)
-        text(subtitle,(640,93),17,center=True,max_width=1050)
+        game.text(subtitle,(640,93),17,center=True,max_width=1050,translated=True)
         game.canvas.blit_native(art.wings,(640,125),'midtop')
         for index,(label,icon,value) in enumerate(rows):
             x=128+index%3*346;y=201+index//3*106

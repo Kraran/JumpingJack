@@ -38,3 +38,6 @@ Thumbs.db
 /.venv-build/
 /build/
 /dist/
+
+# Enregistrements de travail. Les voix du jeu sont dans assets/audio/.
+/Voix/
