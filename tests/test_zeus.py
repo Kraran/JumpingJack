@@ -59,6 +59,64 @@ class ZeusRules(unittest.TestCase):
             self.assertEqual(pg.image.tobytes(bank.subsurface((sx+x,sy+y,w,h)),'RGBA'),
                              pg.image.tobytes(heads.subsurface((tile%cols*w,tile//cols*h,w,h)),'RGBA'))
 
+    def test_guard_motion_keeps_visible_chest_and_belt_fixed(self):
+        import pygame as pg
+        from jumpingjack.zeus import geometry
+        atlas=pg.image.load(str(Path(__file__).resolve().parents[1]/'assets/zeus/atlas.png'))
+        frames=geometry()['frames']
+        base=atlas.subsurface(frames['guard-0']['area'])
+        for step in range(1,37):
+            frame=frames[f'guard-{step}']
+            pose=atlas.subsurface(frame['area'])
+            # The low guard exposes the whole torso down to the belt.
+            # Skip only the moving disk and its antialiased edge.
+            x,y,w,h=frame['bounds']
+            for row in range(155,254):
+                for col in range(234,307):
+                    if (col+.5-x-w/2)**2+(row+.5-y-h/2)**2 <= (w/2+1)**2:
+                        continue
+                    point=(col,row)
+                    self.assertEqual(pose.get_at(point),base.get_at(point),(step,point))
+
+    def test_shield_has_a_continuous_gold_left_rim(self):
+        import pygame as pg
+        from jumpingjack.zeus import geometry
+        atlas=pg.image.load(str(Path(__file__).resolve().parents[1]/'assets/zeus/atlas.png'))
+        for step in range(37):
+            frame=geometry()['frames'][f'guard-{step}']
+            sx,sy=frame['area'][:2]
+            x,y,w,h=frame['bounds']
+            self.assertEqual(w,h)
+            # Nothing should float in front of the disk during the arm morph.
+            for row in range(y,min(y+h,300)):
+                stop=min(166,frame['rows'][row][0]-2)
+                strip=atlas.subsurface((sx,sy+row,stop,1))
+                self.assertFalse(strip.get_bounding_rect(min_alpha=6).width,(step,row))
+            for row in range(y,y+h):
+                left,right=frame['rows'][row]
+                self.assertEqual(left-x,x+w-right,(step,row))
+                red,green,blue,alpha=atlas.get_at((sx+left+1,sy+row))
+                self.assertGreaterEqual(alpha,128)
+                self.assertTrue(red>green>blue,(step,row))
+
+    def test_beard_follows_head_only_above_the_shield(self):
+        import pygame as pg
+        from jumpingjack.zeus import geometry
+        from jumpingjack.zeus_animation import head_data
+        root=Path(__file__).resolve().parents[1]/'assets/zeus'
+        heads=pg.image.load(str(root/'head-atlas.png'))
+        data=head_data();x,y,w,h=data['roi'];cols=data['columns']
+        def beard(key,pitch,bottom):
+            tile=data['frames'][key][pitch]
+            rect=(tile%cols*w+232-x,tile//cols*h+107-y,40,bottom-107)
+            return pg.image.tobytes(heads.subsurface(rect),'RGBA')
+        for step in range(37):
+            key=f'guard-{step}'
+            # Leave space for the antialiased edge of the moving metal.
+            bottom=min(151,geometry()['frames'][key]['bounds'][1]-3)
+            for pitch in range(25):
+                self.assertEqual(beard(key,pitch,bottom),beard('guard-0',pitch,bottom),(step,pitch))
+
     def test_existing_crouch_can_avoid_a_locked_upper_body_lightning_salvo(self):
         boss=Zeus();boss.state='aim';hero=Hero(330,525);hero.grounded=True
         solids=platforms(Platform);hit=False
@@ -142,6 +200,18 @@ class ZeusGame(unittest.TestCase):
         self.assertEqual(g.taken,set(parent['taken']));self.assertFalse(g.hoplites[0].alive)
         self.assertEqual((g.hero.x,g.hero.y),(11870,190));self.assertFalse(g.level_bonus_awarded)
         self.assertEqual(g.level_stats['kills'],parent['level_stats']['kills']+3)
+        self.assertEqual((g.state,g.secret_victory,g.menu.results_boss),('win','zeus',True))
+        self.assertEqual(g.results_summary()['shards'],parent['level_stats']['shards'])
+        self.assertEqual(g.results_summary()['kills'],parent['level_stats']['kills']+3)
+        self.assertEqual(g.results_summary()['score'],parent['level_score']+300)
+        self.assertAlmostEqual(g.secret_duration,9+STEP)
+        g.draw(1,present=False)
+        self.assertTrue(g.save_slot(0))
+        g.results_action('activate')
+        self.assertEqual((g.state,g.sobek,g.lives,g.score),('play',None,lives+1,score))
+        self.assertTrue(g.load_slot(0))
+        self.assertTrue(g.in_secret_olympus)
+        self.assertEqual((g.lives,g.score),(lives+1,score))
         self.assertFalse(g.finish_secret_zeus());self.assertFalse(g.enter_secret_zeus())
         data=document(g);restore(g,data);self.assertEqual(document(g),data)
         self.assertFalse(g.enter_secret_zeus());validate(data)

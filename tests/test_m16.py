@@ -328,6 +328,23 @@ class ColossusGame(unittest.TestCase):
             g.sobek.state=state;g.sobek.timer=timer;canvas=Mock();g.m16_art.draw(canvas,g.sobek,1)
             canvas.native.blit.assert_not_called()
 
+    def test_terrace_lights_follow_game_time_and_leave_sky_unchanged(self):
+        import pygame as pg
+        g=self.g;art=g.m16_art
+        self.assertTrue(all(image in art.images for image in art.lights.images))
+        with patch.object(art.lights,'draw',wraps=art.lights.draw) as draw:
+            g.previous_elapsed=1;g.elapsed=2;g.draw(.25,present=False)
+            draw.assert_called_once_with(g.canvas.native,1.25)
+        def sample(time):
+            art.background(g.canvas,time)
+            frame=g.canvas.native.capture()
+            return [pg.image.tobytes(frame.subsurface(area),'RGB') for area in
+                    ((680,490,35,35),(210,700,400,110),(160,850,33,50),(125,938,100,30),(250,80,900,300))]
+        first,second=sample(0),sample(.5)
+        self.assertEqual(first,sample(0))
+        for a,b in zip(first[:-1],second[:-1]):self.assertNotEqual(a,b)
+        self.assertEqual(first[-1],second[-1])
+
     def test_normal_draw_uses_prepared_images_for_both_guard_and_synthesis(self):
         g=self.g
         for state in ('idle','summon','aim','volley','defeat'):

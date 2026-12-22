@@ -143,6 +143,32 @@ GREEK_ROWS = {
 
 @lru_cache(maxsize=8192)
 def translate(text,language='fr'):
+    if text=='Nouveau record !':
+        labels=('Nouveau record !','New record!','Neuer Rekord!','¡Nuevo récord!','Nuovo record!','Novo recorde!',
+                'Nieuw record!','Nowy rekord!','Nový rekord!','Record nou!','Új rekord!','Yeni rekor!',
+                'Nytt rekord!','Ny rekord!','Ny rekord!','Uusi ennätys!','Nýtt met!','Новый рекорд!','Нов рекорд!','Нови рекорд!')
+        return labels[CODES.index(language) if language in CODES else 0]
+    if text=='Meilleur temps':
+        labels=('Meilleur temps','Best time','Bestzeit','Mejor tiempo','Miglior tempo','Melhor tempo',
+                'Beste tijd','Najlepszy czas','Nejlepší čas','Cel mai bun timp','Legjobb idő','En iyi süre',
+                'Bästa tid','Bedste tid','Beste tid','Paras aika','Besti tími','Лучшее время','Най-добро време','Најбоље време')
+        return labels[CODES.index(language) if language in CODES else 0]
+    if text=='Normal':
+        from jumpingjack.difficulty import label
+        return label('normal',language)
+    if text=='Complet':
+        labels=('Complet','Full','Vollständig','Completo','Completo','Completo','Volledig','Pełny',
+                'Úplný','Complet','Teljes','Tam','Fullständig','Komplet','Full','Täysi','Ítarlegt',
+                'Полный','Пълен','Потпун')
+        return labels[CODES.index(language) if language in CODES else 0]
+    if text in AUTO_TEXT:
+        return AUTO_TEXT[text][CODES.index(language) if language in CODES else 0]
+    if text in ('Hauts faits','Hauts faits  →'):
+        labels=('Hauts faits','Achievements','Erfolge','Logros','Obiettivi','Conquistas',
+                'Prestaties','Osiągnięcia','Úspěchy','Realizări','Eredmények','Başarımlar',
+                'Prestationer','Præstationer','Prestasjoner','Saavutukset','Afrek','Достижения',
+                'Постижения','Достигнућа')
+        return labels[CODES.index(language) if language in CODES else 0]+text[len('Hauts faits'):]
     from jumpingjack.hades_catalog import translated as hades_text
     hades=hades_text(text,language)
     if hades is not None:return hades
@@ -318,9 +344,9 @@ def translate(text,language='fr'):
     if text.startswith('Entrée, Start ou A pour '):
         key='resume' if text.endswith('continuer') else 'restart' if text.endswith('rejouer') else 'play'
         return f'Enter / Start / A · {c[key]}'
-    if text.startswith('↑ ↓ / Stick  Choisir'):
+    if text.startswith(('↑ ↓ / Stick  Choisir','← → / Stick  Choisir')):
         back=text.rsplit('  ',1)[-1]
-        return f'↑ ↓ / Stick  {c["choose"]}     Enter / A  {c["confirm"]}     Esc / B  {translate(back,language)}'
+        return f'{text[:3]} / Stick  {c["choose"]}     Enter / A  {c["confirm"]}     Esc / B  {translate(back,language)}'
     if text.startswith('Stick / ← →  Bouger'):
         return f'← →  {c["move"]}    A / {c["space"]}  {c["jump"]}    ↓ / S  {c["crouch"]}    RT / B / F  {c["shoot"]}    A  {c["glide"]}'
     controls={'Stick gauche / croix':f'{c["left_stick"]} / {c["dpad"]}',
@@ -334,3 +360,42 @@ def translate(text,language='fr'):
 def fill(template,language,**values):
     """Traduit un gabarit du catalogue puis remplit ses champs {nom}."""
     return translate(template,language).format(**values)
+
+
+AUTO_TEXT={
+    'Sauvegarde automatique':(
+        'Sauvegarde automatique','Autosave','Automatischer Spielstand','Guardado automático',
+        'Salvataggio automatico','Gravação automática','Automatische opslag','Autozapis',
+        'Automatické uložení','Salvare automată','Automatikus mentés','Otomatik kayıt',
+        'Automatisk sparning','Automatisk lagring','Automatisk lagring','Automaattitallennus',
+        'Sjálfvirk vistun','Автосохранение','Автоматичен запис','Аутоматско чување'),
+    'Sauvegarde automatique effectuée.':(
+        'Sauvegarde automatique effectuée.','Game saved automatically.','Spiel automatisch gespeichert.',
+        'Partida guardada automáticamente.','Partita salvata automaticamente.','Jogo guardado automaticamente.',
+        'Spel automatisch opgeslagen.','Gra zapisana automatycznie.','Hra automaticky uložena.',
+        'Joc salvat automat.','Játék automatikusan mentve.','Oyun otomatik olarak kaydedildi.',
+        'Spelet sparades automatiskt.','Spillet blev gemt automatisk.','Spillet ble lagret automatisk.',
+        'Peli tallennettu automaattisesti.','Leikur vistaður sjálfkrafa.','Игра сохранена автоматически.',
+        'Играта е запазена автоматично.','Игра је аутоматски сачувана.'),
+    'Reprendre la sauvegarde automatique et remplacer la partie en cours.':(
+        'Reprendre la sauvegarde automatique et remplacer la partie en cours.',
+        'Load the autosave and replace the current game.',
+        'Automatischen Spielstand laden und aktuelles Spiel ersetzen.',
+        'Cargar el guardado automático y sustituir la partida actual.',
+        'Carica il salvataggio automatico e sostituisci la partita in corso.',
+        'Carregar a gravação automática e substituir o jogo atual.',
+        'Laad de automatische opslag en vervang het huidige spel.',
+        'Wczytaj autozapis i zastąp bieżącą grę.',
+        'Načíst automatickou pozici a nahradit aktuální hru.',
+        'Încarcă salvarea automată și înlocuiește jocul curent.',
+        'Az automatikus mentés betöltése a jelenlegi játék helyére.',
+        'Otomatik kaydı yükle ve mevcut oyunun yerine geç.',
+        'Läs in den automatiska sparningen och ersätt det pågående spelet.',
+        'Indlæs det automatisk gemte spil og erstat det nuværende spil.',
+        'Last inn den automatiske lagringen og erstatt gjeldende spill.',
+        'Lataa automaattitallennus ja korvaa nykyinen peli.',
+        'Hlaða sjálfvirkri vistun í stað núverandi leiks.',
+        'Загрузить автосохранение вместо текущей игры.',
+        'Зареди автоматичния запис вместо текущата игра.',
+        'Учитај аутоматски сачувану игру уместо тренутне.'),
+}

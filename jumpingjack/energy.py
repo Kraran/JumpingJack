@@ -9,7 +9,15 @@ SHARD_ENERGY=10.
 
 
 class SolarEnergy:
+    difficulty='normal'
+
     def __init__(self):self.reset()
+
+    @property
+    def ray_cost(self):return 20. if self.difficulty=='novice' else RAY_COST
+
+    @property
+    def glide_rate(self):return GLIDE_PER_SECOND/2 if self.difficulty=='novice' else GLIDE_PER_SECOND
 
     def reset(self,value=INITIAL_ENERGY):
         self.value=max(0.,min(MAX_ENERGY,float(value)))
@@ -21,20 +29,20 @@ class SolarEnergy:
     def can_glide(self):return self.value>1e-9
 
     def drain_glide(self,dt):
-        self.value=max(0.,self.value-GLIDE_PER_SECOND*dt)
+        self.value=max(0.,self.value-self.glide_rate*dt)
         if self.value<1e-9:self.value=0.
 
     def spend_ray(self):
-        if self.value+1e-9<RAY_COST:
+        if self.value+1e-9<self.ray_cost:
             self.warning=.7
             return False
-        self.value=max(0.,self.value-RAY_COST)
+        self.value=max(0.,self.value-self.ray_cost)
         self.fast_timer=.2
         return True
 
     def collect(self):
         self.value=min(MAX_ENERGY,self.value+SHARD_ENERGY)
-        if self.value>=RAY_COST:self.warning=0.
+        if self.value>=self.ray_cost:self.warning=0.
 
     def refill(self,value=INITIAL_ENERGY):
         self.value=max(0.,min(MAX_ENERGY,float(value)))

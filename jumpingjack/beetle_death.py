@@ -84,14 +84,16 @@ class BeetleDeathSprites:
         self.golden_arcs=pg.image.frombytes(pg.image.tobytes(self.arcs,'BGRA'),self.arcs.get_size(),'RGBA').convert_alpha()
         self.images.extend([*self.golden_poses,self.golden_arcs])
 
-    def draw(self,canvas,death,hero,x,y,alpha):
+    def draw(self,canvas,death,hero,x,y,alpha,*,jenny=None):
         t=death.time(alpha);index=min(FRAMES-1,int(t/POSE_TIME*(FRAMES-1)))
         face=death.hero_face;px,py=canvas.point((x,y))
         pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
         golden=death.kind=='lightning'
         poses=self.golden_poses if golden else self.images
-        canvas.native.blit(poses[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
-                           (index%8*CELL[0],index//8*CELL[1],*CELL))
+        if jenny is not None:jenny.clip(death).draw(canvas,index,face,px,py)
+        else:
+            canvas.native.blit(poses[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
+                               (index%8*CELL[0],index//8*CELL[1],*CELL))
         if not any(abs(t-center)<.065 for center in (.06,.22,.38)):return
         world_x=hero.px+(hero.x-hero.px)*alpha;world_y=hero.py+(hero.y-hero.py)*alpha
         start=canvas.point((death.x+x-world_x,death.y+y-world_y))

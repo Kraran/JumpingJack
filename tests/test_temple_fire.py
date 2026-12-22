@@ -21,6 +21,26 @@ class TempleFireTests(unittest.TestCase):
         for mask in art.flame_masks:self.assertGreater(mask.count(),100)
         self.assertEqual(art.flame_frame(0),art.flame_frame(FLAME_PERIOD))
 
+    def test_sunlight_moves_in_each_chamber_and_loops_without_reloading(self):
+        import pygame as pg
+        from jumpingjack.gallery_sunlight import PERIOD
+        art=self.g.temple_art;native=self.g.native_canvas
+        for light in (art.scenery.hall_light,art.scenery.room_light):
+            for image in light.images:self.assertIn(image,art.images)
+            for window,_,_ in light.windows:self.assertTrue(window.get_bounding_rect().w)
+
+        def render(camera,time):
+            native.begin()
+            art.scenery.draw(native,camera*1.5,time)
+            return pg.image.tobytes(native.surface.subsurface((0,200,1920,385)),'RGB')
+
+        with patch('pygame.image.load',side_effect=AssertionError('late load')),\
+             patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
+            for camera in (0,4700,9200,13120):
+                first=render(camera,0)
+                self.assertNotEqual(first,render(camera,1.5))
+                self.assertEqual(first,render(camera,PERIOD))
+
     def test_large_near_column_does_not_repeat_in_later_chambers(self):
         layer=self.g.temple_art.layers[2];native=Mock()
         layer.draw(native,1500.)

@@ -24,7 +24,8 @@ class OlympusGeometry(unittest.TestCase):
         self.assertEqual(len(olympus.MEDALLIONS),3)
         self.assertEqual(len(olympus.HOPLITES),24);self.assertEqual(len(olympus.GYROSPHERES),3)
         self.assertEqual(olympus.CHECKPOINTS+olympus.SCORPIONS+olympus.VULTURES+
-                         olympus.BEETLES+olympus.CROCODILES+olympus.VASES,())
+                         olympus.BEETLES+olympus.CROCODILES,())
+        self.assertEqual(len(olympus.VASES),12)
         self.assertGreater(len(gems)*10,27*30)
         self.assertEqual(set(CODES),set(LABELS))
         for x,left,right,a,b,y,_face in olympus.HOPLITES:

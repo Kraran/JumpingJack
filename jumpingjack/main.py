@@ -13,7 +13,8 @@ from pathlib import Path
 import pygame as pg
 from jumpingjack.portability import desktop_size,sys_font
 from jumpingjack.gpu_render import NativeCanvas, DesignCanvas, DESIGN, SCALE, draw,TEXT_CACHE_LIMIT
-from jumpingjack.hero_animation import load_bank, HeroAnimator
+from jumpingjack.hero_animation import load_bank, load_jenny, HeroAnimator
+from jumpingjack.jenny_death import JennyDeaths
 from jumpingjack.crocodile import Crocodile,CrocodileSprites, create_crocodiles
 from jumpingjack.hoplite import Hoplite
 from jumpingjack.gamepad import Gamepads, PadSnapshot
@@ -34,6 +35,7 @@ from jumpingjack.platform_sprites import SacredPlatforms
 from jumpingjack.spikes import SpikeSprites
 from jumpingjack.vulture import Vulture,VultureSprites,SPAWNS as VULTURE_SPAWNS
 from jumpingjack.crystal import SolarCrystals
+from jumpingjack.fauna import FaunaSprites,residents
 from jumpingjack import temple_level
 from jumpingjack import tower_level
 from jumpingjack.campaign import CONFIGS,LAST_LEVEL,PLAYABLE_LEVELS
@@ -53,7 +55,7 @@ from jumpingjack.pit_death import PitDeathSprites
 from jumpingjack.pit_darkness import PitDarkness,pit_regions
 from jumpingjack.pit_rims import PitRims
 from jumpingjack.scorpion import Scorpion,ScorpionSprites
-from jumpingjack.gyrosphere import Gyrosphere,GyrosphereSprites
+from jumpingjack.gyrosphere import create_gyrospheres,GyrosphereSprites
 from jumpingjack.shark import Shark,SharkSprites,spawns as shark_spawns_for
 from jumpingjack.terrain import sand_height
 from jumpingjack.settings import Settings
@@ -64,6 +66,7 @@ from jumpingjack.bezel_catalog import MODES as BEZEL_MODES,theme_for
 from jumpingjack.screenshots import Screenshots
 from jumpingjack.spatial_audio import SpatialAudio
 from jumpingjack.high_scores import HighScores,Initials
+from jumpingjack.best_times import BestTimes
 from jumpingjack.hotseat import HotSeat
 from jumpingjack.balance import configure as configure_encounters
 from jumpingjack.world_journey import WorldJourney
@@ -72,6 +75,7 @@ from jumpingjack.attract import AttractMode
 from jumpingjack.loading import LoadingScreen,LoadingCancelled
 from jumpingjack.startup_intro import StartupIntro
 from jumpingjack.contact_shadow import ContactShadow
+from jumpingjack.achievements import Achievements
 from jumpingjack.localization import translate,CODES
 from jumpingjack.savegame import SaveSlots,capture as capture_save,restore as restore_save
 from jumpingjack.lives import STARTING_LIVES,load_life_symbol
@@ -95,6 +99,7 @@ from jumpingjack.level_geometry import Platform,level,WORLD,EXIT_MARGIN,PLATFORM
 from jumpingjack.hero_physics import Hero
 from jumpingjack.hud import Hud
 from jumpingjack.game_input import GameInput
+from jumpingjack.pad_prompts import render_prompt
 from jumpingjack.game_update import GameUpdate
 from jumpingjack.death_flow import HeroDeathFlow
 from jumpingjack.scene_drawing import SceneDrawing
@@ -123,6 +128,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             initial_settings_saved=self.settings.save(self.settings_path)
         self.saves=SaveSlots(saves_path if saves_path is not None else (None if headless else DATA_DIR/'saves'))
         self.high_scores=HighScores(highscores_path if highscores_path is not None else (None if headless else DATA_DIR/'highscores.json'))
+        scores=self.high_scores.path
+        self.best_times=BestTimes(scores.with_name('best-times.json') if scores else None)
         self.run_id=uuid4().hex;self.run_score_handled=False;self.cheats=[]
         self.timeline=Timeline();self.time_assisted=False;self.assisted_runs=set()
         self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
@@ -130,6 +137,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.score_origin='title';self.score_highlight=None;self.pending_high_score=None;self.initials=Initials()
         # Initials of the player of this run (None for old saves and command-line runs).
         self.player=None;self.initials_mode='score';self.new_players=1;self.new_names=[]
+        self.character=self.settings.last_character;self.new_characters=[];self.new_difficulties=['normal','normal']
+        self.achievements=Achievements()
         self.quit_requested=False
         self.screenshots=Screenshots(DATA_DIR/'captures')
         if headless:
@@ -162,6 +171,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.vsync_pending=False
             self.frame_intervals=deque(maxlen=240)
             self.submission_times=deque(maxlen=240)
+            self.present_times=deque(maxlen=240)
             self.last_present=None
             self.diagnostic_time=-1.
             self.diagnostic_lines=()
@@ -201,12 +211,12 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.title_shade.fill((7,22,30,110))
             self.overlay_shade=pg.Surface((VIEW_W,VIEW_H),pg.SRCALPHA)
             self.overlay_shade.fill((8,23,32,205))
-            self.diagnostic_panel=pg.Surface((900,112),pg.SRCALPHA)
+            self.diagnostic_panel=pg.Surface((510,238),pg.SRCALPHA)
             self.diagnostic_panel.fill((12,28,36,215))
             self.hero_sprites = self.load_hero()
             self.hero_shadow=ContactShadow()
             self.loading_stage(.12,'Préparation des animations du héros…')
-            self.animation_bank=load_bank(ROOT/'assets')
+            self.character_banks={'jack':load_bank(ROOT/'assets'),'jenny':load_jenny(ROOT/'assets')}
             self.hero_animation=HeroAnimator()
             self.energy=SolarEnergy()
             self.solar_gauge=SolarGauge.load(ROOT/'assets')
@@ -219,6 +229,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             # Shared core: the level exit is played in every world (castle exit: Bavaria and New York).
             self.temple_exit_sprites=TempleExitSprites.load(ROOT/'assets')
             self.castle_exit_sprites=CastleExitSprites.load(ROOT/'assets')
+            self.jenny_temple=TempleExitSprites(ROOT/'assets',self.character_banks['jenny'])
+            self.jenny_castle=CastleExitSprites(ROOT/'assets',self.character_banks['jenny'])
             self.hero_death_sprites=CrocodileDeathSprites.load(ROOT/'assets')
             self.beetle_death_sprites=BeetleDeathSprites.load(ROOT/'assets')
             self.blade_death_sprites=BladeDeathSprites.load(ROOT/'assets')
@@ -227,6 +239,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.fire_death_sprites=FireDeathSprites.load(ROOT/'assets')
             self.water_death_sprites=WaterDeathSprites.load(ROOT/'assets')
             self.pit_death_sprites=PitDeathSprites.load(ROOT/'assets')
+            self.jenny_deaths=JennyDeaths.load(ROOT/'assets')
             self.pit_darkness=PitDarkness.load()
             self.pit_rims=PitRims.load(ROOT/'assets',level)
             self.loading_stage(.26,'Préparation des scarabées…')
@@ -243,6 +256,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.vulture_sprites=VultureSprites.load(ROOT/'assets')
             self.loading_stage(.33,'Préparation des cristaux et des médaillons…')
             self.crystal_sprites=SolarCrystals(ROOT/'assets'/'solar-crystal-v1.png')
+            self.fauna_sprites=FaunaSprites(ROOT/'assets')
             self.medallion_sprites=MedallionSprites(ROOT/'assets'/'ra-medallion-v1.png')
             # Startup loads the shared core and Egypt only. Other worlds are
             # prepared behind level results, the map journey or the menus.
@@ -342,7 +356,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         canvas=getattr(self,'native_canvas',None)
         if getattr(self,'startup_intro',None) is not None:self.startup_intro.close(canvas)
         if getattr(self,'attract',None) is not None:self.attract.wake()
-        if hasattr(self,'spatial_audio'):self.spatial_audio.stop()
+        # Another game instance may already have closed the shared SDL mixer.
+        if hasattr(self,'spatial_audio') and pg.mixer.get_init():self.spatial_audio.stop()
         if hasattr(self,'screenshots'):self.screenshots.close()
         if hasattr(self,'menu'):self.menu.end_volume_drag(self)
         if hasattr(self,'menu_music'):self.menu_music.close()
@@ -434,7 +449,9 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.presentation=configure_display((W,H),self.sdl_window.id,vsync=getattr(self.settings,'vsync',True))
         if self.presentation.vsync==bool(getattr(self.settings,'vsync',True)):self.vsync_pending=False
         if hasattr(self,'pacer'):self.pacer.reset()
-        if hasattr(self,'frame_intervals'):self.frame_intervals.clear()
+        if hasattr(self,'frame_intervals'):
+            self.frame_intervals.clear();self.submission_times.clear();self.present_times.clear()
+            self.fps_updated=-1.
         self.last_present=None
         self.diagnostic_time=-1.
 
@@ -473,8 +490,24 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.acc=0.
         self.save_settings()
 
-    def new_game(self,players=1,names=None):
+    @property
+    def animation_bank(self):
+        return self.character_banks[self.character]
+
+    @property
+    def difficulty(self):return self.energy.difficulty
+
+    def new_game(self,players=1,names=None,characters=None,difficulties=None):
+        if difficulties is None:
+            difficulties=self.hotseat.difficulties.copy() if players==2 and self.hotseat else [self.difficulty,'normal']
+        self.energy.difficulty=difficulties[0]
         # Without names (restart from pause or Game Over), the same players play again.
+        if characters is None:
+            characters=['jack','jack']
+            if names is None:
+                characters=self.hotseat.characters.copy() if self.hotseat else [self.character,'jack']
+        self.character=characters[0]
+        self.achievements=Achievements()
         names=list(names) if names is not None else self.player_names()
         names=(names+[None,None])[:players]
         self.quick_operation=None;self.quick_return=None;self.keyboard_time_direction=0
@@ -488,14 +521,14 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.secret_cave=None;self.secret_olympus=None;self.secret_zeus=None;self.secret_hades=None;self.secret_crypt=None
         self.secret_malibu=None
         self.sewer_stage=0;self.sewer_medals=[]
-        self.cycle=1
+        self.cycle=2 if self.difficulty=='veteran' else 1
         self.score=0
         self.run_totals=dict(shards=0,elapsed=0.,deaths=0)
         from jumpingjack.level_results import empty_world_stats
         self.world_totals=empty_world_stats()
         from jumpingjack.level_results import empty_cycle_stats
         self.cycle_totals=empty_cycle_stats()
-        self.lives=STARTING_LIVES
+        self.lives={'novice':5,'normal':STARTING_LIVES,'veteran':1}[self.difficulty]
         self.medallions=MedallionInventory()
         self.level_id=1
         # The caller usually starts another level right away (codes, saves):
@@ -503,13 +536,15 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.reset(enter=False)
         if players==2:
             first=capture_save(self,session=False)
-            self.new_game(names=names[1:])
+            self.new_game(names=names[1:],characters=characters[1:],difficulties=difficulties[1:])
             second=capture_save(self,session=False)
             self.hotseat=HotSeat();self.hotseat.runs=[first,second];self.hotseat.names=names
+            self.hotseat.characters=list(characters)
+            self.hotseat.difficulties=list(difficulties)
             restore_save(self,first,restore_session=False)
 
-    def start_players(self,players,names=None):
-        self.new_game(players,names);self.enter_world(world_for_level(self.level_id))
+    def start_players(self,players,names=None,characters=None,difficulties=None):
+        self.new_game(players,names,characters,difficulties);self.enter_world(world_for_level(self.level_id))
         self.pending_world_intro=True
         if players==2:self.enter_menu('handoff')
         else:self.resume_from_menu()
@@ -529,6 +564,10 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if self.state=='travel':return
         if self.state=='win' and self.in_sewers:
             self.continue_sewer();return
+        if self.state=='win' and self.secret_victory=='zeus':
+            self.secret_victory=None;self.menu.results_boss=False
+            self.victory_started=None;self.new_record=False
+            self.resume_from_menu();self.sound('menu_confirm');return
         if self.state=='win' and self.in_hades:
             self.continue_hades();return
         if self.state=='win' and self.boss_pending():
@@ -540,6 +579,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                 self.show_cycle_finale();return
             self.bank_run_stats()
             self.cycle+=1
+            self.achievements.levels=self.achievements.deaths=0
             from jumpingjack.level_results import empty_cycle_stats
             self.cycle_totals=empty_cycle_stats()
             self.medallions.claimed_levels.clear()
@@ -549,8 +589,8 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.sound('menu_confirm')
             return
         if self.state=='game_over':
-            if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
-                self.claim_high_score(self.state);self.menu_sound('confirm');return
+            if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id,self.difficulty):
+                self.claim_high_score(self.state);return
             self.run_score_handled=True
             if self.hotseat is not None:
                 self.hotseat.next_turn(self,finished=True)
@@ -590,7 +630,11 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.run_totals['elapsed']+=summary['elapsed']
         self.run_totals['deaths']+=summary['deaths']
         for key,value in summary.items():
-            self.world_totals[key]+=value;self.cycle_totals[key]+=value
+            self.cycle_totals[key]+=value
+            if key=='elapsed':
+                # The world time trial excludes side trips and sewer stages.
+                value=0. if self.in_secret_excursion else max(0.,self.elapsed-self.timer_offset)
+            self.world_totals[key]+=value
 
     def restart_level(self):
         if self.in_sewers:
@@ -607,6 +651,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.reset()
 
     def reset(self,preserve_energy=False,enter=True):
+        self.achievements.enter(self)
         # A level only ever starts with its world's lot ready (and the others freed).
         if enter:self.enter_world(world_for_level(self.level_id))
         self.timeline.clear(self)
@@ -644,8 +689,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                         [Scorpion(i) for i in range(len(temple_level.SCORPIONS))] if self.level_id==3 else
                         [Scorpion(i,config.SCORPIONS) for i in range(len(config.SCORPIONS))] if self.level_id>=5 else [])
         self.laser_bolts=[]
-        gyro_spawns=getattr(config,'GYROSPHERES',())
-        self.gyrospheres=[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))]
+        self.gyrospheres=create_gyrospheres(config)
         shark_spawns=shark_spawns_for(config,self.cycle)
         self.sharks=[Shark(i,shark_spawns) for i in range(len(shark_spawns))]
         self.beetle_deaths=[]
@@ -654,7 +698,10 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.hero_death=HeroDeath()
         self.resurrection=Resurrection()
         self.vases=create_obstacles(self.level_id,config)
+        self.secret_prop_kind=getattr(config,'PROP_KIND',None)
         self.platforms,self.gems=config.build(Platform) if self.in_secret_excursion else level(self.level_id)
+        self.fauna=residents(self.level_id,self.in_secret_excursion,self.in_malibu,self.platforms,
+                             sewer_stage=self.sewer_stage)
         if self.secret_entry_sealed:self.platforms.append(secret_cave_level.entry_cover(Platform))
         if self.level_id==8 and self.secret_olympus is not None and not self.in_secret_olympus and not self.in_hades:self.seal_olympus_entry()
         self.pit_regions=pit_regions(self.platforms,self.level_id)
@@ -683,6 +730,10 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         self.obelisk=self.obelisks[0] if self.obelisks else None
         self.deaths=0
         self.elapsed=0.
+        self.timer_offset=0.
+        self.new_record=False
+        self.secret_victory=None
+        self.secret_duration=0.
         self.previous_elapsed=0.
         self.invuln=0.
         self.particles=[]
@@ -706,7 +757,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
     def cache_text(self,txt,size=20,color=(246,236,210),serif=False,outlined=False,translated=False):
         # translated=True: txt is already in the player's language (e.g. a wrapped line).
         if not translated:
-            if hasattr(self,'bindings'):txt=self.bindings.hint(txt,self.settings.language,self.hint_device())
+            if hasattr(self,'bindings'):txt=self.bindings.hint(txt,self.settings.language,self.hint_device(),icons=True)
             txt=translate(txt,self.settings.language)
         key=(txt,size,color,serif)+(('outlined',) if outlined else ())
         cached=self.text_cache.pop(key,None)
@@ -723,7 +774,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
                 for dx,dy in ((-1,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)):
                     image.blit(shade,(3+dx,3+dy))
                 image.blit(base,(3,3));self.text_cache[key]=image
-            else:self.text_cache[key]=self.font(size,serif).render(txt,True,color).convert_alpha()
+            else:self.text_cache[key]=render_prompt(self.font(size,serif),txt,color).convert_alpha()
         return self.text_cache[key]
 
     def hint_device(self):

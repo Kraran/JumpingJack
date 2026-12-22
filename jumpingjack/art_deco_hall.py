@@ -3,6 +3,8 @@ import pygame as pg
 from jumpingjack.image_loading import load_image
 from jumpingjack.royal_hall_scenery import open_glass
 from jumpingjack.royal_hall_stone import seamless
+from jumpingjack.art_deco_lights import LobbyLights
+from jumpingjack.lobby_clock import LobbyClock
 
 
 class ArtDecoHall:
@@ -46,4 +48,6 @@ class ArtDecoHall:
         # Back the antialiased boundary too. The opaque wall is drawn last,
         # so this two-pixel overlap never changes a frame or a mullion.
         self.panes=tuple(r.inflate(4,4) for r in openings.get_bounding_rects() if r.w*r.h>150)
-        self.images=[self.far,ground]
+        self.lights=LobbyLights(self.far)
+        self.clock=LobbyClock(self.far)
+        self.images=[self.far,ground,*self.lights.images,*self.clock.images]

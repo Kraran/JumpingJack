@@ -90,11 +90,40 @@ class PitRims:
                 for x,direction in ((left,1),(right,-1)):
                     support=next(p for p in grounds if abs((p.x+p.w if direction==1 else p.x)-x)<.01)
                     y=support.height_at(x) if hasattr(support,'height_at') else support.y
-                    edges.append(Rim(x,y,direction,material,(round(x)*17+level*11+direction)%self.VARIANTS))
+                    variant=(round(x)*17+level*11+direction)%self.VARIANTS
+                    if level==9:variant=(len(edges)//2+direction)%self.VARIANTS
+                    edges.append(Rim(x,y,direction,material,variant))
             self.edges[level]=tuple(edges)
 
     @classmethod
+    def limestone_face(cls,texture,seed):
+        """Short broken shelves between longer, weathered vertical seams."""
+        rng=random.Random(seed)
+        image=pg.Surface((cls.WIDTH,cls.HEIGHT),pg.SRCALPHA).convert_alpha()
+        y=0
+        edge=0
+        while y<cls.HEIGHT:
+            length=rng.randint(16,35)
+            drift=rng.uniform(-7,6)
+            for _ in range(min(length,cls.HEIGHT-y)):
+                edge+=drift/length+rng.uniform(-1,1)
+                edge=max(-14,min(10,edge))
+                boundary=cls.ANCHOR+round(edge)
+                for x in range(max(boundary,cls.ANCHOR)+1):
+                    color=texture.get_at(((x+seed*3)%texture.get_width(),y%texture.get_height()))
+                    # Keep the lit face soft and gradually darken its bevel.
+                    shade=.93+.07*rng.random()
+                    if x>=boundary-4:shade*=.94-.08*min(5,x-boundary+4)
+                    if x>=boundary:shade*=max(.05,1-y/140)
+                    alpha=round(255*min(1,x/15))
+                    image.set_at((x,y),(*(round(c*shade) for c in color[:3]),alpha))
+                y+=1
+            edge+=rng.choice((-1,1))*rng.randint(4,10)
+        return image
+
+    @classmethod
     def make_face(cls,texture,material,seed):
+        if material=='rock':return cls.limestone_face(texture,seed)
         rng=random.Random(seed)
         image=pg.Surface((cls.WIDTH,cls.HEIGHT),pg.SRCALPHA).convert_alpha()
         # Connected angular breaks rather than a repeating sawtooth. Small
@@ -109,7 +138,7 @@ class PitRims:
             offset=round(a[1]+(b[1]-a[1])*blend)
             boundary=cls.ANCHOR+offset
             for x in range(12,boundary+1):
-                texture_y=y if material in ('rock','concrete','castle_approach','royal_hall','city_stone') else y+seed
+                texture_y=y if material in ('concrete','castle_approach','royal_hall','city_stone') else y+seed
                 color=texture.get_at(((x+seed*3)%texture.get_width(),texture_y%texture.get_height()))
                 fade=min(1.,(x-12)/11)
                 # Gentle side shading gives the broken stone actual relief.

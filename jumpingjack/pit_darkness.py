@@ -38,7 +38,8 @@ class PitDarkness:
 
     def draw(self,canvas,regions,level_id,camera):
         if level_id in (4,12):return
-        image=self.images[level_id-1 if level_id<=3 else 2];top=pixel(620*SCALE)
+        image=self.images[{1:0,2:1,9:0}.get(level_id,2)]
+        top=pixel(620*SCALE)
         for left,right in regions:
             if level_id>=5:
                 from jumpingjack.campaign import CONFIGS

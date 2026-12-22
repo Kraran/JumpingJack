@@ -18,13 +18,37 @@ class TowerWindowTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):pg.quit()
 
-    def render(self,camera,exterior=True):
+    def render(self,camera,exterior=True,time=0):
         native=NativeCanvas();native.begin()
-        if exterior:self.art.background(SimpleNamespace(native=native),0,16,camera)
+        if exterior:self.art.background(SimpleNamespace(native=native),0,16,camera,time)
         else:
             with patch.object(self.art.tower_windows,'draw'):
                 self.art.background(SimpleNamespace(native=native),0,16,camera)
         return native.capture()
+
+    def test_lamps_city_and_beacons_follow_their_own_planes(self):
+        def pixels(frame,area):return pg.image.tobytes(frame.subsurface(area),'RGB')
+        for camera,area in ((950,(410,65,90,80)),(3111,(400,400,80,85)),
+                            (9333,(680,455,50,100)),(0,(490,32,24,24))):
+            self.assertNotEqual(pixels(self.render(camera),area),pixels(self.render(camera,time=.5),area))
+        # This register has windows but no lamps. Every glint must stay inside glass.
+        a=self.render(6400);b=self.render(6400,time=2.1)
+        self.assertNotEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(b,'RGB'))
+        for pane in self.art.tower_windows.visible_panes(6400):
+            pg.draw.rect(a,'black',pane);pg.draw.rect(b,'black',pane)
+        self.assertEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(b,'RGB'))
+
+    def test_roof_lantern_and_reflection_animate_on_the_terrace(self):
+        from jumpingjack.tower_art import VerticalCanvas
+        def render(camera,time):
+            native=NativeCanvas();native.begin()
+            self.art.platform(VerticalCanvas(native,camera),SimpleNamespace(kind='city_roof'),0,16,time)
+            return native.capture()
+        a,b,c=render(0,0),render(0,2.4),render(10,0)
+        for area in (pg.Rect(180,130,70,62),pg.Rect(160,338,150,40)):
+            original=pg.image.tobytes(a.subsurface(area),'RGB')
+            self.assertNotEqual(original,pg.image.tobytes(b.subsurface(area),'RGB'))
+            self.assertEqual(original,pg.image.tobytes(c.subsurface(area.move(0,-15)),'RGB'))
 
     def test_only_panes_change_including_mirrored_register_and_joins(self):
         for camera in (0,1200,3000,5000,6500,9000,11000,13680):

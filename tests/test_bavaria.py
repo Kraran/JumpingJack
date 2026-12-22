@@ -266,7 +266,20 @@ class BavarianGameTests(unittest.TestCase):
         self.assertEqual(geometry,[vars(p).copy() for p in g.platforms])
         self.assertEqual(progress,(g.score,g.lives,g.energy.value))
 
+    def test_castle_route_checkpoint_plinths_reach_both_terraces(self):
+        g=self.g;g.start_level(10);g.state='play'
+        for x,y in LEVELS[10].CHECKPOINTS:
+            g.cam=g.prev_cam=x-600
+            g.cam_y=g.prev_cam_y=y-620
+            with patch.object(g.obelisk_sprites,'draw',wraps=g.obelisk_sprites.draw) as draw:
+                g.draw(1,present=False)
+            draw.assert_called_once()
+            _,obelisk,_,base_y,_=draw.call_args.args
+            self.assertEqual((obelisk.x,obelisk.y),(x,y))
+            self.assertEqual(base_y,y+2)
+
     def test_building_corners_and_gate_have_opaque_terrain_on_their_own_plane(self):
+        import pygame as pg
         route=self.g.bavaria_art.castle_route
         self.assertEqual(set(route.supports),
             {'retaining-wall','terrace-garden','service-courtyard','entrance'})
@@ -277,6 +290,13 @@ class BavarianGameTests(unittest.TestCase):
                 for x in range(0,len(profile),31):
                     for y in range(profile[x]+1,min(image.get_height(),walkline+80),7):
                         self.assertEqual(image.get_at((x+margin,y)).a,255,(name,x,y))
+        # The projecting rocks lie outside the source profile, in its left margin.
+        image,_,walkline,margin=route.supports['entrance']
+        masonry=image.subsurface((margin+300,walkline-400,route.gate_offset-300,300))
+        self.assertEqual(pg.mask.from_surface(masonry,254).count(),masonry.get_width()*masonry.get_height())
+        for x in range(45,margin+120):
+            top=next(y for y in range(walkline-200,walkline) if image.get_at((x,y)).a>=245)
+            self.assertTrue(all(image.get_at((x,y)).a==255 for y in range(top,image.get_height())),x)
         target=Mock();route.draw_entrance(target,13120,-180,self.g.bavaria_art.gate_left)
         self.assertIs(target.blit.call_args_list[0].args[0],route.entrance)
 
@@ -406,6 +426,22 @@ class BavarianGameTests(unittest.TestCase):
             self.assertTrue(draw.call_args_list)
             self.assertTrue(all(call.args[-1]==before for call in draw.call_args_list))
 
+    def test_forest_flights_show_through_clearings_and_move_behind_the_trees(self):
+        import pygame as pg
+        art=self.g.bavaria_art
+        birds=art.sky_birds[9]
+        self.assertIn(birds.atlas,art.images)
+        def sky(camera,time):
+            self.g.native_canvas.begin()
+            art.background(self.g.canvas,camera,9,time=time)
+            return self.g.capture().subsurface((0,160,1920,220)).copy()
+        for camera,time in ((0,0),(4200,20),(6940,30)):
+            before=sky(camera,time)
+            with patch.object(birds,'draw'):
+                still=sky(camera,time)
+            self.assertNotEqual(pg.image.tobytes(before,'RGB'),pg.image.tobytes(still,'RGB'))
+            self.assertNotEqual(pg.image.tobytes(before,'RGB'),pg.image.tobytes(sky(camera,time+.5),'RGB'))
+
     def test_sky_birds_are_sparse_and_have_their_own_distant_plane(self):
         from jumpingjack.castle_sky_birds import CELL_W,POSES
         birds=self.g.bavaria_art.castle_route.birds
@@ -480,7 +516,7 @@ class BavarianGameTests(unittest.TestCase):
             ['deep-grove','retained-firs','old-oak','clearing-beech','alpine-outcrop','retained-oak'])
         self.assertEqual([layer.ratio for layer in forest.layers],[.24,.48])
         for image in forest.images:self.assertTrue(any(image is resident for resident in art.images))
-        for layer,base in zip(forest.layers,(860,895)):
+        for layer,base in zip(forest.layers,(908,925)):
             ground=forest.terrain[layer.numerator][0]
             image,_x,top=ground
             self.assertEqual(image.get_width(),1440)
@@ -492,6 +528,32 @@ class BavarianGameTests(unittest.TestCase):
             layer.draw(Mock(),0);layer.draw(Mock(),16080)
             target=Mock();layer.draw(target,7500.375)
             self.assertEqual(before,target.blit.call_args_list)
+
+    def test_large_tree_roots_hide_the_moving_background(self):
+        import pygame as pg
+        forest=self.g.bavaria_art.forest
+        layer=forest.layers[1]
+        for name,x,y,w,h,_ in forest.landmarks:
+            if name not in ('old-oak','clearing-beech'):continue
+            image=next(im for im,ox,oy in layer.objects if (ox,oy)==(x,y))
+            self.assertEqual(y+h,930)
+            # Include both sloping ends and the last row of soil. A fade to
+            # transparent at either side exposes the more distant forest.
+            base=image.subsurface((0,h-46,w,46))
+            opaque=pg.mask.from_surface(base,254)
+            self.assertEqual(opaque.count(),pg.mask.from_surface(base,0).count())
+            span=base.get_bounding_rect()
+            self.assertGreater(span.width,w*.75)
+            for u in range(span.left,span.right):
+                self.assertEqual(opaque.get_at((u,45)),1)
+                column=base.subsurface((u,0,1,46)).get_bounding_rect()
+                self.assertEqual(opaque.get_at((u,column.top)),1)
+                self.assertTrue(all(opaque.get_at((u,j)) for j in range(column.top,46)))
+            target=pg.Surface((1920,1080),pg.SRCALPHA)
+            camera=max(0,x/layer.ratio)
+            layer.draw(target,camera)
+            for u in range(max(0,x),x+w,5):
+                self.assertEqual(target.get_at((u-layer.offset(camera),924)).a,255)
 
     def test_forest_banks_are_continuous_and_the_real_river_stays_clear(self):
         import pygame as pg
@@ -553,6 +615,52 @@ class BavarianGameTests(unittest.TestCase):
             with patch.object(g.bavaria_art,'platform'),patch.object(g.spike_sprites,'draw') as blades:
                 g.platform(support,support.x)
                 blades.assert_called_once_with(g.canvas,support,support.x)
+
+    def test_royal_lights_stay_on_the_wall_and_use_resident_art(self):
+        import pygame as pg
+        from jumpingjack.royal_hall_lights import SCONCES,WINDOWS
+        g=self.g;hall=g.bavaria_art.hall_scenery
+        def render(camera,time):
+            g.native_canvas.begin()
+            hall.lights.draw(g.native_canvas,camera,time)
+            return g.native_canvas.capture()
+        def pixels(frame,area):return pg.image.tobytes(frame.subsurface(area),'RGB')
+        with (patch('pygame.Surface',side_effect=AssertionError('runtime allocation')),
+              patch('pygame.transform.smoothscale',side_effect=AssertionError('runtime scaling'))):
+            for offset in (0,1574):
+                a,b=render(offset,0),render(offset,.43)
+                for x,y in SCONCES:
+                    if 35<x-offset<1885:
+                        area=(x-offset-35,y-42,70,50)
+                        self.assertNotEqual(pixels(a,area),pixels(b,area))
+                for x,_,_ in WINDOWS:
+                    if 200<x-offset<1900:
+                        area=(x-offset-190,540,160,360)
+                        self.assertNotEqual(pixels(a,area),pixels(b,area))
+                self.assertEqual(pixels(a,(20,0,1900,1080)),pixels(render(offset+20,0),(0,0,1900,1080)))
+                self.assertEqual(pixels(a,(0,930,1920,150)),pixels(b,(0,930,1920,150)))
+
+    def test_royal_lights_follow_interpolation_and_freeze_during_pause(self):
+        g=self.g;g.start_level(11);g.state='play'
+        g.previous_elapsed=.7;g.elapsed=.75
+        lights=g.bavaria_art.hall_scenery.lights
+        with patch.object(lights,'draw',wraps=lights.draw) as draw:
+            g.draw(.5,present=False)
+            self.assertAlmostEqual(draw.call_args.args[-1],.725)
+            g.state='pause'
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(draw.call_args.args[-1],.75)
+
+    def test_bavarian_tower_light_time_follows_interpolation_and_pause(self):
+        g=self.g;g.start_level(12);g.state='play'
+        g.previous_elapsed=.7;g.elapsed=.75
+        windows=g.bavaria_art.tower_windows
+        with patch.object(windows,'draw_wall',wraps=windows.draw_wall) as draw:
+            g.draw(.5,present=False)
+            self.assertAlmostEqual(draw.call_args.args[-1],.725)
+            g.state='pause'
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(draw.call_args.args[-1],.75)
 
     def test_bridge_water_uses_interpolated_level_time_and_freezes_during_pause(self):
         g=self.g;g.start_level(9);g.state='play'

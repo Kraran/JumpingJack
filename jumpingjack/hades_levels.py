@@ -18,7 +18,17 @@ class HadesLevel:
     SCORPIONS:tuple=()
     GYROSPHERES:tuple=()
     LINTELS:tuple=()
-    BEETLES=VULTURES=CROCODILES=VASES=SPIKED=TORCHES=()
+    BEETLES=VULTURES=CROCODILES=SPIKED=TORCHES=()
+    PROP_KIND='reliquary'
+
+    @property
+    def VASES(self):
+        return {
+            1:((670,490),(2200,620),(3680,620),(4880,485),(5220,620),(6780,620)),
+            2:((750,490),(2360,620),(4040,620),(5420,485),(5720,620),(7350,620)),
+            3:((610,490),(2040,620),(2980,490),(4520,490),(5930,480)),
+            4:((620,5940),(630,5100),(1000,3570),(630,2560),(620,1455)),
+        }[self.stage]
     GROUND=620
     LAYOUT_VERSION=1
 

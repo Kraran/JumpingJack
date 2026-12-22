@@ -73,6 +73,21 @@ def load_sheet(path,columns,rows,pivot=(.53,.96),pivots=None,align_floor=False):
     return poses
 
 
+def load_jenny(directory: Path):
+    """Native 120 px cells, aligned to the same foot position in every clip."""
+    sheet=load_image(str(directory/'jenny-v1.png')).convert_alpha()
+    layout=json.loads((directory/'jenny-v1.json').read_text(encoding='utf-8'))
+    columns=sheet.get_width()//CELL
+    clips={}
+    for name,(first,count,pivot_x) in layout.items():
+        poses=[]
+        for i in range(first,first+count):
+            image=sheet.subsurface((i%columns*CELL,i//columns*CELL,CELL,CELL)).copy()
+            poses.append(Pose((image,pg.transform.flip(image,True,False)),(pivot_x,115)))
+        clips[name]=poses
+    return AnimationBank(clips)
+
+
 def load_bank(directory: Path):
     run=directory/'hero-run-v3.png'
     air=directory/'hero-actions-v3.png'

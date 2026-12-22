@@ -87,14 +87,19 @@ class BavariaArt:
             # silhouettes side by side with a transparent hairline between.
             span=pg.transform.smoothscale(sprite.subsurface(bounds),(905,150))
             structure.blit(span,(index*855,0))
-        # Keep the walk line and both pit edges at their existing coordinates.
+        # End on full piers, instead of burying two partial arches in the banks.
+        # The existing three modules share a pier at each internal join.
+        spans=pg.transform.smoothscale(structure.subsurface((245,0,2120,150)),(2373,150))
+        structure.fill((0,0,0,0))
+        structure.blit(spans,(96,0))
         for left in (0,structure.get_width()-96):
             structure.blit(self.stones[0],(left,0),(0,0,96,150))
         pg.draw.line(structure,(176,132,69),(96,0),(2468,0),2)
         self.bridge_abutments=load_abutments(assets,self.stones[0])
         structure.blit(self.bridge_abutments[0],(0,0))
         structure.blit(self.bridge_abutments[1],(structure.get_width()-self.bridge_abutments[1].get_width(),0))
-        self.bridge_water=BridgeWater(structure,lambda:opaque('bavaria-alpine-stream-v1.png'))
+        river=opaque('bavaria-forest-09/river-v1.png')
+        self.bridge_water=BridgeWater(structure,lambda:river.subsurface((0,445,river.get_width(),246)))
         self.bridge=pg.Surface(structure.get_size(),pg.SRCALPHA).convert_alpha()
         # Water is supplied entirely by its animated alpha contour. A static
         # opaque band here would show through above the receding wave edge.
@@ -138,6 +143,9 @@ class BavariaArt:
         self.images+=self.hall_scenery.images
         from jumpingjack.alpine_forest import AlpineForest
         self.forest=AlpineForest(assets,outdoor,fitted)
+        from jumpingjack.alpine_ravine import AlpineRavine
+        self.ravine=AlpineRavine(assets,self.stones[0],self.bridge,river)
+        self.images+=self.ravine.images
         self.layers[9]=self.forest.layers
         self.images+=self.forest.images
         from jumpingjack.castle_route_scenery import CastleRouteScenery
@@ -159,23 +167,16 @@ class BavariaArt:
             result.blit(row,(0,y))
         return result
 
-    @staticmethod
-    def vertical_tiles(native,image,camera,ratio,top=0):
-        offset=pixel(camera*SCALE*ratio)%image.get_height()
-        for y in range(-offset,1080,image.get_height()):
-            begin=max(y,top);end=min(y+image.get_height(),1080)
-            if end>begin:native.blit(image,(0,begin),(0,begin-y,image.get_width(),end-begin))
-
     def background(self,canvas,camera,level_id,camera_y=0,time=0):
         if level_id==12:
             self.tower_windows.draw(canvas.native,camera_y)
             from jumpingjack.bavaria_tower import SUMMIT
             boundary=max(0,min(1080,pixel((SUMMIT[1]+32-camera_y)*SCALE)))
-            self.vertical_tiles(canvas.native,self.tower_wall,camera_y,.08,top=boundary)
+            self.tower_windows.draw_wall(canvas.native,camera_y,boundary,time)
             self.tower_roof.background(canvas.native,camera_y)
             return
         if level_id==11:
-            self.hall_scenery.draw(canvas.native,camera*SCALE)
+            self.hall_scenery.draw(canvas.native,camera*SCALE,time)
         else:
             # One continuous landscape, with no panorama wrap or repeated castle.
             canvas.native.blit(self.far[level_id],(-400-pixel(camera*SCALE*.08),0))
@@ -184,7 +185,9 @@ class BavariaArt:
         for layer in self.layers[level_id]:
             layer.draw(canvas.native,camera*SCALE)
             if level_id==10:self.castle_route.leaves.draw(canvas.native,camera*SCALE,time,layer.numerator)
-        if level_id==10:
+        if level_id==9:
+            self.ravine.draw(canvas.native,camera)
+        elif level_id==10:
             self.castle_route.drain_water.draw(canvas.native,camera*SCALE,time)
             self.castle_route.draw_entrance(canvas.native,camera,camera_y,self.gate_left,time)
         elif level_id==11:

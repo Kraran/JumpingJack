@@ -2,6 +2,7 @@
 import math
 import random
 import pygame as pg
+from jumpingjack.menu_footer import confirm_label
 from jumpingjack.balance import cycle_multiplier
 from jumpingjack.image_loading import load_image
 from jumpingjack.localization import translate
@@ -18,9 +19,11 @@ def buttons():return [pg.Rect(value) for value in BUTTONS]
 
 class CycleFinaleArt:
     def __init__(self,game,assets):
-        self.background=load_image(assets/'ui/cycle/triomphe-v1.png').convert()
-        if self.background.get_size()!=(1920,1080):raise ValueError('Cycle background must be native HD')
-        self.images=[self.background];self.highlights=[]
+        self.backgrounds={'jack':load_image(assets/'ui/cycle/triomphe-v1.png').convert(),
+                          'jenny':load_image(assets/'ui/cycle/triomphe-jenny-v1.png').convert()}
+        if any(bg.get_size()!=(1920,1080) for bg in self.backgrounds.values()):
+            raise ValueError('Cycle background must be native HD')
+        self.images=list(self.backgrounds.values());self.highlights=[]
         for rect in buttons():
             image=panel((round(rect.w*1.5),round(rect.h*1.5)),(13,54,57),GOLD,True)
             self.highlights.append(image);self.images.append(image)
@@ -36,7 +39,7 @@ class CycleFinaleArt:
         for size in (14,18,20,21,50):game.font(size,size==50)
 
     def draw(self,game,elapsed):
-        game.canvas.blit_native(self.background,(0,0))
+        game.canvas.blit_native(self.backgrounds[game.character],(0,0))
         opacity=70+round(22*math.sin(elapsed*.65))
         game.native_canvas.blit_faded(self.glow,(850,295),self.glow.get_rect(),opacity)
         for x,y,speed,phase in self.particles:
@@ -69,4 +72,6 @@ def draw_finale(game):
     text(destination,(640,604),20,max_width=474)
     for index,(rect,label) in enumerate(zip(buttons(),('Continuer','Sauvegarder'))):
         if index==game.menu.selected['win']:game.canvas.blit_native(game.cycle_art.highlights[index],rect.topleft)
-        text(label,rect.center,21,max_width=rect.w-48)
+        active=index==game.menu.selected['win']
+        game.text(confirm_label(game,label) if active else label,rect.center,21,GOLD,
+                  center=True,max_width=rect.w-48,translated=active)

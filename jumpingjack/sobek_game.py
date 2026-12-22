@@ -1,5 +1,7 @@
 """Shared integration for the five boss arenas; level entities stay intact."""
 from jumpingjack.gpu_render import draw
+from jumpingjack import movement_audio
+from jumpingjack.achievements import tally
 from jumpingjack.cheat_codes import invincible
 from jumpingjack.sobek import START,FLOOR
 
@@ -11,11 +13,17 @@ class SobekGame:
         encounter=self.encounter_class()
         if encounter is None:raise ValueError(f'Boss indisponible au niveau {self.level_id}')
         self.sobek=encounter(self.rng.randrange(1,0xffffffff));self.sobek_platforms=self.sobek.arena_platforms(Platform)
+        seen=self.achievements.seen
+        if self.sobek.save_key in ('zeus','hades'):
+            self.timer_offset=self.elapsed
+            self.achievements.discover(12 if self.sobek.save_key=='zeus' else 13)
         self.hero=Hero(*START);self.hero.grounded=True
         self.hero_animation.reset();self.solar.reset();self.rest.reset()
         self.laser_bolts.clear();self.particles.clear();self.beetle_deaths.clear()
         self.cam=self.prev_cam=self.cam_y=self.prev_cam_y=0.
-        self.checkpoint=START;self.invuln=2.4;self.sound('checkpoint',300.)
+        self.checkpoint=START;self.invuln=2.4
+        if self.sobek.save_key=='zeus' and self.achievements.seen!=seen:self.sound('secret_discovery')
+        else:self.sound('checkpoint',300.)
         self.boss_voice('intro')
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
 
@@ -76,18 +84,20 @@ class SobekGame:
             return
         if self.hero.head_bump:self.sound('bong')
         if was_grounded and not self.hero.grounded and self.hero.vy<0:self.sound('jump')
-        if self.hero.floating or self.hero.landed_gliding:self.energy.drain_glide(dt)
+        movement_audio.movement(self,dt)
         if not down or not self.hero.grounded:self.crouch_fire=False
         if fire and down and self.hero.grounded and self.hero.crouch<1-1e-9 and not self.solar.active:
             self.crouch_fire=True;fire=False
         if self.crouch_fire and self.hero.crouch>=1-1e-9:fire=True;self.crouch_fire=False
-        if self.solar.update(dt,self.hero,fire,self.energy):self.sound('solar')
+        movement_audio.update_ray(self,dt,fire)
         self.hero_animation.update(dt,self.hero,was_grounded,self.solar,self.rest)
         boss.update(dt,self.hero,self.cycle,self.solar.active)
         if boss.save_key=='m16':boss.update_laser_sparks(dt,solids);self.play_m16_spark_sounds()
+        before=self.energy.value
         for x,y in boss.collect(self.hero,self.energy):
-            self.level_stats['shards']+=1
+            tally(self,'shards')
             self.sound('gem',x);self.burst(x,y,(240,189,76),8)
+        movement_audio.recharge(self,before)
         boss.ray(self.solar,self.hero,solids)
         vulnerable=self.invuln<=0 and not invincible(self.cheats)
         minion=boss.minion
@@ -132,7 +142,7 @@ class SobekGame:
                 boss.bolts.clear();return
         boss.bolts=[b for b in boss.bolts if b.alive]
         for event in boss.events:
-            if event in ('minion_burn','air_burn','gyro_burn','robot_burn'):self.level_stats['kills']+=1
+            if event in ('minion_burn','air_burn','gyro_burn','robot_burn'):tally(self,'kills')
             sound={'guard':'sobek_guard','parry':'sobek_parry','aim':'sobek_aim','shot':'sobek_shot',
                    'summon':'sobek_summon','spawn':'crocodile','hit':'sobek_hit',
                    'phase':'sobek_phase','defeat':'sobek_defeat','minion_burn':'sobek_hit'}.get(event)
@@ -180,12 +190,13 @@ class SobekGame:
     def draw_sobek(self,alpha,started,present):
         if self.state=='win':
             self.draw_victory()
-            if self.show_fps:self.draw_fps()
-            if self.show_stats:self.draw_diagnostics()
+            self.draw_performance()
             if present:self.present_frame(started)
             return
         boss=self.sobek;art=self.hades_boss_art if boss.save_key=='hades' else self.zeus_art if boss.save_key=='zeus' else self.pyroclaste_art if boss.save_key=='pyroclaste' else self.m16_art if boss.save_key=='m16' else self.lohengrin_art if boss.save_key=='lohengrin' else self.ares_art if boss.save_key=='ares' else self.sobek_art
-        art.background(self.canvas)
+        if boss.save_key in ('m16','pyroclaste'):
+            art.background(self.canvas,self.previous_elapsed+(self.elapsed-self.previous_elapsed)*alpha)
+        else:art.background(self.canvas)
         art.draw(self.canvas,boss,alpha)
         for p in self.sobek_platforms:
             if not p.ground and p.kind!='sobek_dais_top':
@@ -205,7 +216,9 @@ class SobekGame:
         elif minion is not None and self.crocodile_sprites:
             death=(self.hero_death.active or self.resurrection.active and not self.resurrection.spawned
                    or self.state=='game_over') and self.hero_death.kind=='crocodile' and self.hero_death.elapsed>0
-            if death:self.hero_death_sprites.draw(self.canvas,self.hero_death,0,alpha,self.crocodile_sprites)
+            if death:
+                self.hero_death_sprites.draw(self.canvas,self.hero_death,0,alpha,self.crocodile_sprites,
+                                             jenny=self.jenny_deaths if self.character=='jenny' else None)
             else:
                 x=minion.px+(minion.x-minion.px)*alpha
                 self.crocodile_sprites.sample(minion,alpha).draw(self.canvas,x,minion.y,minion.facing)
@@ -242,6 +255,5 @@ class SobekGame:
         if self.state=='pause':self.menu.draw(self)
         elif self.state=='win':self.draw_victory()
         elif self.state=='game_over':self.draw_game_over()
-        if self.show_fps:self.draw_fps()
-        if self.show_stats:self.draw_diagnostics()
+        self.draw_performance()
         if present:self.present_frame(started)

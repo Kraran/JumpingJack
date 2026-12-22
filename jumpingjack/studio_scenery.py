@@ -69,6 +69,7 @@ class StudioScenery:
                 ('projector',4900,240,600,backlot[4]),
                 ('miniature-city',6200,1800,680,sources['miniature-city-v1']),
                 ('service-rack',9700,850,420,rack))}
+        self.backlot_images={}
         for level,layout in layouts.items():
             top=855 if level==18 else 875
             paving=self.aprons[level];tiles=(paving,pg.transform.flip(paving,True,False))
@@ -77,6 +78,7 @@ class StudioScenery:
             objects=list(foundation)
             for name,x,width,height,source in layout:
                 image=fit(source,(width,height))
+                if level==18 or name=='palace':self.backlot_images[name]=image
                 baseline=image.get_bounding_rect(min_alpha=96).bottom
                 y=900-baseline
                 shadow=pg.Surface((image.get_width(),14),pg.SRCALPHA).convert_alpha()

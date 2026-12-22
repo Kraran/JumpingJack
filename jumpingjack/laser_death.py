@@ -66,13 +66,15 @@ class LaserDeathSprites:
             self.flare.blit(frame,(i*32,0))
         self.images += [self.smoke,self.flare]
 
-    def draw(self,canvas,death,hero,x,y,alpha):
+    def draw(self,canvas,death,hero,x,y,alpha,*,jenny=None):
         t=death.time(alpha);position=pose_position(death,t)
         index=min(FRAMES-1,int(position/15*(FRAMES-1)))
         face=death.hero_face;px,py=canvas.point((x,y))
         pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
-        canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
-                           (index%8*CELL[0],index//8*CELL[1],*CELL))
+        if jenny is not None:jenny.clip(death).draw(canvas,index,face,px,py)
+        else:
+            canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
+                               (index%8*CELL[0],index//8*CELL[1],*CELL))
         collapse=max(0.,(position-7)/8)
         offset_x=max(-10.,min(10.,death.x-death.hero_x))
         offset_y=max(-50.,min(-8.,death.y-death.hero_y))*(1-.7*collapse)

@@ -8,6 +8,8 @@ from unittest.mock import patch
 import pygame as pg
 from jumpingjack.main import Game,Hero
 from jumpingjack.hollywood_bin import HollywoodBin
+from jumpingjack.gpu_render import SCALE
+from jumpingjack.rendering import pixel
 from jumpingjack.royal_barrel import CELL,ANCHOR
 from jumpingjack.vase import BREAK_FRAMES,BREAK_TIME
 from jumpingjack.savegame import capture,restore,validate
@@ -93,6 +95,26 @@ class HollywoodBinTests(unittest.TestCase):
         self.assertEqual((g.level_id,g.cycle,g.score,g.run_id),(1,2,321,identity))
         self.assertEqual(g.vases,[])
         g.start_level(17);self.assertEqual(len(g.vases),8);self.assertFalse(any(v.broken for v in g.vases))
+
+    def test_bin_base_and_debris_overlap_the_walkway_without_moving_the_lid(self):
+        g=self.g;sprites=g.bin_sprites
+        for index in (0,2):
+            obstacle=g.vases[index]
+            floor=pixel(obstacle.floor*SCALE)
+            with patch.object(g.canvas.native,'blit') as draw:
+                sprites.draw(g.canvas,obstacle,0)
+                top=draw.call_args.args[1][1]
+                self.assertEqual(top,pixel(obstacle.y*SCALE))
+                base=top+sprites.intact.get_bounding_rect(min_alpha=64).bottom
+                self.assertTrue(floor+7<=base<=floor+11)
+                obstacle.shatter()
+                for elapsed in (0,BREAK_TIME):
+                    obstacle.update(elapsed)
+                    sprites.draw(g.canvas,obstacle,0)
+                    atlas,position,area=draw.call_args.args
+                    bounds=atlas.subsurface(area).get_bounding_rect(min_alpha=64)
+                    self.assertEqual(position[1]+bounds.bottom,base)
+                    if not elapsed:self.assertEqual(position[1]+bounds.top,top)
 
     def test_debris_rests_on_ground_and_draw_never_transforms_or_loads_images(self):
         g=self.g;bin=g.vases[0];bin.shatter();bin.update(BREAK_TIME)

@@ -7,6 +7,7 @@ from jumpingjack.gpu_render import SCALE
 from jumpingjack.sobek import BOSS_FOOT,DAIS
 from jumpingjack.sobek_art import SobekArt
 from jumpingjack.pyroclaste import geometry,FLAME_WARNING
+from jumpingjack.hillside_lights import PyroclasteLights
 
 class PyroclasteArt(SobekArt):
     @classmethod
@@ -17,6 +18,7 @@ class PyroclasteArt(SobekArt):
         common=SobekArt.load(assets);root=assets/'pyroclaste';poses=root/'whole-poses-v3'
         self.fire_impacts=common.fire_impacts;self.effects=common.effects
         self.plate=load_image(str(root/'arena-grounded-v1.png')).convert()
+        self.lights=PyroclasteLights(self.plate)
         self.dais=load_image(str(root/'dais.png')).convert_alpha()
         self.guards=load_image(str(poses/'guard-atlas.png')).convert_alpha()
         self.heads=load_image(str(poses/'head-atlas.png')).convert_alpha()
@@ -32,8 +34,11 @@ class PyroclasteArt(SobekArt):
             self.health_images.append(image)
         self.images=[self.plate,self.dais,self.guards,self.heads,self.glow,self.flames,self.flame_tips,*self.inferno,*self.health_images]
 
-    def background(self,canvas):
+        self.images.extend(self.lights.images)
+
+    def background(self,canvas,time=0):
         canvas.native.blit(self.plate,(0,0,1920,1080))
+        self.lights.draw(canvas.native,time)
         canvas.native.blit(self.dais,(round(DAIS[0]*SCALE),round(DAIS[1]*SCALE),780,150))
 
     def platform(self,canvas,p,hollywood):

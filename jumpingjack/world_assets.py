@@ -29,13 +29,14 @@ WORLDS=(
            'vase_sprites'),
           'Préparation : Gizeh…'),
     World('greece',range(5,9),
-          ('greece_art','secret_olympus_art','hades_art','ares_art','zeus_art','hades_boss_art','hoplite_sprites'),
+          ('greece_art','secret_olympus_art','hades_art','ares_art','zeus_art','hades_boss_art','hoplite_sprites',
+           'amphora_sprites','reliquary_sprites'),
           'Préparation : Athènes…'),
     World('bavaria',range(9,13),
           ('bavaria_art','crypt_art','lohengrin_art','knight_sprites','barrel_sprites'),
           'Préparation : Neuschwanstein…'),
     World('new_york',range(13,17),
-          ('new_york_art','sewer_art','m16_art','city_guard_sprites','press_sprites'),
+          ('new_york_art','sewer_art','m16_art','city_guard_sprites','press_sprites','tank_sprites'),
           'Préparation : New York…'),
     World('hollywood',range(17,LAST_LEVEL+1),
           ('hollywood_art','malibu_art','pyroclaste_art','film_guard_sprites','bin_sprites'),
@@ -95,6 +96,9 @@ def _greece(game,assets):
     # Hades reuses Sobek's fireballs (shared core) and Zeus's charge and health bar.
     yield 'hades_boss_art',HadesBossArt(assets,hades,game.sobek_art,zeus)
     yield 'hoplite_sprites',HopliteSprites.load(assets)
+    from jumpingjack.royal_barrel import BakedPropSprites
+    for kind in ('amphora','reliquary'):
+        yield kind+'_sprites',BakedPropSprites(assets,kind)
 
 
 def _bavaria(game,assets):
@@ -122,6 +126,8 @@ def _new_york(game,assets):
     yield 'm16_art',M16Art.load(assets)
     yield 'city_guard_sprites',HopliteSprites.load(assets,'new-york-guard')
     yield 'press_sprites',CityPressSprites.load(assets)
+    from jumpingjack.royal_barrel import BakedPropSprites
+    yield 'tank_sprites',BakedPropSprites(assets,'tank')
 
 
 def _hollywood(game,assets):

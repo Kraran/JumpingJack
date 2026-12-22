@@ -25,6 +25,39 @@ class BridgeWaterTests(unittest.TestCase):
         self.art.water(canvas,self.bridge,camera,time)
         return native.capture()
 
+    def test_all_five_ravines_cover_the_full_drop_without_a_black_rectangle(self):
+        from jumpingjack.pit_darkness import pit_regions
+        art=self.art.ravine
+        gaps=pit_regions(level(9)[0],9)
+        self.assertEqual(len(gaps),5)
+        self.assertEqual(len(art.pieces),len(gaps)+1)
+        for (left,right),(x,y,image) in zip(gaps,art.pieces):
+            self.assertEqual((x,image.get_width(),y+image.get_height()),(left,(right-left)*1.5,1080))
+            lower=image.subsurface((0,930-y,image.get_width(),150))
+            self.assertEqual(pg.mask.from_surface(lower,240).count(),150*image.get_width())
+            self.assertGreater(len({tuple(lower.get_at((u,130))) for u in range(0,image.get_width(),4)}),20)
+            self.assertEqual(y,930-16)
+            for u in (0,image.get_width()//2,image.get_width()-1):
+                self.assertEqual(image.get_at((u,0)).a,0)
+            self.assertEqual(image.get_at((0,14)).a,0)
+            self.assertGreater(image.get_at((image.get_width()//2,14)).a,230)
+            self.assertIn(image,self.art.images)
+
+    def test_no_sky_or_slivers_of_water_behind_the_archways(self):
+        from itertools import groupby
+        left,y,background=self.art.ravine.pieces[-1]
+        self.assertEqual(left,self.bridge.x)
+        for v in (75,105,130):
+            gaps=[]
+            for opening,columns in groupby(range(self.art.bridge.get_width()),
+                                          lambda x,v=v:self.art.bridge.get_at((x,v)).a<128):
+                if opening:
+                    section=list(columns)
+                    gaps.append(len(section))
+                    for x in section:self.assertGreater(background.get_at((x,930-y+v)).a,245)
+            self.assertEqual(len(gaps),7)
+            self.assertGreater(min(gaps),120)
+
     def test_current_moves_but_deck_and_both_abutments_are_unchanged(self):
         for camera,edge in ((3100,1260),(5000,975-96)):
             a=self.render(camera,0);b=self.render(camera,.8)

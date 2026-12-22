@@ -19,6 +19,13 @@ def device_icon(game,x,y,device,color=MUTED):
     draw.rect(game.canvas,color,(x+7,y+10,12,2))
 
 
+def confirm_label(game,label):
+    from jumpingjack.localization import translate
+    language=game.settings.language
+    if game.hint_device()!='pad':return translate(label,language)
+    return game.bindings.pair('confirm',language,'pad')+'  '+translate(label,language)
+
+
 def draw_footer(game,back,position=(110,674),color=MUTED,max_width=1060):
     x,y=position
     device_icon(game,x,y+1,game.hint_device(),color)

@@ -50,12 +50,14 @@ class BladeDeathSprites:
             self.cut.blit(frame,(i*64,0))
         self.images.append(self.cut)
 
-    def draw(self,canvas,death,hero,x,y,alpha):
+    def draw(self,canvas,death,hero,x,y,alpha,*,jenny=None):
         t=death.time(alpha);index=min(FRAMES-1,int(t/POSE_TIME*(FRAMES-1)))
         face=death.hero_face;px,py=canvas.point((x,y))
         pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
-        canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
-                           (index%8*CELL[0],index//8*CELL[1],*CELL))
+        if jenny is not None:jenny.clip(death).draw(canvas,index,face,px,py)
+        else:
+            canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
+                               (index%8*CELL[0],index//8*CELL[1],*CELL))
         if t>=.3:return
         world_x=hero.px+(hero.x-hero.px)*alpha;world_y=hero.py+(hero.y-hero.py)*alpha
         impact=canvas.point((death.x+x-world_x,death.y+y-world_y+5))

@@ -227,7 +227,7 @@ class RetroBatGameTests(unittest.TestCase):
         g.enter_menu('initials')
         with patch.object(g,'initials_action') as initials:
             g.handle_pad(PadSnapshot(actions_pressed=frozenset({'pause'}),start_pressed=True))
-        initials.assert_not_called()
+        initials.assert_called_once_with('submit')
 
     def test_hotseat_quick_save_preserves_both_runs_and_assistance(self):
         g=self.g;g.new_game(2);g.state='play';g.time_assisted=True;g.assisted_runs.add(g.run_id)

@@ -30,7 +30,18 @@ class SewerLevel:
     MEDALLIONS:tuple=()
     SPIKED:tuple=()
     SCORPIONS:tuple=()
-    CHECKPOINTS=BEETLES=VULTURES=VASES=TORCHES=EMPTY
+    TITAN_INDEX:int|None=None
+    CHECKPOINTS=BEETLES=VULTURES=TORCHES=EMPTY
+    PROP_KIND='tank'
+
+    @property
+    def VASES(self):
+        return {
+            1:((510,1500),(990,2200),(540,2900),(1000,4170),(650,5410),(690,6255)),
+            2:((920,620),(2510,620),(3900,620),(4990,480),(6220,485),(6780,440)),
+            3:((890,620),(2490,620),(3460,470),(4140,620),(5440,620),(6280,485)),
+            4:((590,6255),(630,5410),(280,4170),(740,2900),(770,1500)),
+        }[self.stage]
     MEDALLION=(0,0)
     LAYOUT_VERSION=1
 
@@ -102,12 +113,12 @@ def tower(stage):
     spiked=tuple((side,y,180) for y in ((1710,3200,4500,5620) if stage==1 else (1800,3140,4700,5840)))
     site_indices=(1,8,16,23,30,38)
     gems=tuple((ledges[i][0]+ledges[i][2]*.5,ledges[i][1]-45) for i in site_indices)
-    gyros=((635.,3690.),(872.,2470.)) if stage==1 else ((575.,5100.),(685.,1710.))
+    gyros=((635.,3690.),(872.,2470.)) if stage==1 else ((575.,5100.),(685.,1710.),(968.,245.))
     patrols=(7,21) if stage==1 else (14,34)
     scorpions=tuple((x+w/2,x+64,x+w-64,y,(-1 if i%2==0 else 1))
                    for i,(x,y,w) in enumerate(ledges[index] for index in patrols))
     return SewerLevel(stage,1280,height,start,((0,floor_right,height-100),),ledges,crocs,gyros,gems,
-                      SPIKED=spiked,SCORPIONS=scorpions)
+                      SPIKED=spiked,SCORPIONS=scorpions,TITAN_INDEX=2 if stage==4 else None)
 
 
 def horizontal(stage):

@@ -7,6 +7,9 @@ from jumpingjack.rendering import pixel
 from jumpingjack.bavaria_art import cells,fitted
 from jumpingjack.new_york_art import CityLayer,CityPlatforms,region_blit
 from jumpingjack.hollywood_levels import LEVELS
+from jumpingjack.boulevard_lights import BoulevardLights
+from jumpingjack.backlot_lights import BacklotLights
+from jumpingjack.hillside_lights import HillsideLights
 
 STYLES=('film_marquee','film_wood','film_catwalk')
 MALIBU_SIGN_X=3260.
@@ -232,13 +235,16 @@ class HollywoodArt:
         self.props[18].append((LEVELS[18].LENGTH-740,620,self.stage_gate))
         self.props[17].append((80,620,fitted(boulevard[5],(430,400))))
         # Close hill structures are on the terrain plane, on supported ground.
+        self.hill_fixtures={}
         for index,(a,_b,y) in enumerate(LEVELS[20].FLOORS):
             if index in (0,2,4,6):
                 image=fitted(hillside[3],(240,630))
                 self.props[20].append((a+380,y,image))
+                self.hill_fixtures[a+380]='tower'
             if index in (1,3,5):
                 image=fitted(hillside[5],(500,360))
                 self.props[20].append((a+650,y,image))
+                self.hill_fixtures[a+650]='hut'
         self.lookout=fitted(hillside[4],(1400,230))
         self.props[20].append((13900,420,self.lookout))
         self.rocks=[fitted(hillside[i],(1800,660)) for i in (1,2)]
@@ -246,12 +252,18 @@ class HollywoodArt:
         self.props={level:[(x,y,*supported_sprite(image,self.materials[0 if level==17 else 3 if level==20 else 1][1],360))
                            for x,y,image in props] for level,props in self.props.items()}
         self.props[17].append((MALIBU_SIGN_X,LEVELS[17].floor_height(MALIBU_SIGN_X),*malibu_sign(assets)))
+        self.boulevard_lights=BoulevardLights(panels,self.props[17][0][2],self.props[17][1][2])
         from jumpingjack.studio_scenery import StudioScenery
         self.studios=StudioScenery(assets,backlot,self.materials,fitted)
+        self.backlot_lights=BacklotLights(self.studios)
+        self.hillside_lights=HillsideLights(self.sunset,self.sign)
         self.layers.update(self.studios.layers)
         self.images=[self.day,self.golden_day,self.sunset,self.platforms.atlas,self.platforms.spiked_atlas,self.sign,
                      *(image for image,_ in self.rocks)]
         self.images += [image for pair in self.materials for image in pair]
+        self.images.extend(self.boulevard_lights.images)
+        self.images.extend(self.backlot_lights.images)
+        self.images.extend(self.hillside_lights.images)
         self.images += [image for layers in self.layers.values() for layer in layers for image in layer.images]
         self.images += [image for props in self.props.values() for _,_,image,_ in props]
         from jumpingjack.world_sky_birds import make_birds
@@ -261,7 +273,9 @@ class HollywoodArt:
     def background(self,canvas,camera,level,camera_y=0,animation_time=0):
         native=canvas.native
         far=self.golden_day if level==17 else self.sunset if level in (19,20) else self.day
-        region_blit(native,far,-pixel(camera*SCALE*.08))
+        far_offset=pixel(camera*SCALE*.08)
+        region_blit(native,far,-far_offset)
+        if level==20:self.hillside_lights.skyline(native,far_offset,animation_time)
         if level in self.sky_birds:self.sky_birds[level].draw(native,camera*SCALE,animation_time)
         if level==20:
             # Isolated irregular rock silhouettes behind the terrain; no stripe.
@@ -271,12 +285,32 @@ class HollywoodArt:
             x=pixel((self.sign_anchor-camera*.24)*SCALE)-self.sign_pivot_x
             # The rocky lower silhouette continues behind the playable cliff,
             # so neither the sign nor its hillside hangs over the city/sky.
-            native.blit(self.sign,(x,1000-self.sign_baseline-pixel(camera_y*SCALE*.24)))
-        for layer in self.layers[level]:layer.draw(native,camera)
+            top=1000-self.sign_baseline-pixel(camera_y*SCALE*.24)
+            native.blit(self.sign,(x,top))
+            self.hillside_lights.sign(native,x,top,animation_time)
+        for layer in self.layers[level]:
+            if level==17:layer.draw(native,camera,lights=self.boulevard_lights,time=animation_time)
+            else:layer.draw(native,camera)
+            if level==19:
+                lights=self.backlot_lights
+                sources=lights.stage_wall if layer is self.layers[19][0] else lights.stage_sets
+                offset=layer.offset(camera)
+                lights.draw(native,sources,-offset,0,animation_time)
+                if sources is lights.stage_sets:lights.cockpit.draw(native,offset,animation_time)
+        if level==18:
+            lights=self.backlot_lights
+            lights.draw(native,lights.sets,-self.layers[18][-1].offset(camera),0,animation_time)
         for x,y,image,baseline in self.props[level]:
             left=pixel((x-camera)*SCALE)-image.get_width()//2
             if left<1920 and left+image.get_width()>0:
-                native.blit(image,(left,pixel((y-camera_y)*SCALE)-baseline))
+                top=pixel((y-camera_y)*SCALE)-baseline
+                native.blit(image,(left,top))
+                if level==17:self.boulevard_lights.draw(native,image,left,top,animation_time)
+                elif level==18:lights.draw(native,lights.gate,left,top,animation_time)
+            if level==20 and x in self.hill_fixtures:
+                # The beams can remain visible after their tower leaves the frame.
+                self.hillside_lights.fixture(native,left,pixel((y-camera_y)*SCALE)-baseline,
+                                             self.hill_fixtures[x],x*.011,animation_time)
 
     def platform(self,canvas,platform,camera,level):
         if not platform.ground:

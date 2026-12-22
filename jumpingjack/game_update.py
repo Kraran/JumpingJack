@@ -1,7 +1,9 @@
 """Per-step game update for Game: hero, enemies, hazards, pickups and level exit."""
 from __future__ import annotations
+from jumpingjack.achievements import tally
 import math
 import pygame as pg
+from jumpingjack import movement_audio
 from jumpingjack import desert_level,hollywood_levels,sewer_levels,tower_level
 from jumpingjack.balance import cycle_multiplier
 from jumpingjack.beetle import BeetleDeath,DEATH_TIME
@@ -9,7 +11,6 @@ from jumpingjack.campaign import CONFIGS,TOWERS,TERRACED
 from jumpingjack.cheat_codes import invincible
 from jumpingjack.city_press import LEVELS as PRESS_LEVELS
 from jumpingjack.gpu_render import DESIGN
-from jumpingjack.gyrosphere import POINTS as GYRO_POINTS
 from jumpingjack.shark import POINTS as SHARK_POINTS
 from jumpingjack.hades_exit import TartarusExit
 from jumpingjack.hero_death import BEETLE_STUN,LASER_IMPACT,LASER_DURATION,LASER_LIMIT,SWORD_DURATION,SWORD_IMPACT,SWORD_LAND,WATER_FALL_DEPTH,FIRE_REACTION,FIRE_DURATION
@@ -192,6 +193,7 @@ class GameUpdate:
         was_grounded=self.hero.grounded
         posture=self.solar.crouched if self.solar.active else down
         self.hero.update(dt,axis,held,pressed,solids,drop=drop,allow_glide=self.energy.can_glide,down=posture)
+        for animal in self.fauna:animal.update(dt,self.hero,self.sound)
         if self.level_id in (10,14) or self.in_crypt:
             # The doorway is the only exit, including above its roof.
             right_edge=self.world_length-16
@@ -212,10 +214,12 @@ class GameUpdate:
                 self.laser_bolts.append(bolt)
                 self.sound('scorpion_shot',bolt.x)
         if self.hero.head_bump:self.sound('bong')
-        if self.hero.floating or self.hero.landed_gliding:self.energy.drain_glide(dt)
+        movement_audio.movement(self,dt)
         for i,(x,y) in enumerate(self.gems):
             if i not in self.taken and abs(self.hero.x-x)<31 and abs(self.hero.y-28-y)<42:
-                self.taken.add(i);self.level_stats['shards']+=1;self.award_points(10);self.energy.collect();self.burst(x,y,GOLD,12);self.sound('gem',x)
+                before=self.energy.value
+                self.taken.add(i);tally(self,'shards');self.award_points(10);self.energy.collect();self.burst(x,y,GOLD,12);self.sound('gem',x)
+                movement_audio.recharge(self,before)
         if self.in_secret_excursion:self.collect_secret_medallions()
         if not self.in_secret_excursion and self.medallions.available(self.level_id) and touches_medallion(self.hero,self.elapsed,self.medallion_anchor):
             if self.medallions.collect(self.level_id):
@@ -232,7 +236,7 @@ class GameUpdate:
             self.crouch_fire=True;fire=False
         if self.crouch_fire and self.hero.crouch>=1-1e-9:
             fire=True;self.crouch_fire=False
-        if self.solar.update(dt,self.hero,fire,self.energy):self.sound('solar')
+        movement_audio.update_ray(self,dt,fire)
         self.update_sound_positions()
         if not self.hero.grounded:self.rest.reset()
         self.hero_animation.update(dt,self.hero,was_grounded,self.solar,self.rest)
@@ -275,7 +279,7 @@ class GameUpdate:
             self.enter_sewers();return
         if self.in_secret_olympus and self.hero.y>GROUND_Y+2 and not self.hero.grounded:
             if self.secret_hades is None:self.enter_hades()
-            else:self.leave_secret_excursion()
+            else:self.leave_secret_excursion(completed=False)
             return
         secret_fall=self.secret_entry_fall()
         pit_hit=self.hero.y>pit_limit and not self.hero.grounded and not water_hit and not secret_fall
@@ -383,15 +387,21 @@ class GameUpdate:
             self.world_totals['life_bonus']+=self.lives*100*cycle_multiplier(self.cycle)
             self.level_bonus_awarded=True
         if first or boss_finished:
+            if first and self.sobek is None:self.achievements.finish(self.level_id)
             self.victory_started=self.time;self.victory_lives_sounded=0
             if boss_finished:
                 self.sobek.rewarded=True;self.level_stats['kills']+=1
+                self.achievements.boss(self.sobek.save_key,self.level_id)
             self.menu.selected['win']=0;self.menu.message=''
             self.menu.results_boss=self.sobek is not None
             self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             self.gamepads.stop_rumble()
+        self.state='win'
+        if first or boss_finished:
+            self.autosave()
+            self.record_time()
             self.prepare_results_labels()
-        self.state='win';self.sound('win')
+            self.sound('new_record' if self.new_record else 'win')
 
     def update_particles(self,dt):
         for p in self.particles:
@@ -404,6 +414,7 @@ class GameUpdate:
 
     @property
     def obstacle_sprites(self):
+        if self.secret_prop_kind:return getattr(self,self.secret_prop_kind+'_sprites')
         if self.level_id in BIN_LEVELS:return self.bin_sprites
         return self.press_sprites if self.level_id in PRESS_LEVELS else self.barrel_sprites if self.level_id in BARREL_LEVELS else self.vase_sprites
 
@@ -419,35 +430,37 @@ class GameUpdate:
         contact=beam.inflate(2,2)
         for vase in self.vases:
             if not vase.broken and contact.colliderect(vase.rect):
-                vase.shatter();self.level_stats['props']+=1;self.award_points(10)
-                if self.level_id in BARREL_LEVELS:self.sound('barrel',vase.center)
+                vase.shatter();tally(self,'props');self.award_points(10)
+                if self.secret_prop_kind:self.sound(self.secret_prop_kind+'_break',vase.center)
+                elif self.level_id in BARREL_LEVELS:self.sound('barrel',vase.center)
                 elif self.level_id in PRESS_LEVELS:self.sound('press_break',vase.center)
                 elif self.level_id in BIN_LEVELS:self.sound('bin_break',vase.center)
+                elif vase.kind=='vase':self.sound(f'pottery_{vase.index%3}',vase.center)
         for guardian in self.vultures:
             if guardian.alive and beam.colliderect(guardian.hurtbox):
-                guardian.ignite();self.level_stats['kills']+=1;self.award_points(200);self.sound('robot_vulture',guardian.x)
+                guardian.ignite();tally(self,'kills');self.award_points(200);self.sound('robot_vulture',guardian.x)
         for enemy in self.crocodiles:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
                 enemy.ignite()
-                self.level_stats['kills']+=1
+                tally(self,'kills')
                 self.award_points(100)
         for enemy in self.hoplites:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
-                enemy.ignite();self.level_stats['kills']+=1;self.award_points(100)
+                enemy.ignite();tally(self,'kills');self.award_points(100)
                 self.sound('knight_destruction' if self.level_id>=9 and not self.in_sewers else 'hoplite_destruction',enemy.x)
         for enemy in self.scorpions:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
-                enemy.ignite();self.level_stats['kills']+=1;self.award_points(300);self.sound('robot_scorpion',enemy.x)
+                enemy.ignite();tally(self,'kills');self.award_points(300);self.sound('robot_scorpion',enemy.x)
         for enemy in self.sharks:
             if enemy.alive and beam.colliderect(enemy.hurtbox):
-                enemy.ignite();self.level_stats['kills']+=1;self.award_points(SHARK_POINTS);self.sound('robot_scorpion',enemy.x)
+                enemy.ignite();tally(self,'kills');self.award_points(SHARK_POINTS);self.sound('robot_scorpion',enemy.x)
         for enemy in self.gyrospheres:
             if enemy.alive and beam.colliderect(enemy.rect):
-                enemy.destroy();self.level_stats['kills']+=1;self.award_points(GYRO_POINTS);self.sound('robot_gyrosphere',enemy.x)
+                enemy.destroy();tally(self,'kills');self.award_points(enemy.points);self.sound('robot_gyrosphere',enemy.x)
                 self.burst(enemy.x,enemy.y,(130,224,227),14)
         for i,x,y in self.beetles():
             if beam.colliderect(pg.Rect(round(x-30),round(y-20),60,40)):
-                self.dead_beetles.add(i);self.level_stats['kills']+=1;self.burst(x,y,GOLD,20)
+                self.dead_beetles.add(i);tally(self,'kills');self.burst(x,y,GOLD,20)
                 self.sound('robot_beetle',x)
                 self.award_points(100)
                 motion=self.beetle_motions[i]

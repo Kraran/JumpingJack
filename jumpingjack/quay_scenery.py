@@ -4,6 +4,7 @@ from jumpingjack.image_loading import load_image
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
 from jumpingjack.quay_granite import load_ground,apron
+from jumpingjack.quay_lights import QuayLights
 
 PLINTH_TRIM={'original-warehouse':.14,'sawtooth-warehouse':.12,
              'metal-transit-shed':.10,'dock-cargo':.17,'cargo-gantry':.115,'water-tower':.08}
@@ -29,6 +30,7 @@ class QuayScenery:
         ground=load_ground(assets)
         paving=load_image(assets/'new-york-quays-13/granite-paving-v1.png').convert()
         self.images=[];self.landmarks=[];self.foundations={};layers=[]
+        self.lights=QuayLights()
         for ratio,base,extent,layout in (
             (.24,875,7680,(('original-warehouse',350,1100,680,props[0]),
                           ('sawtooth-warehouse',2100,1360,570,None),
@@ -56,6 +58,8 @@ class QuayScenery:
                 objects.append((shadow,x,base-6));self.images.append(shadow)
                 objects.append((image,x,y));self.images.append(image)
                 self.landmarks.append((name,x,y,image.get_width(),image.get_height(),ratio))
+                self.lights.add(name,image,x,y,ratio)
             self.foundations[ratio]=foundation
             layers.append(QuayLayer(objects,ratio))
         self.layers=tuple(layers)
+        self.images.extend(self.lights.images)

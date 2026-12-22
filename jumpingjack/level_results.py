@@ -2,6 +2,7 @@
 from jumpingjack.results_art import ResultsArt
 from jumpingjack.portable_data import ASSETS_DIR
 from jumpingjack.localization import fill
+from jumpingjack.best_times import centiseconds,course
 
 STAT_KEYS=('shards','medallions','kills','props')
 WORLD_KEYS=(*STAT_KEYS,'elapsed','deaths','score')
@@ -29,7 +30,7 @@ class LevelResults:
         self.prepare_results_labels();self.sync_menu_music();self.menu_sound('confirm')
 
     def boss_pending(self):
-        if self.in_hades:return False
+        if self.in_hades or self.secret_victory:return False
         return self.encounter_class() is not None and self.sobek is None
 
     def level_summary(self, *, include_malibu=True):
@@ -41,14 +42,53 @@ class LevelResults:
             for key in summary:summary[key]+=totals[key]+malibu['banked'][key]
         return summary
 
+    def timer_seconds(self):
+        if self.in_secret_excursion:
+            if course(self) is None:return None
+            return max(0.,self.elapsed-self.timer_offset)
+        elapsed=max(0.,self.elapsed-self.timer_offset)
+        if self.sobek is not None:elapsed+=self.world_totals['elapsed']
+        return elapsed
+
+    def time_key(self):
+        key='boss-'+self.secret_victory if self.secret_victory else course(self)
+        return f'{self.difficulty}/{key}' if key else None
+
+    def record_time(self):
+        self.new_record=False
+        seconds=self.secret_duration if self.secret_victory else self.timer_seconds()
+        if seconds is None or self.cheats or self.time_assisted or getattr(self,'is_attract',False):return
+        try:self.new_record=self.best_times.submit(self.time_key(),centiseconds(seconds),self.player)
+        except (OSError,ValueError):
+            self.menu.message='Record non enregistré.' if self.settings.language=='fr' else 'Time record not saved.'
+
+    def show_secret_victory(self,key,duration):
+        # The world-specific boss art is resident at victory, not at game startup.
+        self.secret_victory=key;self.secret_duration=duration
+        if key not in self.results_art.stages:
+            self.results_art.compute_stages(self,secret=key)
+            self.native_canvas.preload([self.results_art.stages[key]])
+        self.state='win';self.victory_started=self.time
+        self.victory_lives=self.lives;self.victory_lives_sounded=0
+        self.menu.selected['win']=0;self.menu.message='';self.menu.results_boss=True
+        self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
+        self.gamepads.stop_rumble();self.spatial_audio.stop()
+        self.autosave()
+        self.record_time()
+        self.prepare_results_labels()
+        self.sound('new_record' if self.new_record else 'win')
+
     def results_summary(self):
         summary=self.level_summary()
-        if self.sobek is not None:
+        if self.secret_victory:
+            for key in WORLD_KEYS:summary[key]+=self.secret_state['banked'][key]
+        elif self.sobek is not None:
             for key in WORLD_KEYS:summary[key]+=self.world_totals[key]
         return summary
 
     def results_bonus_lives(self):
         from jumpingjack.balance import cycle_multiplier
+        if self.secret_victory:return 0
         if self.sobek is None:return self.victory_lives
         return self.world_totals['life_bonus']//(100*cycle_multiplier(self.cycle))
 
@@ -61,6 +101,7 @@ class LevelResults:
         from copy import copy
         from jumpingjack.results_view import draw_results
         preview=copy(self);preview.asset_owner=self;preview.sound_on=False;preview.victory_started=None;preview.sobek=None
+        preview.secret_victory=None
         preview.level_stats=empty_stats();preview.score=preview.level_score=0
         boss_layout=self.menu.results_boss;cycle_layout=self.menu.results_cycle
         try:
@@ -91,8 +132,23 @@ class LevelResults:
         if self.victory_started is not None:self.victory_started=self.time-REVEAL_TIME-1
         self.victory_lives_sounded=self.results_bonus_lives()
 
+    def autosave(self,*,returned=False):
+        from jumpingjack.savegame import AUTO_SAVE,capture
+        if getattr(self,'is_attract',False) or self.lives<=0:return
+        if returned:
+            if self.state!='play':return
+        elif not self.can_save():return
+        try:
+            self.saves.write(AUTO_SAVE,capture(self))
+        except (OSError,ValueError,TypeError):
+            message='Échec de la sauvegarde. La case précédente est conservée.'
+        else:
+            message='Sauvegarde automatique effectuée.'
+        if returned:self.control_notice(message)
+        else:self.menu.message=message
+
     def can_save(self):
-        return (self.level_bonus_awarded and self.lives>0 and not (self.attract is not None and self.attract.active)
+        return ((self.level_bonus_awarded or self.secret_victory=='zeus') and self.lives>0 and not (self.attract is not None and self.attract.active)
                 and self.state in ('win','save','overwrite'))
 
     def results_action(self,action):

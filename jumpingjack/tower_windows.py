@@ -2,6 +2,7 @@
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
+from jumpingjack.tower_lights import CityLights
 
 
 class TowerWindowView:
@@ -40,6 +41,8 @@ class TowerWindowView:
                     tuple(stepped),rectangular,(),())
         # No window crosses the 160px blended join at either end of a register.
         assert all(160<=p.top<p.bottom<=self.PERIOD for panes in self.panes for p in panes)
+        self.lights=CityLights(self.image,self.panes)
+        self.images.append(self.lights.glint)
 
     def visible_panes(self,camera):
         offset=pixel(camera*SCALE*self.WALL_RATIO)
@@ -51,8 +54,9 @@ class TowerWindowView:
                 if visible.w and visible.h:yield visible
             tile+=1;y+=self.PERIOD
 
-    def draw(self,native,camera):
+    def draw(self,native,camera,time=0):
         view_offset=pixel(camera*SCALE*self.VIEW_RATIO)
         for visible in self.visible_panes(camera):
             native.blit(self.image,visible.topleft,
                         (visible.x,visible.y+view_offset,visible.w,visible.h))
+            self.lights.draw(native,visible,view_offset,time)

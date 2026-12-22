@@ -50,6 +50,17 @@ def flame_field(density,pattern):
     return flame
 
 
+def pose_flames(cell,patterns):
+    """Seed each flame phase from the current character's silhouette."""
+    mask=pg.mask.from_surface(cell,70)
+    seed=mask.to_surface(surface=pg.Surface(CELL,pg.SRCALPHA),
+                         setcolor=(255,255,255,255),unsetcolor=(255,255,255,0))
+    field=pg.transform.smoothscale(seed,(56,48))
+    density=[[field.get_at((x,y)).a/255 for y in range(48)] for x in range(56)]
+    for pattern in patterns:
+        yield pg.transform.smoothscale(flame_field(density,pattern),CELL)
+
+
 def pose_position(death,t):
     if t<FIRE_REACTION:return max(0.,t/FIRE_REACTION*7)
     if death.landed_at is None or t<death.landed_at:return 7.
@@ -88,14 +99,7 @@ class FireDeathSprites(LaserDeathSprites):
         for pose in range(16):
             key=round(pose/15*(FRAMES-1))
             cell=self.images[0].subsurface((key%8*CELL[0],key//8*CELL[1],*CELL))
-            mask=pg.mask.from_surface(cell,70)
-            seed=mask.to_surface(surface=pg.Surface(CELL,pg.SRCALPHA),
-                                 setcolor=(255,255,255,255),unsetcolor=(255,255,255,0))
-            field=pg.transform.smoothscale(seed,(56,48))
-            density=[[field.get_at((x,y)).a/255 for y in range(48)] for x in range(56)]
-            for phase in range(8):
-                flame=flame_field(density,patterns[phase])
-                flame=pg.transform.smoothscale(flame,CELL)
+            for phase,flame in enumerate(pose_flames(cell,patterns)):
                 index=pose*8+phase;area=(index%8*CELL[0],index//8*CELL[1])
                 self.envelopes[0].blit(flame,area)
                 self.envelopes[1].blit(pg.transform.flip(flame,True,False),area)
@@ -103,12 +107,14 @@ class FireDeathSprites(LaserDeathSprites):
         self.violet_envelopes=[violet_flames(sheet) for sheet in self.envelopes]
         self.images+=self.violet_envelopes+[self.violet_smoke]
 
-    def draw(self,canvas,death,hero,x,y,alpha,*,violet=False):
+    def draw(self,canvas,death,hero,x,y,alpha,*,violet=False,jenny=None):
         t=death.time(alpha);position=pose_position(death,t)
         index=min(FRAMES-1,int(position/15*(FRAMES-1)));face=death.hero_face
         px,py=canvas.point((x,y));pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
-        canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
-                           (index%8*CELL[0],index//8*CELL[1],*CELL))
+        if jenny is not None:jenny.clip(death).draw(canvas,index,face,px,py)
+        else:
+            canvas.native.blit(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
+                               (index%8*CELL[0],index//8*CELL[1],*CELL))
         fade=extinction(death,t)
         if fade>=1 or t>=death.duration-1e-9:return
         strength=min(FADE_STEPS-1,int(fade*FADE_STEPS))
@@ -119,8 +125,11 @@ class FireDeathSprites(LaserDeathSprites):
         for pose,pw in ((lo,1-blend),(lo+1,blend)):
             for frame,fw in ((first,1-weight),((first+1)%8,weight)):
                 key=pose*8+frame
-                canvas.native.blit_faded(atlas,(px-pivot,py-PIVOT[1]),
-                    (key%8*CELL[0],key//8*CELL[1],*CELL),opacity*pw*fw)
+                if jenny is not None:
+                    jenny.flames.draw(canvas,key,face,px,py,opacity*pw*fw,atlas=jenny.violet if violet else None)
+                else:
+                    canvas.native.blit_faded(atlas,(px-pivot,py-PIVOT[1]),
+                        (key%8*CELL[0],key//8*CELL[1],*CELL),opacity*pw*fw)
         if t>=.25:
             collapse=smooth(max(0.,(position-7)/8))
             for offset in (-20,12):

@@ -1,5 +1,6 @@
 """Static, illustrated help: all text, thumbnails and panels prepared at loading."""
 import pygame as pg
+from jumpingjack.pad_prompts import render_prompt
 from jumpingjack.gpu_render import NativeCanvas,DesignCanvas,SCALE,draw
 from jumpingjack.balance import CYCLE_MULTIPLIER_CAP
 
@@ -28,9 +29,9 @@ FR=(
     (
         'La jauge solaire alimente le rayon et le plané.',
         'Énergie maximale : 100 · Début de partie et reprise après une mort : 60.',
-        'Un éclat : +10 · Un rayon : −30 · Planer : −4 par seconde.',
-        'Trois éclats financent un rayon. À énergie pleine, les éclats restent utiles pour le score. Rester immobile ne recharge pas la jauge.',
-        'Vous commencez avec trois vies. Trois médaillons donnent une vie supplémentaire.',
+        'Un éclat donne 10 points. Un rayon coûte 30 points et le vol 4 points par seconde.',
+        'Novice · 5 vies, rayon à 20, vol à 2 par seconde, hors classement. À pleine énergie, les éclats rapportent encore des points.',
+        'Normal · 3 vies. Vétéran · 1 vie, cycle 2 et médaille au classement. Trois médaillons donnent une vie supplémentaire.',
         'Les ennemis, leurs tirs et les dangers du décor peuvent vous coûter une vie.',
         'Tant qu’il reste des vies, reprenez au dernier point de reprise activé, ou au début du niveau. À zéro vie : Game Over définitif.',
     ),
@@ -68,8 +69,8 @@ EN=(
         'Solar energy powers your ray and your glide.',
         'Maximum energy: 100 · Starting energy and energy after a lost life: 60.',
         'One shard: +10 · One ray: −30 · Gliding: −4 per second.',
-        'Three shards pay for one ray. Shards still earn points at full energy. Standing still does not recharge energy.',
-        'Start with three lives. Collect three medallions to earn an extra life.',
+        'Novice · 5 lives, rays cost 20, gliding costs 2 per second, no high scores. Shards still earn points at full energy.',
+        'Normal · 3 lives. Veteran · 1 life, cycle 2 and a high score medal. Collect three medallions to earn an extra life.',
         'Enemies, projectiles and environmental hazards can cost you a life.',
         'With lives remaining, restart at your activated checkpoint or the beginning of the level. With no lives remaining, the game ends.',
     ),
@@ -168,7 +169,7 @@ class HelpBook:
         self.prepare_icons(game)
         self.prepare_boss_icons(game)
         language=game.settings.language
-        signature=(language,repr(game.bindings.data))
+        signature=(language,repr(game.bindings.data),game.bindings.style)
         if self.language==signature:return
         for panel in self.panels:game.native_canvas.textures.pop(id(panel),None)
         self.language=signature;self.panels=[]
@@ -179,7 +180,7 @@ class HelpBook:
                 def pair(action):
                     labels=[]
                     for device in ('keyboard','pad'):
-                        label=b.label(device,action,language).split(' / ')
+                        label=b.label(device,action,language,icons=True).split(' / ')
                         labels.append(' / '.join(label[:2])+(' / …' if len(label)>2 else ''))
                     return ' · '.join(labels)
                 paragraphs=(paragraphs[0],
@@ -220,7 +221,7 @@ class HelpBook:
     @staticmethod
     def line(game,panel,text,x,y,size=17,color=WHITE):
         text=localized(text,game.settings.language)
-        image=game.font(size).render(text,True,color)
+        image=render_prompt(game.font(size),text,color)
         panel.blit(image,(round(x*SCALE),round(y*SCALE)))
 
     def paragraph(self,game,panel,text,x,y,width,size=17,color=MUTED):
@@ -276,6 +277,7 @@ class HelpBook:
         if y>410:raise ValueError(f'Score help overflows: {y}')
 
     def draw(self,game,tab,selected):
+        if self.language is None or self.language[-1]!=game.bindings.style:self.prepare(game)
         if tab==0:game.story_art.draw(game,journal=True)
         else:
             game.text('AIDE',(108,92),38,WHITE,True)

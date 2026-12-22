@@ -21,7 +21,9 @@ class SecretSewerGame:
         y=self.hero.y
         velocity=max(120.,self.hero.vy)
         self.bank_run_stats()
-        self.start_sewer(1)
+        self.sewer_stage=1
+        self.reset_secret_passage()
+        self.state='play'
         self.hero.x=self.hero.px=x
         self.hero.y=self.hero.py=y
         self.hero.vy=velocity
@@ -30,6 +32,8 @@ class SecretSewerGame:
 
     def complete_sewer(self):
         if self.level_bonus_awarded:return
+        self.achievements.unlock(6+self.sewer_stage)
+        if self.sewer_stage==4:self.achievements.finish(self.level_id)
         self.victory_lives=self.lives
         self.award_points(self.sewer_stage*1000+self.lives*100)
         self.level_bonus_awarded=True
@@ -41,6 +45,7 @@ class SecretSewerGame:
         self.gamepads.stop_rumble()
         self.spatial_audio.stop()
         self.state='win'
+        self.autosave()
         self.prepare_results_labels()
         self.sound('win')
 

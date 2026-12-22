@@ -3,7 +3,7 @@ import time
 import pygame as pg
 from jumpingjack.image_loading import load_image
 from jumpingjack.gpu_render import SCALE
-from jumpingjack.story_catalog import ROWS
+from jumpingjack.story_catalog import ROWS,JENNY,JENNY_TITLES
 from jumpingjack.startup_intro import skips_intro
 
 GOLD=(244,202,119)
@@ -13,7 +13,7 @@ WHITE=(249,237,218)
 class StoryScreens:
     def __init__(self,assets):
         self.backgrounds={name:load_image(assets/f'ui/story/{name}-v1.png').convert()
-                          for name in ('fresque','journal')}
+                          for name in ('fresque','fresque-jenny','journal','journal-jenny')}
         if any(image.get_size()!=(1920,1080) for image in self.backgrounds.values()):
             raise ValueError('Story paintings must be prepared in native Full HD')
         self.pages={};self.language=None;self.bounds=[]
@@ -50,22 +50,30 @@ class StoryScreens:
         for image in self.pages.values():game.native_canvas.textures.pop(id(image),None)
         self.language=language;self.bounds=[]
         row=ROWS.get(language,ROWS['fr'])
+        jenny=JENNY.get(language,JENNY['fr'])
         self.pages={key:image.copy() for key,image in self.backgrounds.items()}
-        page=self.pages['fresque']
-        self.block(game,page,row[1],(125,29,1030,64),44,GOLD,True)
+        self.fresco(game,self.pages['fresque'],row,row[1])
+        self.fresco(game,self.pages['fresque-jenny'],jenny,JENNY_TITLES.get(language,JENNY_TITLES['fr']),435)
+        self.journal(game,self.pages['journal'],row)
+        self.journal(game,self.pages['journal-jenny'],jenny)
+        game.native_canvas.preload(self.pages.values())
+
+    def fresco(self,game,page,row,title,width=470):
+        self.block(game,page,title,(125,29,1030,64),44,GOLD,True)
         # Fit the complete narrative as a single block with clear paragraph gaps.
-        body=pg.Rect(70,170,470,365)
+        body=pg.Rect(70,170,width,365)
         for size in range(21,12,-1):
             font=game.font(size,True);step=(font.get_linesize()+round(3*SCALE))/SCALE
             heights=[len(self.wrap(font,text,round(body.w*SCALE)))*step for text in row[2:5]]
             if sum(heights)+24<=body.h:break
-        else:raise ValueError(f'Story fresco overflows in {language}')
+        else:raise ValueError(f'Story fresco overflows in {self.language}')
         y=body.y
         for text,height in zip(row[2:5],heights):
             self.block(game,page,text,(body.x,y,body.w,height+1),size);y+=height+12
         self.block(game,page,row[5],(160,597,960,44),21,GOLD,True)
         self.block(game,page,row[6],(180,657,920,30),17,WHITE,True)
-        page=self.pages['journal']
+
+    def journal(self,game,page,row):
         self.block(game,page,row[1],(125,66,1030,54),38,GOLD,True)
         self.block(game,page,row[7],(267,157,353,32),21,GOLD,True)
         for text,rect in zip(row[2:5],((270,198,350,108),(90,321,530,67),(90,393,530,49))):
@@ -73,10 +81,11 @@ class StoryScreens:
         for text,x in zip(row[8:11],(90,266,442)):
             self.block(game,page,text,(x,514,172,26),15,GOLD,True)
         self.block(game,page,row[5],(160,603,960,44),21,GOLD,True)
-        game.native_canvas.preload(self.pages.values())
 
     def draw(self,game,journal=False):
-        game.canvas.blit_native(self.pages['journal' if journal else 'fresque'],(0,0))
+        key='journal' if journal else 'fresque'
+        if getattr(game,'character','jack')=='jenny':key+='-jenny'
+        game.canvas.blit_native(self.pages[key],(0,0))
 
     def play(self,game,observer=None):
         """Startup-only, no timeout: allow everyone to read at their own pace."""

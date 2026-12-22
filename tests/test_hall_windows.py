@@ -3,6 +3,7 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 from pathlib import Path
 import unittest
+from datetime import datetime
 from unittest.mock import Mock,patch
 import pygame as pg
 from jumpingjack.new_york_art import NewYorkArt,region_blit
@@ -18,10 +19,42 @@ class HallWindowTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):pg.quit()
 
+    def setUp(self):
+        fixed=patch('jumpingjack.lobby_clock.localtime',return_value=datetime(2026,1,1,10,8,35).timetuple())
+        self.clock=fixed.start()
+        self.addCleanup(fixed.stop)
+
+    def test_clock_uses_local_time_and_advances_through_midnight(self):
+        clock=self.art.hall_scenery.clock
+        for image in clock.images:self.assertIn(image,self.art.images)
+        for hour,minute,second,expected in ((23,59,59,(0,0,59)),(0,0,0,(0,0,0)),
+                                             (15,30,15,(210,182,15)),(12,0,1,(0,0,1))):
+            self.clock.return_value=datetime(2026,1,1,hour,minute,second).timetuple()
+            native=Mock()
+            self.art.horizontal(native,9000,15,animation_time=37)
+            for (atlas,areas),index in zip(clock.hands,expected):
+                area,ox,oy=areas[index]
+                native.blit.assert_any_call(atlas,(2063-1080+ox,274+oy),tuple(area))
+
+    def test_second_hand_moves_clockwise_and_clips_at_the_screen_edge(self):
+        clock=self.art.hall_scenery.clock
+        for second,(dx,dy) in enumerate(((0,-70),(70,0),(0,70),(-70,0))):
+            self.clock.return_value=datetime(2026,1,1,6,0,second*15).timetuple()
+            native=NativeCanvas();native.begin()
+            clock.draw(native,1080,0,1920)
+            color=native.capture().get_at((983+dx,274+dy))
+            self.assertGreater(color.r,color.g+50)
+        target=Mock();clock.draw(target,1080,966,1000)
+        for call in target.blit.call_args_list:
+            _,(x,_),area=call.args
+            self.assertGreaterEqual(x,966)
+            self.assertLessEqual(x+area[2],1000)
+
     def render(self,camera,exterior=True):
         native=NativeCanvas();native.begin()
         if exterior:self.art.horizontal(native,camera,15)
-        else:region_blit(native,self.art.far[15],-pixel(camera*SCALE*.08))
+        else:
+            with patch.object(self.art.hall_windows,'draw'):self.art.horizontal(native,camera,15)
         return native.capture()
 
     def cover_glass(self,image,camera):
@@ -58,6 +91,26 @@ class HallWindowTests(unittest.TestCase):
         first=pg.image.tobytes(self.render(9000),'RGB')
         self.render(13120);self.render(0)
         self.assertEqual(first,pg.image.tobytes(self.render(9000),'RGB'))
+
+    def test_lobby_lights_are_resident_animated_and_clipped(self):
+        lights=self.art.hall_scenery.lights
+        for image in lights.images:self.assertIn(image,self.art.images)
+        def render(offset,time):
+            native=NativeCanvas();native.begin()
+            lights.draw(native,offset,0,1920,time)
+            return native.capture()
+        def pixels(frame,area):return pg.image.tobytes(frame.subsurface(area),'RGB')
+        for offset,areas in ((0,((230,495,150,390),(745,300,80,26),(1190,240,46,66))),
+                             (1500,((355,270,42,70),(730,270,42,70),(1795,270,42,70),(970,300,200,400)))):
+            a,b=render(offset,0),render(offset,2)
+            for area in (*areas,(0,896,1920,34)):
+                self.assertNotEqual(pixels(a,area),pixels(b,area))
+            self.assertEqual(pixels(a,(0,930,1920,150)),pixels(b,(0,930,1920,150)))
+            native=Mock();lights.draw(native,offset,485,1020,.4)
+            for call in native.blit_faded.call_args_list:
+                _,(x,_),area,_=call.args
+                self.assertGreaterEqual(x,485)
+                self.assertLessEqual(x+area[2],1020)
 
     def test_draw_uses_resident_images_without_loading_or_creating_surfaces(self):
         native=NativeCanvas();native.begin()

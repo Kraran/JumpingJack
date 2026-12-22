@@ -24,6 +24,7 @@ class HeroDeathFlow:
         self.laser_bolts.clear();self.beetle_deaths.clear();self.particles.clear()
         self.hero_death=HeroDeath()
         self.deaths+=1;self.lives=max(0,self.lives-1)
+        self.achievements.died(self.level_id)
         if self.hero.spike_hit or hoplite is not None or pit or water or fire is not None or lightning is not None or laser is not None or (crocodile is not None and self.crocodile_sprites) or beetle is not None or vulture is not None or scorpion is not None or gyrosphere is not None or shark is not None:
             if self.hero.spike_hit:
                 self.hero_death.begin_blade(self.hero)

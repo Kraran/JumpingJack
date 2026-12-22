@@ -2,7 +2,7 @@
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
-from jumpingjack.terrain import DuneGround
+from jumpingjack.terrain import DuneGround,rock_span
 
 
 class ContactShadow:
@@ -19,8 +19,10 @@ class ContactShadow:
         intervals=[]
         for platform in platforms:
             if isinstance(platform,DuneGround) or abs(world_y-platform.y)>2:continue
-            start=max(left,pixel((platform.x-world_x+x)*SCALE))
-            end=min(left+self.WIDTH,pixel((platform.x+platform.w-world_x+x)*SCALE))
+            a,b=platform.x,platform.x+platform.w
+            if getattr(platform,'kind',None)=='rock':a,b=rock_span(platform,platform.y)
+            start=max(left,pixel((a-world_x+x)*SCALE))
+            end=min(left+self.WIDTH,pixel((b-world_x+x)*SCALE))
             if end>start:intervals.append((start,end))
         # Adjacent pieces of one floor must not create seams or dark overlaps.
         merged=[]

@@ -26,6 +26,47 @@ ROWS={code:tuple(row.split('|')) for code,row in _ROWS.items()}
 SOURCES=ROWS['fr']
 INDEX={text:index for index,text in enumerate(SOURCES)}
 
+# The journal shares the chapter captions and the continue prompt with the fresco.
+_JENNY={
+'fr':'LES ORIGINES DE JENNY|Lors d’une sortie dans l’espace, la capitaine Jenny est frappée de plein fouet par une tempête solaire. Elle survit, mais son corps se transforme.|Désormais, elle absorbe l’énergie du Soleil, défie la gravité et peut projeter un puissant rayon photonique.|Cape au vent, Jenny parcourt le monde pour affronter les forces qui le menacent.|Cinq mondes. Cinq adversaires titanesques. Une héroïne portée par le Soleil.|CAPITAINE JENNY',
+'en':'JENNY’S ORIGINS|A violent solar storm strikes Captain Jenny during a spacewalk. She survives, but her body is transformed.|She can now absorb the Sun’s energy, defy gravity and fire a powerful photon beam.|Cape flying, Jenny travels the world to confront the forces that threaten it.|Five worlds. Five titanic foes. One heroine powered by the Sun.|CAPTAIN JENNY',
+'de':'JENNYS GESCHICHTE|Bei einem Weltraumspaziergang trifft ein Sonnensturm Captain Jenny. Sie überlebt, doch ihr Körper verändert sich.|Nun kann sie Sonnenenergie aufnehmen, der Schwerkraft trotzen und einen starken Photonenstrahl abfeuern.|Jenny reist um die Welt und bekämpft die Mächte, die sie bedrohen.|Fünf Welten. Fünf gewaltige Gegner. Eine Heldin mit der Kraft der Sonne.|CAPTAIN JENNY',
+'es':'EL ORIGEN DE JENNY|Una tormenta solar alcanza a la capitana Jenny durante un paseo espacial. Sobrevive, pero su cuerpo se transforma.|Ahora absorbe la energía del Sol, desafía la gravedad y lanza un potente rayo de fotones.|Jenny recorre el mundo para enfrentarse a las fuerzas que lo amenazan.|Cinco mundos. Cinco rivales titánicos. Una heroína con el poder del Sol.|CAPITANA JENNY',
+'it':'LE ORIGINI DI JENNY|Una tempesta solare colpisce la capitana Jenny durante una passeggiata spaziale. Sopravvive, ma il suo corpo si trasforma.|Ora assorbe l’energia del Sole, sfida la gravità e lancia un potente raggio di fotoni.|Jenny gira il mondo per affrontare le forze che lo minacciano.|Cinque mondi. Cinque avversari titanici. Un’eroina con la forza del Sole.|CAPITANA JENNY',
+'pt':'A ORIGEM DE JENNY|Uma tempestade solar atinge a capitã Jenny durante um passeio espacial. Ela sobrevive, mas o seu corpo muda.|Agora absorve a energia do Sol, desafia a gravidade e lança um poderoso raio de fotões.|Jenny percorre o mundo para enfrentar as forças que o ameaçam.|Cinco mundos. Cinco rivais titânicos. Uma heroína com a força do Sol.|CAPITÃ JENNY',
+'nl':'HET VERHAAL VAN JENNY|Een zonnestorm treft kapitein Jenny tijdens een ruimtewandeling. Ze overleeft het, maar haar lichaam verandert.|Nu kan ze zonne-energie opnemen, de zwaartekracht trotseren en een krachtige fotonenstraal afvuren.|Jenny reist de wereld rond om de krachten te bestrijden die haar bedreigen.|Vijf werelden. Vijf machtige vijanden. Eén heldin met de kracht van de zon.|KAPITEIN JENNY',
+'pl':'HISTORIA JENNY|Podczas spaceru kosmicznego kapitan Jenny trafia w sam środek burzy słonecznej. Przeżywa, lecz jej ciało się zmienia.|Teraz pochłania energię Słońca, pokonuje grawitację i wystrzeliwuje potężną wiązkę fotonów.|Jenny przemierza świat, by stawić czoła siłom, które mu zagrażają.|Pięć światów. Pięciu potężnych wrogów. Jedna bohaterka z mocą Słońca.|KAPITAN JENNY',
+'cs':'PŘÍBĚH JENNY|Při výstupu do vesmíru zasáhne kapitánku Jenny sluneční bouře. Přežije, ale její tělo se změní.|Nyní dokáže pohlcovat energii Slunce, vzdorovat gravitaci a vysílat silný paprsek fotonů.|Jenny cestuje po světě a čelí silám, které ho ohrožují.|Pět světů. Pět mocných soupeřů. Jedna hrdinka se silou Slunce.|KAPITÁNKA JENNY',
+'ro':'POVESTEA LUI JENNY|O furtună solară o lovește pe Jenny în timpul unei ieșiri în spațiu. Supraviețuiește, dar corpul ei se transformă.|Acum absoarbe energia Soarelui, sfidează gravitația și poate lansa o rază puternică de fotoni.|Jenny străbate lumea pentru a înfrunta forțele care o amenință.|Cinci lumi. Cinci adversari titanici. O eroină cu puterea Soarelui.|CĂPITAN JENNY',
+'hu':'JENNY TÖRTÉNETE|Jenny kapitányt űrséta közben napvihar éri. Túléli, de a teste megváltozik.|Most már képes elnyelni a Nap energiáját, legyőzni a gravitációt és erős fotonsugarat kilőni.|Jenny bejárja a világot, hogy szembeszálljon az azt fenyegető erőkkel.|Öt világ. Öt hatalmas ellenfél. Egy hősnő a Nap erejével.|JENNY KAPITÁNY',
+'tr':'JENNY’NİN HİKÂYESİ|Uzay yürüyüşü sırasında Kaptan Jenny bir güneş fırtınasına yakalanır. Hayatta kalır ama bedeni değişir.|Artık Güneş’in enerjisini emebilir, yer çekimine meydan okuyabilir ve güçlü bir foton ışını fırlatabilir.|Jenny dünyayı tehdit eden güçlerle savaşmak için yola çıkar.|Beş dünya. Beş dev düşman. Güneş’ten güç alan bir kahraman.|KAPTAN JENNY',
+'sv':'BERÄTTELSEN OM JENNY|En solstorm träffar kapten Jenny under en rymdpromenad. Hon överlever, men hennes kropp förändras.|Nu kan hon ta upp solens energi, trotsa gravitationen och avfyra en kraftig fotonstråle.|Jenny reser jorden runt för att bekämpa de krafter som hotar världen.|Fem världar. Fem mäktiga motståndare. En hjältinna med solens kraft.|KAPTEN JENNY',
+'da':'HISTORIEN OM JENNY|En solstorm rammer kaptajn Jenny under en rumvandring. Hun overlever, men hendes krop forandres.|Nu kan hun optage Solens energi, trodse tyngdekraften og affyre en kraftig fotonstråle.|Jenny rejser verden rundt for at bekæmpe de kræfter, der truer den.|Fem verdener. Fem mægtige fjender. Én heltinde med Solens kraft.|KAPTAJN JENNY',
+'nb':'HISTORIEN OM JENNY|En solstorm treffer kaptein Jenny under en romvandring. Hun overlever, men kroppen hennes forandres.|Nå kan hun ta opp solenergi, trosse tyngdekraften og skyte en kraftig fotonstråle.|Jenny reiser verden rundt for å bekjempe kreftene som truer den.|Fem verdener. Fem mektige fiender. Én heltinne med solens kraft.|KAPTEIN JENNY',
+'fi':'JENNYN TARINA|Aurinkomyrsky osuu kapteeni Jennyyn avaruuskävelyllä. Hän selviää, mutta hänen kehonsa muuttuu.|Nyt hän voi imeä Auringon energiaa, uhmata painovoimaa ja ampua voimakkaan fotonisäteen.|Jenny kiertää maailmaa taistellakseen sitä uhkaavia voimia vastaan.|Viisi maailmaa. Viisi mahtavaa vastustajaa. Yksi sankaritar, jolla on Auringon voima.|KAPTEENI JENNY',
+'is':'SAGA JENNY|Sólstormur skellur á Jenny skipstjóra í geimgöngu. Hún lifir af en líkami hennar breytist.|Nú getur hún tekið til sín orku sólarinnar, ögrað þyngdaraflinu og skotið öflugum ljóseindageisla.|Jenny ferðast um heiminn til að berjast gegn öflunum sem ógna honum.|Fimm heimar. Fimm öflugir óvinir. Ein hetja með kraft sólarinnar.|JENNY SKIPSTJÓRI',
+'ru':'ИСТОРИЯ ДЖЕННИ|Во время выхода в открытый космос капитан Дженни попадает в солнечную бурю. Она выживает, но её тело меняется.|Теперь она поглощает энергию Солнца, преодолевает гравитацию и выпускает мощный фотонный луч.|Дженни путешествует по миру, чтобы противостоять угрожающим ему силам.|Пять миров. Пять могучих врагов. Одна героиня с силой Солнца.|КАПИТАН ДЖЕННИ',
+'bg':'ИСТОРИЯТА НА ДЖЕНИ|При излизане в открития космос капитан Джени попада в слънчева буря. Тя оцелява, но тялото ѝ се променя.|Сега тя поглъща енергията на Слънцето, преодолява гравитацията и изстрелва мощен фотонен лъч.|Джени обикаля света, за да се изправи срещу силите, които го заплашват.|Пет свята. Пет могъщи врагове. Една героиня със силата на Слънцето.|КАПИТАН ДЖЕНИ',
+'sr':'ПРИЧА О ЏЕНИ|Током свемирске шетње капетаницу Џени погађа соларна олуја. Она преживљава, али јој се тело мења.|Сада упија енергију Сунца, пркоси гравитацији и испаљује моћан фотонски зрак.|Џени путује светом да се супротстави силама које га угрожавају.|Пет светова. Пет моћних непријатеља. Једна јунакиња са снагом Сунца.|КАПЕТАНИЦА ЏЕНИ',
+}
+JENNY_TITLES={
+    'fr':'LA NAISSANCE DE JUMPING JENNY','en':'THE BIRTH OF JUMPING JENNY',
+    'de':'DIE GEBURT VON JUMPING JENNY','es':'EL NACIMIENTO DE JUMPING JENNY',
+    'it':'LA NASCITA DI JUMPING JENNY','pt':'O NASCIMENTO DE JUMPING JENNY',
+    'nl':'DE GEBOORTE VAN JUMPING JENNY','pl':'NARODZINY JUMPING JENNY',
+    'cs':'ZROZENÍ JUMPING JENNY','ro':'NAȘTEREA LUI JUMPING JENNY',
+    'hu':'JUMPING JENNY SZÜLETÉSE','tr':'JUMPING JENNY’NİN DOĞUŞU',
+    'sv':'JUMPING JENNYS FÖDELSE','da':'JUMPING JENNYS FØDSEL',
+    'nb':'JUMPING JENNYS FØDSEL','fi':'JUMPING JENNYN SYNTY',
+    'is':'FÆÐING JUMPING JENNY','ru':'РОЖДЕНИЕ JUMPING JENNY',
+    'bg':'РАЖДАНЕТО НА JUMPING JENNY','sr':'РОЂЕЊЕ JUMPING JENNY',
+}
+JENNY={}
+for code,story in _JENNY.items():
+    title,accident,powers,mission,motto,name=story.split('|')
+    row=ROWS[code]
+    JENNY[code]=(row[0],title,accident,powers,mission,motto,row[6],name,*row[8:])
+
 
 def translated(text,language):
     index=INDEX.get(text)

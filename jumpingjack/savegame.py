@@ -1,4 +1,4 @@
-"""Five private save slots: validated JSON and atomic replacement."""
+"""Five manual slots and a separate automatic save, with atomic replacement."""
 import copy
 import json
 import math
@@ -15,16 +15,18 @@ from jumpingjack.royal_barrel import create_obstacles,SPARSE_LEVELS
 
 VERSION=1
 SLOT_COUNT=5
+AUTO_SAVE='auto'
+MAX_SAVE_BYTES=512*1024
 SKIP={
-    'hero':{'contacts','drop_support','ignored_platform'},
-    'energy':set(), 'solar':{'effect','impact'}, 'rest':set(),
+    'hero':{'contacts','drop_support','ignored_platform','landing_surface','landing_variant'},
+    'energy':{'difficulty'}, 'solar':{'effect','impact'}, 'rest':set(),
     'animation':{'solar','rest','hero'},'temple_exit':set(),'hero_death':set(),'resurrection':set(),
     'beetles':{'index','spawns'}, 'vultures':{'index','home'},
     'crocodiles':{'spawn_x','patrol_left','patrol_right','floor_left','floor_right','y','initial_facing'},
     'hoplites':{'spawn_x','patrol_left','patrol_right','floor_left','floor_right','y','initial_facing'},
     'obelisks':{'x','y'},'vases':{'index','center','floor'},
     'scorpions':{'index','spawn','left','right','y'},'laser_bolts':set(),
-    'gyrospheres':{'index','home','route','plan_timer'},
+    'gyrospheres':{'index','home','route','plan_timer','trail'},
     'sharks':{'index','home'},
 }
 for _kind in ('beetles','vultures','crocodiles','hoplites','scorpions'):SKIP[_kind].add('difficulty')
@@ -84,9 +86,9 @@ def capture(game,session=True):
                 for name in ('drop_support','ignored_platform')}
     data={
         'level':game.level_id,
-        'cycle':game.cycle,
+        'cycle':game.cycle,'difficulty':game.difficulty,
         'tower_layout':tower.LAYOUT_VERSION if tower is not None else 0,'lives':game.lives,'deaths':game.deaths,'elapsed':game.elapsed,
-        'run_totals':copy.deepcopy(game.run_totals),
+        'run_totals':copy.deepcopy(game.run_totals),'achievements':game.achievements.document(),
         'run_id':game.run_id,
         'cheats':list(game.cheats),
         'time_assisted':game.time_assisted,
@@ -107,12 +109,14 @@ def capture(game,session=True):
     # Deterministic regional props store only changed state. An empty collection
     # is a complete intact world, including in current saves and hot-seat runs.
     if game.level_id in SPARSE_LEVELS:data['vases']=[dict(index=v.index,**record(v,'vases')) for v in game.vases if v.broken]
+    if game.timer_offset:data['timer_offset']=game.timer_offset
     if getattr(game,'sobek',None) is not None:data[game.sobek.save_key]=game.sobek.document()
     if getattr(game,'sewer_stage',0):
         data['sewers']={'stage':game.sewer_stage,'collected':list(game.sewer_medals)}
     for key in ('secret_cave','secret_olympus','secret_zeus','secret_hades','secret_crypt','secret_malibu'):
         if getattr(game,key,None) is not None:data[key]=copy.deepcopy(getattr(game,key))
     if getattr(game,'player',None) is not None:data['player']=game.player
+    if getattr(game,'character','jack')!='jack':data['character']=game.character
     if session and getattr(game,'hotseat',None) is not None:data['hotseat']=game.hotseat.document(game)
     return data
 
@@ -301,7 +305,7 @@ def validate(data, *, parked_malibu=False):
     from jumpingjack.energy import SolarEnergy
     from jumpingjack.rest import RestPose
     from jumpingjack.scorpion import Scorpion,LaserBolt,SPAWNS as SCORPION_SPAWNS
-    from jumpingjack.gyrosphere import Gyrosphere,DEATH_TIME as GYRO_DEATH_TIME,SPEED as GYRO_SPEED
+    from jumpingjack.gyrosphere import Gyrosphere,Titan,create_gyrospheres,DEATH_TIME as GYRO_DEATH_TIME
     from jumpingjack.shark import Shark,REARM as SHARK_REARM,spawns as shark_spawns_for
     from jumpingjack import desert_level as desert
     from jumpingjack import temple_level as temple
@@ -391,13 +395,20 @@ def validate(data, *, parked_malibu=False):
         data['vases']=[record(Vase(i),'vases') for i in range(len(VASE_SPAWNS))] if data.get('level')==3 else []
     if isinstance(data,dict) and 'temple_exit' not in data:
         data=copy.deepcopy(data);data['temple_exit']=record(TempleExit(),'temple_exit')
-    if isinstance(data,dict) and data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale','player'}==required-{'scorpions','laser_bolts'}:
+    optional={'timer_offset','difficulty','cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale','player','character','achievements'}
+    if isinstance(data,dict) and data.keys()-optional==required-{'scorpions','laser_bolts'}:
         data=copy.deepcopy(data)
         data['scorpions']=[record(Scorpion(i),'scorpions') for i in range(len(SCORPION_SPAWNS))] if data['level']==3 else []
         data['laser_bolts']=[]
-    if not isinstance(data,dict) or data.keys()-{'cycle','between_levels','level_stats','world_totals','cycle_totals','cycle_finale','player'}!=required:raise ValueError('Sauvegarde incomplète')
+    if not isinstance(data,dict) or data.keys()-optional!=required:raise ValueError('Sauvegarde incomplète')
+    from jumpingjack.difficulty import MODES
+    if data.get('difficulty','normal') not in MODES:raise ValueError('Difficulté invalide')
+    if data.get('character','jack') not in ('jack','jenny'):raise ValueError('Personnage invalide')
+    if 'achievements' in data:
+        from jumpingjack.achievements import Achievements
+        Achievements.from_run(data)
     if 'cycle_finale' in data and type(data['cycle_finale']) is not bool:raise ValueError('Fin de cycle invalide')
-    if 'player' in data and not valid_initials(data['player']):raise ValueError('Initiales invalides')
+    if 'player' in data and not valid_initials(data['player']):raise ValueError('Nom invalide')
     if 'cycle_totals' in data:
         from jumpingjack.level_results import empty_cycle_stats
         totals=data['cycle_totals']
@@ -468,6 +479,7 @@ def validate(data, *, parked_malibu=False):
     if not isinstance(data['hero_death'],dict):raise ValueError('Mort invalide')
     number(data['lives'],0 if data['hero_death'].get('active') is True else 1,99,integer=True);number(data['deaths'],0,100000,integer=True)
     number(data['elapsed'],0);number(data['invuln'],0,100)
+    number(data.get('timer_offset',0),0,data['elapsed'])
     number(data['score'],0,10**12,integer=True)
     number(data['level_score'],0,data['score'],integer=True)
     if type(data['level_bonus_awarded']) is not bool:raise ValueError('Bonus invalide')
@@ -493,12 +505,27 @@ def validate(data, *, parked_malibu=False):
         elif secret_key=='secret_olympus':platforms=olympus.seal_platforms(platforms)
     homes=config.BEETLES if config else SPAWNS
     birds=config.VULTURES if config else VULTURES
-    gyro_spawns=getattr(config,'GYROSPHERES',())
+    gyros = create_gyrospheres(config)
+    if isinstance(data['gyrospheres'],list):
+        stored = data['gyrospheres']
+        if sewers and sewers['stage']==4 and len(stored)==2:
+            data['gyrospheres'] = stored + [record(gyros[-1],'gyrospheres')]
+        for i,(orb,model) in enumerate(zip(stored,gyros)):
+            if not isinstance(model,Titan) or not isinstance(orb,dict) or 'yaw' in orb:
+                continue
+            # A saved small sphere may be too close to a wall for the new hull.
+            validate_record(orb,Gyrosphere(i,config.GYROSPHERES),'gyrospheres')
+            migrated = record(model,'gyrospheres')
+            migrated.update(orb)
+            if orb['alive'] and any(p.rect.inflate(78,78).collidepoint(orb['x'],orb['y']) for p in platforms):
+                migrated.update(x=model.x,px=model.x,y=model.y,py=model.y,vx=0.,vy=0.)
+            data = dict(data,gyrospheres=data['gyrospheres'].copy())
+            data['gyrospheres'][i] = migrated
     shark_spawns=shark_spawns_for(config,data.get('cycle',1))
     models={'hero':Hero(),'energy':SolarEnergy(),'solar':SolarRay(),'rest':RestPose(),'animation':HeroAnimator(),'temple_exit':TempleExit(),'hero_death':CrocodileDeath(),'resurrection':Resurrection(),
             'beetles':[BeetleMotion(i,spawns=homes) for i in range(len(homes))],
             'vultures':[Vulture(i,birds) for i in range(len(birds))],
-            'gyrospheres':[Gyrosphere(i,gyro_spawns) for i in range(len(gyro_spawns))],
+            'gyrospheres':gyros,
             'sharks':[Shark(i,shark_spawns) for i in range(len(shark_spawns))],
             'crocodiles':[Crocodile(*spawn) for spawn in config.CROCODILES] if config else create_crocodiles(),
             'hoplites':[Hoplite(*spawn) for spawn in getattr(config,'HOPLITES',())],
@@ -601,10 +628,13 @@ def validate(data, *, parked_malibu=False):
         number(guard['timer'],0);number(guard['previous_timer'],0)
         number(guard['lost'],0);number(guard['distance'],0);number(guard['previous_distance'],0)
         if guard['alive']!=(guard['state']!='dead'):raise ValueError('Hoplite incohérent')
-    for orb in data['gyrospheres']:
+    for orb,model in zip(data['gyrospheres'],gyros):
         for key in ('x','px'):number(orb[key],50 if tower_config is not None else -100,1230 if tower_config is not None else length+100)
         for key in ('y','py'):number(orb[key],-100,height+100 if tower_config is not None else 900)
-        for key in ('vx','vy'):number(orb[key],-GYRO_SPEED,GYRO_SPEED)
+        for key in ('vx','vy'):number(orb[key],-model.speed,model.speed)
+        if isinstance(model,Titan):
+            for key in ('yaw','previous_yaw'):number(orb[key],-1.12,1.12)
+            for key in ('pitch','previous_pitch'):number(orb[key],-.12,.32)
         for key in ('death_timer','previous_death_timer'):number(orb[key],0,GYRO_DEATH_TIME)
         if orb['facing'] not in (-1,1):raise ValueError('Orientation de gyrosphère invalide')
         if orb['previous_death_timer']>orb['death_timer']:raise ValueError('Explosion de gyrosphère invalide')
@@ -671,7 +701,7 @@ def validate(data, *, parked_malibu=False):
     return data
 
 
-def restore(game,data,restore_session=True):
+def restore(game,data,restore_session=True,*,keep_achievements=False):
     from jumpingjack.scorpion import LaserBolt
     data=validate(data)
     if restore_session:
@@ -683,6 +713,11 @@ def restore(game,data,restore_session=True):
                 if run is None:continue
                 if run['time_assisted']:game.assisted_runs.add(run['run_id'])
                 if run['run_id'] in game.assisted_runs:run['time_assisted']=True
+    game.energy.difficulty=data.get('difficulty','normal')
+    game.character=data.get('character','jack')
+    if not keep_achievements:
+        from jumpingjack.achievements import Achievements
+        game.achievements=Achievements.from_run(data)
     game.cycle=data.get('cycle',1)
     game.start_level(data['level'])
     if 'sewers' in data:
@@ -721,6 +756,7 @@ def restore(game,data,restore_session=True):
     if data['platform_refs']['drop_support'] is not None and game.hero.drop_support is None:
         game.hero.drop_elapsed=None;game.hero.drop_jump_latched=False;game.hero.grounded=False
     game.hero_animation.hero=game.hero;game.hero_animation.solar=game.solar;game.hero_animation.rest=game.rest
+    game.timer_offset=data.get('timer_offset',0.)
     game.lives=data['lives'];game.deaths=data['deaths'];game.elapsed=game.previous_elapsed=data['elapsed']
     game.run_totals=copy.deepcopy(data['run_totals'])
     from jumpingjack.level_results import empty_world_stats
@@ -755,6 +791,7 @@ class SaveSlots:
         self.memory={}
 
     def path(self,index):
+        if index==AUTO_SAVE:return self.directory/'autosave.json' if self.directory else None
         if type(index) is not int or not 0<=index<SLOT_COUNT:raise ValueError('Emplacement invalide')
         return self.directory/f'slot-{index+1}.json' if self.directory else None
 
@@ -762,7 +799,7 @@ class SaveSlots:
         path=self.path(index)
         try:
             if path:
-                if path.stat().st_size>512*1024:raise ValueError('Fichier trop volumineux')
+                if path.stat().st_size>MAX_SAVE_BYTES:raise ValueError('Fichier trop volumineux')
                 document=json.loads(path.read_text(encoding='utf-8'))
             else:
                 if index not in self.memory:return Slot()
@@ -780,6 +817,7 @@ class SaveSlots:
     def write(self,index,data):
         path=self.path(index);validate(data)
         document={'version':VERSION,'saved_at':datetime.now().astimezone().isoformat(timespec='seconds'),'game':data}
-        encoded=json.dumps(document,ensure_ascii=False,allow_nan=False,indent=2)+'\n'
+        encoded=json.dumps(document,ensure_ascii=False,allow_nan=False,indent=None if index==AUTO_SAVE else 2)+'\n'
+        if len(encoded.encode('utf-8'))>MAX_SAVE_BYTES:raise ValueError('Fichier trop volumineux')
         if path is None:self.memory[index]=json.loads(encoded);return
         write_text(path,encoded)

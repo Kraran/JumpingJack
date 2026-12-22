@@ -92,6 +92,7 @@ class TempleArt:
         self.flames,self.flame_masks,self.flame_bounds=brazier_flames(assets)
         self.images=[far,middle,near,self.brazier,self.gate,self.flames,self.stone,self.ceiling,*self.pit_walls.values()]
         self.images += self.scenery.images
+        self.images += self.scenery.hall_light.images+self.scenery.room_light.images
 
     @staticmethod
     def make_pit_wall(stone,width):
@@ -125,7 +126,7 @@ class TempleArt:
         return wall
 
     def background(self,canvas,camera,time):
-        for layer in self.layers:layer.draw(canvas.native,camera*SCALE)
+        self.scenery.draw(canvas.native,camera*SCALE,time)
         for (_,left),(right,_) in zip(FLOORS,FLOORS[1:]):
             image=self.pit_walls[pixel((right-left)*SCALE)]
             x=pixel((left-camera)*SCALE)

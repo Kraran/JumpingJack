@@ -213,6 +213,25 @@ class SpriteTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):pg.quit()
 
+    def test_jenny_clips_and_ground_registration(self):
+        from jumpingjack.hero_animation import load_jenny
+        jenny=load_jenny(ROOT/'assets')
+        self.assertEqual(set(jenny.clips),set(self.bank.clips)|{'stairs_turn','stairs_climb'})
+        for clip in jenny.clips.values():
+            for pose in clip:
+                rect=pose.images[0].get_bounding_rect(min_alpha=96)
+                self.assertGreater(rect.h,30)
+                self.assertTrue(pg.Rect(1,1,CELL-2,CELL-2).contains(rect),rect)
+        def height(bank,name):
+            return max(p.images[0].get_bounding_rect(min_alpha=120).h for p in bank.clips[name])
+        for name in ('idle','run','float'):
+            self.assertLess(height(jenny,name),height(self.bank,name))
+            self.assertGreater(height(jenny,name),.94*height(self.bank,name))
+        for name in ('idle','crouch','solar_ground','solar_crouch'):
+            for pose in jenny.clips[name]:
+                feet=pose.images[0].get_bounding_rect(min_alpha=96).bottom
+                self.assertLessEqual(abs(feet-pose.pivot[1]),2)
+
     def test_all_177_active_poses_are_present_and_share_canvas_scale(self):
         self.assertEqual(self.bank.pose_count,177)
         self.assertEqual(len(self.bank.clips['crouch']),8)

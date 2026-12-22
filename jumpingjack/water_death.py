@@ -93,7 +93,7 @@ class WaterDeathSprites:
             self.corpse_splash.blit(frame,(i%8*384,i//8*192))
         self.images=[*self.actors,self.splash,self.ripples,self.corpse_splash]
 
-    def draw(self,canvas,death,hero,x,y,alpha,bank,*,corpse=None):
+    def draw(self,canvas,death,hero,x,y,alpha,bank,*,corpse=None,jenny=None):
         t=death.time(alpha)
         if t>=death.duration-1e-9:return
         world_x=hero.px+(hero.x-hero.px)*alpha
@@ -107,7 +107,9 @@ class WaterDeathSprites:
             face=death.hero_face;px,py=canvas.point((x,y))
             pivot=BODY_PIVOT[0] if face>0 else BODY_CELL[0]-1-BODY_PIVOT[0]
             top=py-BODY_PIVOT[1];height=max(0,min(BODY_CELL[1],water-top))
-            if height:
+            if jenny is not None:
+                jenny.clips['beetle'].draw(canvas,FRAMES-1,face,px,py,255*(1-smooth(t/.7)),bottom=water)
+            elif height:
                 canvas.native.blit_faded(corpse.images[0 if face>0 else 1],(px-pivot,top),
                     (7*BODY_CELL[0],7*BODY_CELL[1],BODY_CELL[0],height),255*(1-smooth(t/.7)))
             self.draw_water_effects(canvas,wx,water,t,death.duration,(0.,),dead=True)
@@ -125,8 +127,11 @@ class WaterDeathSprites:
             face=death.hero_face;pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
             height=max(0,min(CELL[1],PIVOT[1]-sink+2))
             opacity=255*smooth((t-.26)/.16)*(1-smooth((t-2.25)/.15))
-            canvas.native.blit_faded(self.actors[0 if face>0 else 1],(wx-pivot,water-PIVOT[1]+sink),
-                (frame%8*CELL[0],frame//8*CELL[1],CELL[0],height),opacity)
+            if jenny is not None:
+                jenny.clip(death).draw(canvas,frame,face,wx,water+sink,opacity,bottom=water+2)
+            else:
+                canvas.native.blit_faded(self.actors[0 if face>0 else 1],(wx-pivot,water-PIVOT[1]+sink),
+                    (frame%8*CELL[0],frame//8*CELL[1],CELL[0],height),opacity)
         self.draw_water_effects(canvas,wx,water,t,death.duration,(0.,AMBUSH_TIME))
 
     def draw_water_effects(self,canvas,wx,water,t,duration,starts,*,dead=False):

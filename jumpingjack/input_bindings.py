@@ -2,6 +2,7 @@
 import copy
 import re
 import pygame as pg
+from jumpingjack.pad_prompts import face_label,pad_style
 
 GROUPS=(
     ('Jeu',('left','right','jump','glide','down','drop','fire','pause')),
@@ -116,7 +117,21 @@ def validated(value):
 
 
 class Bindings:
-    def __init__(self,value=None):self.data=validated(value)
+    def __init__(self,value=None):
+        self.data=validated(value)
+        self.style=pad_style('')
+
+    def button(self,index,icons=False):
+        if index<4:return face_label(self.style,index,icons)
+        faces,start,_=self.style
+        if faces=='×○□△':
+            names=('Select' if start=='Start' else 'Share','PS',start,'L3','R3','L1','R1')
+        elif start=='+':
+            names=('−','Home','+','L3','R3','L','R')
+        else:names=()
+        if 4<=index<4+len(names):return names[index-4]
+        return PAD_NAMES.get(index,'Bouton '+str(index))
+
     def document(self):return copy.deepcopy(self.data)
     def key(self,action,key,mods=0):
         choices=self.data['keyboard'][action];token=key_token(key,mods)
@@ -170,10 +185,11 @@ class Bindings:
             other_group=next(i for i,(_,actions) in enumerate(GROUPS) if other in actions)
             if other_group==group or group>=2 or other_group>=2:result.append(other)
         return result
-    def label(self,device,action,language='fr',first=False):
+    def label(self,device,action,language='fr',first=False,*,icons=False):
         from jumpingjack.localization import translate
         def name(token):
-            if token=='combo':return 'Bas + Saut' if language=='fr' else translate('Bas + saut',language)
+            if token=='combo':
+                return ' + '.join(self.label(device,a,language,first=True,icons=icons) for a in ('down','jump'))
             if isinstance(token,str) and token.startswith('hk+'):
                 modifiers=self.data[device]['hotkey'][:1] if first else self.data[device]['hotkey']
                 modifier=' / '.join(name(v) for v in modifiers) or 'HOTKEY'
@@ -188,7 +204,10 @@ class Bindings:
                 canonical={pg.K_SPACE:'Espace',pg.K_ESCAPE:'Échap',pg.K_RETURN:'Entrée',pg.K_KP_ENTER:'Entrée pavé'}
                 return translate(canonical[token],language) if token in canonical else labels.get(token,pg.key.name(token).upper())
             bits=token.split(':')
-            if bits[0]=='b':text=PAD_NAMES.get(int(bits[1]),'Bouton '+bits[1])
+            if bits[0]=='b':text=self.button(int(bits[1]),icons)
+            elif token in ('a:4:+','a:5:+'):
+                triggers=('L2','R2') if self.style[0]=='×○□△' else ('ZL','ZR') if self.style[1]=='+' else ('LT','RT')
+                text=triggers[int(bits[1])-4]
             elif bits[0]=='a':text=AXIS_NAMES.get((bits[1],bits[2]),token)
             else:text=token
             if language!='fr':
@@ -198,13 +217,18 @@ class Bindings:
         values=self.data[device][action][:1] if first else self.data[device][action]
         return ' / '.join(name(token) for token in values) or '—'
 
-    def hint(self,text,language,device=None):
+    def pair(self,action,language,device=None,*,icons=True):
+        devices=(device,) if device in ('keyboard','pad') else ('keyboard','pad')
+        return ' / '.join(self.label(d,action,language,first=True,icons=icons) for d in devices)
+
+    def hint(self,text,language,device=None,*,icons=False):
         """Footer hints; with a device ('keyboard' or 'pad') only its own controls are named."""
         from jumpingjack.localization import translate
         def tr(value):return translate(value,language)
-        def pair(action):
-            if device in ('keyboard','pad'):return self.label(device,action,language,first=True)
-            return self.label('keyboard',action,language,first=True)+' / '+self.label('pad',action,language,first=True)
+        def pair(action):return self.pair(action,language,device,icons=icons)
+        if text.startswith('← → / Stick  Choisir'):
+            return (pair('menu_left')+' · '+pair('menu_right')+'  '+tr('Choisir')+
+                    '     '+pair('confirm')+'  '+tr('Valider')+'     '+pair('cancel')+'  '+tr('Retour'))
         if text.startswith('↑ ↓ / Stick  Choisir'):
             back=text.rsplit('  ',1)[-1]
             up,down=pair('menu_up'),pair('menu_down')

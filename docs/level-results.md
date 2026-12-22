@@ -16,7 +16,9 @@ Les ornements, panneaux, miniatures, scènes et atlas des chiffres sont prépar�
 
 La pause ne propose plus de sauvegarde. Les raccourcis de sauvegarde restent configurables mais ne fonctionnent que depuis le bilan ou ses écrans de sauvegarde. Le chargement rapide conserve sa confirmation et reste disponible pendant une partie. Les sauvegardes déjà présentes restent chargeables.
 
-**Pause → Charger une partie** ouvre les cinq cases. Sélectionner une sauvegarde demande confirmation, avec Annuler sélectionné. Annuler revient aux cases ; Retour depuis les cases revient à la pause. La partie reste figée et le mode démonstration ne se déclenche pas dans ces écrans.
+**Charger une partie** présente la sauvegarde automatique en tête des cinq cases manuelles. Elle est présélectionnée si elle est disponible. Depuis la pause, le jeu demande confirmation avant de remplacer la partie en cours. **Annuler** ramène à la liste et **Retour** à la pause.
+
+Le jeu enregistre la progression dans `autosave.json` dès le bilan, avant même de choisir **Continuer**. Les niveaux secrets sans bilan enregistrent la reprise au point de retour après leur réussite. Cette case unique est partagée entre les parties. Les raccourcis de sauvegarde rapide restent associés aux cinq cases manuelles.
 
 Une nouvelle sauvegarde de fin de niveau conduit à l’étape suivante lors du chargement : niveau suivant ou arène du boss. Les points et le bonus ne sont pas attribués une seconde fois. Score, vies, énergie, médaillons, cycle et admissibilité aux High Scores sont conservés. Après un boss, la transition entre mondes est conservée ; après Pyroclaste, le chargement lance le niveau 01 du cycle suivant.
 

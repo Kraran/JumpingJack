@@ -50,13 +50,15 @@ class ScoreStorageTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(),before);self.assertEqual(len(scores.entries),1)
             self.assertEqual(list(path.parent.glob('*.tmp')),[])
 
-    def test_initials_direct_typing_and_alphabet_wrap(self):
-        initials=Initials()
-        for letter in 'mjr':self.assertTrue(initials.type_letter(letter))
-        self.assertEqual((initials.text,initials.index),('MJR',2))
-        self.assertFalse(initials.type_letter('é'));self.assertFalse(initials.type_letter('7'))
-        initials=Initials();initials.step(vertical=1);self.assertEqual(initials.text,'ZAA')
-        initials.step(horizontal=-1);self.assertEqual(initials.index,2)
+    def test_name_entry_replaces_suggestion_and_caps_length(self):
+        initials=Initials('OLD')
+        for letter in 'élise-jack 7':self.assertTrue(initials.type_letter(letter))
+        self.assertEqual(initials.text,'ÉLISE-JACK 7')
+        self.assertFalse(initials.type_letter('8'))
+        initials.erase()
+        self.assertTrue(initials.type_letter('9'))
+        self.assertEqual(initials.text,'ÉLISE-JACK 9')
+        self.assertFalse(initials.type_letter('!'))
 
     def test_all_interface_languages_have_score_labels(self):
         from jumpingjack.localization import CODES,translate
@@ -93,11 +95,12 @@ class ScoreGameTests(unittest.TestCase):
         g=self.game;g.continue_or_restart()
         g.handle_pad(PadSnapshot(menu_axis=-1))
         for _ in range(20):g.handle_pad(PadSnapshot(menu_axis=-1))
-        self.assertEqual(g.initials.text,'BAA')
+        self.assertEqual((g.initials.text,g.initials.index),('JACK',0))
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True))
-        g.handle_pad(PadSnapshot(menu_axis=-1));self.assertEqual(g.initials.text,'BBA')
-        g.handle_pad(PadSnapshot(confirm_pressed=True));g.handle_pad(PadSnapshot(menu_axis=-1))
-        self.assertEqual(g.initials.text,'BBB')
+        self.assertEqual(g.initials.text,'1')
+        g.handle_pad(PadSnapshot(menu_horizontal=1))
+        g.handle_pad(PadSnapshot(confirm_pressed=True))
+        self.assertEqual(g.initials.text,'12')
         g.handle_pad(PadSnapshot(start_pressed=True));self.assertEqual(g.state,'highscores')
 
     def test_only_terminal_positive_scores_prompt_and_skip_is_final(self):
@@ -148,12 +151,12 @@ class ScoreGameTests(unittest.TestCase):
         event=pg.event.Event(pg.KEYDOWN,key=pg.K_m,unicode='m')
         with patch.object(g,'close'),patch.object(g.pacer,'wait'),patch('jumpingjack.main.pg.event.get',return_value=[event]):
             g.run(frames=1)
-        self.assertEqual(g.initials.text,'MAA');self.assertTrue(g.sound_on)
+        self.assertEqual(g.initials.text,'M');self.assertTrue(g.sound_on)
 
     def test_held_direction_is_released_before_editing_new_initials_page(self):
         from jumpingjack.gamepad import PadSnapshot
         g=self.game;g.state='game_over';g.handle_pad(PadSnapshot(menu_axis=-1,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'initials')
-        g.handle_pad(PadSnapshot(menu_axis=-1));self.assertEqual(g.initials.text,'AAA')
+        g.handle_pad(PadSnapshot(menu_axis=-1));self.assertEqual(g.initials.text,'JACK')
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(menu_axis=-1))
-        self.assertEqual(g.initials.text,'BAA')
+        self.assertEqual((g.initials.text,g.initials.index),('JACK',0))

@@ -21,6 +21,7 @@ class FilmLevel:
     CROCODILES:tuple=()
     VASES:tuple=()
     SECTIONS:tuple=()
+    TITAN_INDEX:int|None=None
 
     def floor_height(self,x):
         return next((y for a,b,y in self.FLOORS if x<b),self.FLOORS[-1][2])
@@ -115,7 +116,8 @@ LEVELS={
     SCORPIONS=((4460,4200,4700,540,-1),(8490,8250,8700,460,-1),(12220,12020,12440,420,-1)),
     HOPLITES=((2580,2260,2830,1850,3450,580,-1),
               (6650,6350,6920,5710,7480,500,-1),(10700,10400,11000,9840,11400,420,-1)),
-    GYROSPHERES=((9080.,155.),(12620.,125.),
+    TITAN_INDEX=1,  # The rightmost spawn, keeping existing save indices.
+    GYROSPHERES=((9080.,155.),(12620.,90.),
                  (1420.,300.),(4690.,210.),(7160.,160.),(11080.,70.)),
     SPIKED=(720,2930,4890,6330,8940,10500,12270,12740),
     VASES=((810,620),(3110,580),(4980,540),(6800,240),(9040,460),(10300,300),(12540,420),(1220,480)),

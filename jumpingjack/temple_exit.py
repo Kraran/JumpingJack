@@ -64,7 +64,7 @@ class TempleExitSprites:
     @lru_cache(maxsize=2)
     def load(cls,assets):return cls(assets)
 
-    def __init__(self,assets):
+    def __init__(self,assets,bank=None):
         TURN,STEP_TIME,CLIMB=self.turn_time,self.step_time,self.walk_time
         def load(name,columns,rows,turn=False):
             sheet=load_image(str(assets/name)).convert_alpha();cells=[];bounds=None
@@ -82,8 +82,19 @@ class TempleExitSprites:
                 frame.blit(image,(pixel(70-root_x*scale),pixel(116-floor*scale)))
                 frames.append(frame)
             return frames
-        turn=load('hero-stairs-turn-v1.png',4,2,True)
-        climb=load('hero-stairs-climb-v1.png',6,4)
+        if bank is None:
+            turn=load('hero-stairs-turn-v1.png',4,2,True)
+            climb=load('hero-stairs-climb-v1.png',6,4)
+        else:
+            def stairs(name):
+                frames=[]
+                for pose in bank.clips[name]:
+                    frame=pg.Surface((140,120),pg.SRCALPHA)
+                    frame.blit(pose.images[0],(70-pose.pivot[0],116-pose.pivot[1]))
+                    frames.append(frame)
+                return frames
+            turn=stairs('stairs_turn')
+            climb=stairs('stairs_climb')
         self.areas=[];self.pivots=[];frames=[]
         count=math.ceil((TURN+CLIMB+.25)*FPS)+1
         for i in range(count):

@@ -199,10 +199,32 @@ class NewYorkIntegrationTests(unittest.TestCase):
                 for x in range(0,1920,37):
                     for y in (base,1000,1079):self.assertEqual(target.get_at((x,y)).a,255)
 
+    def test_quay_lights_follow_each_plane_and_clip_at_the_view_edges(self):
+        g=self.g;lights=g.new_york_art.quay_scenery.lights
+        def render(plane,offset,time):
+            g.native_canvas.begin()
+            lights.draw(g.native_canvas,plane,offset,0,1920,time)
+            return g.native_canvas.capture()
+        for plane,offset in (('bridge',400),(.24,0),(.24,2000),(.24,4000),(.48,5000),(.48,8000)):
+            a=render(plane,offset,0)
+            b=render(plane,offset,1.9)
+            self.assertNotEqual(pg.image.tobytes(a,'RGB'),pg.image.tobytes(b,'RGB'))
+            moved=render(plane,offset+30,0)
+            self.assertEqual(pg.image.tobytes(a.subsurface((30,0,1890,1080)),'RGB'),
+                             pg.image.tobytes(moved.subsurface((0,0,1890,1080)),'RGB'))
+            target=Mock();lights.draw(target,plane,offset,250,1010,2.)
+            for call in target.blit_faded.call_args_list:
+                image,(x,_),area,_=call.args
+                self.assertIn(image,g.new_york_art.images)
+                self.assertGreaterEqual(x,250)
+                self.assertLessEqual(x+area[2],1010)
+
     def test_quay_keeps_water_and_flag_on_interpolated_saved_level_time(self):
         g=self.g;g.start_level(13);g.state='play'
         g.previous_elapsed=5.;g.elapsed=5.5;g.render_alpha=.5
-        with patch.object(g.new_york_art.river,'draw',wraps=g.new_york_art.river.draw) as river,\
+        lights=g.new_york_art.quay_scenery.lights
+        with patch.object(lights,'draw',wraps=lights.draw) as lighting,\
+             patch.object(g.new_york_art.river,'draw',wraps=g.new_york_art.river.draw) as river,\
              patch.object(g.new_york_art.flag,'draw',wraps=g.new_york_art.flag.draw) as flag,\
              patch('pygame.image.load',side_effect=AssertionError('late image load')),\
              patch('pygame.transform.smoothscale',side_effect=AssertionError('late transform')):
@@ -210,6 +232,19 @@ class NewYorkIntegrationTests(unittest.TestCase):
                 g.state=state;g.background(5800)
                 self.assertEqual(river.call_args.args[-1],5.25)
                 self.assertEqual(flag.call_args.args[-1],5.25)
+                self.assertEqual([c.args[1] for c in lighting.call_args_list[-3:]],['bridge',.24,.48])
+                self.assertTrue(all(c.args[-1]==5.25 for c in lighting.call_args_list))
+
+    def test_tower_lighting_uses_interpolated_game_time_and_pauses(self):
+        g=self.g;g.start_level(16);g.state='play'
+        g.previous_elapsed=5.;g.elapsed=5.5
+        view=g.new_york_art.tower_windows
+        with patch.object(view,'draw',wraps=view.draw) as draw:
+            g.draw(.5,present=False)
+            self.assertEqual(draw.call_args.args[-1],5.25)
+            g.state='pause'
+            with patch.object(g,'close'),patch.object(g.pacer,'wait'):g.run(frames=2)
+            self.assertEqual(draw.call_args.args[-1],5.5)
 
     def test_twelve_to_thirteen_atlas_keeps_run_and_banks_once(self):
         g=self.g;g.start_level(12);g.enter_sobek();g.state='win';g.score=1234;g.lives=2;g.energy.value=17

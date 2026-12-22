@@ -1,7 +1,9 @@
-"""Continuous alpine exterior behind the castle tower's lancet windows."""
+"""Alpine exterior, lancet windows and lanterns of the castle tower."""
+from math import cos,sin
 import pygame as pg
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
+from jumpingjack.royal_hall_lights import Daylight,FRAMES,flame_atlas,glow
 
 
 class BavariaTowerWindows:
@@ -35,6 +37,31 @@ class BavariaTowerWindows:
         mask=pg.transform.smoothscale(mask,(1920,1280))
         self.wall=wall.convert_alpha()
         self.wall.blit(mask,(0,0),(0,0,1920,self.period),special_flags=pg.BLEND_RGBA_MULT)
+        windows=tuple((pane.centerx,pane.top+65,pane.w-8) for pane in self.panes)
+        self.daylight=Daylight(windows,1070)
+        self.halo=glow((304,332),(255,158,46))
+        self.glass=glow((44,66),(255,234,143))
+        self.flames=pg.transform.smoothscale(flame_atlas(),(36*12,48*8))
+        self.images.extend([self.halo,self.glass,self.flames,*self.daylight.images])
+
+    def draw_wall(self,native,camera,boundary,time):
+        # Wall and light sources must use exactly the same rounded tile origin.
+        offset=pixel(camera*SCALE*self.WALL_RATIO)%self.period
+        for y in range(-offset,1080,self.period):
+            begin=max(y,boundary)
+            end=min(y+self.period,1080)
+            if end<=begin:continue
+            native.blit(self.wall,(0,begin),(0,begin-y,1920,end-begin))
+            self.daylight.draw(native,0,y,time)
+            if y+840<boundary or y+505>=1080:continue
+            for i,x in enumerate((188,1733)):
+                phase=time*(4.1+i*.36)+i*2.7
+                power=93+30*sin(phase)+19*cos(2.31*phase)+12*sin(3.7*phase)
+                native.blit_faded(self.halo,(x-152,y+506),self.halo.get_rect(),power)
+                native.blit_faded(self.glass,(x-22,y+639),self.glass.get_rect(),power*1.6)
+                frame=(int(time*(45+4*i))+i*37)%FRAMES
+                native.blit_faded(self.flames,(x-18,y+642),
+                                  (frame%12*36,frame//12*48,36,48),225)
 
     def visible_panes(self,camera):
         from jumpingjack.bavaria_tower import SUMMIT

@@ -4,6 +4,7 @@ import json
 import math
 from functools import lru_cache
 import pygame as pg
+from jumpingjack.pad_prompts import render_prompt
 from jumpingjack.portability import sys_font
 from jumpingjack.world_journey import DESTINATIONS,project,route
 
@@ -68,7 +69,7 @@ class WorldAtlas:
         text=translated(text,code);key=(text,size,color,serif)
         if key not in self.texts:
             if (size,serif) not in self.fonts:self.fonts[size,serif]=sys_font(size,serif)
-            self.texts[key]=self.fonts[size,serif].render(text,True,color).convert_alpha()
+            self.texts[key]=render_prompt(self.fonts[size,serif],text,color).convert_alpha()
         return self.texts[key]
 
     def prepare(self,code):
@@ -172,7 +173,7 @@ class WorldAtlas:
             place(label,rect.centerx,rect.bottom+16)
         caption=self.text(self.caption(journey.target,code),25,INK,True,code)
         native.blit(caption,caption.get_rect(center=(1090,975)))
-        hint=self.text('Entrée / A · Passer',18,INK,False,code)
+        hint=self.text(game.bindings.pair('confirm',code)+' · '+('Passer' if code=='fr' else 'Skip'),18,INK,False,code)
         native.blit(hint,hint.get_rect(bottomright=(1790,195)))
         if game.hotseat is not None:
             label=f'JOUEUR {game.hotseat.active+1}' if code=='fr' else f'PLAYER {game.hotseat.active+1}'

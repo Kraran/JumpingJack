@@ -70,6 +70,7 @@ SPIKED_ROWS=set(range(5,95,5))  # Enemy balconies and the main climbing route st
 GYROSPHERES=tuple(next((float(cx),float(LEDGES[i][1]-65)) for cx in (640,320,960,200,1080)
     if not any(x-18<cx<x+w+18 and y-18<LEDGES[i][1]-65<y+50
                for x,y,w in LEDGES+tuple((x,y,w) for x,y,w,row in BRANCHES))) for i in (20,44,68,92))
+TITAN_INDEX=len(GYROSPHERES)-1
 VULTURES=CROCODILES=HOPLITES=TORCHES=()
 VASES=tuple((LEDGES[row][0]+offset,LEDGES[row][1])
             for row,offset in ((15,80),(14,80),(30,80),(47,250),(61,80),(79,180),(87,80),(88,80)))

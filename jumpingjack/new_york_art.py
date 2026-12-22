@@ -15,6 +15,7 @@ from jumpingjack.art_deco_hall import ArtDecoHall
 from jumpingjack.hall_windows import HallWindowView
 from jumpingjack.tower_edges import TowerEdges
 from jumpingjack.tower_windows import TowerWindowView
+from jumpingjack.tower_lights import TowerLights
 from jumpingjack.tower_terrace import TowerTerrace
 from jumpingjack.chimney_smoke import ChimneySmoke,QuaySteam
 from jumpingjack.spikes import SPIKE_DEPTH,tooth_spans,prepare_blade_profile,prepare_city_profile
@@ -82,11 +83,13 @@ class CityPlatforms:
 
 class CityLayer:
     def __init__(self,images,ratio):self.images=tuple(images);self.ratio=ratio
-    def draw(self,native,camera,left=0,right=1920):
+    def draw(self,native,camera,left=0,right=1920,*,lights=None,time=0):
         width=self.images[0].get_width();offset=pixel(camera*SCALE*self.ratio)
         tile=offset//width;x=-(offset%width)
         while x<right:
-            region_blit(native,self.images[tile%len(self.images)],x,left=left,right=right)
+            image=self.images[tile%len(self.images)]
+            region_blit(native,image,x,left=left,right=right)
+            if lights is not None:lights.draw(native,image,x,0,time)
             x+=width;tile+=1
 
 
@@ -184,10 +187,12 @@ class NewYorkArt:
         self.images += self.river.images
         self.images += self.flag.images
         self.images += self.hall_windows.images
-        self.images.append(self.hall_ground)
+        self.images.extend(self.hall_scenery.images[1:])
         self.images += self.tower_edges.images
         self.images += self.tower_windows.images
         self.images += self.terrace.images
+        self.tower_lights=TowerLights(self.walls,self.terrace.image)
+        self.images+=self.tower_lights.images
         from jumpingjack.quay_scenery import QuayScenery
         self.quay_wall=load_quay_ground(assets)
         self.images.append(self.quay_wall)
@@ -212,30 +217,40 @@ class NewYorkArt:
         if level==15:self.hall_windows.draw(native,camera,far_offset,left,right)
         region_blit(native,self.far[level],-far_offset,
                     STREET_FOUNDATION_Y-self.far[level].get_height() if level==14 else 0,left=left,right=right)
+        if level==15:
+            self.hall_scenery.clock.draw(native,far_offset,left,right)
+            self.hall_scenery.lights.draw(native,far_offset,left,right,animation_time)
         if level==13:
             self.river.draw(native,camera,animation_time)
             self.flag.draw(native,camera,animation_time)
+            self.quay_scenery.lights.draw(native,'bridge',far_offset,left,right,animation_time)
         for layer in self.layers[level]:
             if level==14 and layer.ratio==ChimneySmoke.RATIO:
                 # Draw behind the facade so chimney rims naturally hide the roots.
                 self.chimney_smoke.draw(native,camera,animation_time,left,right)
             layer.draw(native,camera,left,right)
+            if level==13:
+                self.quay_scenery.lights.draw(native,layer.ratio,layer.offset(camera),left,right,animation_time)
             if level==14 and layer.ratio==.48:
                 self.street_scenery.draw_lights(native,camera,animation_time,left,right)
 
     def background(self,canvas,camera,level_id,camera_y=0,animation_time=0):
         if level_id==16:
-            offset=pixel(camera_y*SCALE*.24);period=self.walls[0].get_height()
+            offset=pixel(camera_y*SCALE*self.tower_windows.WALL_RATIO);period=self.walls[0].get_height()
             tile=offset//period;y=-(offset%period)
             while y<1080:
-                canvas.native.blit(self.walls[tile%len(self.walls)],(0,y));y+=period;tile+=1
-            self.tower_windows.draw(canvas.native,camera_y)
+                index=tile%len(self.walls)
+                canvas.native.blit(self.walls[index],(0,y))
+                self.tower_lights.draw(canvas.native,self.tower_lights.registers[index],0,y,animation_time)
+                y+=period;tile+=1
+            self.tower_windows.draw(canvas.native,camera_y,animation_time)
             # The open roof begins at a fixed world height below the last ledge.
             # Its skyline is clipped by that structural edge, never by a timer.
             if camera_y<400:
                 from jumpingjack.new_york_tower import SUMMIT
                 height=max(0,min(1080,pixel((SUMMIT[1]+32-camera_y)*SCALE)))
                 if height:canvas.native.blit(self.rooftop,(0,0),(0,400,1920,height))
+                if height:self.tower_lights.skyline(canvas.native,height,animation_time)
             self.terrace.background(canvas.native,camera_y)
             return
         self.horizontal(canvas.native,camera,level_id,animation_time=animation_time)
@@ -249,9 +264,11 @@ class NewYorkArt:
         if level==15 and kind=='city_floor':return self.hall_ground
         return self.materials[2 if kind=='city_stone' or level>=15 else 1]
 
-    def platform(self,canvas,platform,camera,level_id):
+    def platform(self,canvas,platform,camera,level_id,animation_time=0):
         if platform.kind=='city_roof':
-            self.terrace.draw(canvas);return
+            self.terrace.draw(canvas)
+            self.tower_lights.draw(canvas.native,self.tower_lights.roof,*self.terrace.position,animation_time)
+            return
         if not platform.ground:
             self.platforms.draw(canvas,platform,camera);return
         if platform.kind=='city_ceiling':return

@@ -259,6 +259,8 @@ class Gamepads:
         self._lost_ids=set()
         self.bindings=None;self._action_held=frozenset()
         self._shortcut_latches={}
+        self._active_device=None
+        self._menu_inputs={}
         if autodetect:
             self.refresh()
 
@@ -325,7 +327,7 @@ class Gamepads:
         jump = start = back = sound = down = fire = False
         connected = False
         activity = False
-        name = ''
+        menu_inputs={}
         connected_ids=set();actions=set();raw_inputs=set();capture_inputs=set();mapped=False;time_directions=set()
         for instance,device in list(self.devices.items()):
             try:
@@ -357,7 +359,14 @@ class Gamepads:
                 continue
             connected_ids.add(instance)
             connected = True
-            name = name or device.name
+            # Keep the last controller's prompts visible after button release.
+            # A held stick on another pad must not take focus back every frame.
+            if inputs is not None:
+                menu_inputs[instance]=menu
+                if menu-self._menu_inputs.get(instance,frozenset()):
+                    self._active_device=instance
+            elif sample.activity or sample.menu_axis or sample.confirm or sample.cancel:
+                self._active_device=instance
             axis = merge_axis(axis, sample.axis)
             jump = jump or sample.jump
             start = start or sample.start
@@ -370,6 +379,10 @@ class Gamepads:
             confirm=confirm or sample.confirm
             cancel=cancel or sample.cancel
             activity = activity or sample.activity or bool(sample.axis or sample.jump or sample.start or sample.back or sample.sound or sample.down or sample.fire)
+        self._menu_inputs=menu_inputs
+        if self._active_device not in connected_ids:
+            self._active_device=next(iter(self.devices),None)
+        name=self.devices[self._active_device].name if self._active_device is not None else ''
         snapshot = PadSnapshot(
             axis, jump,
             jump and not self._held['jump'],

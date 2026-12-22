@@ -1,7 +1,7 @@
 import os
 os.environ['SDL_VIDEODRIVER']='dummy';os.environ['SDL_AUDIODRIVER']='dummy'
 import copy,json,math,unittest
-from unittest.mock import Mock
+from unittest.mock import Mock,patch
 from jumpingjack.main import Game,Hero,Platform,STEP
 from jumpingjack.lohengrin import Lohengrin,SUMMON_WARNING,SUMMON_INTERVAL,geometry
 from jumpingjack.sobek import Sobek,platforms
@@ -173,6 +173,28 @@ class SwanKnightGame(unittest.TestCase):
             self.assertFalse(g.in_crypt);self.assertEqual(json.loads(json.dumps(g.sobek.document())),parent['lohengrin'])
             self.assertGreater(g.hero.x,g.sobek.x);self.assertEqual(g.cam,0)
             self.assertEqual(g.level_stats['medallions'],3);validate(capture(g))
+
+    def test_crypt_reverb_stays_inside_the_treasure_room(self):
+        from jumpingjack.cave_audio import ReverbSource
+        g=self.g;g.sound_on=True
+        with patch.object(g.spatial_audio,'play') as play:
+            g.sound('knight_destruction',760)
+            self.assertIs(play.call_args.args[0],g.sounds['knight_destruction'])
+            self.assertTrue(g.enter_crypt())
+            self.assertIs(play.call_args.args[0],g.cave_sounds['checkpoint'])
+            for name in ('jump','gem','medallion','life','knight_destruction','sword_death'):
+                g.sound(name,760)
+                self.assertIs(play.call_args.args[0],g.cave_sounds[name])
+                self.assertEqual(play.call_args.args[1],760)
+            self.assertGreater(g.cave_sounds['knight_destruction'].get_length(),
+                               g.sounds['knight_destruction'].get_length()+.65)
+            g.sound('solar')
+            self.assertIsInstance(play.call_args.args[1],ReverbSource)
+            g.state='pause';g.sound('gem')
+            self.assertIs(play.call_args.args[0],g.sounds['gem'])
+            g.state='play';self.assertTrue(g.leave_secret_excursion())
+            g.sound('jump')
+            self.assertIs(play.call_args.args[0],g.sounds['jump'])
 
     def test_crypt_restart_death_and_hotseat(self):
         g=self.g;g.new_game(2);g.start_level(12);g.enter_sobek();g.state='play'

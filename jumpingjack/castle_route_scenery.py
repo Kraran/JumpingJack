@@ -41,7 +41,7 @@ def material_strip(source,height,sample_width=768):
     return joined(strip)
 
 
-def supported_structure(image,ground,paving,walkline,height,origin,banks,margin=SUPPORT_MARGIN,bake=None):
+def supported_structure(image,ground,paving,walkline,height,origin,banks,margin=SUPPORT_MARGIN,bake=None,wall_width=0):
     """Bake solid terrain under the complete lower contour, including corners.
 
     The source illustration, its rock foundation and its forecourt become a
@@ -50,14 +50,15 @@ def supported_structure(image,ground,paving,walkline,height,origin,banks,margin=
     bake: name under which tools/bake_art.py saves the result.
     """
     inputs=[list(image.get_size()),walkline,height,origin,margin]
+    if wall_width:inputs.append(wall_width)
     baked=baked_art.load(bake,inputs) if bake else None
     if baked is not None and len(baked[0])==1:return baked[0][0],tuple(baked[1])
-    result,profile=compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin)
+    result,profile=compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin,wall_width)
     if bake:baked_art.record(bake,(result,),list(profile),inputs)
     return result,profile
 
 
-def compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin):
+def compute_supported_structure(image,ground,paving,walkline,height,origin,banks,margin,wall_width=0):
     source_width,source_height=image.get_size();width=source_width+2*margin
     art=pg.Surface((width,height),pg.SRCALPHA).convert_alpha()
     # Real illustrated slopes bridge each imported lower corner to the common
@@ -108,8 +109,22 @@ def compute_supported_structure(image,ground,paving,walkline,height,origin,banks
             for column in (x,width-1-x):
                 previous=mask.get_at((column,y)).a
                 if previous:mask.set_at((column,y),(255,255,255,min(previous,alpha)))
+    if wall_width:
+        # The gate moves with the playable ground. Carry the paving and
+        # masonry under its projecting rocks, including the outer margin.
+        for x in range(margin+120):
+            for y in range(walkline-200,walkline):
+                if solid.get_at((x,y)):
+                    pg.draw.line(mask,'white',(x,y),(x,height-1))
+                    break
     result.blit(mask,(0,0),special_flags=pg.BLEND_RGBA_MULT)
     result.blit(art,(0,0))
+    if wall_width:
+        # Filtering the fitted wall leaves even solid masonry at alpha
+        # 248–254. Restore its interior without filling sky between leaves.
+        stone=pg.mask.from_surface(result.subsurface((0,0,margin+wall_width,walkline)),240)
+        opacity=stone.to_surface(setcolor=(0,0,0,255),unsetcolor=(0,0,0,0))
+        result.blit(opacity,(0,0),special_flags=pg.BLEND_RGBA_MAX)
     return result,tuple(profile[margin:margin+source_width])
 
 
@@ -195,7 +210,8 @@ class CastleRouteScenery:
         shell.blit(self.curtain,(0,gateway.get_height()-self.curtain.get_height()))
         shell.blit(gateway,(self.gate_offset,0))
         self.entrance,profile=supported_structure(shell,ground,paving,
-            gateway.get_height()-8,gateway.get_height()+150,0,(banks[1],banks[2]),bake='bavaria-support-entrance')
+            gateway.get_height()-8,gateway.get_height()+150,0,(banks[1],banks[2]),
+            bake='bavaria-support-entrance',wall_width=self.gate_offset)
         self.entrance_top=gateway.get_height()-8
         self.supports['entrance']=(self.entrance,profile,self.entrance_top,SUPPORT_MARGIN)
         self.images.append(self.entrance)

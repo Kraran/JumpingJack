@@ -188,12 +188,13 @@ class GameSpatialTests(unittest.TestCase):
             with patch.object(game.spatial_audio,'play') as play:
                 game.sound('gem');self.assertIs(play.call_args.args[0],game.sounds['gem'])
 
-    def test_enemy_explosions_pass_world_position(self):
+    def test_enemy_explosions_and_pottery_pass_world_position(self):
         game=self.game;game.start_level(3);game.solar.powered=True;game.solar.elapsed=.2
         expected=[('robot_vulture',e.x) for e in game.vultures]
         expected += [('robot_scorpion',e.x) for e in game.scorpions]
         expected += [('robot_gyrosphere',e.x) for e in game.gyrospheres]
         expected += [('robot_beetle',x) for _,x,_ in game.beetles()]
+        expected += [(f'pottery_{i%3}',vase.center) for i,vase in enumerate(game.vases)]
         with patch.object(game.solar,'bounds',return_value=pg.Rect(-1000,-1000,100000,100000)),\
              patch.object(game,'sound') as sound:
             game.solar_hits()

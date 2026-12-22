@@ -83,6 +83,21 @@ class _FakeController:
 
 
 class MappingTests(unittest.TestCase):
+    def test_prompts_follow_the_last_used_controller(self):
+        pads=Gamepads(False)
+        first=_FakeController();first.name='Xbox Controller'
+        second=_FakeController();second.name='DualSense Wireless Controller';second.id=8
+        pads.devices={7:ControllerPad(first),8:ControllerPad(second)}
+        self.assertEqual(pads.poll().name,first.name)
+        first.axes[0]=30000
+        self.assertEqual(pads.poll().name,first.name)
+        second.buttons[pg.CONTROLLER_BUTTON_X]=1
+        self.assertEqual(pads.poll().name,second.name)
+        second.buttons.clear()
+        self.assertEqual(pads.poll().name,second.name)
+        second.alive=False
+        self.assertEqual(pads.poll().name,first.name)
+
     def test_standard_controller_buttons(self):
         raw=_FakeController()
         raw.axes[pg.CONTROLLER_AXIS_LEFTX]=-20000
@@ -228,6 +243,8 @@ class GamepadGameTests(unittest.TestCase):
         self.g.handle_pad(PadSnapshot(jump_pressed=True))
         # The new game asks the initials first: Start accepts them.
         self.assertEqual(self.g.state,'initials')
+        self.g.handle_pad(PadSnapshot());self.g.handle_pad(PadSnapshot(start_pressed=True))
+        self.assertEqual(self.g.state,'character')
         self.g.handle_pad(PadSnapshot());self.g.handle_pad(PadSnapshot(start_pressed=True))
         self.assertEqual(self.g.state,'travel');self.g.finish_world_journey()
         self.assertEqual(self.g.state,'play')

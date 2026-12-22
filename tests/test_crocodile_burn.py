@@ -57,10 +57,15 @@ class CrocodileBurnGameTests(unittest.TestCase):
         self.assertIs(sprites.sample(enemy,.5),sprites.burn[-1])
 
     def test_ash_and_fire_keep_a_common_ground_contact(self):
-        for pose in self.g.crocodile_sprites.burn:
+        for index,pose in enumerate(self.g.crocodile_sprites.burn):
             self.assertEqual(pose.pivot,(219,180))
             for image in pose.images:
-                self.assertEqual(image.get_bounding_rect(min_alpha=32).bottom,181)
+                if index<12:
+                    self.assertEqual(image.get_bounding_rect(min_alpha=32).bottom,181)
+                else:
+                    contact=sum(image.get_at((x,180)).a>=140 for x in range(image.get_width()))
+                    self.assertGreaterEqual(contact,192)
+                    self.assertLessEqual(image.get_bounding_rect(min_alpha=140).bottom,185)
 
     def test_pause_freezes_the_combustion(self):
         enemy=self.g.crocodiles[0];enemy.ignite();enemy.update(.4,self.g.hero)

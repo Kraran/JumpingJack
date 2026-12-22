@@ -56,8 +56,11 @@ class SwordDeathSprites:
             self.areas.append(tuple(areas))
         self.images=[self.atlas]
 
-    def draw(self,canvas,death,hero,x,y,alpha):
+    def draw(self,canvas,death,hero,x,y,alpha,*,jenny=None):
         px,py=canvas.point((x,y));facing=death.hero_face
+        if jenny is not None:
+            jenny.clip(death).draw(canvas,pose_index(death,alpha),facing,px,py)
+            return
         pivot_x=PIVOT[0] if facing>0 else CELL[0]-1-PIVOT[0]
         area=self.areas[pose_index(death,alpha)][0 if facing>0 else 1]
         canvas.native.blit(self.atlas,(px-pivot_x,py-PIVOT[1]),area)

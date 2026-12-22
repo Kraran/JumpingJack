@@ -6,7 +6,7 @@ import math
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from jumpingjack.gyrosphere import Gyrosphere,SPEED,RADIUS,DEATH_TIME
+from jumpingjack.gyrosphere import Gyrosphere,Titan,create_gyrospheres,SPEED,RADIUS,DEATH_TIME
 from jumpingjack.main import Game,Hero,Platform,STEP
 from jumpingjack.savegame import capture,restore,validate
 from support import finish_respawn
@@ -14,6 +14,25 @@ from jumpingjack import tower_level as tower
 
 
 class GyrosphereMotionTests(unittest.TestCase):
+    def test_titan_reaches_jack_around_the_final_ledges(self):
+        from jumpingjack.campaign import CONFIGS
+        from jumpingjack.sewer_levels import LEVELS
+        for config,home,hero,cam_x,cam_y in (
+            (LEVELS[4],(968,245),Hero(570,610),0,178),
+            (CONFIGS[16],(640,653),Hero(820,882),0,450),
+            (CONFIGS[20],(12620,90),Hero(12140,420),11500,-200),
+        ):
+            platforms,_=config.build(Platform)
+            titan,=[orb for orb in create_gyrospheres(config) if isinstance(orb,Titan)]
+            self.assertEqual(titan.home,home)
+            self.assertEqual(titan.rect.size,(74,74))
+            self.assertEqual(titan.speed,2*SPEED)
+            self.assertFalse(any(titan.rect.colliderect(p.rect) for p in platforms))
+            for _ in range(600):
+                titan.update(STEP,hero,platforms,cam_y,cam_x)
+                if titan.hits(hero):break
+            self.assertTrue(titan.hits(hero),home)
+
     def test_horizontal_screen_and_navigation_use_the_world_camera_offset(self):
         orb=Gyrosphere(0,((10800.,300.),));hero=Hero(10500,327)
         self.assertFalse(orb.sees(hero,0));self.assertTrue(orb.sees(hero,0,10000))

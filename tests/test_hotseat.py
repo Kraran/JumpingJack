@@ -27,8 +27,10 @@ class HotSeatTests(unittest.TestCase):
         # Each player gives initials before the first turn.
         self.assertEqual((g.state,g.initials_mode),('initials','player'))
         for letter in 'AIA':g.initials.type_letter(letter)
+        g.menu_action('activate');self.assertEqual(g.state,'character')
         g.menu_action('activate');self.assertEqual((g.state,g.new_names),('initials',['AIA']))
         for letter in 'JOE':g.initials.type_letter(letter)
+        g.menu_action('activate');self.assertEqual(g.state,'character')
         g.menu_action('activate')
         self.assertEqual((g.state,g.hotseat.active),('handoff',0))
         self.assertEqual((g.player,g.hotseat.names),('AIA',['AIA','JOE']))

@@ -12,6 +12,14 @@ from jumpingjack.settings import Settings
 
 
 class SettingsTests(unittest.TestCase):
+    def test_fps_legacy_and_invalid_modes(self):
+        from jumpingjack.settings import FpsMode
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'settings.json'
+            for value,expected in (('false',0),('true',1),('2',2),('-1',0),('3',0),('"2"',0)):
+                path.write_text('{"show_fps":'+value+'}',encoding='utf8')
+                self.assertIs(Settings.load(path).show_fps,FpsMode(expected))
+
     @patch('jumpingjack.settings.detect_system_language',return_value='fr')
     def test_round_trip_and_bad_files_use_validated_defaults(self,detect):
         with tempfile.TemporaryDirectory() as directory:
@@ -153,10 +161,11 @@ class MenuTests(unittest.TestCase):
         self.assertAlmostEqual(g.sounds['menu_confirm'].get_length(),.12,delta=.001)
         g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'players')
         g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'initials')
+        g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'character')
         with patch.object(g.spatial_audio,'play',wraps=g.spatial_audio.play) as play:
             g.menu_key(pg.K_RETURN)
-            self.assertEqual(g.state,'travel');play.assert_called_once_with(g.sounds['menu_confirm'],None,g.hero.x)
-            self.assertTrue(any(ch.get_sound() is g.sounds['menu_confirm'] for ch in g.spatial_audio.channels))
+            self.assertEqual(g.state,'travel');play.assert_called_once_with(g.sounds['menu_difficulty_normal'],None,g.hero.x)
+            self.assertTrue(any(ch.get_sound() is g.sounds['menu_difficulty_normal'] for ch in g.spatial_audio.channels))
         g.enter_menu('title');g.sound_on=False
         with patch.object(g.spatial_audio,'play') as play:
             g.menu.selected['title']=1;g.menu_action('activate');play.assert_not_called()
@@ -186,6 +195,36 @@ class MenuTests(unittest.TestCase):
             self.assertEqual(g.settings.sound_volume,90)
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(axis=-1))
         self.assertEqual(g.settings.sound_volume,80)
+
+    def test_fps_modes_cycle_persist_and_draw_one_overlay(self):
+        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=4
+        with tempfile.TemporaryDirectory() as directory:
+            g.settings_path=Path(directory)/'settings.json'
+            for action,mode,label in (('right',1,'Normal'),('activate',2,'Complet'),
+                                      ('right',0,'Masqué'),('left',2,'Complet')):
+                g.menu_action(action)
+                self.assertEqual(g.menu.values(g)[4],label)
+                self.assertEqual(Settings.load(g.settings_path).show_fps,mode)
+                with patch.object(g,'draw_fps') as normal,patch.object(g,'draw_diagnostics') as full:
+                    g.draw_performance()
+                    self.assertEqual((normal.called,full.called),(mode==1,mode==2))
+            g.shortcut('fps')
+            self.assertEqual(g.show_fps,0)
+            g.shortcut('stats')
+            with patch.object(g,'draw_diagnostics') as full:
+                g.draw_performance();full.assert_called_once()
+            self.assertEqual(Settings.load(g.settings_path).show_fps,0)
+
+    def test_full_fps_frame_percentiles_and_empty_history(self):
+        g=self.g
+        with patch.object(g,'frame_intervals',[]):
+            g.update_diagnostics()
+            self.assertEqual(g.diagnostic_lines[0],'— FPS')
+            g.frame_intervals.extend([.010]*95+[.020]*4+[.030])
+            g.update_diagnostics()
+            self.assertIn('P95  10.00 ms',g.diagnostic_lines[2])
+            self.assertIn('P99  20.00 ms',g.diagnostic_lines[2])
+            self.assertIn('Max  30.00 ms',g.diagnostic_lines[2])
 
     def test_options_apply_and_save_sound_vibration_fps_and_display(self):
         g=self.g;g.enter_menu('settings')
@@ -275,9 +314,13 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(g.state,'players')
         g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'initials')
-        # A moves to the next letter; on the last one it starts the game.
+        # A types characters, Start confirms the name.
         for _letter in range(3):
             g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
+        self.assertEqual(g.state,'initials')
+        g.handle_pad(PadSnapshot(start_pressed=True))
+        self.assertEqual(g.state,'character')
+        g.handle_pad(PadSnapshot());g.handle_pad(PadSnapshot(confirm_pressed=True))
         self.assertEqual(g.state,'travel');g.finish_world_journey()
         self.assertEqual(g.state,'play');self.assertFalse(g.pending_jump)
         self.run_events(pad=PadSnapshot(jump_held=True,activity=True),frames=2)
@@ -555,6 +598,60 @@ class MenuTests(unittest.TestCase):
         self.assertFalse(pg.mouse.get_visible())
         self.run_events([pg.event.Event(pg.MOUSEMOTION,pos=(100,100),rel=(2,1))])
         self.assertTrue(pg.mouse.get_visible())
+
+    def test_wind_moves_hair_and_cape_but_not_face_or_hand(self):
+        g=self.g
+        for name,hero in g.menu.heroes.items():
+            origin=hero.still.get_rect(midbottom=g.canvas.point((970,670)))
+            def sample(ms,hero=hero,origin=origin):
+                g.native_canvas.begin()
+                hero.draw(g.canvas,ms)
+                return [pg.image.tobytes(g.native_canvas.surface.subsurface(pg.Rect(r).move(origin.topleft)),'RGB')
+                        for r in [(182,28,44,40),(20,280,95,100),(240,24,60,55),(176,300,30,30)]]
+            with self.subTest(name=name):
+                self.assertGreater(hero.still.get_at((204,218)).a,240)
+                start=sample(0);later=sample(1000)
+                self.assertEqual(start,sample(4000))
+                self.assertNotEqual(start[0],later[0])
+                self.assertNotEqual(start[1],later[1])
+                self.assertEqual(start[2:],later[2:])
+
+    def test_jenny_calf_stays_fixed_through_the_whole_wind_loop(self):
+        self.assert_calf_stays_fixed('jenny',((175,405,36,20),(158,425,53,15),(148,440,63,22)))
+
+    def test_jack_calf_stays_fixed_through_the_whole_wind_loop(self):
+        self.assert_calf_stays_fixed('jack',((168,405,48,20),(153,425,60,15),(142,440,68,22)))
+
+    def assert_calf_stays_fixed(self,name,rectangles):
+        from jumpingjack.menu_wind import FRAMES,PERIOD_MS
+        g=self.g;hero=g.menu.heroes[name]
+        for small,image in ((False,hero.still),(True,hero.small)):
+            origin=image.get_rect(midbottom=g.canvas.point((970,670)))
+            scale=image.get_height()/hero.still.get_height()
+            # Follow the angled leg across the bottom edge of the animated patch.
+            regions=[pg.Rect(*(round(v*scale) for v in rect)).move(origin.topleft)
+                     for rect in rectangles]
+            for frame in range(FRAMES):
+                g.native_canvas.begin()
+                hero.draw(g.canvas,(frame*PERIOD_MS+FRAMES-1)//FRAMES,small=small)
+                pixels=[pg.image.tobytes(g.native_canvas.surface.subsurface(r),'RGB') for r in regions]
+                if frame==0:reference=pixels
+                else:self.assertEqual(pixels,reference,(small,frame))
+
+    def test_character_selector_animates_both_portraits_regardless_of_focus(self):
+        g=self.g;g.enter_menu('character')
+        def capture(ms):
+            with patch.object(pg.time,'get_ticks',return_value=ms):
+                g.menu.draw(g)
+            return [pg.image.tobytes(g.native_canvas.surface.subsurface(
+                pg.Rect(0,0,320,450).move(g.canvas.point((r.centerx,504))).move(-160,-450)),'RGB')
+                for r in g.menu.rectangles('character')]
+        for focus in (0,1):
+            g.menu.selected['character']=focus
+            start=capture(0);later=capture(1000)
+            for a,b in zip(start,later):self.assertNotEqual(a,b)
+            self.assertEqual(start,capture(4000))
+            self.assertEqual(g.menu.selected['character'],focus)
 
     def test_connected_label_is_below_the_hero_on_the_title_screen(self):
         g=self.g;g.pad=PadSnapshot(connected=True)

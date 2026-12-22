@@ -3,6 +3,7 @@ import math
 import pygame as pg
 from jumpingjack.image_loading import load_image
 from jumpingjack.rendering import SceneryLayer,pixel
+from jumpingjack.royal_hall_lights import HallLights
 
 ROOMS=(('knights',0),('music',1180),('swan',1800),('royal',3100))
 PANELS=(('west-v2',0,941),('east-v2',1800,931))
@@ -65,6 +66,8 @@ class RoyalHallScenery:
         outside=pg.transform.smoothscale(outside,(3000,3000))
         self.exterior=outside.subsurface((0,850,3000,1080)).copy()
         self.images.extend((self.far,self.exterior))
+        self.lights=HallLights()
+        self.images.extend(self.lights.images)
         # Only quiet floor grain uses the intermediate/near planes. Architecture
         # attached to the wall travels with it; no detached front arches.
         layers=[]
@@ -82,6 +85,8 @@ class RoyalHallScenery:
         openings=pg.mask.from_surface(self.far,1);openings.invert()
         self.panes=tuple(r for r in openings.get_bounding_rects() if r.w*r.h>150)
 
-    def draw(self,native,camera):
+    def draw(self,native,camera,time=0):
         native.blit(self.exterior,(-pixel(camera*self.VIEW_RATIO),0))
-        native.blit(self.far,(-pixel(camera*self.WALL_RATIO),0))
+        offset=pixel(camera*self.WALL_RATIO)
+        native.blit(self.far,(-offset,0))
+        self.lights.draw(native,offset,time)

@@ -35,6 +35,17 @@ class ContactShadowTests(unittest.TestCase):
                     expected=source[:3] if source.a and 150<=px<300 else (0,0,0)
                     self.assertEqual(image.get_at((px,py))[:3],expected,(x,column,row))
 
+    def test_rock_shadow_matches_platform_at_visible_ledge_not_base(self):
+        from jumpingjack.terrain import rock_span
+        for width in (240,300,360):
+            rock=Platform(x=100,y=300,w=width,kind='rock')
+            left,right=rock_span(rock,rock.y)
+            ledge=Platform(x=left,y=300,w=right-left)
+            for x in (left-4,left+4,right-4,right+4):
+                actual=self.render([rock],x)
+                expected=self.render([ledge],x)
+                self.assertEqual(pg.image.tobytes(actual,'RGB'),pg.image.tobytes(expected,'RGB'))
+
     def test_a_real_gap_stays_empty_even_between_two_same_height_supports(self):
         image=self.render([Platform(x=100,y=300,w=90),Platform(x=200,y=300,w=80)],195)
         self.assertTrue(all(image.get_at((x,y))[:3]==(0,0,0) for x in range(285,300) for y in range(447,455)))

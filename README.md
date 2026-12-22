@@ -1,8 +1,8 @@
 # Jumping Jack — Les sables d’Horus
 
-Jeu de plateforme développé en **Python / Pygame**, version **1.2.0**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, un mode deux joueurs à tour de rôle et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
+Jeu de plateforme développé en **Python / Pygame**, version **1.3.0**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, un mode deux joueurs à tour de rôle et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
 
-[Télécharger JumpingJack 1.2.0 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.2.0) · [Nouveautés de la v1.2.0](docs/RELEASE-1.2.0.md)
+[Télécharger JumpingJack 1.3.0 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.3.0) · [Nouveautés de la v1.3.0](docs/RELEASE-1.3.0.md)
 
 **Bande-annonce du jeu** — cliquez sur la vignette pour la regarder sur YouTube.
 
@@ -11,6 +11,10 @@ Jeu de plateforme développé en **Python / Pygame**, version **1.2.0**. Il réu
 **Commandes temporelles :** maintenir Guide + croix gauche pour le Rewind (15 secondes d’historique), ou Guide + croix droite pour l’avance rapide ×3. Leur utilisation exclut la partie des High Scores. [Fonctionnement et sauvegardes](docs/time-control.md).
 
 **Bilans et sauvegardes :** chaque niveau possède son bilan, y compris avant les boss des niveaux 04, 08, 12, 16 et 20. Après le boss, le bilan résume le monde entier. Le chargement reprend à l’étape suivante. Après Pyroclaste, le **Triomphe du Soleil** célèbre le cycle accompli avant le retour à Gizeh. [Fonctionnement des bilans](docs/level-results.md).
+
+**Sauvegarde automatique** — Le jeu actualise une case dédiée à chaque fin de niveau et après chaque boss vaincu. Dès qu’une sauvegarde automatique valide existe, **Continuer** apparaît en tête du menu principal pour la reprendre directement. Cette case est commune à toutes les parties. Pour retrouver un autre parcours, choisissez **Charger une partie** puis l’une des cinq cases manuelles.
+
+Le paysage et le nom du monde au menu suivent la sauvegarde valide la plus récente, manuelle ou automatique. Une victoire sur un boss principal affiche le monde suivant. Sans sauvegarde, le menu s’ouvre en Égypte.
 
 **Préréglage RetroBat :** dans Configuration → Commandes, choisir **Profil RetroBat** pour appliquer les raccourcis avec Guide, les touches clavier et la navigation correspondante. Les affectations existantes sont conservées tant que ce profil n’est pas appliqué. [Toutes les commandes](docs/retrobat-controls.md).
 
@@ -90,8 +94,9 @@ Le jeu est **entièrement portable** : toutes les données restent **dans le dos
 | Fichier ou dossier | Contenu |
 | --- | --- |
 | `data/settings.json` | préférences (langue, volume, plein écran, commandes) |
-| `data/saves/` | les cinq cases de sauvegarde |
+| `data/saves/` | cinq cases manuelles et la sauvegarde automatique `autosave.json` |
 | `data/highscores.json` | les 15 meilleurs scores locaux |
+| `data/best-times.json` | les records chronométrés et leurs titulaires |
 | `data/captures/` | captures d’écran (F12) |
 
 Ces fichiers sont ignorés par Git. Pour déplacer le jeu, il suffit de **copier tout le dossier** : parties, scores, options et captures voyagent avec. Un emplacement en lecture seule (par exemple `Program Files`) ne convient pas, **par conception** : le jeu doit pouvoir écrire dans son dossier `data/`.

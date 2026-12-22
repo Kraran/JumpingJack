@@ -11,7 +11,7 @@ from jumpingjack.crocodile import segment_box
 from jumpingjack.image_loading import load_image
 from jumpingjack.terrain import obstacle_boxes
 
-POINTS=300
+POINTS=400
 SIGHT=560.
 LANE=50.            # Charge height above Jack's feet: crouching (32 px) ducks under it.
 SIDE=380.           # Distance to Jack where the shark stops to aim.

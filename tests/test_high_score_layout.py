@@ -19,12 +19,13 @@ class ScoreLayoutTests(unittest.TestCase):
 
     def test_letters_and_button_ink_are_centered_in_their_actual_rectangles(self):
         g=self.game
-        boxes=g.menu.initials_boxes()
+        from jumpingjack.name_keyboard import BOXES
+        boxes=BOXES
         self.assertEqual(boxes[0].unionall(boxes[1:]).centerx,640)
-        actions=g.menu.rectangles('initials')
-        self.assertEqual(actions[0].union(actions[1]).centerx,640)
+        self.assertEqual(len(boxes),44)
+        for i,box in enumerate(boxes):self.assertEqual(box.collidelist(boxes[i+1:]),-1)
         for letter in 'MIJRW':
-            ink=draw_text(g,letter,boxes[1],44,GOLD,'center')
+            ink=draw_text(g,letter,boxes[1],24,GOLD,'center')
             self.assertLessEqual(abs(ink.centerx-g.canvas.point(boxes[1].center)[0]),1)
             self.assertLessEqual(abs(ink.centery-g.canvas.point(boxes[1].center)[1]),1)
         for page,label in (('highscores','Retour'),('initials','Enregistrer')):

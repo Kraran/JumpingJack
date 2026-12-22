@@ -238,7 +238,7 @@ class LevelResultsTests(unittest.TestCase):
         g.menu_action('activate');self.assertEqual(g.state,'load');self.assertEqual(capture(g),before)
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.state,'pause');self.assertEqual(capture(g),before)
         g.menu_action('activate')  # Selected load item opens the list again.
-        g.menu.selected['load']=5;g.menu_action('activate');self.assertEqual(g.state,'pause')
+        g.menu.selected['load']=LABELS['load'].index('Retour');g.menu_action('activate');self.assertEqual(g.state,'pause')
 
     def test_pause_load_confirmation_and_disappearing_slot(self):
         g=self.g;g.complete_level();g.save_slot(0);score=g.score;g.continue_or_restart()

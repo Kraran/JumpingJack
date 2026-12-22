@@ -30,12 +30,11 @@ class SecretHadesGame:
         return_x=max(floor.x+100,min(floor.x+floor.w-100,self.hero.x))
         self.secret_hades=dict(active=True,stage=stage,collected=[],banked=empty_cycle_stats(),
                                parent=capture(self,session=False),return_to=[return_x,620.],completed=False)
-        self.reset(preserve_energy=True);self.state='play';self.invuln=2.
+        self.reset_secret_passage();self.state='play';self.invuln=2.
         if stage==1:
             self.hero.y=self.hero.py=-40.;self.hero.vy=120.;self.hero.grounded=False
             self.hades_voice_at=self.elapsed+DISTANT_VOICE_DELAY
         self.hero_animation.update(0.,self.hero,False,self.solar,self.rest)
-        self.sound('checkpoint',self.hero.x)
         return True
 
     def update_hades_voice(self):
@@ -51,20 +50,25 @@ class SecretHadesGame:
         if not self.in_hades or self.secret_hades['completed']:return False
         if self.secret_hades['stage']==4:
             if getattr(self.sobek,'save_key',None)!='hades' or self.sobek.hp:return False
-            # Clear the encounter before preparing the ordinary H4 recap.
-            # Campaign boss recaps include unrelated world totals.
+            # Keep H4's save boundary independent from the campaign boss.
             self.sobek=None;self.sobek_platforms=[]
             self.lives+=1;self.level_stats['kills']+=1
+            self.achievements.boss('hades',self.level_id)
             self.timeline.clear(self)
         self.secret_hades['completed']=True
+        self.achievements.unlock(1+self.secret_hades['stage'])
         # Use the normal inter-level recap/save boundary, without campaign
         # world progression, boss dispatch or a duplicated level-08 bonus.
         self.victory_lives=self.lives;self.level_bonus_awarded=True
         self.award_points(self.secret_hades['stage']*1000+self.lives*100)
+        if self.secret_hades['stage']==4:
+            self.show_secret_victory('hades',self.timer_seconds())
+            return True
         self.victory_started=self.time;self.victory_lives_sounded=0
         self.menu.selected['win']=0;self.menu.message='';self.menu.results_boss=False
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
         self.gamepads.stop_rumble();self.spatial_audio.stop();self.state='win'
+        self.autosave()
         self.prepare_results_labels();self.sound('win')
         return True
 
@@ -84,7 +88,7 @@ class SecretHadesGame:
         preserved=dict(score=self.score,lives=self.lives,energy=self.energy.value,
                        medals=copy.deepcopy(self.medallions),cheats=list(self.cheats),assisted=self.time_assisted)
         summary=copy.deepcopy(state['banked'])
-        restore(self,state['parent'],restore_session=False)
+        restore(self,state['parent'],restore_session=False,keep_achievements=True)
         state.update(active=False,parent=None,banked=empty_cycle_stats())
         self.secret_hades=state
         self.score=preserved['score'];self.lives=preserved['lives'];self.energy.reset(preserved['energy'])
@@ -93,7 +97,7 @@ class SecretHadesGame:
         self.elapsed+=summary['elapsed'];self.previous_elapsed=self.elapsed
         self.deaths+=summary['deaths'];self.level_score+=summary['score']
         # Merge Olympus too, using its normal level 08 exit and sealed entrance.
-        if not self.leave_secret_excursion():return False
+        if not self.leave_secret_excursion(from_hades=True):return False
         self.timeline.clear(self);self.extra_life_notice=3.
         self.sound('life',self.hero.x)
         return True

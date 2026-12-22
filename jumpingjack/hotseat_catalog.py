@@ -1,5 +1,6 @@
 """Local multiplayer labels, with a shared English fallback."""
 TEXTS={
+    'Choix du personnage':'Choose your character','Capitaine Jack':'Captain Jack','Capitaine Jenny':'Captain Jenny',
     'Un joueur':'One player','Deux joueurs à tour de rôle':'Two players, alternating turns',
     'Commencer mon tour':'Start my turn','NOMBRE DE JOUEURS':'NUMBER OF PLAYERS',
     'FIN DE LA PARTIE':'MATCH COMPLETE','À vous de jouer !':'Your turn!',

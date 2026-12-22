@@ -4,7 +4,7 @@ import pygame as pg
 SOUNDS=('gem','jump','fall','bong','solar','checkpoint','electric_death','scorpion_shot',
         'pit_death','medallion','life','robot_scorpion','cave_waterfall',
         'barrel','robot_beetle','robot_gyrosphere','hoplite_destruction',
-        'blade_death','sword_death','fire_death')
+        'blade_death','sword_death','fire_death','knight_destruction')
 
 
 class ReverbSource:

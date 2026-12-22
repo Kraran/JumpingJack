@@ -72,9 +72,28 @@ def world_icons(game,assets):
     return icons
 
 
+def record_ribbon():
+    image=pg.Surface((402,80),pg.SRCALPHA).convert_alpha()
+    gold=(241,195,99)
+    for side in (-1,1):
+        pg.draw.polygon(image,(145,62,34),[(201+side*x,y) for x,y in
+                        ((139,20),(200,20),(184,46),(200,73),(139,73))])
+        pg.draw.polygon(image,(72,32,28),[(201+side*x,y) for x,y in ((139,45),(163,60),(139,74))])
+    for y in range(6,63):
+        light=round(31*(1-y/63))
+        pg.draw.line(image,(106+light,31+light//2,25),(38,y),(364,y))
+    pg.draw.rect(image,gold,(38,6,327,57),3)
+    pg.draw.rect(image,(228,156,70),(44,12,315,45),1)
+    return image
+
+
 class ResultsArt:
     def __init__(self,game,assets):
-        self.images=[];self.icons={};self.frames=[];self.stages={};self.numbers={}
+        self.ribbon=record_ribbon()
+        self.sparkle=pg.Surface((36,36),pg.SRCALPHA).convert_alpha()
+        pg.draw.polygon(self.sparkle,(255,216,110),((18,0),(22,14),(35,18),(22,22),(18,35),(14,22),(0,18),(14,14)))
+        pg.draw.circle(self.sparkle,(255,253,222),(18,18),4)
+        self.images=[self.ribbon,self.sparkle];self.icons={};self.frames=[];self.stages={};self.numbers={}
         atlas=load_image(assets/'ui/results/ornaments-v1.png').convert_alpha()
         cw,ch=atlas.get_width()//2,atlas.get_height()//2
         cells=[atlas.subsurface((i%2*cw,i//2*ch,cw,ch)) for i in range(4)]
@@ -88,6 +107,8 @@ class ResultsArt:
              'croc':game.crocodile_sprites.walk[0].images[0]}
         raw['lost']=raw['life'].copy();raw['lost'].fill((140,155,163,255),special_flags=pg.BLEND_RGBA_MULT)
         raw.update(world_icons(game,assets))
+        from jumpingjack.royal_barrel import SECRET_PROPS
+        for kind in SECRET_PROPS:raw[kind]=load_image(assets/f'{kind}-intact-v1.png').convert_alpha()
         for name,image in raw.items():
             for size in (132,48):
                 inset=112 if size==132 and name in ('shard','time') else size
@@ -113,7 +134,7 @@ class ResultsArt:
         self.prepare_stages(game)
 
     def prepare_number(self,game,size):
-        font=bundled_font(round(size*SCALE),True);letters='0123456789 :×=+-'
+        font=bundled_font(round(size*SCALE),True);letters='0123456789 :.×=+-'
         rendered=[font.render(c,True,(255,255,255)).convert_alpha() for c in letters]
         bounds=[image.get_bounding_rect(min_alpha=10) for image in rendered]
         top=min(r.top for r in bounds if r.h);bottom=max(r.bottom for r in bounds)
@@ -160,18 +181,21 @@ class ResultsArt:
         self.compute_stages(game)
         baked_art.record(STAGE_BAKE,[self.stages[level] for level in levels])
 
-    def compute_stages(self,game):
+    def compute_stages(self,game,secret=None):
         """A separate victory tableau: original poses/materials, no gameplay actors moved."""
-        from jumpingjack.boss_encounters import LEVELS,encounter_class
+        from jumpingjack.boss_encounters import LEVELS,class_for_key
         from jumpingjack.main import Platform
         native=NativeCanvas();canvas=DesignCanvas(native)
         actor=NativeCanvas();actor.surface=pg.Surface((1920,1080),pg.SRCALPHA).convert_alpha()
-        for world,(key,level) in enumerate(LEVELS.items()):
-            art=getattr(game,key+'_art');boss=encounter_class(level)()
+        stages=((secret,secret),) if secret else LEVELS.items()
+        for key,level in stages:
+            world=1 if secret else (level-1)//4
+            art=game.hades_boss_art if key=='hades' else getattr(game,key+'_art')
+            boss=class_for_key(key)()
             boss.state='done';boss.hp=0;boss.timer=5.;boss.clock=5/7
             # Freeze an actual moment of the defeat clip, before the gods vanish.
-            if key in ('ares','lohengrin','m16','pyroclaste'):
-                boss.state='defeat';boss.timer={'ares':1.5,'lohengrin':1.2,'m16':.7,'pyroclaste':2.2}[key]
+            poses={'ares':1.5,'lohengrin':1.2,'m16':.7,'pyroclaste':2.2,'zeus':.45,'hades':1.1}
+            if key in poses:boss.state='defeat';boss.timer=poses[key]
             native.surface.blit(art.plate,(0,0))
             for p in boss.arena_platforms(Platform):
                 if p.ground or p.kind=='sobek_dais_top':continue
@@ -179,15 +203,16 @@ class ResultsArt:
                 else:art.platform(canvas,p,getattr(game,('hollywood' if key=='pyroclaste' else 'new_york' if key=='m16' else 'bavaria' if key=='lohengrin' else 'greece')+'_art'))
             # The original dais keeps its native scale, top at 825, base at 975.
             native.blit(art.dais,(425,825,780,150))
-            actor.surface.fill((0,0,0,0));art.draw(DesignCanvas(actor),boss,1.)
+            actor.surface.fill((0,0,0,0))
+            if key=='hades':
+                art.draw(DesignCanvas(actor),boss,1.,arena_fire=False)
+            else:art.draw(DesignCanvas(actor),boss,1.)
             native.surface.blit(actor.surface,(320,0),(900,0,1020,1080))
             if key in ('m16','pyroclaste'):self.remains(native.surface,art,key)
-            pose=game.hero_animation.sample(game.animation_bank,1.)
             shadow=pg.Surface((110,22),pg.SRCALPHA)
             for inset in range(7):
                 pg.draw.ellipse(shadow,(12,13,16,15+inset*6),(inset*4,inset,110-inset*8,22-inset*2))
             native.surface.blit(shadow,(225,963))
-            pose.draw(canvas,185,650,1)
             # Directional victory light, baked on the presentation scene.
             glow=pg.Surface((1920,1080),pg.SRCALPHA)
             tint=THEMES[world][1]

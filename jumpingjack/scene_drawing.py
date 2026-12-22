@@ -75,7 +75,10 @@ class SceneDrawing:
         if self.level_id==1 and (self.state not in MENU_PAGES or self.state=='pause'):
             self.egypt_scenery.draw(self.native_canvas,cam*SCALE)
         else:
-            for layer in self.background_layers:layer.draw(self.native_canvas,cam*SCALE)
+            for layer in self.background_layers:
+                layer.draw(self.native_canvas,cam*SCALE)
+                if self.state=='title' and layer.name=='far':
+                    self.menu.atmosphere.clouds(self.native_canvas,pg.time.get_ticks()*.001)
         # Atmospheric haze is translucent, preserving the photographed stone.
         self.canvas.blit(self.haze,(0,500))
 
@@ -144,29 +147,30 @@ class SceneDrawing:
         h=self.hero;t=self.time;f=h.face
         if self.resurrection.active and (not self.resurrection.spawned or self.resurrection.time(alpha)<REAPPEAR):return
         if self.hero_death.active or (self.state=='game_over' and self.hero_death.elapsed>0):
+            jenny=self.jenny_deaths if self.character=='jenny' else None
             if self.hero_death.kind in ('pit','secret_pit'):
                 clip='float' if self.hero_animation.state=='float' else 'fall'
-                self.pit_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank.clips[clip][0])
+                self.pit_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank.clips[clip][0],jenny=jenny)
                 return
             if self.hero_death.kind in ('water','water_fall'):
                 self.water_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,self.animation_bank,
-                                              corpse=self.beetle_death_sprites)
+                                              corpse=self.beetle_death_sprites,jenny=jenny)
                 return
             if self.hero_death.kind=='fire':
                 self.fire_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,
-                                            violet=getattr(self.sobek,'save_key',None)=='hades')
+                                            violet=getattr(self.sobek,'save_key',None)=='hades',jenny=jenny)
                 return
             if self.hero_death.kind=='laser':
-                self.laser_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
+                self.laser_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,jenny=jenny)
                 return
             if self.hero_death.kind=='blade':
-                self.blade_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
+                self.blade_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,jenny=jenny)
                 return
             if self.hero_death.kind=='sword':
-                self.sword_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
+                self.sword_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,jenny=jenny)
                 return
             if self.hero_death.electrical:
-                self.beetle_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha)
+                self.beetle_death_sprites.draw(self.canvas,self.hero_death,h,x,y,alpha,jenny=jenny)
                 return
             elapsed=self.hero_death.time(alpha)
             if elapsed>=DEATH_CAPTURE:return
@@ -178,6 +182,8 @@ class SceneDrawing:
         entrance_approach=CASTLE_APPROACH if isinstance(self.temple_exit,CastleExit) else APPROACH
         if self.temple_exit.active and self.temple_exit.elapsed>=entrance_approach:
             sprites=self.castle_exit_sprites if isinstance(self.temple_exit,CastleExit) else self.temple_exit_sprites
+            if self.character=='jenny':
+                sprites=self.jenny_castle if isinstance(self.temple_exit,CastleExit) else self.jenny_temple
             sprites.draw(self.canvas,self.temple_exit,h,h.px+(h.x-h.px)*alpha-x,alpha)
             return
         if self.animation_bank:
@@ -226,7 +232,8 @@ class SceneDrawing:
         crocodile_alpha=1. if self.resurrection.active else alpha
         for index,enemy in enumerate(self.crocodiles):
             if (self.hero_death.active or holding_death or (self.state=='game_over' and self.hero_death.elapsed>0)) and self.hero_death.kind=='crocodile' and index==self.hero_death.index:
-                self.hero_death_sprites.draw(self.canvas,self.hero_death,cam,crocodile_alpha,self.crocodile_sprites)
+                self.hero_death_sprites.draw(self.canvas,self.hero_death,cam,crocodile_alpha,self.crocodile_sprites,
+                                             jenny=self.jenny_deaths if self.character=='jenny' else None)
                 continue
             if not enemy.alive and not (self.crocodile_sprites and self.crocodile_sprites.burn):continue
             x=enemy.px+(enemy.x-enemy.px)*crocodile_alpha-cam
@@ -262,7 +269,9 @@ class SceneDrawing:
             if self.temple_exit.active or self.secret_hades['completed']:
                 art.doors.draw(self.native_canvas,self.temple_exit,alpha,pixel(render_y*SCALE*.20))
         elif self.in_sewers:self.sewer_art.background(self.native_canvas,self.sewer_stage,vertical=render_y)
-        else:art.background(original,0,self.level_id,render_y) if self.level_id in (12,16) else art.background(original,render_y)
+        elif self.level_id==12:art.background(original,0,12,render_y,animation_time)
+        elif self.level_id==16:art.background(original,0,16,render_y,animation_time)
+        else:art.background(original,render_y)
         self.canvas=VerticalCanvas(self.native_canvas,camera)
         try:
             if self.in_sewers:self.sewer_art.structure(self.canvas.native,self.sewer_stage,0.,camera)
@@ -277,8 +286,11 @@ class SceneDrawing:
                 if platform.ground:
                     art.structure(self.canvas,platform,camera)
                 elif camera-margin<platform.y<camera+VIEW_H+margin:
-                    art.platform(self.canvas,platform,0,self.level_id) if self.level_id in (12,16) else self.platform_sprites.draw(self.canvas,platform,0)
+                    if self.level_id==16:art.platform(self.canvas,platform,0,16,animation_time)
+                    elif self.level_id==12:art.platform(self.canvas,platform,0,12)
+                    else:self.platform_sprites.draw(self.canvas,platform,0)
                     if platform.spiked and self.level_id!=16:self.spike_sprites.draw(self.canvas,platform,0)
+            if self.fauna:self.fauna_sprites.draw(self.canvas.native,self.fauna,0,alpha)
             for i,(x,y) in enumerate(self.gems):
                 if i not in self.taken and camera-70<y<camera+VIEW_H+70:
                     self.crystal_sprites.draw(self.canvas,x,y,animation_time,i)
@@ -324,14 +336,18 @@ class SceneDrawing:
             self.draw_victory()
         elif self.state=='game_over':
             self.draw_game_over()
-        if self.show_fps:self.draw_fps()
-        if self.show_stats:self.draw_diagnostics()
+        self.draw_performance()
         if present:self.present_frame(started)
 
     def draw(self,alpha=1,present=True):
         if getattr(self,'attract',None) is not None and self.attract.active:
             self.attract.draw(present=present);return
-        self.draw_scene(alpha,present)
+        if self.achievements.pending and self.state in ('play','win') and not getattr(self,'is_attract',False):
+            started=time.perf_counter()
+            self.draw_scene(alpha,False)
+            self.menu.achievements.notify(self)
+            if present:self.present_frame(started)
+        else:self.draw_scene(alpha,present)
 
     def draw_scene(self,alpha=1,present=True):
         started=time.perf_counter()
@@ -345,11 +361,15 @@ class SceneDrawing:
             if present:self.present_frame(started)
             return
         if self.state in MENU_PAGES and self.state!='pause':
-            self.background(0.)
+            if self.menu.origin=='title' and self.menu.title_image is not None:
+                self.canvas.blit_native(self.menu.title_image,(0,0))
+                if self.state=='title':self.menu.atmosphere.clouds(self.native_canvas,pg.time.get_ticks()*.001)
+            else:self.background(0.)
+            if self.state=='title':self.menu.atmosphere.lights(self.native_canvas,pg.time.get_ticks()*.001)
             self.menu.draw(self)
             if present:self.present_frame(started)
             return
-        if self.sobek is not None:
+        if self.sobek is not None or (self.state=='win' and self.secret_victory):
             self.draw_sobek(alpha,started,present);return
         if self.tower_config is not None:
             self.draw_tower(alpha,started,present);return
@@ -383,6 +403,7 @@ class SceneDrawing:
         if not self.in_secret_excursion:self.pit_rims.draw(self.canvas,self.level_id,cam)
         if self.secret_entry_sealed:self.secret_entry_art.stones(self.native_canvas,cam)
         self.draw_desert_sign(cam)
+        if self.fauna:self.fauna_sprites.draw(self.canvas.native,self.fauna,cam,alpha)
         if self.level_id==2:
             self.desert_art.shorelines(self.canvas,cam,animation_time)
             self.desert_art.dune_drifts.draw(self.canvas,cam,animation_time)
@@ -403,7 +424,9 @@ class SceneDrawing:
             if -80<mx-cam<VIEW_W+80:self.medallion_sprites.draw(self.canvas,mx-cam,my,animation_time)
         for obelisk in self.obelisks:
             if -100<obelisk.x-cam<VIEW_W+100:
-                self.obelisk_sprites.draw(self.canvas,obelisk,obelisk.x-cam,obelisk.y,alpha)
+                # Seat the plinth in the surface without moving the checkpoint.
+                base_y=obelisk.y+2 if self.level_id in (2,9,10) else obelisk.y
+                self.obelisk_sprites.draw(self.canvas,obelisk,obelisk.x-cam,base_y,alpha)
         for i,ex,ey in self.beetles(alpha):
             x=ex-cam
             if self.beetle_sprites:
@@ -464,9 +487,7 @@ class SceneDrawing:
             t=1+self.malibu_fade/self.MALIBU_FADE_TIME if self.malibu_fade<0 else self.malibu_fade/self.MALIBU_FADE_TIME
             image=self.malibu_art.black
             self.native_canvas.blit_faded(image,(0,0),image.get_rect(),round(255*death_smooth(t)))
-        if self.show_fps:self.draw_fps()
-        if self.show_stats:
-            self.draw_diagnostics()
+        self.draw_performance()
         if not present:return
         self.present_frame(started)
 
@@ -476,7 +497,8 @@ class SceneDrawing:
         capture=self.screenshots.requested
         if self.screenshots.notice and not capture:
             self.text(self.screenshots.notice,(VIEW_W/2,82),14,GOLD,center=True,outlined=True)
-        self.submission_times.append(time.perf_counter()-started)
+        submitted=time.perf_counter()
+        self.submission_times.append(submitted-started)
         if capture:
             try:
                 image=self.native_canvas.present(self.screen,capture=True)
@@ -486,6 +508,7 @@ class SceneDrawing:
                 self.native_canvas.present(self.screen)
         else:self.native_canvas.present(self.screen)
         presented=time.perf_counter()
+        self.present_times.append(presented-submitted)
         if self.last_present is not None:self.frame_intervals.append(presented-self.last_present)
         self.last_present=presented
 

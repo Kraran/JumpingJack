@@ -139,10 +139,12 @@ class SaveGameTests(unittest.TestCase):
         self.assertEqual(g.saves.path(0).read_bytes(),previous)
         g.menu_action('activate');g.menu.selected['overwrite']=0;g.menu_action('activate')
         self.assertEqual(g.saves.read(0).data['lives'],1);self.assertEqual(g.state,'win')
-        g.enter_menu('title');g.menu.selected['title']=2;g.menu_action('activate')
+        g.enter_menu('title');g.menu.selected['title']=g.menu.actions['title'].index('load');g.menu_action('activate')
         self.assertEqual(g.state,'load')
         header,detail,date=g.menu.slot_text(0)
         self.assertIn('Niveau 02',header);self.assertIn('00:00',detail);self.assertTrue(date)
+        # Move from the automatic save to the manual copy with one remaining life.
+        g.handle_pad(PadSnapshot(menu_axis=1));self.assertEqual(g.menu.selected['load'],0)
         g.handle_pad(PadSnapshot(confirm_pressed=True,jump_pressed=True,jump_held=True))
         self.assertEqual(g.state,'play');self.assertTrue(g.menu_gameplay_blocked)
         self.assertFalse(g.pending_jump);self.assertEqual(g.lives,1);self.assertEqual(g.level_id,2)

@@ -64,6 +64,6 @@ ROWS={code:(*row[:3],EGYPT_LABELS[code],GREECE_LABELS[code],BAVARIA_LABELS[code]
 
 def theme_for(mode,level,page=None):
     if mode=='auto':
-        if page in ('title','settings','controls','languages','bezels','load','highscores','initials','players','matchover','about','travel'):return 'solar'
+        if page in ('title','settings','controls','languages','bezels','load','highscores','initials','character','players','matchover','about','travel'):return 'solar'
         return 'hollywood' if 17<=level<=20 else 'new-york' if 13<=level<=16 else 'bavaria' if 9<=level<=12 else 'greece' if 5<=level<=8 else 'egypt'
     return mode if mode in ('egypt','greece','bavaria','new-york','hollywood','solar') else None

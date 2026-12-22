@@ -17,15 +17,15 @@ Les bords des fosses présentent des cassures, des strates et de fines fissures 
 
 L’**Atlas d’explorateur** trace les voyages Gizeh → Athènes, Athènes → Neuschwanstein, Neuschwanstein → New York et New York → Hollywood, puis zoome sur la destination. La séquence de 6,5 secondes suit le bilan du niveau 04, 08, 12 ou 16 ; Entrée, Espace, Échap, A, Start ou un clic permettent de la passer. Le titre et le cadre restent fixes, et les repères sont ancrés aux coordonnées géographiques. La musique reste au volume réduit des bilans. Les cinq destinations sont représentées et jouables. [Ressources, projection et animation](../assets/world-map/README.md).
 
-Après **12 secondes sans entrée** dans le menu principal ou ses sous-menus de démarrage, le mode démonstration joue automatiquement une séquence aléatoire pendant **12 secondes**, puis en choisit une autre. Le tirage couvre **25 possibilités : les 20 niveaux des cinq mondes et les 5 boss**, ces derniers démarrant directement dans leur arène. Chaque nouveau tirage exclut seulement la séquence précédente : 24 possibilités, avec retour A → B → A autorisé. Le pilote se déplace, prépare ses sauts avec la physique du héros et vise les ennemis avec le rayon solaire ; les arènes utilisent un pilote adapté aux gardes, aux plateformes et aux éclats renouvelables. Une touche, une action de manette, un clic, la molette ou un mouvement de souris revient au menu ; cette première entrée est consommée. La démonstration utilise un parcours indépendant et n’enregistre aucun score ni aucune sauvegarde. Elle ne se déclenche **jamais dans la pause ni dans ses sous-menus**, ni pendant une saisie d’initiales ou un passage de main entre joueurs.
+Après **12 secondes sans entrée** dans le menu principal ou ses sous-menus de démarrage, le mode démonstration joue automatiquement une séquence aléatoire pendant **12 secondes**, puis en choisit une autre. Le tirage couvre **25 possibilités : les 20 niveaux des cinq mondes et les 5 boss**, ces derniers démarrant directement dans leur arène. Chaque nouveau tirage exclut seulement la séquence précédente : 24 possibilités, avec retour A → B → A autorisé. Le pilote se déplace, prépare ses sauts avec la physique du héros et vise les ennemis avec le rayon solaire ; les arènes utilisent un pilote adapté aux gardes, aux plateformes et aux éclats renouvelables. Une touche, une action de manette, un clic, la molette ou un mouvement de souris revient au menu ; cette première entrée est consommée. La démonstration utilise un parcours indépendant et n’enregistre aucun score ni aucune sauvegarde. Elle ne se déclenche **jamais dans la pause ni dans ses sous-menus**, ni pendant une saisie de nom ou un passage de main entre joueurs.
 
 L’entrée et la sortie de la démonstration utilisent un **fondu au noir de 0,4 seconde, suivi de 0,4 seconde de réapparition**. Entre deux séquences, ces durées passent à **0,2 seconde chacune**. La musique et les effets suivent le fondu, sans relancer la musique ni changer les réglages. Le retour conserve la sélection du menu ; les commandes restent consommées jusqu’à leur relâchement. Le voile noir est préparé avant son affichage, sans capture ni transformation d’image pendant le jeu. Vérification : `python tools/preview_attract_fades.py --gpu`.
 
 Le menu **À propos** présente le jeu et son auteur, Franck Fornasari (Kraran), dans le décor de Jumping Jack. Le portrait à droite ouvre le profil GitHub ; **Dépôt GitHub** ouvre le dépôt du jeu. Le portrait est aussi accessible au clavier et à la manette, puis Entrée/A active le lien. Échap/B ou **Retour** revient au menu principal.
 
-Après **Jouer**, choisissez **Un joueur** ou **Deux joueurs à tour de rôle**. À deux, chaque joueur conserve son propre score, ses trois vies, ses niveaux et ses points de reprise. Une vie perdue passe la main à l’autre joueur ; un écran indique le prochain joueur et attend sa confirmation. Le HUD affiche **JOUEUR 1** ou **JOUEUR 2**. Un joueur éliminé laisse l’autre poursuivre, puis un bilan compare les deux scores.
+Après **Jouer**, choisissez **Un joueur** ou **Deux joueurs à tour de rôle**. À deux, chaque joueur conserve son propre score, ses vies, ses niveaux et ses points de reprise. Une vie perdue passe la main à l’autre joueur ; un écran indique le prochain joueur et attend sa confirmation. Le HUD affiche **JOUEUR 1** ou **JOUEUR 2**. Un joueur éliminé laisse l’autre poursuivre, puis un bilan compare les deux scores.
 
-Tous les contrôles restent disponibles à chaque tour : deux joueurs au clavier, deux manettes, clavier et manette, ou une seule manette à se passer. Aucune affectation n’est nécessaire. Les sauvegardes conservent les deux parcours ; **Recommencer** remet les deux joueurs à zéro. Chacun peut enregistrer ses initiales dans les High Score à la fin de son parcours.
+Tous les contrôles restent disponibles à chaque tour : deux joueurs au clavier, deux manettes, clavier et manette, ou une seule manette à se passer. Aucune affectation n’est nécessaire. Les sauvegardes conservent les deux parcours ; **Recommencer** remet les deux joueurs à zéro. Chaque joueur participe au classement en Normal et en Vétéran.
 
 Double-cliquer sur **Lancer.bat**, puis choisir **Jouer** dans le menu. Au premier lancement, le jeu démarre en **plein écran Full HD 1 920 × 1 080 sur l’écran principal** ; les lancements suivants reprennent le réglage d’affichage choisi. F11 permet de revenir en fenêtre. Pour démarrer directement en fenêtre : `python -m jumpingjack --windowed`.
 
@@ -57,37 +57,24 @@ Dans la pause, **Recommencer** relance une partie au niveau 01 avec le score et 
 
 ### High Score
 
-Les **15 meilleurs scores locaux** sont conservés dans `data/highscores.json`, dans le dossier du jeu,
-avec les trois initiales et le niveau atteint. Le fichier personnel est exclu de Git.
-Après un **Game Over**, valider le bilan propose
-la saisie des initiales si le score entre au classement. Les victoires de niveau
-continuent normalement vers le niveau suivant.
+Au choix du personnage, sélectionnez aussi la difficulté.
 
-- **Clavier :** taper directement trois lettres A–Z, puis **Entrée** ; **Retour arrière**
-  corrige la lettre précédente. Les flèches permettent également de choisir les lettres.
-- **Manette :** **↑ / ↓** change la lettre, **← / →** choisit sa position, **A** avance
-  et valide sur la troisième lettre, **Start** enregistre ; **B** recule d'une lettre
-  ou ignore l'inscription depuis la première position. Le stick demande un retour
-  au repos entre les changements, comme dans Fluvial Strike.
-- **Souris :** cliquer une lettre pour la sélectionner, puis **Enregistrer** ou **Ignorer**.
+- **Novice** — 5 vies, coût du vol réduit de moitié et rayon solaire à 20 points d’énergie. Les scores ne sont pas inscrits au classement.
+- **Normal** — Les règles habituelles, avec 3 vies et un rayon à 30 points d’énergie.
+- **Vétéran** — Une seule vie et un départ au cycle 2. Une médaille distingue les scores Vétéran.
 
-Le classement s'ouvre après l'enregistrement et met le nouveau score en surbrillance.
-**Retour** revient au bilan ; on peut ensuite recommencer. La page **High Score** du
-menu principal permet de consulter le classement à tout moment. La musique garde
-le volume réduit des bilans pendant la saisie et le classement de fin de partie.
+Saisissez votre nom au début de la partie, au clavier ou sur le clavier virtuel, dans la limite de 12 caractères. Sur Xbox, **X** efface un caractère et **Y** ajoute une espace. Les symboles suivent le type de manette choisi dans la configuration. Le jeu retient le dernier nom de chaque joueur. Par défaut, le premier s’appelle JACK et le second JENNY.
 
-L'écriture du fichier est atomique ; en cas d'échec, la saisie reste ouverte pour
-réessayer. Les anciennes sauvegardes restent compatibles. Une partie chargée conserve
-son identité afin de ne pas ajouter plusieurs fois le même résultat ; un meilleur
-résultat de cette même partie remplace son ancien score. Les tests sans écran utilisent
-un classement en mémoire, sauf chemin explicite vers un fichier temporaire.
+Les **15 meilleurs scores locaux** sont conservés dans `data/highscores.json`, avec le nom et le niveau atteint. Une partie chargée conserve son identité et seul son meilleur score est retenu.
+
+Les temps sont enregistrés séparément dans `data/best-times.json`. Le chrono du niveau s’arrête dans les zones secrètes et reprend à la sortie. Zeus et Hadès ont chacun leur propre record.
 
 `python tools/preview_high_scores.py --gpu` vérifie les deux écrans et la relecture
 du classement dans un dossier temporaire, avec des scores d'exemple uniquement.
 
 Le curseur est masqué pendant la partie et sur les bilans. Dans les menus, seul un mouvement réel de la souris le fait apparaître ; il disparaît après **trois secondes sans mouvement**, même si la partie est en pause. Un clic ou une commande clavier/manette ne prolonge pas ce délai.
 
-La configuration indique le **mode réel** (plein écran ou fenêtre) et la **résolution de la fenêtre ou du bureau**, plus la résolution de rendu lorsqu’elle diffère. Elle permet de choisir **plein écran ou fenêtre**, d’activer ou couper la **synchro verticale (VSync)**, les **effets sonores** et les **vibrations de manette**, et d’afficher un **compteur FPS discret** pendant le jeu. La VSync est activée par défaut. Si le système ne peut pas l’appliquer tout de suite, le jeu le signale et utilise une cadence logicielle, ou l’applique au prochain changement d’affichage. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. Les préférences sont enregistrées immédiatement et de façon atomique dans `data/settings.json`, dans le dossier du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
+La configuration indique le **mode réel** (plein écran ou fenêtre) et la **résolution de la fenêtre ou du bureau**, plus la résolution de rendu lorsqu’elle diffère. Elle permet de choisir **plein écran ou fenêtre**, d’activer ou couper la **synchro verticale (VSync)**, les **effets sonores** et les **vibrations de manette**, et de régler le **compteur FPS** sur Masqué, Normal ou Complet. La VSync est activée par défaut. Si le système ne peut pas l’appliquer tout de suite, le jeu le signale et utilise une cadence logicielle, ou l’applique au prochain changement d’affichage. Entrée, A, un clic ou ← / → change une option ; maintenir gauche ou droite à la manette ne répète pas les changements d’affichage. Les préférences sont enregistrées immédiatement et de façon atomique dans `data/settings.json`, dans le dossier du jeu ; ce fichier personnel est exclu de Git. Un fichier absent ou invalide utilise les valeurs par défaut. Le mode de test sans écran ne lit ni n’écrit ces préférences, sauf chemin explicitement fourni.
 
 **Configuration → Commandes** permet de réaffecter les 20 actions dans trois onglets : **Jeu**, **Menus** et **Raccourcis**. Sélectionnez une case clavier ou manette puis appuyez sur la commande souhaitée. Les boutons, croix, directions des deux sticks et gâchettes sont pris en charge, y compris les manettes utilisées via le repli joystick. **Ajouter une commande** conserve les alternatives existantes ; **Effacer cette case** libère une affectation. Un conflit propose d’échanger les affectations (ou de transférer une commande ajoutée), avec annulation sélectionnée par défaut. Échap annule une capture clavier ; **Attribuer Échap** permet de choisir cette touche. Une capture expire après dix secondes et ne lance pas l’attract mode. L’éditeur garde sa navigation de secours par flèches, Entrée/Échap et A/B, indépendamment des affectations modifiées.
 
@@ -95,7 +82,7 @@ La configuration indique le **mode réel** (plein écran ou fenêtre) et la **r�
 
 L’indication **MANETTE CONNECTÉE** apparaît sous le héros du menu d’accueil. En cours de partie, une déconnexion, une perte détectée à la lecture ou la disparition d’une manette met immédiatement le jeu en pause et annule les actions en attente. À la reconnexion, le message de déconnexion disparaît et la pause reste active ; reprendre avec un nouvel appui sur A, Start ou Entrée. Un bouton maintenu pendant la reconnexion est consommé. La réouverture du même périphérique SDL ou une manette nouvellement détectée mais pas encore prête ne déclenche pas de fausse déconnexion. Jouer uniquement au clavier sans manette ne déclenche pas de pause.
 
-La pause propose **Reprendre**, **Configuration**, **Charger une partie**, **Recommencer**, **Menu principal**, **Aide** et **Quitter**. Le chargement ouvre les cinq cases et demande confirmation avant de remplacer la partie ; Annuler est sélectionné par défaut et Retour revient à la pause. La configuration ouverte depuis la pause conserve la partie figée ; revenir puis reprendre conserve les vies, les médaillons et les ennemis éliminés. Revenir au menu principal puis choisir Jouer lance une nouvelle partie. **R / View** conserve son rôle de redémarrage du niveau depuis le jeu ou la pause. F3 garde l’affichage technique de diagnostic, indépendant du petit compteur FPS.
+La pause propose **Reprendre**, **Configuration**, **Charger une partie**, **Recommencer**, **Menu principal**, **Aide** et **Quitter**. Le chargement ouvre les cinq cases manuelles et la sauvegarde automatique et demande confirmation avant de remplacer la partie ; Annuler est sélectionné par défaut et Retour revient à la pause. La configuration ouverte depuis la pause conserve la partie figée ; revenir puis reprendre conserve les vies, les médaillons et les ennemis éliminés. Revenir au menu principal puis choisir Jouer lance une nouvelle partie. **R / View** conserve son rôle de redémarrage du niveau depuis le jeu ou la pause. F3 garde l’affichage technique de diagnostic, indépendant du petit compteur FPS.
 
 ### Langues
 

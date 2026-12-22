@@ -143,7 +143,10 @@ class HadesJourney(unittest.TestCase):
                 g.update(STEP,0,False,False)
                 if g.state=='win':break
             self.assertFalse(g.complete_hades_stage())
-            self.assertFalse(g.menu.results_boss)
+            self.assertTrue(g.menu.results_boss)
+            self.assertEqual(g.secret_victory,'hades')
+            self.assertEqual(g.results_summary(),{k:v+g.secret_hades['banked'][k] for k,v in g.level_summary().items()})
+            g.draw(1,present=False)
         if g.tower_config is None:
             self.assertEqual(g.state,'play')
             for _ in range(240):

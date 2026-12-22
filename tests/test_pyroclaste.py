@@ -131,6 +131,24 @@ class TitanIntegration(unittest.TestCase):
     def setUp(self):
         self.g.hotseat=None;self.g.new_game();self.g.start_level(20);self.g.state='play';self.g.sound_on=False;self.g.enter_sobek();self.g.sobek.state='idle'
 
+    def test_terrace_lighting_uses_game_clock_and_keeps_sky_clear(self):
+        import pygame as pg
+        g=self.g;art=g.pyroclaste_art
+        self.assertTrue(all(image in art.images for image in art.lights.images))
+        with patch.object(art.lights,'draw',wraps=art.lights.draw) as draw:
+            g.previous_elapsed=1;g.elapsed=2;g.draw(.25,present=False)
+            draw.assert_called_once_with(g.canvas.native,1.25)
+        def sample(time):
+            art.background(g.canvas,time)
+            frame=g.canvas.native.capture()
+            return [pg.image.tobytes(frame.subsurface(area),'RGB') for area in
+                    ((164,190,240,94),(1510,560,60,55),(1030,690,240,78),
+                     (330,796,40,52),(295,941,105,24),(600,50,510,260))]
+        first,second=sample(0),sample(3)
+        self.assertEqual(first,sample(0))
+        for a,b in zip(first[:-1],second[:-1]):self.assertNotEqual(a,b)
+        self.assertEqual(first[-1],second[-1])
+
     def test_save_resume_and_hp_persist_through_burning_death(self):
         g=self.g;g.sobek.hp=9;g.sobek.head_pitch=18;g.sobek.scorpions[0]=g.sobek.create_scorpion(0)
         data=json.loads(json.dumps(capture(g)));validate(data);restore(g,data);self.assertEqual(capture(g),data)

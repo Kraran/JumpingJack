@@ -3,7 +3,7 @@ from __future__ import annotations
 import pygame as pg
 from jumpingjack.hero_animation import landing_clip,LAND_DURATIONS,DROP_TIME,DROP_RELEASE,CROUCH_TIME
 from jumpingjack.spikes import upward_contact
-from jumpingjack.terrain import DuneGround
+from jumpingjack.terrain import DuneGround,rock_span
 
 
 class Hero:
@@ -20,6 +20,7 @@ class Hero:
         self.fall_origin_y = self.y
         self.landed_height = 0.
         self.landing_kind = 'land'
+        self.landing_variant=0
         self.recovery = 0.
         self.drop_elapsed = None
         self.drop_support = None
@@ -28,6 +29,7 @@ class Hero:
         self.crouch=self.previous_crouch=0.
         self.glide_locked=False
         self.spike_hit=False
+        self.landing_surface=None
         self.bump=self.head_bump=False;self.bump_cooldown=0.;self.contacts=set()
 
     @property
@@ -42,6 +44,7 @@ class Hero:
         if terrain:platforms=tuple(p for p in platforms if not isinstance(p,DuneGround))
         old_contacts=self.contacts;self.contacts=set();self.bump=self.head_bump=False
         self.spike_hit=False
+        self.landing_surface=None
         self.bump_cooldown=max(0.,self.bump_cooldown-dt)
         def contact(platform,side):
             key=(id(platform),side);self.contacts.add(key)
@@ -131,6 +134,17 @@ class Hero:
         side_hit=None
         for p in platforms:
             if p is self.ignored_platform or self.y<=p.y or self.y-self.body_height>=p.y+p.h:continue
+            if getattr(p,'kind',None)=='rock':
+                # The sides widen below the ledge. Slide outwards on a missed landing.
+                left,right=rock_span(p,self.y+max(0,self.vy*dt))
+                if left-15<destination<right+15:
+                    if old_x<(left+right)/2:
+                        destination=left-15
+                        if self.vx>0:side_hit=p
+                    else:
+                        destination=right+15
+                        if self.vx<0:side_hit=p
+                continue
             if self.vx>0 and old_x+15<=p.x+.001 and destination+15>=p.x:
                 if side_hit is None or p.x-15<destination:destination=p.x-15;side_hit=p
             elif self.vx<0 and old_x-15>=p.x+p.w-.001 and destination-15<=p.x+p.w:
@@ -167,6 +181,9 @@ class Hero:
             for p in platforms:
                 if p is self.ignored_platform:continue
                 if self.x+15>p.x and self.x-15<p.x+p.w and old_bottom<=p.y+1 and self.y>=p.y:
+                    if getattr(p,'kind',None)=='rock':
+                        left,right=rock_span(p,p.y)
+                        if self.x+15<=left or self.x-15>=right:continue
                     # Choose the first crossed surface without sorting or
                     # changing the level's drawing order. Keep stable ties.
                     if landing is None or p.y<landing.y:landing=p
@@ -176,6 +193,8 @@ class Hero:
                 self.landed_gliding = self.floating
                 self.landed_height = 0. if self.floating else max(0.,landing.y-self.fall_origin_y)
                 if not was_grounded:
+                    self.landing_surface=getattr(landing,'kind','stone')
+                    if self.landing_surface=='stone' and getattr(landing,'ground',False):self.landing_surface='floor'
                     self.landing_kind=landing_clip(self.landed_height)
                     if not self.floating and self.impact_vy>100 and self.landing_kind=='land_heavy':
                         self.recovery=LAND_DURATIONS['land_heavy']
@@ -201,6 +220,7 @@ class Hero:
                 self.impact_vy=self.vy;self.landed_gliding=self.floating
                 self.landed_height=0. if self.floating else max(0.,surface-self.fall_origin_y)
                 if not was_grounded:
+                    self.landing_surface=ground.kind
                     self.landing_kind=landing_clip(self.landed_height)
                     if not self.floating and self.impact_vy>100 and self.landing_kind=='land_heavy':
                         self.recovery=LAND_DURATIONS['land_heavy'];self.vx=0.;self.buffer=self.coyote=0.

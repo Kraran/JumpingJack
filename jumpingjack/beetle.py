@@ -220,9 +220,14 @@ class BeetleSprites:
             add(('explosion',0,0,i),image,(60,round(root_y*80)))
         return cls(atlas,areas)
 
-    def draw(self,canvas,key,x,y):
+    def draw(self,canvas,key,x,y,*,scale=1.):
         root=canvas.point((x,y))
-        canvas.native.blit(self.atlas,(root[0]-CELL[0]//2,root[1]-CELL[1]//2),self.areas[key])
+        if scale==1.:
+            dest=(root[0]-CELL[0]//2,root[1]-CELL[1]//2)
+        else:
+            dest=pg.Rect(0,0,round(CELL[0]*scale),round(CELL[1]*scale))
+            dest.center=root
+        canvas.native.blit(self.atlas,dest,self.areas[key])
 
     def frame(self,key):return self.atlas.subsurface(self.areas[key])
 

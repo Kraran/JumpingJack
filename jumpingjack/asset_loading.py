@@ -15,6 +15,7 @@ from jumpingjack.menu import WHITE as MENU_WHITE,DISABLED as MENU_DISABLED
 from jumpingjack.localization import translate
 from jumpingjack.medallion import tune as medallion_tune
 from jumpingjack.menu_audio import load_sounds as load_menu_sounds
+from jumpingjack import feedback_audio
 from jumpingjack.portable_data import GAME_DIR as ROOT
 from jumpingjack.rendering import ParallaxLayer
 from jumpingjack import world_assets
@@ -181,7 +182,9 @@ class AssetLoading:
         images += self.sword_death_sprites.images
         images += self.laser_death_sprites.images
         images += [image for pair in self.hero_sprites for image in pair]
-        if self.animation_bank:images += self.animation_bank.images
+        for bank in self.character_banks.values():
+            if bank:images += bank.images
+        images += self.jenny_temple.images+self.jenny_castle.images
         if self.solar.effect:images += self.solar.effect.images
         if self.solar.impact:images += self.solar.impact.images
         if self.crocodile_sprites:images += self.crocodile_sprites.images
@@ -192,11 +195,13 @@ class AssetLoading:
         images += self.fire_death_sprites.images
         images += self.water_death_sprites.images
         images += self.pit_death_sprites.images
+        images += self.jenny_deaths.images
         images += self.pit_darkness.images
         images += self.platform_sprites.images
         images += self.spike_sprites.images
         images += self.vulture_sprites.images
         images += self.crystal_sprites.images
+        images += self.fauna_sprites.images
         images += self.medallion_sprites.images
         images += [self.life_symbol,self.life_symbol_empty]
         images += self.resurrection_sprites.images
@@ -256,6 +261,10 @@ class AssetLoading:
             # Control hints name only the device in use: warm the keyboard and controller versions.
             device=getattr(self,'input_device',None)
             for self.input_device in ('keyboard','pad'):
+                if self.input_device=='pad':
+                    from jumpingjack.menu_footer import confirm_label
+                    for label in ('Nouvelle partie','Charger une partie','Menu principal'):
+                        for color in (GOLD,MENU_DISABLED):self.cache_text(confirm_label(self,label),21,color,translated=True)
                 for hint in ('Entrée, Start ou A pour une nouvelle partie','Entrée, Start ou A pour continuer'):self.cache_text(hint,18)
                 self.cache_text('Stick / ← →  Bouger    A / Espace  Saut    Bas / S  Accroupir    RT / B / F  Tir    Maintenir A  Planer',16)
             self.input_device=device
@@ -264,6 +273,7 @@ class AssetLoading:
             self.draw_solar_gauge(low=True)
             for digit in '0123456789':self.cache_text(digit,12,outlined=True)
             for digit in '0123456789':self.cache_text(digit,20,GOLD,outlined=True)
+            for glyph in ':.':self.cache_text(glyph,20,GOLD,outlined=True)
             self.cache_text('FPS',10,GOLD,outlined=True)
             # Include half-pixel rounding variants before their first appearance.
             self.native_canvas.begin()
@@ -339,10 +349,12 @@ class AssetLoading:
         return sprites
 
     def make_sounds(self):
+        self.jenny_voices={}
         try:
             from array import array
             if not pg.mixer.get_init(): return
             rate,_,channels=pg.mixer.get_init()
+            self.sounds['achievement']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'achievement.wav'))
             for name in ('guard','parry','aim','shot','summon','hit','phase','defeat'):
                 self.sounds['sobek_'+name]=pg.mixer.Sound(str(ROOT/'assets'/'audio'/f'sobek-{name}-v1.wav'))
             for name,freq,duration in [('gem',880,.13),('jump',260,.13),('fall',140,.25),('win',520,.7),('crocodile',95,.18),('bong',185,.24)]:
@@ -359,10 +371,25 @@ class AssetLoading:
             self.sounds['medallion']=pg.mixer.Sound(buffer=medallion_tune(rate,channels))
             self.sounds['game_over']=pg.mixer.Sound(buffer=game_over_tune(rate,channels))
             self.sounds['life']=pg.mixer.Sound(buffer=life_tune(rate,channels))
+            from jumpingjack import movement_audio
+            self.sounds.update(movement_audio.load(ROOT/'assets'/'audio'/'movement'))
             self.sounds.update(load_menu_sounds(rate,channels))
+            feedback_audio.prepare(self.sounds,ROOT/'assets'/'audio'/'feedback')
             self.sounds.update(load_robot_sounds(ROOT/'assets'/'audio'))
             from jumpingjack.boss_voices import load as load_boss_voices
             self.sounds.update(load_boss_voices(ROOT/'assets'/'audio'))
+            from jumpingjack.fauna import SPECIES
+            for kind in SPECIES:
+                try:self.sounds['fauna_'+kind]=pg.mixer.Sound(str(ROOT/'assets'/'fauna'/f'{kind}.wav'))
+                except (pg.error,OSError):pass
+            from jumpingjack.royal_barrel import SECRET_PROPS
+            for kind in SECRET_PROPS:
+                try:self.sounds[kind+'_break']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/f'{kind}-break-v1.wav'))
+                except (pg.error,OSError):pass
+            for variant in range(3):
+                path=ROOT/'assets'/'audio'/f'pottery-break-{variant}.wav'
+                try:self.sounds[f'pottery_{variant}']=pg.mixer.Sound(str(path))
+                except (pg.error,OSError):pass
             try:self.sounds['barrel']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'royal-barrel-break-v1.wav'))
             except (pg.error,OSError):pass
             try:self.sounds['press_break']=pg.mixer.Sound(str(ROOT/'assets'/'audio'/'city-press-break-v1.wav'))
@@ -410,16 +437,29 @@ class AssetLoading:
             except (pg.error,OSError):pass
             from jumpingjack.cave_audio import load_sounds as load_cave_sounds
             self.cave_sounds=load_cave_sounds(ROOT/'assets'/'audio'/'cave')
+            for effect in ('crocodile','pit','fire'):
+                path=ROOT/'assets'/'audio'/f'jenny-{effect}-death-v1.ogg'
+                try:
+                    voice=pg.mixer.Sound(str(path))
+                    self.jenny_voices[effect+'_death']=voice
+                    if effect in ('pit','fire'):
+                        self.jenny_voices['cave_'+effect+'_death']=pg.mixer.Sound(str(path.parent/'cave'/path.name))
+                except (pg.error,OSError):pass
         except (pg.error,ImportError): pass
 
     def sound(self,name,x=None):
         if not self.timeline.mode and self.sound_on and name in self.sounds:
             source=self.solar.sound_pan if name=='solar' else x
-            bank=getattr(self,'cave_sounds',{}) if (self.level_id in (3,7) or self.in_sewers) and self.state=='play' else {}
+            reverb=self.state=='play' and (self.level_id in (3,7) or self.in_sewers or self.in_crypt)
+            bank=getattr(self,'cave_sounds',{}) if reverb else {}
             if name=='solar' and name in bank:
                 from jumpingjack.cave_audio import ReverbSource
                 source=ReverbSource(source)
-            return self.spatial_audio.play(bank.get(name,self.sounds[name]),source,self.hero.x)
+            sound=bank[name] if name in bank else feedback_audio.variation(self.sounds,name)
+            if self.character=='jenny' and name in self.jenny_voices:
+                sound=self.jenny_voices[name]
+                if name in bank:sound=self.jenny_voices.get('cave_'+name,sound)
+            return self.spatial_audio.play(sound,source,self.hero.x)
 
     def update_sound_positions(self):
         self.update_waterfall_audio()
@@ -427,7 +467,7 @@ class AssetLoading:
         self.spatial_audio.update(self.hero.x,self.sound_on)
 
     def apply_sound_volume(self):
-        for bank in (self.sounds,getattr(self,'cave_sounds',{})):
+        for bank in (self.sounds,getattr(self,'cave_sounds',{}),self.jenny_voices):
             for name,sound in bank.items():
                 sound.set_volume(self.settings.sound_volume/100*ROBOT_EXPLOSION_GAINS.get(name,1.))
 

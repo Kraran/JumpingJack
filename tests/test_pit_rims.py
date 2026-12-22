@@ -49,6 +49,15 @@ class PitRimTests(unittest.TestCase):
                 self.assertLessEqual(max(profile)-32,12)
             self.assertEqual(len(fingerprints),4)
 
+    def test_forest_rims_vary_and_cover_the_join_on_both_sides(self):
+        for direction in (1,-1):
+            variants={e.variant for e in self.rims.edges[9] if e.direction==direction}
+            self.assertEqual(variants,set(range(self.rims.VARIANTS)))
+            for variant in variants:
+                sprite=self.rims.atlas.subsurface(self.rims.areas['rock',variant,direction])
+                x=self.rims.ANCHOR if direction==1 else sprite.get_width()-1-self.rims.ANCHOR
+                self.assertTrue(all(sprite.get_at((x,y)).a==255 for y in range(150)))
+
     def test_camera_motion_keeps_rims_attached_to_ground_without_drift(self):
         def render(camera):
             native=NativeCanvas();native.begin()

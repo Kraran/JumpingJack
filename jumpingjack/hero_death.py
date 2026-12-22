@@ -206,7 +206,7 @@ class CrocodileDeathSprites:
             self.images[0].blit(image,rect)
             self.images[1].blit(pg.transform.flip(image,True,False),rect)
 
-    def draw(self,canvas,death,cam,alpha,crocodiles):
+    def draw(self,canvas,death,cam,alpha,crocodiles,*,jenny=None):
         t=death.time(alpha);x=death.x-cam
         if t<CAPTURE:
             if death.facing!=death.source_face:
@@ -216,6 +216,9 @@ class CrocodileDeathSprites:
             return
         frame=min(FRAMES-1,int((t-CAPTURE)/(DURATION-CAPTURE)*FRAMES))
         px,py=canvas.point((x,death.y))
+        if jenny is not None:
+            jenny.clip(death).draw(canvas,frame,death.facing,px,py)
+            return
         pivot=self.pivot[0] if death.facing>0 else self.size[0]-1-self.pivot[0]
         canvas.native.blit(self.images[0 if death.facing>0 else 1],(px-pivot,py-self.pivot[1]),
                            (frame%8*480,frame//8*200,480,200))

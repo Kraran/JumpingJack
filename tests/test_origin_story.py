@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock,patch
 import pygame as pg
 from jumpingjack.origin_story import StoryScreens,play_startup
-from jumpingjack.story_catalog import ROWS,SOURCES
+from jumpingjack.story_catalog import ROWS,SOURCES,JENNY,JENNY_TITLES
 from jumpingjack.localization import CODES,translate
 from jumpingjack.gpu_render import NativeCanvas,DesignCanvas
 from jumpingjack.input_bindings import Bindings
@@ -55,7 +55,7 @@ class StoryScreenTests(unittest.TestCase):
             key=(size,serif)
             if key not in self.fonts:self.fonts[key]=sys_font(round(size*1.5),serif)
             return self.fonts[key]
-        self.game=SimpleNamespace(settings=SimpleNamespace(language='fr'),native_canvas=native,
+        self.game=SimpleNamespace(settings=SimpleNamespace(language='fr'),character='jack',native_canvas=native,
             canvas=DesignCanvas(native),font=font,bindings=Bindings(),gamepads=Mock(),
             screenshots=Mock(),attract=Mock(),present_frame=Mock(),sync_menu_music=Mock(),
             quit_requested=False,frame_intervals=[],submission_times=[],elapsed=123.,score=456)
@@ -66,13 +66,27 @@ class StoryScreenTests(unittest.TestCase):
 
     def test_all_twenty_languages_are_complete_and_fit_both_paintings(self):
         self.assertEqual(set(ROWS),set(CODES))
+        self.assertEqual(set(JENNY),set(CODES))
+        self.assertEqual(set(JENNY_TITLES),set(CODES))
         for language in CODES:
             with self.subTest(language=language):
                 self.assertEqual(len(ROWS[language]),len(SOURCES))
+                self.assertEqual(len(JENNY[language]),len(SOURCES))
+                self.assertNotEqual(JENNY[language][7],ROWS[language][7])
                 self.assertTrue(all(ROWS[language]))
                 self.assertEqual(tuple(translate(s,language) for s in SOURCES),ROWS[language])
                 self.game.settings.language=language;self.art.prepare(self.game)
                 for _text,area,limit in self.art.bounds:self.assertTrue(pg.Rect(limit).contains(area))
+
+    def test_fresco_and_journal_follow_the_active_character_without_reloading(self):
+        game=self.game
+        with patch.object(game,'canvas') as canvas:
+            for character,key in [('jack','journal'),('jenny','journal-jenny'),('jack','journal')]:
+                game.character=character
+                self.art.draw(game)
+                canvas.blit_native.assert_called_with(self.art.pages[key.replace('journal','fresque')],(0,0))
+                self.art.draw(game,journal=True)
+                canvas.blit_native.assert_called_with(self.art.pages[key],(0,0))
 
     def test_reading_capture_repeat_and_click_consume_inputs_without_gameplay(self):
         game=self.game

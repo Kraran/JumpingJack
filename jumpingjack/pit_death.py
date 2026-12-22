@@ -14,7 +14,7 @@ class PitDeathSprites(LaserDeathSprites):
     ROWS=(0,314,627,941)
     HEIGHT=128
 
-    def draw(self,canvas,death,hero,x,y,alpha,entry):
+    def draw(self,canvas,death,hero,x,y,alpha,entry,*,jenny=None):
         t=death.time(alpha)
         if t>=death.duration-1e-9:return
         face=death.hero_face;px,py=canvas.point((x,y))
@@ -31,5 +31,8 @@ class PitDeathSprites(LaserDeathSprites):
             samples=((lo,1-weight),(min(FRAMES-1,lo+1),weight))
         pivot=PIVOT[0] if face>0 else CELL[0]-1-PIVOT[0]
         for index,weight in samples:
+            if jenny is not None:
+                jenny.clip(death).draw(canvas,index,face,px,py,255*opacity*weight)
+                continue
             canvas.native.blit_faded(self.images[0 if face>0 else 1],(px-pivot,py-PIVOT[1]),
                 (index%8*CELL[0],index//8*CELL[1],*CELL),255*opacity*weight)

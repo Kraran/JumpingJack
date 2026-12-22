@@ -121,8 +121,8 @@ class HadesBossArt(SobekArt):
         key=(4,int(p.w))
         canvas.native.blit(self.tower.ledges[key],(round(p.x*SCALE)-self.tower.offsets[key],round(p.y*SCALE)))
 
-    def draw(self,canvas,boss,alpha):
-        self.fire.draw(canvas.native,0,boss.clock)
+    def draw(self,canvas,boss,alpha,*,arena_fire=True):
+        if arena_fire:self.fire.draw(canvas.native,0,boss.clock)
         frame=self.meta['frames'][boss.animation_frame_key()]
         x=round(boss.x*SCALE)-frame['anchor']
         y=round(BOSS_FOOT*SCALE)-self.meta['foot']

@@ -20,6 +20,14 @@ PROFILE=((0,620),(105,606),(230,573),(360,611),(450,620),(600,620),(650,626),(70
 _X=tuple(x for x,y in PROFILE)
 
 
+def rock_span(rock,feet_y):
+    """Widths of the two desert outcrops at the walking plane and down the flanks."""
+    # Insets measured on the exposed ledge, excluding the bevel at either end.
+    left,right=(.19,.11) if rock.w>=300 else (.27,.21)
+    taper=max(0.,min(1.,(590-feet_y)/(590-rock.y)))
+    return rock.x+round(left*rock.w)*taper,rock.x+rock.w-round(right*rock.w)*taper
+
+
 def sand_height(x):
     index=max(0,min(len(PROFILE)-2,bisect_right(_X,x)-1))
     a,ya=PROFILE[index];b,yb=PROFILE[index+1]

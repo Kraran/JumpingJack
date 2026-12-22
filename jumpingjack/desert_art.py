@@ -38,7 +38,9 @@ class DesertArt:
         images={}
         for _x,y,w in ROCKS:
             key=('rock',w,620-y);source=sources[1 if w>=300 else 3]
-            images[key]=pg.transform.smoothscale(source,(pixel(w*SCALE),pixel((620-y)*SCALE)))
+            # Place the feet inside the top face, keeping the base buried at 620.
+            depth=.072 if w>=300 else .036
+            images[key]=pg.transform.smoothscale(source,(pixel(w*SCALE),pixel((620-y)*(1+depth)*SCALE)))
         for _,_,w in BRIDGES:
             images[('bridge',w)]=pg.transform.smoothscale(sources[0],(pixel(w*SCALE),105))
         images['reeds']=pg.transform.smoothscale(sources[2],(150,210))
@@ -299,6 +301,7 @@ class DesertArt:
             art_y-=BRIDGE_DECK_CENTER
             area=self.areas[('bridge',platform.w)]
         x,y=canvas.point((platform.x-camera,art_y))
+        if platform.kind=='rock':y=pixel(620*SCALE)-area.h
         canvas.native.blit(self.props,(x,y),area)
         if platform.kind=='rock':
             left,top,image=self.rock_sand[platform.x]

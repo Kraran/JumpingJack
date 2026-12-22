@@ -50,6 +50,10 @@ class BridgeWater:
                 if x<self.END_CAP or x>=self.width-self.END_CAP:opacity=0
                 mask.set_at((x,y),(255,255,255,opacity))
         self.mask=mask
+        # Soft reflections of the stone supports stay anchored as the river flows.
+        piers=pg.mask.from_surface(mask,120)
+        shadow=piers.to_surface(setcolor=(4,20,24,0),unsetcolor=(4,20,24,178))
+        shadow=pg.transform.smoothscale(pg.transform.smoothscale(shadow,(114,5)),base.get_size())
         edge_row=self.HEIGHT-12
         edges=[x for x in range(1,self.width-1)
                if (mask.get_at((x,edge_row)).a>128)!=(mask.get_at((x-1,edge_row)).a>128)]
@@ -62,6 +66,7 @@ class BridgeWater:
                 row=max(0,min(self.HEIGHT-1,y+round(math.sin(phase+y*.21))))
                 for left in (shift-self.width,shift,shift+self.width):
                     image.blit(base,(left,y),(0,row,self.width,1))
+            image.blit(shadow,(0,0))
             foam=pg.Surface(base.get_size(),pg.SRCALPHA).convert_alpha()
             # Travelling crests advance one spacing per cycle: the loop closes
             # continuously instead of reversing or jumping back upstream.

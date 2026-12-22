@@ -20,13 +20,13 @@ class CastleSkyBirds:
     denominator=PARALLAX_DENOMINATOR
     ratio=PARALLAX_NUMERATOR/PARALLAX_DENOMINATOR
 
-    def __init__(self,birds=BIRDS,*,atlas=None):
+    def __init__(self,birds=BIRDS,*,atlas=None,magnification=1.):
         self.birds=tuple(birds)
         if atlas is not None:
             self.atlas=atlas;self.images=[atlas];return
         self.atlas=pg.Surface((CELL_W*POSES,CELL_H*4),pg.SRCALPHA).convert_alpha()
         for size in range(2):
-            scale=1. if size==0 else .72
+            scale=magnification*(1. if size==0 else .72)
             for pose in range(POSES):
                 flap=math.sin(pose/POSES*math.tau)
                 image=pg.Surface((CELL_W*4,CELL_H*4),pg.SRCALPHA)

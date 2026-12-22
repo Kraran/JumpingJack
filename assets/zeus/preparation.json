@@ -44,10 +44,10 @@
     0
   ],
   "head_follow": {
-    "tiles": 925,
+    "tiles": 375,
     "size": [
       1856,
-      6496
+      2688
     ],
     "neutral_mismatches": 0,
     "opaque_shield_mismatches": 0

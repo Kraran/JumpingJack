@@ -14,6 +14,30 @@ from jumpingjack.main import Game,STEP
 
 
 class BindingTests(unittest.TestCase):
+    def test_controller_type_defaults_to_auto_and_rejects_bad_values(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'settings.json'
+            for content in ('{}','{"controller_type":"unknown"}','{"controller_type":[]}'):
+                path.write_text(content,encoding='utf8')
+                self.assertEqual(Settings.load(path).controller_type,'auto')
+
+    def test_controller_legends_follow_bindings_without_rewriting_them(self):
+        from jumpingjack.pad_prompts import pad_style
+        b=Bindings()
+        b.data['pad'].update(confirm=['b:2'],cancel=['b:3'],quick_save=['hk+b:9'])
+        saved=b.document()
+        for model,confirm,cancel,fire,chord in (
+                ('Xbox','X','Y','B / RT','Guide + LB'),
+                ('DualSense','□','△','○ / R2','PS + L1'),
+                ('Nintendo Switch Pro Controller','X','Y','B / ZR','Home + L')):
+            b.style=pad_style(model)
+            self.assertEqual(b.label('pad','fire'),fire)
+            self.assertEqual(b.label('pad','quick_save'),chord)
+            hint=b.hint('↑ ↓ / Stick  Choisir     Entrée / A  Valider     Échap / B  Retour','fr','pad')
+            self.assertIn(confirm+'  Valider',hint)
+            self.assertIn(cancel+'  Retour',hint)
+            self.assertEqual(b.document(),saved)
+
     def test_bad_preferences_do_not_remove_commands_or_accept_unsafe_tokens(self):
         value={'keyboard':{'jump':['bad',True,{},-1,2**40],'fire':[pg.K_j],'down':[]},'pad':{'fire':['a:90:+'],'jump':['b:2']}}
         result=validated(value)
@@ -64,6 +88,43 @@ class BindingTests(unittest.TestCase):
 
 
 class RebindingGameTests(unittest.TestCase):
+    def test_manual_controller_type_survives_reconnect_and_preserves_bindings(self):
+        from jumpingjack.controls_menu import TYPE_BOX
+        g=self.g;e=g.menu.controls
+        g.pad=PadSnapshot(name='DualSense',connected=True)
+        g.bindings.data['pad']['jump']=['b:2']
+        saved=g.bindings.document()
+        e.key(g,pg.K_UP)
+        self.assertEqual(e.rectangles()[e.selected],TYPE_BOX)
+        e.key(g,pg.K_RIGHT)
+        self.assertEqual(g.bindings.label('pad','jump'),'X')
+        g.handle_pad(PadSnapshot(name='Xbox',connected=True,menu_horizontal=1))
+        self.assertEqual(Settings.load(g.settings_path).controller_type,'playstation')
+        g.handle_pad(PadSnapshot())
+        self.assertEqual(g.bindings.label('pad','jump'),'□')
+        g.handle_pad(PadSnapshot(name='Xbox',connected=True,confirm_pressed=True))
+        self.assertEqual(g.bindings.label('pad','pause'),'+')
+        self.assertEqual(g.bindings.document(),saved)
+        for x,mode in ((TYPE_BOX.left+20,'playstation'),(TYPE_BOX.right-20,'nintendo'),(TYPE_BOX.right-20,'auto')):
+            e.event(g,pg.event.Event(pg.MOUSEBUTTONDOWN,button=1,pos=g.canvas.point((x,TYPE_BOX.centery))))
+            self.assertEqual(Settings.load(g.settings_path).controller_type,mode)
+        self.assertEqual(g.bindings.label('pad','pause'),'Start')
+        g.handle_pad(PadSnapshot(name='DualSense',connected=True))
+        self.assertEqual(g.bindings.label('pad','pause'),'Options')
+
+    def test_switching_pads_refreshes_cached_help_and_controls(self):
+        g=self.g
+        for model,start in (('DualSense','Options'),('Nintendo Switch Pro Controller','+'),('Xbox','Start')):
+            g.handle_pad(PadSnapshot(name=model,connected=True,activity=True))
+            self.assertEqual(g.bindings.label('pad','pause'),start)
+            for view,args in ((g.menu.controls,()),(g.menu.help,(1,1))):
+                old=view.panels[0]
+                view.draw(g,*args)
+                self.assertIsNot(old,view.panels[0])
+                current=view.panels[0]
+                view.draw(g,*args)
+                self.assertIs(current,view.panels[0])
+
     @classmethod
     def setUpClass(cls):
         cls.private=tempfile.TemporaryDirectory(prefix='jj-bindings-test-');p=Path(cls.private.name)

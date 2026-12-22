@@ -206,6 +206,20 @@ def load_burn(path):
         bounds=image.get_bounding_rect(min_alpha=32)
         if not bounds.w:raise ValueError(f'{path.name}: pose de combustion vide {i}')
         frame=pg.Surface((384,192),pg.SRCALPHA);pivot=(219,180)
-        frame.blit(image,(0,pivot[1]-bounds.bottom+1))
+        baseline=bounds.bottom-1
+        if i>=12:
+            # Anchor the collapsing ash bed by its solid width, ignoring the
+            # faint fringe and isolated specks below the pile.
+            solid=pg.mask.from_surface(image,139)
+            for y in range(baseline,max(-1,baseline-10),-1):
+                row=[x for x in range(bounds.left,bounds.right) if solid.get_at((x,y))]
+                if len(row)>=image.get_width()//2:
+                    baseline=y
+                    left,right=row[0],row[-1]
+                    for inset,height,opacity in ((0,8,36),(9,6,58),(22,4,82)):
+                        pg.draw.ellipse(frame,(52,39,26,opacity),
+                                        (left+inset,pivot[1]+1-height//2,right-left-2*inset,height))
+                    break
+        frame.blit(image,(0,pivot[1]-baseline))
         poses.append(Pose((frame,pg.transform.flip(frame,True,False)),pivot))
     return poses

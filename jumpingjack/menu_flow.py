@@ -6,9 +6,11 @@ from jumpingjack import about
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES
 from jumpingjack.gpu_render import DESIGN,draw
 from jumpingjack.localization import translate,fill,CODES
-from jumpingjack.menu import PAGES as MENU_PAGES,ACTIONS,LABELS,DISABLED,WHITE,row
-from jumpingjack.savegame import capture as capture_save,restore as restore_save
-from jumpingjack.high_scores import Initials
+from jumpingjack.menu import PAGES as MENU_PAGES,ACTIONS,LABELS,DISABLED,WHITE,row,visual_index
+from jumpingjack.savegame import AUTO_SAVE,SLOT_COUNT,capture as capture_save,restore as restore_save
+from jumpingjack.high_scores import Initials,valid_initials
+from jumpingjack import name_keyboard
+from jumpingjack.menu_footer import confirm_label
 
 # Same values as in main.py; tests/test_regressions.py checks that they match.
 GOLD=(237,194,105)
@@ -36,7 +38,8 @@ class MenuFlow:
     def sync_menu_music(self):
         attract_music=(getattr(self,'is_attract',False) or
                        getattr(self,'attract',None) is not None and self.attract.active)
-        paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','skip_score','handoff','matchover','travel') or
+        paused_menu=(attract_music or self.state in ('pause','save','overwrite','win','game_over','initials','character','skip_score','handoff','matchover','travel') or
+                     self.state=='achievements' and self.menu.origin in ('pause','game_over') or
                      self.state=='help' and self.menu.help_origin=='pause' or
                      self.state=='highscores' and self.score_origin in ('win','game_over') or
                      self.state in ('settings','controls','languages','bezels','load','load_confirm') and self.menu.origin=='pause' or
@@ -70,6 +73,7 @@ class MenuFlow:
         self.save_settings();self.sync_menu_music()
 
     def enter_menu(self,page):
+        previous=self.state
         if page in ('pause','title'):self.menu.origin=page
         self.menu.end_volume_drag(self)
         self.gamepads.stop_rumble()
@@ -79,6 +83,9 @@ class MenuFlow:
         self.menu.enter(page,wait_for_release=bool(self.pad.menu_axis or (self.pad.axis if self.pad.menu_horizontal is None else self.pad.menu_horizontal)))
         self.controller_lost=False
         if page in ('save','load','title','pause'):self.menu.refresh_slots(self)
+        if page=='load' and previous not in ('achievements','load_confirm'):
+            if self.menu.slots[SLOT_COUNT].status=='ready':self.menu.selected[page]=SLOT_COUNT
+            elif self.menu.selected[page]>=SLOT_COUNT:self.menu.selected[page]=0
         if page in ('highscores','initials'):self.menu.prepare_scores(self)
 
     def update_cursor(self,now,moved=False):
@@ -109,7 +116,7 @@ class MenuFlow:
         self.update_cursor(time.perf_counter())
 
     def menu_sound(self,kind):
-        if kind=='move':
+        if kind in ('move','cursor'):
             if self.time-getattr(self,'last_menu_move',-1000.)<.035:return
             self.last_menu_move=self.time
         self.sound('menu_'+kind)
@@ -131,8 +138,9 @@ class MenuFlow:
 
     def ask_player_initials(self,players):
         """A new game first asks each player's initials: saves and high scores then carry them."""
-        self.new_players=players;self.new_names=[]
-        self.show_player_initials(self.settings.last_player or 'AAA')
+        self.new_players=players;self.new_names=[];self.new_characters=[]
+        self.new_difficulties=['normal']*players
+        self.show_player_initials(self.settings.last_player)
 
     def show_player_initials(self,text):
         self.initials_mode='player';self.initials=Initials(text)
@@ -140,33 +148,48 @@ class MenuFlow:
 
     def confirm_player_initials(self):
         if self.initials.text in self.new_names:
-            self.menu.message='Ces initiales sont déjà prises par le joueur 1.';self.menu_sound('denied');return
+            self.menu.message='Ce nom est déjà pris par le joueur 1.' if self.settings.language=='fr' else 'Player 1 already uses this name.';self.menu_sound('denied');return
+        preferred=self.settings.last_character_p2 if self.new_names else self.settings.last_character
+        self.menu.selected['character']=ACTIONS['character'].index(preferred)
+        self.enter_menu('character');self.menu_sound('name_ok')
+
+    def _menu_character(self,action,choice,index):
+        if action in ('left','right'):
+            self.menu.move('character',-1 if action=='left' else 1);return
+        if action!='activate':return
         self.new_names.append(self.initials.text)
+        self.new_characters.append(choice)
         if len(self.new_names)<self.new_players:
-            self.show_player_initials('AAA');self.menu_sound('confirm');return
-        self.settings.last_player=self.new_names[0];self.save_settings()
-        # After the start, which stops the menu sounds: the click is heard in full.
-        self.start_players(self.new_players,self.new_names);self.menu_sound('confirm')
+            self.show_player_initials(self.settings.last_player_p2 or 'JENNY');return
+        self.settings.last_player=self.new_names[0]
+        self.settings.last_character=self.new_characters[0]
+        if self.new_players==2:
+            self.settings.last_player_p2=self.new_names[1]
+            self.settings.last_character_p2=self.new_characters[1]
+        self.save_settings()
+        self.start_players(self.new_players,self.new_names,self.new_characters,self.new_difficulties)
 
     def cancel_initials(self):
         if self.initials_mode!='player':self.ask_skip_score();return
         # Back from player 2 returns to player 1's initials, as typed.
-        if self.new_names:self.show_player_initials(self.new_names.pop())
+        if self.new_names:
+            self.new_characters.pop()
+            self.show_player_initials(self.new_names.pop())
         else:self.enter_menu('players')
         self.menu_sound('back')
 
     def claim_high_score(self,origin):
         """Record the run's score: directly under the player's initials, or ask for them (old saves)."""
         self.score_origin=origin
-        self.pending_high_score=dict(score=self.score,level=self.level_id,outcome='game_over',run_id=self.run_id)
-        self.initials_mode='score';self.initials=Initials(self.player or 'AAA');self.menu.selected['initials']=0
+        self.pending_high_score=dict(score=self.score,level=self.level_id,outcome='game_over',run_id=self.run_id,difficulty=self.difficulty)
+        self.initials_mode='score';self.initials=Initials(self.player);self.menu.selected['initials']=0
         if self.player is not None:self.submit_high_score()
         else:self.enter_menu('initials')
 
     def offer_high_score(self,then):
         """Leaving a run (main menu or quit) first records its high score, like Game Over does."""
         if (self.hotseat is not None or self.cheats or self.time_assisted or self.run_score_handled
-                or not self.high_scores.qualifies(self.score,self.run_id)):return False
+                or not self.high_scores.qualifies(self.score,self.run_id,self.difficulty)):return False
         self.claim_high_score(then);return True
 
     def ask_skip_score(self):
@@ -191,24 +214,42 @@ class MenuFlow:
             if self.state!='initials':self.enter_menu('initials')
             self.menu.message='Impossible d’enregistrer le score. Réessayez.'
             self.cache_text(self.menu.message,16,GOLD);self.menu_sound('denied');return
+        medal=stored and self.pending_high_score.get('difficulty')=='veteran'
+        channel=self.sound('veteran_medal') if medal else None
         self.score_highlight=self.run_id if stored else None
         self.run_score_handled=True;self.pending_high_score=None
         if self.score_origin=='quit' and self.state!='initials':
-            # Quitting with known initials records the score without one more page.
+            # Keep the medal audible when the score is recorded on the way out.
+            self.quit_medal=channel
             self.quit_requested=True;return
-        self.enter_menu('highscores');self.menu_sound('confirm')
+        manual=self.state=='initials'
+        self.enter_menu('highscores')
+        if manual:self.menu_sound('name_ok')
+        elif not medal:self.menu_sound('confirm')
 
     def initials_action(self,action):
-        submit=self.confirm_player_initials if self.initials_mode=='player' else self.submit_high_score
-        if action=='submit':submit();return
-        if action=='next':
-            if self.initials.index==2:submit();return
-            self.initials.index+=1
-        elif action=='back':
-            if self.initials.index==0:self.cancel_initials();return
-            self.initials.index-=1
-        else:self.initials.step(horizontal={'left':-1,'right':1}.get(action,0),vertical={'up':-1,'down':1}.get(action,0))
-        self.menu_sound('move')
+        editor=self.initials
+        if action=='next':action=name_keyboard.keys(self.settings.language)[editor.index]
+        if action=='submit':
+            editor.text=editor.text.rstrip()
+            if not valid_initials(editor.text):
+                self.menu.message='Saisissez un nom.' if self.settings.language=='fr' else 'Enter a name.'
+                self.menu_sound('denied');return
+            if self.initials_mode=='player':self.confirm_player_initials()
+            else:self.submit_high_score()
+            return
+        if action=='back':self.cancel_initials();return
+        if action in ('left','right','up','down'):
+            editor.index=name_keyboard.move(editor.index,action)
+            self.menu_sound('cursor')
+            return
+        if action in ('erase','backspace'):
+            if not editor.text:return
+            editor.erase(selection=action=='backspace')
+            self.menu_sound('erase')
+        elif editor.type_letter(action):self.menu_sound('key')
+        else:self.menu_sound('denied');return
+        self.menu.message=''
 
     def menu_action(self,action,source=None,confirmed=False,repeat=False):
         if self.state=='win':return self.results_action(action)
@@ -231,21 +272,26 @@ class MenuFlow:
             self.menu.hold.begin(page,self.menu.selected[page],source or ('keyboard',pg.K_RETURN));return
         if action!='activate':self.menu.hold.cancel()
         before=(self.menu.selected[page],vars(self.settings).copy(),self.fullscreen,self.show_fps,self.sound_on,self.gamepads.rumble_enabled)
+        confirm='confirm'
+        if page=='character' and action=='activate':
+            confirm='difficulty_'+self.new_difficulties[len(self.new_names)]
         result=self._menu_action(action)
         if repeat and action in ('up','down') and page!='controls' and self.state==page:
             # A held key stops at the end of the list, like a held stick: only a new press wraps.
-            if (self.menu.selected[page]-before[0])*(1 if action=='down' else -1)<0:
+            if (visual_index(page,self.menu.selected[page])-visual_index(page,before[0]))*(1 if action=='down' else -1)<0:
                 self.menu.selected[page]=before[0]
                 if page=='help' and before[0]<len(self.menu.help_tabs):self.menu.help_tab=before[0]
         if result is False:self.menu_sound('denied')
         elif action=='back':self.menu_sound('back')
-        elif action=='activate':self.menu_sound('confirm')
+        elif action=='activate':
+            if page!='pause' or self.state!='highscores' and not self.quit_requested:self.menu_sound(confirm)
         elif before!=(self.menu.selected[page],vars(self.settings).copy(),self.fullscreen,self.show_fps,self.sound_on,self.gamepads.rumble_enabled):
             self.menu_sound('move')
 
     # Back from each page that does not handle it itself; a callable target is
     # resolved when Back is pressed.
     MENU_BACK={
+        'character':lambda self:self.enter_menu('initials'),
         'help':lambda self:self.enter_menu(self.menu.help_origin),
         'players':'title','matchover':'title','about':'title',
         'highscores':lambda self:self.leave_score_page(),
@@ -259,10 +305,21 @@ class MenuFlow:
     def _menu_action(self,action):
         page=self.state
         if page not in MENU_PAGES:return
+        if page=='achievements':
+            if action in ('up','down'):self.menu.move(page,-1 if action=='up' else 1)
+            else:self.menu.achievements.action(self,action)
+            return
         if self.quick_operation and page in ('overwrite','load_confirm'):
             if action=='back':return self.finish_quick_action(cancel=True)
             if action=='activate':return self.finish_quick_action(cancel=self.menu.selected[page]!=0)
         if page=='controls':self.menu.controls.action(self,action);return
+        if page=='character' and action in ('up','down'):
+            from jumpingjack.difficulty import MODES
+            player=len(self.new_names)
+            index=MODES.index(self.new_difficulties[player])
+            self.new_difficulties[player]=MODES[(index+(-1 if action=='up' else 1))%len(MODES)]
+            self.menu_sound('difficulty_'+self.new_difficulties[player])
+            return
         if action in ('up','down'):
             self.menu.move(page,-1 if action=='up' else 1);return
         if action=='back':
@@ -273,10 +330,11 @@ class MenuFlow:
         handler=getattr(self,'_menu_'+page,None)
         if handler is None:return
         index=self.menu.selected[page]
-        return handler(action,ACTIONS[page][index],index)
+        return handler(action,self.menu.actions[page][index],index)
 
     def _menu_title(self,action,choice,index):
         if action!='activate':return
+        if choice=='continue':return self.load_slot(AUTO_SAVE)
         if choice=='play':self.enter_menu('players')
         elif choice=='settings':self.menu.origin='title';self.enter_menu('settings')
         elif choice=='load':
@@ -290,8 +348,11 @@ class MenuFlow:
         elif choice=='quit':self.quit_requested=True
 
     def _menu_pause(self,action,choice,index):
+        if action=='right':self.menu.selected['pause']=row('pause','achievements');return
+        if action=='left' and choice=='achievements':self.menu.selected['pause']=0;return
         if action!='activate':return
         if choice=='resume':self.resume_from_menu()
+        elif choice=='achievements':self.menu.achievements.open(self)
         elif choice=='settings':self.menu.origin='pause';self.enter_menu('settings')
         elif choice=='load':
             if not self.saves_available():return self.no_save_yet()
@@ -363,6 +424,8 @@ class MenuFlow:
         else:return self.save_slot(index)
 
     def _menu_load(self,action,choice,index):
+        if action=='right' and choice=='slot' and self.menu.slots[index].status=='ready':
+            self.menu.achievements.open(self,index);return
         if action!='activate':return
         if choice=='back':self.enter_menu(self.menu.origin);return
         if self.menu.origin=='pause' and self.menu.slots[index].status=='ready':
@@ -393,7 +456,7 @@ class MenuFlow:
             self.gamepads.rumble_enabled=not self.gamepads.rumble_enabled
             if not self.gamepads.rumble_enabled:self.gamepads.stop_rumble()
             self.save_settings()
-        elif choice=='fps':self.show_fps=not self.show_fps;self.save_settings()
+        elif choice=='fps':self.step_fps(offset)
         elif choice in ('sound','music'):
             if activate:self.toggle_sound() if choice=='sound' else self.toggle_music()
             else:self.adjust_volume(choice,offset)
@@ -407,7 +470,7 @@ class MenuFlow:
         elif activate and choice=='back':self.enter_menu(self.menu.origin)
 
     def save_slot(self,index):
-        if not self.can_save():return False
+        if index==AUTO_SAVE or not self.can_save():return False
         try:self.saves.write(index,capture_save(self))
         except (OSError,ValueError,TypeError):
             self.enter_menu('save');self.menu.message='Échec de la sauvegarde. La case précédente est conservée.'
@@ -420,7 +483,8 @@ class MenuFlow:
             return True
 
     def load_slot(self,index):
-        slot=self.saves.read(index)
+        automatic=index in (SLOT_COUNT,AUTO_SAVE)
+        slot=self.saves.read(AUTO_SAVE if automatic else index)
         if slot.status!='ready':
             self.menu.refresh_slots(self)
             self.menu.message='Cette case est vide ou ne peut pas être chargée.'
@@ -430,8 +494,9 @@ class MenuFlow:
             self.menu.message='Impossible de charger cette sauvegarde.'
             return False
         self.pending_world_intro=False
-        self.settings.quick_slot=index
-        self.save_settings()
+        if not automatic:
+            self.settings.quick_slot=index
+            self.save_settings()
         if slot.data.get('between_levels',False):
             self.state='win';self.continue_or_restart()
         else:self.resume_from_menu()
@@ -483,7 +548,7 @@ class MenuFlow:
             draw.rect(self.canvas,(34,52,58) if selected else (15,34,42),rect)
             draw.rect(self.canvas,GOLD if selected else (58,76,80),rect,1)
             unavailable=ACTIONS['game_over'][index]=='load' and not self.menu.has_saves()
-            self.text(label,rect.center,21,DISABLED if unavailable else GOLD if selected else WHITE,center=True,max_width=rect.w-24)
+            self.text(confirm_label(self,label) if selected else label,rect.center,21,DISABLED if unavailable else GOLD if selected else WHITE,center=True,max_width=rect.w-24,translated=selected)
         if self.menu.message:self.text(self.menu.message,(VIEW_W/2,566),16,GOLD,center=True,max_width=VIEW_W-100)
 
     def game_over_action(self,action):
@@ -502,12 +567,13 @@ class MenuFlow:
         if choice=='main_menu':
             # Like the pause's main menu: the high score page, if any, leads to the title.
             self.menu.selected['title']=0
-            if not self.offer_high_score('title'):self.run_score_handled=True;self.enter_menu('title')
-            self.menu_sound('confirm');return
+            if not self.offer_high_score('title'):
+                self.run_score_handled=True;self.enter_menu('title');self.menu_sound('confirm')
+            return
         # The lost run's high score is recorded first, as for a new game:
         # its page comes back here, still on « Charger une partie ».
-        if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id):
-            self.claim_high_score('game_over');self.menu_sound('confirm');return
+        if not self.cheats and not self.time_assisted and not self.run_score_handled and self.high_scores.qualifies(self.score,self.run_id,self.difficulty):
+            self.claim_high_score('game_over');return
         self.run_score_handled=True
         if not self.saves_available():
             self.no_save_yet();self.cache_text(self.menu.message,16,GOLD);self.menu_sound('denied');return

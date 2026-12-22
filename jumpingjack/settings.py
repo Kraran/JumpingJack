@@ -4,11 +4,13 @@ import ctypes
 import locale
 import os
 from dataclasses import asdict,dataclass,field
+from enum import IntEnum
 from jumpingjack.input_bindings import defaults as default_controls,validated as validated_controls
 from jumpingjack.atomic_io import write_text
 from pathlib import Path
 from jumpingjack.localization import CODES
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES
+from jumpingjack.pad_prompts import CONTROLLER_TYPES
 
 
 def system_locale():
@@ -50,12 +52,18 @@ def detected_settings(**options):
     return settings
 
 
+class FpsMode(IntEnum):
+    HIDDEN=0
+    NORMAL=1
+    FULL=2
+
+
 @dataclass
 class Settings:
     fullscreen:bool=True
     sound:bool=True
     rumble:bool=True
-    show_fps:bool=False
+    show_fps:FpsMode=FpsMode.HIDDEN
     language:str='fr'
     music:bool=True
     sound_volume:int=100
@@ -64,8 +72,12 @@ class Settings:
     vsync:bool=True
     controls:dict=field(default_factory=default_controls)
     quick_slot:int=0
-    # Initials of the last player who started a game, offered first on the next one.
+    # Solo shares player one's name and leaves player two's suggestion intact.
     last_player:str=''
+    last_player_p2:str=''
+    last_character:str='jack'
+    last_character_p2:str='jenny'
+    controller_type:str='auto'
 
     @classmethod
     def load(cls,path):
@@ -74,16 +86,25 @@ class Settings:
             values=json.loads(Path(path).read_text(encoding='utf-8'))
             if not isinstance(values,dict):raise ValueError('settings.json ne contient pas un objet JSON')
             options={key:value for key,value in values.items()
-                     if key in ('fullscreen','sound','rumble','show_fps','music','vsync') and type(value) is bool}
+                     if key in ('fullscreen','sound','rumble','music','vsync') and type(value) is bool}
+            # Old JSON booleans map directly to Hidden and Normal.
+            fps=values.get('show_fps')
+            if type(fps) in (bool,int) and fps in range(len(FpsMode)):
+                options['show_fps']=FpsMode(fps)
             for key in ('sound_volume','music_volume'):
                 value=values.get(key)
                 if type(value) is int:options[key]=max(0,min(100,value))
             bezel=values.get('bezel')
             if isinstance(bezel,str) and bezel in BEZEL_MODES:options['bezel']=bezel
+            if values.get('controller_type') in CONTROLLER_TYPES:
+                options['controller_type']=values['controller_type']
             options['controls']=validated_controls(values.get('controls'))
             if type(values.get('quick_slot')) is int and 0<=values['quick_slot']<5:options['quick_slot']=values['quick_slot']
             from jumpingjack.high_scores import valid_initials
-            if valid_initials(values.get('last_player')):options['last_player']=values['last_player']
+            for key in ('last_player','last_player_p2'):
+                if valid_initials(values.get(key)):options[key]=values[key]
+            for key in ('last_character','last_character_p2'):
+                if values.get(key) in ('jack','jenny'):options[key]=values[key]
             if 'language' not in values:return detected_settings(**options)
             if isinstance(values['language'],str) and values['language'] in CODES:
                 options['language']=values['language'];return cls(**options)

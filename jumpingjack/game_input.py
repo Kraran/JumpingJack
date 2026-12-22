@@ -8,6 +8,8 @@ from jumpingjack.gamepad import merge_axis
 from jumpingjack.localization import fill
 from jumpingjack.gpu_render import SCALE
 from jumpingjack.menu import PAGES as MENU_PAGES
+from jumpingjack import name_keyboard
+from jumpingjack.pad_prompts import pad_style
 from jumpingjack.rendering import integer_viewport
 from jumpingjack.time_control import SPEED as TIME_SPEED
 
@@ -18,6 +20,14 @@ GOLD=(237,194,105)
 
 
 class GameInput:
+    @property
+    def pad(self):return self._pad
+
+    @pad.setter
+    def pad(self,snapshot):
+        self._pad=snapshot
+        self.bindings.style=pad_style(snapshot.name,self.settings.controller_type)
+
     def update_menu_hold(self,dt,keys,mouse_down=False):
         if self.menu.hold.source is None:return
         if self.state not in MENU_PAGES:self.menu.hold.cancel();return
@@ -34,18 +44,24 @@ class GameInput:
 
     def menu_key(self,key,text='',mods=0,repeat=False):
         if self.system_key(key,mods):return
+        if self.state=='achievements' and key==pg.K_m:
+            if not repeat:self.menu_action('medals')
+            return
         if self.state=='win':
             for binding,action in (('menu_left','left'),('menu_right','right'),('menu_up','up'),('menu_down','down'),('confirm','activate'),('cancel','back')):
                 if self.bindings.key(binding,key,mods):self.results_action(action);break
             return
         if self.state=='controls':self.menu.controls.key(self,key,mods=mods);return
         if self.state=='initials':
-            if key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_SPACE):self.initials_action('submit')
+            if key in (pg.K_RETURN,pg.K_KP_ENTER):self.initials_action('submit')
+            elif key==pg.K_SPACE:self.initials_action(' ')
             elif key==pg.K_ESCAPE:self.cancel_initials()
-            elif key==pg.K_BACKSPACE:self.initials.index=max(0,self.initials.index-1);self.menu_sound('back')
+            elif key==pg.K_BACKSPACE:self.initials_action('backspace')
             elif key in (pg.K_LEFT,pg.K_RIGHT,pg.K_UP,pg.K_DOWN):
                 self.initials_action({pg.K_LEFT:'left',pg.K_RIGHT:'right',pg.K_UP:'up',pg.K_DOWN:'down'}[key])
-            elif self.initials.type_letter(text or pg.key.name(key)):self.menu_sound('move')
+            else:
+                char=text or pg.key.name(key)
+                if len(char)==1:self.initials_action(char)
             return
         if self.state=='title':
             character=text or ({getattr(pg,f'K_KP{i}'):str(i) for i in range(10)}.get(key,pg.key.name(key)))
@@ -99,6 +115,7 @@ class GameInput:
             self.pad=pad
             if not self.menu.controls.mode and self.system_pad(pad):return
             self.menu.controls.pad(self,pad);return
+        previous_inputs=self.pad.raw_inputs
         lost=pad.disconnected or (self.pad.connected and not pad.connected)
         if lost:self.menu.hold.cancel()
         reconnected=pad.connected and not self.pad.connected and self.controller_lost
@@ -111,6 +128,14 @@ class GameInput:
             self.menu.selected['pause']=0;self.enter_menu('pause')
             self.controller_lost=True
             return
+        if self.state=='initials' and not pad.actions_held.intersection(('quick_save','quick_load')):
+            # One edit per press, even if the player holds the button down.
+            pressed=pad.raw_inputs-previous_inputs
+            _,_,(erase,space)=self.bindings.style
+            if f'b:{erase}' in pressed:
+                self.initials_action('erase');return
+            if f'b:{space}' in pressed:
+                self.initials_action(' ');return
         if self.system_pad(pad):return
         if pad.time_direction and self.state in ('play','win','game_over') and (pad.time_direction<0 or self.state!='play'):
             # A temporal chord must not also move, restart, pause or acknowledge
@@ -144,7 +169,8 @@ class GameInput:
             if pad.start_pressed:self.initials_action('submit')
             elif pad.confirm_pressed or pad.jump_pressed and not pad.menu_axis and not pad.mapped:self.initials_action('next')
             elif pad.cancel_pressed or pad.back_pressed and not pad.mapped:self.initials_action('back')
-            elif not waiting and direction!=(0,0) and direction!=self.initials.direction:
+            elif not waiting and direction!=(0,0) and (direction!=self.initials.direction or self.time>=self.initials.next_repeat):
+                self.initials.next_repeat=self.time+(.38 if direction!=self.initials.direction else .12)
                 self.initials_action(('down' if direction[0]>0 else 'up') if direction[0] else ('right' if direction[1]>0 else 'left'))
             self.initials.direction=direction
             return
@@ -155,7 +181,9 @@ class GameInput:
             selected=self.menu.selected[self.state]
             adjust=self.menu.pad_move(self.state,pad.menu_axis,horizontal,self.time)
             if selected!=self.menu.selected[self.state]:self.menu_sound('move')
-            if adjust:self.menu_action('right' if horizontal>0 else 'left')
+            if adjust and self.state=='character' and pad.menu_axis:
+                self.menu_action('down' if pad.menu_axis>0 else 'up')
+            elif adjust:self.menu_action('right' if horizontal>0 else 'left')
             if pad.confirm_pressed or (pad.start_pressed and not pad.mapped) or (pad.jump_pressed and not pad.menu_axis and not pad.mapped):
                 self.menu_action('activate',source=('pad','start' if pad.start_pressed else 'confirm'))
             return
@@ -182,8 +210,17 @@ class GameInput:
         if action=='capture':self.screenshots.request()
         elif action=='fullscreen':self.toggle_fullscreen()
         elif action=='sound':self.toggle_sound()
-        elif action=='stats':self.show_stats=not self.show_stats
-        elif action=='fps':self.show_fps=not self.show_fps;self.save_settings()
+        elif action=='stats':
+            self.show_stats=not self.show_stats
+            self.diagnostic_time=-1.
+        elif action=='fps':self.step_fps(1)
+
+    def step_fps(self,offset):
+        from jumpingjack.settings import FpsMode
+        self.show_fps=FpsMode((self.show_fps+offset)%len(FpsMode))
+        self.show_stats=False
+        self.fps_updated=self.diagnostic_time=-1.
+        self.save_settings()
 
     def advance_simulation(self,dt,axis=0,held=False,down=False,activity=False):
         mode=self.timeline.requested_mode(self)
@@ -257,15 +294,28 @@ class GameInput:
                 elif e.type==pg.MOUSEMOTION and self.menu.drag_volume(self,self.menu_pointer(e.pos)):
                     pass
                 elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.state in (*MENU_PAGES,'win'):
-                    if self.state=='initials' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
-                        for index,rect in enumerate(self.menu.initials_boxes()):
-                            if rect.collidepoint(self.menu_pointer(e.pos)):
-                                self.initials.index=index;self.menu_sound('move')
+                    if self.state=='character' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                        from jumpingjack.difficulty import MODES
+                        for mode,box in zip(MODES,self.menu.difficulty_boxes()):
+                            if box.collidepoint(self.menu_pointer(e.pos)):
+                                self.new_difficulties[len(self.new_names)]=mode
+                                self.menu_sound('difficulty_'+mode)
+                    if self.state=='initials':
+                        point=self.menu_pointer(e.pos)
+                        for index,rect in enumerate(name_keyboard.BOXES):
+                            if rect.collidepoint(point):
+                                if index!=self.initials.index and e.type==pg.MOUSEMOTION:self.menu_sound('cursor')
+                                self.initials.index=index
+                                if e.type==pg.MOUSEBUTTONDOWN and e.button==1:self.initials_action('next')
+                                break
+                        continue
                     selected=self.menu.selected[self.state]
                     hovered=self.menu.pointer(self.state,self.menu_pointer(e.pos))
                     if e.type==pg.MOUSEMOTION and hovered and selected!=self.menu.selected[self.state]:self.menu_sound('move')
                     if hovered and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
-                        if not self.menu.click_volume(self,self.menu_pointer(e.pos)):
+                        if self.state=='load' and self.menu.achievement_link(self.menu_pointer(e.pos)):
+                            self.menu_action('right')
+                        elif not self.menu.click_volume(self,self.menu_pointer(e.pos)):
                             self.menu_action('activate',source=('mouse',0))
                         else:self.menu_sound('move')
                 elif e.type==pg.KEYDOWN:
@@ -279,7 +329,7 @@ class GameInput:
                     if getattr(e,'repeat',False) and any(self.bindings.key(a,e.key,mods) for a in ('fullscreen','sound','capture','fps','stats','restart')):continue
                     if (self.state=='initials' and getattr(e,'repeat',False)
                             and e.key not in (pg.K_LEFT,pg.K_RIGHT,pg.K_UP,pg.K_DOWN,pg.K_BACKSPACE)):continue
-                    if self.bindings.key('capture',e.key,mods):
+                    if self.state!='initials' and self.bindings.key('capture',e.key,mods):
                         if not getattr(e,'repeat',False):self.screenshots.request()
                         continue
                     if self.state=='travel' and (self.bindings.key('confirm',e.key,mods) or self.bindings.key('cancel',e.key,mods)):
@@ -342,11 +392,18 @@ class GameInput:
                 self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             if self.quit_requested:running=False
             mode=self.advance_simulation(dt,axis,held,down,any(keys))
+            self.achievements.tick(dt,self)
             self.update_world_loading()
             self.update_cursor(time.perf_counter())
             self.draw(self.acc/STEP if self.state=='play' and mode>=0 else 1)
             count+=1
             if frames and count>=frames:running=False
         if screenshot:pg.image.save(self.capture(),str(screenshot))
+        medal=getattr(self,'quit_medal',None)
+        if medal is not None and not self.headless:
+            deadline=time.perf_counter()+.85
+            while time.perf_counter()<deadline and medal.get_sound() is self.sounds.get('veteran_medal'):
+                pg.event.pump()
+                pg.time.wait(10)
         self.close()
 

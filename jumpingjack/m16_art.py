@@ -8,6 +8,7 @@ from jumpingjack.sobek import BOSS_FOOT,DAIS
 from jumpingjack.sobek_art import SobekArt
 from jumpingjack.sobek_shield import frame_key
 from jumpingjack.m16 import geometry,LASER_WARNING,SUMMON_WARNING
+from jumpingjack.tower_lights import ArenaLights
 
 class M16Art(SobekArt):
     @classmethod
@@ -18,6 +19,7 @@ class M16Art(SobekArt):
         common=SobekArt.load(assets);root=assets/'m16'
         self.health_images=common.health_images;self.fire_impacts=common.fire_impacts
         self.plate=load_image(str(root/'arena.png')).convert()
+        self.lights=ArenaLights(self.plate)
         self.dais=load_image(str(root/'dais.png')).convert_alpha()
         self.bank=load_image(str(root/'atlas.png')).convert_alpha()
         self.synthesis=load_image(str(root/'synthesis.png')).convert_alpha()
@@ -28,7 +30,7 @@ class M16Art(SobekArt):
         self.explosions=[load_image(str(root/f'explosion-{i}.png')).convert_alpha() for i in range(self.fx_meta['pages'])]
         self.spark_bank=load_image(str(root/'laser-sparks.png')).convert_alpha()
         self.spark_meta=json.loads((root/'laser-sparks.json').read_text(encoding='utf-8'))
-        self.meta=geometry();self.images=[self.plate,self.dais,self.bank,self.synthesis,self.eyes,self.laser_profile,self.damage_arcs,self.spark_bank,*self.explosions]
+        self.meta=geometry();self.images=[self.plate,self.dais,self.bank,self.synthesis,self.eyes,self.laser_profile,self.damage_arcs,self.spark_bank,*self.explosions,*self.lights.images]
 
     def sparks(self,canvas,boss,alpha):
         data=self.spark_meta;size=data['cell']
@@ -38,8 +40,9 @@ class M16Art(SobekArt):
             canvas.native.blit(self.spark_bank,(px-size//2,py-size//2,size,size),
                                (i%data['columns']*size,i//data['columns']*size,size,size))
 
-    def background(self,canvas):
+    def background(self,canvas,time=0):
         canvas.native.blit(self.plate,(0,0,1920,1080))
+        self.lights.draw(canvas.native,time)
         canvas.native.blit(self.dais,(round(DAIS[0]*SCALE),round(DAIS[1]*SCALE)-10,780,160))
 
     def platform(self,canvas,p,city):

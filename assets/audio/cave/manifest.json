@@ -183,6 +183,15 @@
       "loop": false,
       "peak_dbfs": -8.150235311311707,
       "bytes": 28767
+    },
+    {
+      "name": "knight_destruction",
+      "source_pcm_sha256": "f52e8a45b924d3a14858af90154f957b17990975d1356d5c16bf4b3fb7a42fb5",
+      "source_seconds": 0.9987301587301587,
+      "seconds": 1.7187074829931972,
+      "loop": false,
+      "peak_dbfs": -8.825484148916324,
+      "bytes": 26712
     }
   ]
 }

@@ -161,6 +161,18 @@ def effects():
     impacts.save(OUT/'impacts.png')
 
 
+def medusa_disk(pose):
+    # The painted rim is a tilted ellipse. Sample just inside the gold
+    # so neither transparent fringe nor the tunic enters the rigid disk.
+    metal=pose.convert('RGB').transform((160,160),Image.Transform.AFFINE,
+        (62/78,-4/78,202.5-80*58/78,0,67/78,331.5-80*67/78),
+        Image.Resampling.BICUBIC)
+    y,x=np.mgrid[:160,:160]
+    coverage=np.clip(78.5-np.hypot(x-79.5,y-79.5),0,1)
+    metal.putalpha(Image.fromarray(np.rint(coverage*255).astype('uint8')))
+    return metal
+
+
 def prepare():
     pg.init();pg.display.set_mode((1,1))
     sheet=Image.open(OUT/'guard-source-v2.png').convert('RGBA');poses=[]
@@ -178,13 +190,37 @@ def prepare():
     # The low guard's painted shield hides this region in its source image.
     stable=arrays[-1]
     dynamic=Image.new('L',CELL);ImageDraw.Draw(dynamic).polygon([(115,128),(264,128),(282,210),(277,416),(105,416)],fill=255)
-    dm=np.asarray(dynamic.filter(ImageFilter.GaussianBlur(2)))/255;dm[:125]=0
+    dm=np.asarray(dynamic.filter(ImageFilter.GaussianBlur(2)))/255
+    # The five painted chins differ by up to 18 px. Keep the entire beard
+    # on the portrait layer. The highest key already contains a painted
+    # shield rim below the beard. The middle key exposes the collar and
+    # shoulder together, seven pixels to the right of the portrait.
+    collar=np.clip((Y-126)/6,0,1)*np.clip((281-X)/13,0,1)*np.clip((191-Y)/8,0,1)
+    stable=stable.copy()
+    mix=collar[:191,:281,None]
+    stable[:191,:281]=stable[:191,:281]*(1-mix)+arrays[2][:191,7:288]*mix
+    # The low guard exposes the full chest and belt. Register them once
+    # under the collar, fading into the raised guard's unobstructed skirt.
+    torso=np.clip((Y-163)/9,0,1)*np.clip((293-X)/18,0,1)
+    torso*=np.clip((X-215)/9,0,1)
+    torso*=np.clip((np.minimum(286,263+(X-226)*.55)-Y)/10,0,1)
+    mix=torso[:286,:293,None]
+    stable[:286,:293]=stable[:286,:293]*(1-mix)+arrays[0][:286,13:306]*mix
+    # Confine the morph to the shield arm, following the armpit and cape.
+    arm_edge=np.interp(Y,[177,198,219],[224,234,231])
+    dm*=np.clip((Y-164)/17,0,1)*np.clip((arm_edge-X)/7,0,1)
+    # Register the upper arm to the same shoulder, easing out before the elbow.
+    for pose,shift in zip(arrays,(18,14,7,2,0)):
+        if not shift:continue
+        weight=np.clip((223-Y[:223,:282])/53,0,1)*np.clip((282-X[:223,:282])/18,0,1)
+        sx=X[:223,:282]+shift*weight
+        x0=sx.astype('int32');fraction=(sx-x0)[...,None]
+        yy=np.arange(223)[:,None]
+        pose[:223,:282]=pose[yy,x0]*(1-fraction)+pose[yy,x0+1]*fraction
     dm*=np.clip((LOWER_BODY-Y)/10,0,1)
     # Metal remains one rigid painted disk while whole anatomical arm poses
     # are morphed behind it. The Medusa face never stretches or crossfades.
-    metal=poses[0].crop((134,263,274,403));circle=Image.new('L',(140,140));ImageDraw.Draw(circle).ellipse((1,1,138,138),fill=255)
-    metal.putalpha(Image.fromarray(np.minimum(np.asarray(metal.getchannel('A')),np.asarray(circle))))
-    metal=metal.resize((160,160),Image.Resampling.LANCZOS)
+    metal=medusa_disk(poses[0])
     frames={};atlas=Image.new('RGBA',(520*8,500*10));index=0;guards=[];lower_body_changes=[];bodies=[];shields=[]
     def add(key,image,shield=None):
         nonlocal index
@@ -210,6 +246,9 @@ def prepare():
                 for (p,v,imp),(r,w,_) in zip(features[segment],features[segment+1])]
         a=warp(arrays[segment],features[segment],target);b=warp(arrays[segment+1],features[segment+1],target)
         image=picture(stable*(1-dm[...,None])+(a*(1-u)+b*u)*dm[...,None])
+        # The arm warp can pull fragments of the painted keys outside the
+        # disk. Only the rigid shield occupies this strip above the cape.
+        image.paste((0,0,0,0),(0,0,166,LOWER_BODY))
         cx,cy=np.array(centers[segment])*(1-u)+np.array(centers[segment+1])*u
         shield=Image.new('RGBA',CELL);shield.alpha_composite(metal,(round(cx-80),round(cy-80)))
         bodies.append(image.copy());shields.append(shield)

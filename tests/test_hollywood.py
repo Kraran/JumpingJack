@@ -68,6 +68,104 @@ class HollywoodIntegrationTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close();cls.temporary.cleanup()
     def setUp(self):self.g.new_game()
 
+    def test_boulevard_lights_move_with_facades_and_foreground(self):
+        art=self.g.hollywood_art;canvas=self.g.canvas
+        self.assertTrue(all(image in art.images for image in art.boulevard_lights.images))
+        def sample(camera,time,area):
+            canvas.native.begin()
+            # Isolate the faded lights from the hills visible through the facades.
+            with patch.object(canvas.native,'blit'):
+                art.background(canvas,camera,17,0,time)
+            return pg.image.tobytes(canvas.native.capture().subsurface(area),'RGB')
+        # A 50-unit camera movement shifts buildings by 36 pixels and props by 75.
+        for camera,area,shift in ((1400,(840,490,250,15),36),(4000,(108,630,24,36),36),
+                                  (8000,(300,570,260,15),36),(12000,(1610,742,18,35),36),
+                                  (0,(212,800,24,30),75),(11400,(866,651,22,32),75)):
+            with self.subTest(camera=camera):
+                initial=sample(camera,0,area)
+                self.assertNotEqual(initial,sample(camera,1.65,area))
+                self.assertEqual(initial,sample(camera+50,0,pg.Rect(area).move(-shift,0)))
+
+    def test_backlot_lights_follow_the_sets_and_near_stage_door(self):
+        art=self.g.hollywood_art;canvas=self.g.canvas
+        self.assertTrue(all(image in art.images for image in art.backlot_lights.images))
+        def sample(camera,time,area):
+            canvas.native.begin()
+            with patch.object(canvas.native,'blit'):
+                art.background(canvas,camera,18,0,time)
+            return pg.image.tobytes(canvas.native.capture().subsurface(area),'RGB')
+        # Saloon, western window, projector beam, balcony, arch, workshop and exit.
+        for camera,x,y,shift in ((0,446,598,36),(2000,595,666,36),(4400,714,413,36),
+                                 (6000,511,648,36),(8000,1170,486,36),
+                                 (11700,1531,350,36),(13050,923,510,75)):
+            with self.subTest(camera=camera):
+                area=pg.Rect(x-15,y-15,30,30)
+                initial=sample(camera,0,area)
+                self.assertNotEqual(initial,sample(camera,1.3,area))
+                self.assertEqual(initial,sample(camera+50,0,area.move(-shift,0)))
+
+    def test_soundstage_lights_follow_wall_and_sets_at_different_speeds(self):
+        art=self.g.hollywood_art;canvas=self.g.canvas
+        def sample(camera,time,area):
+            canvas.native.begin()
+            with patch.object(canvas.native,'blit'):
+                art.background(canvas,camera,19,0,time)
+            return pg.image.tobytes(canvas.native.capture().subsurface(area),'RGB')
+        # Wall lamp, palace lantern, star, console, projector and miniature street.
+        for camera,x,y,shift in ((3300,804,286,18),(0,554,456,36),(3300,553,597,36),
+                                 (3300,725,727,36),(5600,1000,364,36),(8500,277,666,36)):
+            with self.subTest(camera=camera):
+                area=pg.Rect(x-10,y-10,20,20)
+                initial=sample(camera,0,area)
+                self.assertNotEqual(initial,sample(camera,1.3,area))
+                self.assertEqual(initial,sample(camera+50,0,area.move(-shift,0)))
+        # Clear sky inside the open door, above the projector beam.
+        opening=pg.Rect(270,350,240,40)
+        self.assertEqual(sample(5600,0,opening),sample(5600,1.3,opening))
+
+    def test_cockpit_needles_and_radar_follow_the_ship_and_game_clock(self):
+        from jumpingjack.cockpit_instruments import GAUGES
+        art=self.g.hollywood_art;canvas=self.g.canvas
+        cockpit=art.backlot_lights.cockpit
+        self.assertTrue(all(image in art.images for image in cockpit.images))
+        blit=canvas.native.blit
+        def instruments_only(image,*args):
+            if image in cockpit.images:blit(image,*args)
+        def panel(camera,time):
+            canvas.native.begin()
+            with patch.object(canvas.native,'blit',side_effect=instruments_only),patch.object(canvas.native,'blit_faded'),\
+                 patch('pygame.transform.smoothscale',side_effect=AssertionError):
+                art.background(canvas,camera,19,0,time)
+            left=cockpit.x-art.layers[19][-1].offset(camera)
+            return canvas.native.capture().subsurface((left,cockpit.y,1680,537))
+        def pixels(frame,area):return pg.image.tobytes(frame.subsurface(area),'RGB')
+        a=panel(3300,0);b=panel(3300,.8)
+        radar=(808,331,62,48)
+        self.assertNotEqual(pixels(a,radar),pixels(b,radar))
+        self.assertEqual(pixels(a,radar),pixels(panel(3300,3.2),radar))
+        moved=panel(3350,0)
+        for area in [radar]+[(x-9,y-9,18,18) for x,y,*_ in GAUGES]:
+            self.assertEqual(pixels(a,area),pixels(moved,area))
+            self.assertNotEqual(pixels(a,area),pixels(b,area))
+
+    def test_hillside_lights_follow_their_own_planes(self):
+        art=self.g.hollywood_art;canvas=self.g.canvas
+        lights=art.hillside_lights
+        self.assertTrue(all(image in art.images for image in lights.images))
+        self.assertEqual(len(pg.mask.from_surface(lights.letters).connected_components(1500)),9)
+        def sample(camera,time,area):
+            canvas.native.begin()
+            with patch.object(canvas.native,'blit'):
+                art.background(canvas,camera,20,0,time)
+            return pg.image.tobytes(canvas.native.capture().subsurface(area),'RGB')
+        # A camera step of 50 shifts the foreground, sign and panorama by 75, 18 and 6.
+        for camera,area,shift in ((0,(555,450,34,32),75),(1950,(665,633,32,36),75),
+                                  (13000,(265,270,35,90),18),(0,(1050,825,500,165),6)):
+            with self.subTest(camera=camera):
+                initial=sample(camera,2,area)
+                self.assertNotEqual(initial,sample(camera,0,area))
+                self.assertEqual(initial,sample(camera+50,2,pg.Rect(area).move(-shift,0)))
+
     def test_studio_landmarks_are_unique_fixed_and_resident(self):
         art=self.g.hollywood_art;studios=art.studios
         self.assertEqual([r[0] for r in studios.landmarks[18]],

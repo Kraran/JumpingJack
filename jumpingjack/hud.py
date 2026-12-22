@@ -1,11 +1,13 @@
 """In-game HUD drawing for Game: panel, counters, score, gauges and diagnostics."""
 from __future__ import annotations
 import time
+import pygame as pg
+from jumpingjack.settings import FpsMode
+from jumpingjack.best_times import clock_text,centiseconds
 from jumpingjack import bavaria_levels,greece_levels,hollywood_levels,new_york_levels,secret_crypt,sewer_levels
 from jumpingjack import hud_layout
 from jumpingjack.attract import NOTICE as ATTRACT_NOTICE
 from jumpingjack.balance import cycle_multiplier
-from jumpingjack.energy import RAY_COST
 from jumpingjack.gpu_render import DESIGN,SCALE
 from jumpingjack.level_bonus import sample as sample_life_bonus
 from jumpingjack.lives import life_position
@@ -31,23 +33,64 @@ class Hud:
             left=x+pixel(font.size(txt[:index])[0]*factor)
             self.native_canvas.blit(s,(left-pad,y-pad,width+pad*2,height+pad*2))
 
+    def draw_performance(self):
+        # F3 temporarily toggles the detailed panel without changing the saved mode.
+        if (self.show_fps==FpsMode.FULL)!=self.show_stats:self.draw_diagnostics()
+        elif self.show_fps==FpsMode.NORMAL:self.draw_fps()
+
     def draw_diagnostics(self):
         now=time.perf_counter()
         if now-self.diagnostic_time>=.25:
-            status=self.presentation
-            frames=sorted(self.frame_intervals)
-            fps=len(frames)/sum(frames) if frames and sum(frames)>0 else 0
-            p95=frames[min(len(frames)-1,int(len(frames)*.95))]*1000 if frames else 0
-            hz=f'{status.refresh_hz} Hz' if status.refresh_known else '60 Hz (repli)'
-            sync='VSync SDL active' if status.vsync else 'Cadence logicielle'
-            width,height=self.output_size()
-            self.diagnostic_lines=(f'{fps:.1f} FPS  |  P95 {p95:.2f} ms  |  Écran {hz}',
-                f'{sync}  |  {status.renderer}  |  {width} × {height}  |  Physique 120 Hz',
-                f'{"Composition GPU" if self.native_canvas.gpu else "Repli CPU"}  |  {len(self.native_canvas.textures)} textures  |  Pixels Full HD entiers  |  Héros {self.animation_bank.pose_count if self.animation_bank else 8} poses',
-                'Parallaxe : 0,08 / 0,24 / 0,48  |  Une caméra / une interpolation')
+            self.update_diagnostics()
             self.diagnostic_time=now
-        self.canvas.blit(self.diagnostic_panel,(20,140))
-        for i,line in enumerate(self.diagnostic_lines):self.text(line,(30,146+i*25),16)
+        self.canvas.blit_native(self.diagnostic_panel,(922,134))
+
+    def update_diagnostics(self):
+        status=self.presentation
+        fr=self.settings.language=='fr'
+        times=[t*1000 for t in self.frame_intervals if t>0]
+        ordered=sorted(times)
+        def mean(samples):return sum(samples)/len(samples) if samples else 0.
+        def percentile(p):return ordered[(len(ordered)*p-1)//100] if ordered else 0.
+        avg=mean(times)
+        hz=status.refresh_hz or 60
+        target=1000/hz
+        width,height=self.output_size()
+        native=self.native_canvas
+        backend='GPU' if native.gpu else 'CPU'
+        sync='VSync' if status.vsync else ('Limiteur' if fr else 'Pacer')
+        rate=f'{hz} Hz' if status.refresh_known else f'~{hz} Hz'
+        cpu=mean(self.submission_times)*1000
+        present=mean(self.present_times)*1000
+        fps=f'{1000/avg:.1f} FPS' if avg else '— FPS'
+        self.diagnostic_lines=(
+            fps,
+            f'{avg:.2f} ms  /  {target:.2f} ms',
+            f'P95  {percentile(95):.2f} ms     P99  {percentile(99):.2f} ms     Max  {percentile(100):.2f} ms',
+            f'{"Rendu" if fr else "Draw"} CPU  {cpu:.2f} ms     {"Présentation" if fr else "Present"}  {present:.2f} ms',
+            f'{width} × {height}   ·   {rate}   ·   {sync}   ·   {"Physique" if fr else "Physics"} 120 Hz',
+            f'{backend}  {status.renderer}   ·   {native.draw_calls} {"appels" if fr else "draws"}   ·   {len(native.textures)} textures')
+        # Redraw one native-resolution surface only four times a second.
+        panel=self.diagnostic_panel
+        native.evict([panel])
+        panel.fill((8,26,34,232))
+        pg.draw.rect(panel,(95,128,134),panel.get_rect(),1)
+        def line(index,x,y,size,color,limit,right=False):
+            image=self.font(size).render(self.diagnostic_lines[index],True,color)
+            if image.get_width()>limit:
+                image=pg.transform.smoothscale(image,(limit,image.get_height()))
+            panel.blit(image,(x-image.get_width() if right else x,y))
+        white=(244,238,218)
+        line(0,15,6,20,GOLD,210)
+        line(1,494,14,14,white,262,True)
+        graph=pg.Rect(15,51,480,52)
+        pg.draw.rect(panel,(4,15,22),graph)
+        for i,ms in enumerate(reversed(times[-120:])):
+            height=max(1,min(graph.h,round(ms/target*graph.h/2)))
+            color=(91,208,184) if ms<=target*1.1 else GOLD if ms<target*1.5 else (254,117,95)
+            pg.draw.rect(panel,color,(graph.right-4*(i+1),graph.bottom-height,3,height))
+        pg.draw.line(panel,(184,201,207),graph.midleft,graph.midright)
+        for i in range(2,6):line(i,15,111+30*(i-2),13,white if i<4 else (188,211,213),480)
 
     def draw_fps(self):
         now=time.perf_counter()
@@ -64,6 +107,12 @@ class Hud:
 
     def hud(self,alpha=1.):
         self.canvas.blit_native(self.hud_panel,(0,0))
+        seconds=self.timer_seconds()
+        if seconds is not None:
+            timer=clock_text(centiseconds(seconds))
+            self.results_art.icon(self,'time',(391,30),True)
+            width=min(110,self.font(20).size(timer)[0]/SCALE)
+            self.counter_text(timer,(391-width/2,50),20,GOLD,max_width=110)
         self.draw_control_notice()
         if self.hotseat is not None:
             self.text(f'JOUEUR {self.hotseat.active+1}',(180,108),23,GOLD,True,True,max_width=300,outlined=True)
@@ -128,7 +177,7 @@ class Hud:
             self.text('Stick / ← →  Bouger    A / Espace  Saut    Bas / S  Accroupir    RT / B / F  Tir    Maintenir A  Planer',(VIEW_W/2,682),16,center=True,max_width=1040)
 
     def draw_solar_gauge(self,alpha=1.,low=None):
-        if low is None:low=self.energy.value<RAY_COST
+        if low is None:low=self.energy.value<self.energy.ray_cost
         color=(247,144,65) if low else GOLD
         animation_time=self.previous_elapsed+(self.elapsed-self.previous_elapsed)*max(0.,min(1.,alpha))
         self.solar_gauge.draw(self.canvas,self.energy.fraction(alpha),animation_time,low)

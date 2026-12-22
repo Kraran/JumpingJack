@@ -85,13 +85,13 @@ class SecretCaveGame:
             state.update(active=True,parent=parent)
             if beach is None:
                 self.secret_malibu=state
-                self.reset(preserve_energy=True)
+                self.reset_secret_passage()
             else:
                 # Resume the beach's clock, actors and checkpoint with the current run inventory.
                 for key in ('score','lives','energy','medallions','cheats','time_assisted',
                             'run_totals','world_totals','cycle_totals'):
                     beach[key]=parent[key]
-                restore(self,dict(beach,secret_malibu=state),restore_session=False)
+                restore(self,dict(beach,secret_malibu=state),restore_session=False,keep_achievements=True)
                 from jumpingjack.main import Hero,VIEW_W
                 from jumpingjack.malibu_level import START
                 self.hero=Hero(*START);self.hero.grounded=True;self.hero.face=-1
@@ -104,6 +104,12 @@ class SecretCaveGame:
         self.malibu_fade=self.MALIBU_FADE_TIME
         return True
 
+    def reset_secret_passage(self):
+        # Only actual entrances call this, never reloads, deaths or stage changes.
+        seen=self.achievements.seen
+        self.reset(preserve_energy=True)
+        if self.achievements.seen!=seen:self.sound('secret_discovery')
+
     def enter_crypt(self):
         from jumpingjack.savegame import capture
         if (self.level_id!=12 or getattr(self.sobek,'save_key',None)!='lohengrin'
@@ -113,8 +119,7 @@ class SecretCaveGame:
         state=parent.pop('secret_crypt',dict(collected=[],taken=[],defeated=[],banked=empty_cycle_stats()))
         state.update(active=True,parent=parent)
         self.secret_crypt=state
-        self.reset(preserve_energy=True);self.invuln=1.
-        self.sound('checkpoint',self.hero.x)
+        self.reset_secret_passage();self.invuln=1.
         return True
 
     def remember_crypt(self):
@@ -144,8 +149,7 @@ class SecretCaveGame:
         from jumpingjack.savegame import capture
         if self.level_id!=8 or self.secret_olympus is not None:return False
         self.secret_olympus=dict(active=True,collected=[],banked=empty_cycle_stats(),parent=capture(self,session=False))
-        self.reset(preserve_energy=True);self.state='play';self.invuln=2.
-        self.sound('checkpoint',self.hero.x)
+        self.reset_secret_passage();self.state='play';self.invuln=2.
         return True
 
     def waterfall_audio_source(self):
@@ -217,12 +221,11 @@ class SecretCaveGame:
         if self.level_id!=3 or getattr(self,'secret_cave',None) is not None:return False
         parent=capture(self,session=False)
         self.secret_cave=dict(active=True,collected=[],banked=empty_cycle_stats(),parent=parent)
-        self.reset(preserve_energy=True);self.state='play';self.invuln=2.
+        self.reset_secret_passage();self.state='play';self.invuln=2.
         # Only the actual entrance falls from the ceiling. Resets, revival and
         # snapshot restoration keep their ordinary floor/spawn coordinates.
         self.hero.y=self.hero.py=-40.;self.hero.vy=120.;self.hero.grounded=False
         self.hero_animation.update(0.,self.hero,False,self.solar,self.rest)
-        self.sound('checkpoint',self.hero.x)
         return True
 
     def bank_secret_attempt(self):
@@ -232,12 +235,19 @@ class SecretCaveGame:
     def leave_secret_cave(self):
         return self.leave_secret_excursion() if self.in_secret_cave else False
 
-    def leave_secret_excursion(self):
+    def leave_secret_excursion(self,*,completed=True,from_hades=False):
         from jumpingjack.savegame import capture,restore
         if not self.in_secret_excursion or self.in_hades or self.in_sewers or getattr(self,'in_secret_zeus',False):return False
         config=self.secret_config;secret_key=self.secret_key
         is_malibu=secret_key=='secret_malibu'
         if self.in_crypt:self.remember_crypt()
+        if is_malibu:
+            completed=completed and self.hero.x<=config.EXIT_X
+            if completed:self.achievements.unlock(11)
+        elif self.in_crypt:
+            completed=completed and bool(self.secret_state['collected'])
+            if completed:self.achievements.unlock(6)
+        elif completed:self.achievements.unlock(0 if secret_key=='secret_cave' else 1)
         state=copy.deepcopy(self.secret_state)
         if is_malibu:
             beach=capture(self,session=False)
@@ -249,7 +259,7 @@ class SecretCaveGame:
             state['banked']=empty_cycle_stats()
         preserved=dict(score=self.score,lives=self.lives,medallions=copy.deepcopy(self.medallions),
                        energy=self.energy.value,cheats=list(self.cheats),assisted=self.time_assisted)
-        restore(self,state['parent'],restore_session=False)
+        restore(self,state['parent'],restore_session=False,keep_achievements=True)
         state.update(active=False,parent=None)
         setattr(self,secret_key,state)
         if secret_key=='secret_cave':self.seal_secret_entry()
@@ -260,6 +270,7 @@ class SecretCaveGame:
         if not is_malibu:
             self.level_score+=summary['score']
             self.deaths+=summary['deaths'];self.elapsed+=summary['elapsed'];self.previous_elapsed=self.elapsed
+            self.timer_offset+=summary['elapsed']
             for key in self.level_stats:self.level_stats[key]+=summary[key]
         from jumpingjack.main import Hero,VIEW_W
         self.hero=Hero(*config.RETURN);self.hero.grounded=True
@@ -274,7 +285,7 @@ class SecretCaveGame:
             self.cam_y=self.prev_cam_y=CONFIGS[8].floor_height(self.hero.x)-620
         if not is_malibu:self.laser_bolts.clear()
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
-        self.sound('checkpoint',self.hero.x)
+        if completed and not from_hades:self.autosave(returned=True)
         return True
 
     def collect_secret_medallions(self):

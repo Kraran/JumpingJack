@@ -32,6 +32,18 @@ class VaseTests(unittest.TestCase):
         for tick in range(160):hero.update(STEP,1,False,tick==0,g.collision_platforms())
         self.assertGreater(hero.x,vase.x+vase.w+15)
 
+    def test_pottery_sound_once_at_the_broken_vase(self):
+        g=self.g
+        for level in (3,4):
+            g.start_level(level)
+            for vase in g.vases[:3]:
+                with patch.object(g,'sound') as sound,patch.object(g.solar,'bounds',return_value=vase.rect):
+                    g.solar.elapsed=.2;g.solar.powered=True
+                    g.solar_hits();g.solar_hits()
+                    effects=[args for args in sound.call_args_list if args.args[0].startswith('pottery_')]
+                    self.assertEqual(len(effects),1)
+                    self.assertEqual(effects[0].args,(f'pottery_{vase.index%3}',vase.center))
+
     def test_standing_crouched_and_point_blank_rays_break_the_vase(self):
         for face,x in ((1,600),(-1,1030),(1,786),(-1,854)):
             for crouch in (False,True):

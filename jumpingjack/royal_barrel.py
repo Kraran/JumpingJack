@@ -6,7 +6,8 @@ from jumpingjack.gpu_render import SCALE
 from jumpingjack.rendering import pixel
 
 LEVELS=range(9,13)
-SPARSE_LEVELS=range(9,21)
+SPARSE_LEVELS=range(8,21)
+SECRET_PROPS=('amphora','reliquary','tank')
 CELL=(256,192)
 ANCHOR=(128,176)
 
@@ -15,14 +16,10 @@ class RoyalBarrel(Vase):
     kind='royal_barrel'
 
 
-class RoyalBarrelSprites:
-    @classmethod
-    @lru_cache(maxsize=1)
-    def load(cls,assets):return cls(assets)
-
-    def __init__(self,assets):
-        self.intact=load_image(str(assets/'bavaria-royal-barrel-intact-v1.png')).convert_alpha()
-        self.atlas=load_image(str(assets/'bavaria-royal-barrel-break-v1.png')).convert_alpha()
+class BakedPropSprites:
+    def __init__(self,assets,name):
+        self.intact=load_image(str(assets/f'{name}-intact-v1.png')).convert_alpha()
+        self.atlas=load_image(str(assets/f'{name}-break-v1.png')).convert_alpha()
         self.images=[self.intact,self.atlas]
 
     def draw(self,canvas,barrel,camera,alpha=1):
@@ -36,8 +33,19 @@ class RoyalBarrelSprites:
                 (index%8*CELL[0],index//8*CELL[1],*CELL))
 
 
+class RoyalBarrelSprites(BakedPropSprites):
+    @classmethod
+    @lru_cache(maxsize=1)
+    def load(cls,assets):return cls(assets)
+
+    def __init__(self,assets):super().__init__(assets,'bavaria-royal-barrel')
+
+
 def create_obstacles(level_id,config=None):
     """One authoritative obstacle layout for gameplay and save validation."""
+    if getattr(config,'PROP_KIND',None) in SECRET_PROPS:
+        spawns=config.VASES
+        return [Vase(i,spawns) for i in range(len(spawns))]
     if level_id in LEVELS:
         return [RoyalBarrel(i,config.VASES) for i in range(len(config.VASES))]
     if 13<=level_id<=16:

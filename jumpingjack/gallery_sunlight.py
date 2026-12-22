@@ -16,6 +16,8 @@ class GallerySunlight:
     def __init__(self,rooms,openings=OPENINGS,*,lean=-225,tint=(255,232,181),sway_range=90,bake=None):
         """bake: name of the saved shafts in assets/baked/, or None to always compute them."""
         self.images=[];self.shafts=[];self.lean=lean
+        # A fifth coordinate overrides the common direction for individual windows.
+        self.leans=[a[4] if len(a)==5 else lean for group in openings for a in group]
         # The shafts depend on the room layout only, never on the painted pixels.
         inputs=[[[image.get_width(),room_x] for image,room_x,_ in rooms],
                 [[list(a) for a in apertures] for apertures in openings],lean,list(tint),sway_range]
@@ -32,7 +34,9 @@ class GallerySunlight:
     def compute(self,rooms,openings,lean,tint,sway_range):
         for room,((image,room_x,_),apertures) in enumerate(zip(rooms,openings)):
             limit=rooms[room+1][1]-room_x if room+1<len(rooms) else image.get_width()
-            for left,right,top,depth in apertures:
+            for aperture in apertures:
+                left,right,top,depth=aperture[:4]
+                lean=self.leans[len(self.shafts)]
                 # Light leans left like the painted shafts; feather every edge
                 # and terminate above the floor rather than lighting the pits.
                 origin=max(0,left+min(0,lean)-75)
@@ -59,7 +63,7 @@ class GallerySunlight:
                 self.mote.set_at((x,y),(255,244,211,round(220*max(0,1-math.hypot(x-3,y-3)/3)**2)))
         self.images.append(self.mote)
 
-    def draw(self,native,offset,time):
+    def draw(self,native,offset,time,*,strength=1.):
         phase=(time%PERIOD)/PERIOD*math.tau
         for index,(poses,x,y,left,right,depth) in enumerate(self.shafts):
             image=poses[0]
@@ -67,13 +71,13 @@ class GallerySunlight:
             if screen>=1920 or screen+image.get_width()<=0:continue
             position=1+math.sin(phase+index*1.7)
             first=min(1,int(position));blend=position-first
-            opacity=pixel(210+40*math.sin(phase*2+index))
+            opacity=pixel(strength*(210+40*math.sin(phase*2+index)))
             native.blit_faded(poses[first],(screen,y),image.get_rect(),pixel(opacity*(1-blend)))
             native.blit_faded(poses[first+1],(screen,y),image.get_rect(),pixel(opacity*blend))
             for mote in range(9):
                 t=((time%PERIOD)/PERIOD+mote/9+index*.137)%1
                 # Motes fade in and out so the loop never visibly teleports.
-                mx=(left+right)/2+self.lean*t+math.sin(phase+mote*2.4)*((right-left)*.22)
+                mx=(left+right)/2+self.leans[index]*t+math.sin(phase+mote*2.4)*((right-left)*.22)
                 my=30+t*(depth-80)
                 if 0<=mx<image.get_width()-7:
                     alpha=pixel(180*math.sin(t*math.pi)**2)

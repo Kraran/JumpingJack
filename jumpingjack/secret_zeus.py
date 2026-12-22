@@ -33,8 +33,10 @@ class SecretZeusGame:
         preserved=dict(score=self.score,lives=self.lives+1,energy=self.energy.value,
                        medallions=copy.deepcopy(self.medallions),cheats=list(self.cheats),
                        assisted=self.time_assisted)
+        duration=self.timer_seconds()
         summary['kills']+=1
-        restore(self,parent,restore_session=False)
+        restore(self,parent,restore_session=False,keep_achievements=True)
+        self.achievements.boss('zeus',self.level_id)
         self.secret_zeus=dict(active=False,parent=None)
         self.score=preserved['score'];self.lives=preserved['lives']
         self.energy.reset(preserved['energy']);self.medallions=preserved['medallions']
@@ -48,5 +50,5 @@ class SecretZeusGame:
         self.cam=self.prev_cam=max(0,self.hero.x-VIEW_W*.4);self.cam_y=self.prev_cam_y=0.
         self.invuln=2.4;self.state='play';self.extra_life_notice=3.
         self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
-        self.sound('life',self.hero.x)
+        self.show_secret_victory('zeus',duration)
         return True

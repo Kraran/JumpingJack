@@ -7,7 +7,7 @@ from jumpingjack.main import Game,Hero,STEP,WORLD,EXIT_MARGIN,VIEW_W,level
 from jumpingjack.gamepad import PadSnapshot
 from jumpingjack.beetle import BeetleMotion
 from jumpingjack import desert_level as desert
-from jumpingjack.terrain import sand_height
+from jumpingjack.terrain import rock_span,sand_height
 
 
 class DesertGeometryTests(unittest.TestCase):
@@ -35,6 +35,26 @@ class DesertGeometryTests(unittest.TestCase):
             hero=Hero(rock.x+rock.w/2,rock.y);hero.grounded=True
             hero.update(STEP,0,True,True,platforms,drop=True)
             self.assertEqual(hero.y,rock.y);self.assertIsNone(hero.ignored_platform)
+
+    def test_walk_off_both_rock_edges_and_slide_to_sand(self):
+        platforms,_=level(2)
+        for rock in (p for p in platforms if p.kind=='rock'):
+            left,right=rock_span(rock,rock.y)
+            for edge,direction in ((left,-1),(right,1)):
+                with self.subTest(rock=rock.x,direction=direction):
+                    hero=Hero(edge+direction*14,rock.y);hero.grounded=True
+                    hero.update(STEP,0,False,False,platforms)
+                    self.assertTrue(hero.grounded)
+                    hero.vx=340*direction
+                    hero.update(STEP,direction,False,False,platforms)
+                    self.assertFalse(hero.grounded)
+                    hero.vx=0
+                    for _ in range(120):
+                        hero.update(STEP,0,False,False,platforms)
+                        if hero.grounded:break
+                    self.assertTrue(hero.grounded)
+                    self.assertAlmostEqual(hero.y,sand_height(hero.x))
+                    self.assertFalse(hero.rect.colliderect(rock.rect))
 
     def test_normal_jump_or_glide_cannot_cross_the_river_without_footbridges(self):
         platforms,_=level(2);platforms=[p for p in platforms if p.kind!='bridge']
@@ -87,6 +107,16 @@ class DesertGameTests(unittest.TestCase):
             if lives:self.assertEqual(g.hero.x,160)
         self.assertEqual(g.state,'game_over');g.draw(1,present=False)
 
+    def test_rock_contact_band_is_on_opaque_stone(self):
+        art=self.g.desert_art
+        for rock in (p for p in self.g.platforms if p.kind=='rock'):
+            area=art.areas['rock',rock.w,620-rock.y]
+            left,right=rock_span(rock,rock.y)
+            row=area.bottom-round((620-rock.y)*1.5)
+            for x in range(round((left-rock.x)*1.5),round((right-rock.x)*1.5)):
+                for y in range(row-3,row+5):
+                    self.assertGreater(art.props.get_at((area.x+x,y)).a,230,(rock.x,x,y))
+
     def test_footbridge_decks_are_safe_supports_above_the_water(self):
         g=self.g
         for bridge in (p for p in g.platforms if p.kind=='bridge'):
@@ -94,6 +124,19 @@ class DesertGameTests(unittest.TestCase):
             for _ in range(15):g.update(STEP,0,False,False)
             self.assertEqual(g.hero.y,bridge.y);self.assertTrue(g.hero.grounded)
             self.assertEqual(g.lives,3)
+
+    def test_both_pylon_bases_overlap_the_sand(self):
+        g=self.g
+        for pylon in g.obelisks:
+            g.cam=g.prev_cam=pylon.x-640
+            with patch.object(g.native_canvas,'blit',wraps=g.native_canvas.blit) as blit:
+                g.draw(1,present=False)
+            base=g.obelisk_sprites.base
+            dest,=[call.args[1] for call in blit.call_args_list if call.args[0] is base]
+            floor=g.canvas.point((0,sand_height(pylon.x)))[1]
+            for x in range(35,126):
+                self.assertGreater(base.get_at((x,floor-dest.top)).a,200)
+            self.assertEqual(pylon.y,sand_height(pylon.x))
 
     def test_both_pylons_activate_and_latest_checkpoint_survives_death(self):
         from support import finish_respawn
