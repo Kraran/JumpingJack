@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 import pygame as pg
 from jumpingjack.main import Game,ROOT
+from jumpingjack.menu import row
 from jumpingjack.localization import CODES,LANGUAGES
 from jumpingjack.savegame import capture
 
@@ -19,7 +20,7 @@ def preview(native=False):
             game.start_level(3);game.lives=2;game.medallions.collect(1);game.taken={0,2,5};game.saves.write(0,capture(game))
             records=[]
             for code,name in LANGUAGES:
-                game.enter_menu('settings');game.set_language(code);game.menu.selected['settings']=5
+                game.enter_menu('settings');game.set_language(code);game.menu.selected['settings']=row('settings','language')
                 before=game.native_canvas.uploads;game.draw(1)
                 if code in ('en','ru'):pg.image.save(game.capture(),ROOT/'output'/f'language-settings-{code}.png')
                 game.enter_menu('languages');game.menu.selected['languages']=CODES.index(code);game.draw(1)

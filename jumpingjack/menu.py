@@ -18,6 +18,7 @@ from jumpingjack import game_help
 from jumpingjack.controls_menu import ControlsMenu
 from jumpingjack.menu_footer import draw_footer,confirm_label
 from jumpingjack.menu_atmosphere import TitleAtmosphere
+from jumpingjack.rendering import RESOLUTIONS
 from jumpingjack.savegame import AUTO_SAVE,SLOT_COUNT
 
 GOLD=(237,194,105)
@@ -60,7 +61,7 @@ ITEMS={
              ('main_menu','Menu principal'),('help','Aide'),('quit','Quitter'),('achievements','Hauts faits')),
     'win':(('continue','Continuer'),('save','Sauvegarder')),
     'game_over':(('new_game','Nouvelle partie'),('load','Charger une partie'),('main_menu','Menu principal')),
-    'settings':(('display','Affichage'),('vsync','Synchro verticale'),('sound','Effets sonores'),('rumble','Vibrations manette'),
+    'settings':(('display','Affichage'),('resolution','Résolution'),('vsync','Synchro verticale'),('sound','Effets sonores'),('rumble','Vibrations manette'),
                 ('fps','Compteur FPS'),('controls','Commandes'),('language','Langue'),('music','Musique des menus'),
                 ('bezel','Cadre d’écran'),('back','Retour')),
     'bezels':(*(('bezel',label) for label in BEZEL_LABELS),('back','Retour')),
@@ -91,6 +92,7 @@ def row(page,action):
 
 SETTINGS_HELP={
     'display':'Jouer en plein écran ou dans une fenêtre. F11 bascule à tout moment.',
+    'resolution':'Taille de la fenêtre. En plein écran, l’image s’adapte à l’écran.',
     'vsync':'Cale les images sur l’écran pour éviter les déchirures. Coupée, la cadence peut monter.',
     'sound':'Volume des bruitages. ← → règle le volume, Entrée coupe ou rétablit le son.',
     'rumble':'Fait vibrer la manette aux chocs, aux morts et aux explosions.',
@@ -353,7 +355,7 @@ class StartMenu:
         if page=='highscores':return [pg.Rect(108,622,280,42)]
         if page=='initials':return [name_keyboard.BOXES[43],name_keyboard.BOXES[42]]
         if page=='character':return [pg.Rect(220+432*i,179,408,410) for i in range(2)]
-        if page=='settings':return [pg.Rect(108,258+i*38,760,36) for i in range(len(LABELS[page]))]
+        if page=='settings':return [pg.Rect(108,254+i*36,760,34) for i in range(len(LABELS[page]))]
         if page=='bezels':return [pg.Rect(108,268+i*42,760,38) for i in range(len(LABELS[page]))]
         if page=='pause':return [pg.Rect(108,300+i*46,460,42) for i in range(7)]+[pg.Rect(735,300,432,42)]
         if page=='title':
@@ -459,6 +461,7 @@ class StartMenu:
     def values(self,game):
         """Shown value of each settings row, in ACTIONS['settings'] order ('' for none)."""
         values=dict(display='Plein écran' if game.fullscreen else 'Fenêtre',
+                    resolution='{} × {}'.format(*(game.output_size() if game.fullscreen else game.window_resolution())),
                     vsync='Activée' if game.settings.vsync else 'Coupée',
                     sound=f'{game.settings.sound_volume if game.sound_on else 0} %',
                     rumble='Activées' if game.gamepads.rumble_enabled else 'Coupées',
@@ -500,6 +503,7 @@ class StartMenu:
         for value in ('Plein écran','Fenêtre','Activés','Coupés','Activées','Coupées','Activée','Coupée','Normal','Complet','Masqué'):
             game.cache_text(value,17,GOLD)
         for value in range(101):game.cache_text(f'{value} %',17,GOLD)
+        for size in (*RESOLUTIONS,game.desktop_size,game.output_size()):game.cache_text('{} × {}'.format(*size),17,GOLD)
         for label in BEZEL_LABELS:game.cache_text(label,17,GOLD)
         for _code,name in LANGUAGES:
             for color in (GOLD,WHITE):game.cache_text(name,19,color)
@@ -722,7 +726,7 @@ class StartMenu:
             y=326
             for line in wrap_text(game,SETTINGS_HELP[action],15,250):
                 game.canvas.blit_native(game.cache_text(line,15,WHITE,translated=True),(1026,y),'center');y+=24
-            if action=='display':
+            if action in ('display','resolution'):
                 width,height=game.output_size()
                 game.text(f'{width} × {height}',(1026,y+14),18,WHITE,center=True)
                 if (width,height)!=(1920,1080):game.text('Rendu 1920 × 1080',(1026,y+44),13,MUTED,center=True)
@@ -759,7 +763,8 @@ class StartMenu:
                     if amount:draw.rect(game.canvas,GOLD,(gauge.x,gauge.y,round(gauge.width*amount/100),gauge.h))
                 if action=='language':self.flags.draw(game.canvas,game.settings.language,(rect.x+456,rect.y+8))
                 game.text(values[index],(rect.x+500,rect.y+12),17,GOLD,max_width=185)
-                if selected:game.text('←  →',(rect.right-63,rect.y+14),17,GOLD)
+                locked=action=='resolution' and game.fullscreen
+                if selected and not locked:game.text('←  →',(rect.right-63,rect.y+14),17,GOLD)
         back='Quitter' if page=='title' else 'Reprendre' if page=='pause' else 'Retour'
         draw_footer(game,back)
         if self.save_failed:game.text('Impossible d’enregistrer les réglages.',(110,648),12,GOLD)

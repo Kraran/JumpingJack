@@ -67,7 +67,7 @@ class LanguageMenuTests(unittest.TestCase):
     def tearDownClass(cls):cls.g.close()
     def setUp(self):
         g=self.g;g.settings_path=None;g.new_game();g.state='title';g.pad=PadSnapshot()
-        g.set_language('fr');g.menu.selected['settings']=6
+        g.set_language('fr');g.menu.selected['settings']=7
 
     def test_keyboard_mouse_and_controller_choose_language_and_return_to_settings(self):
         g=self.g;g.enter_menu('settings');g.menu_action('activate')
@@ -77,7 +77,7 @@ class LanguageMenuTests(unittest.TestCase):
         target=CODES.index('ru');g.menu.pointer('languages',g.menu.rectangles('languages')[target].center)
         g.menu_action('activate');self.assertEqual(g.settings.language,'ru')
         g.menu_action('back');self.assertEqual(g.state,'settings')
-        self.assertEqual(g.menu.values(g)[6],'Русский')
+        self.assertEqual(g.menu.values(g)[7],'Русский')
 
     def test_language_change_persists_without_changing_the_paused_game_or_save_payload(self):
         g=self.g;g.start_level(3);g.lives=2;g.medallions.collect(1);g.energy.value=41

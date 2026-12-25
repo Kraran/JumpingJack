@@ -7,6 +7,7 @@ import tempfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
 from jumpingjack.main import Game,ROOT
+from jumpingjack.menu import row
 from jumpingjack.settings import Settings
 from jumpingjack.rendering import integer_viewport
 from jumpingjack.bezel import margins
@@ -64,7 +65,7 @@ def verify():
                 game.start_level(level);game.state='play';game.set_bezel('auto');game.draw(present=False)
                 assert game.native_canvas.bezel_theme==('egypt' if level<5 else 'greece' if level<9 else 'bavaria' if level<13 else 'new-york' if level<17 else 'hollywood')
             game.sdl_window.size=(2560,1080);pg.event.pump()
-            game.enter_menu('settings');game.menu.selected['settings']=7;game.menu_action('activate')
+            game.enter_menu('settings');game.menu.selected['settings']=row('settings','bezel');game.menu_action('activate')
             assert game.state=='bezels'
             game.menu.selected['bezels']=1;game.menu_action('activate');game.draw(present=False)
             image=game.native_canvas.present(game.screen,capture=True)

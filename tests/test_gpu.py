@@ -61,6 +61,27 @@ class GpuCompositionTests(unittest.TestCase):
             renderer.to_surface.assert_not_called();self.assertEqual(canvas.uploads,1)
             canvas.release()
 
+    def test_small_output_shrinks_smoothly_and_maps_the_mouse_to_the_reduced_image(self):
+        renderer=MagicMock();renderer.get_viewport.return_value=pg.Rect(0,0,1280,800)
+        with patch('pygame._sdl2.video.Renderer') as renderer_type,patch('pygame._sdl2.video.Texture') as texture_type:
+            renderer_type.from_window.return_value=renderer
+            os.environ['SDL_RENDER_SCALE_QUALITY']='0'
+            filters=[];texture=texture_type.return_value
+            def create(*args,**kwargs):filters.append(os.environ['SDL_RENDER_SCALE_QUALITY']);return texture
+            texture_type.side_effect=create
+            canvas=NativeCanvas(window=object())
+            for _ in range(3):canvas.begin();canvas.present(None)
+            texture_type.return_value.draw.assert_called_with(dstrect=pg.Rect(0,40,1280,720))
+            self.assertEqual((canvas.pointer_size,renderer.logical_size),((1280,720),(1280,720)))
+            # One new framebuffer, bilinear, then reused.
+            self.assertEqual(filters,['0','1'])
+            renderer.get_viewport.return_value=pg.Rect(0,0,3840,2160)
+            for _ in range(2):canvas.begin();canvas.present(None)
+            self.assertEqual(filters,['0','1','0'])
+            self.assertEqual(os.environ['SDL_RENDER_SCALE_QUALITY'],'0')
+            self.assertEqual((canvas.pointer_size,renderer.logical_size),(FULL_HD,FULL_HD))
+            canvas.release()
+
     def test_native_text_and_sprites_keep_native_sizes(self):
         native=MagicMock()
         canvas=DesignCanvas(native)

@@ -99,7 +99,9 @@ class GameInput:
         elif self.bindings.key('restart',key,mods) and self.state=='pause' and not (self.hero_death.active or self.resurrection.active):self.restart_level();self.state='play'
 
     def menu_pointer(self,position):
-        if self.display_flags & pg.SCALED:return position[0]/SCALE,position[1]/SCALE
+        if self.native_canvas.gpu:
+            factor=self.native_canvas.pointer_size[0]/W*SCALE
+            return position[0]/factor,position[1]/factor
         size,offset=integer_viewport(self.screen.get_size(),(W,H))
         factor=size[0]/W*SCALE
         return (position[0]-offset[0])/factor,(position[1]-offset[1])/factor

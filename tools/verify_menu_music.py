@@ -8,6 +8,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import pygame as pg
 from jumpingjack.main import Game,ROOT,MENU_PAGES
+from jumpingjack.menu import row
 from jumpingjack.settings import Settings
 from unittest.mock import patch
 from jumpingjack.loading import LoadingScreen
@@ -38,7 +39,7 @@ def verify():
             for page in MENU_PAGES:
                 game.enter_menu(page);frames(.05)
                 assert music.active and music.starts==1
-            game.enter_menu('settings');game.menu.selected['settings']=6
+            game.enter_menu('settings');game.menu.selected['settings']=row('settings','music')
             game.draw();pg.image.save(game.capture(),ROOT/'output/menu-music-settings.png')
             game.prepare_rendering()
             assert music.active and music.starts==1
@@ -47,8 +48,8 @@ def verify():
             assert game.sound_on
             game.menu_action('right');frames(.9)
             assert music.active and not music.paused and Settings.load(path).music
-            game.menu.selected['settings']=1;game.menu_action('left')
-            game.menu.selected['settings']=6;game.menu_action('left');frames(.9)
+            game.menu.selected['settings']=row('settings','sound');game.menu_action('left')
+            game.menu.selected['settings']=row('settings','music');game.menu_action('left');frames(.9)
             assert Settings.load(path).sound_volume==90 and Settings.load(path).music_volume==90
             assert abs(game.sounds['jump'].get_volume()-.9)<.01
             assert abs(music.volume-.65*.9)<.01
