@@ -47,6 +47,12 @@ class ParallaxTests(unittest.TestCase):
         self.assertEqual(integer_viewport((2560,1440),(1280,720)),((2560,1440),(0,0)))
         self.assertEqual(integer_viewport((3440,1440),(1280,720)),((2560,1440),(440,0)))
 
+    def test_smaller_output_shows_the_whole_image_reduced(self):
+        self.assertEqual(integer_viewport((1280,720),FULL_HD),((1280,720),(0,0)))
+        self.assertEqual(integer_viewport((1366,768),FULL_HD),((1365,768),(0,0)))
+        self.assertEqual(integer_viewport((1280,1024),FULL_HD),((1280,720),(0,152)))
+        self.assertEqual(integer_viewport((2560,900),FULL_HD),((1600,900),(480,0)))
+
 
 class FakeTime:
     def __init__(self):self.now=0.;self.sleeps=[]

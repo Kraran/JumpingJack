@@ -107,7 +107,7 @@ class MenuTests(unittest.TestCase):
         g=self.g;before=(g.elapsed,g.hero.x,g.hero.y)
         g.menu_key(pg.K_DOWN);g.menu_key(pg.K_RETURN)
         self.assertEqual(g.state,'settings')
-        for _ in range(5):g.menu_key(pg.K_DOWN)
+        for _ in range(6):g.menu_key(pg.K_DOWN)
         g.menu_key(pg.K_RETURN);self.assertEqual(g.state,'controls')
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.state,'settings')
         g.menu_key(pg.K_ESCAPE);self.assertEqual(g.state,'title')
@@ -189,7 +189,7 @@ class MenuTests(unittest.TestCase):
             sound.assert_called_once_with('menu_denied')
 
     def test_holding_horizontal_changes_volume_only_once_until_released(self):
-        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=2
+        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=3
         for now in (0,.1,.5,1.):
             g.time=now;g.handle_pad(PadSnapshot(axis=-1))
             self.assertEqual(g.settings.sound_volume,90)
@@ -197,13 +197,13 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(g.settings.sound_volume,80)
 
     def test_fps_modes_cycle_persist_and_draw_one_overlay(self):
-        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=4
+        g=self.g;g.enter_menu('settings');g.menu.selected['settings']=5
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
             for action,mode,label in (('right',1,'Normal'),('activate',2,'Complet'),
                                       ('right',0,'Masqué'),('left',2,'Complet')):
                 g.menu_action(action)
-                self.assertEqual(g.menu.values(g)[4],label)
+                self.assertEqual(g.menu.values(g)[5],label)
                 self.assertEqual(Settings.load(g.settings_path).show_fps,mode)
                 with patch.object(g,'draw_fps') as normal,patch.object(g,'draw_diagnostics') as full:
                     g.draw_performance()
@@ -230,8 +230,8 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index in (2,3,4):
-                g.menu.selected['settings']=index;g.menu_action('activate' if index==2 else 'right')
+            for index in (3,4,5):
+                g.menu.selected['settings']=index;g.menu_action('activate' if index==3 else 'right')
             loaded=Settings.load(g.settings_path)
             self.assertFalse(g.sound_on);self.assertFalse(g.gamepads.rumble_enabled)
             self.assertTrue(g.show_fps);self.assertEqual((loaded.sound,loaded.rumble,loaded.show_fps),(False,False,True))
@@ -250,10 +250,10 @@ class MenuTests(unittest.TestCase):
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            g.menu.selected['settings']=2;g.menu_action('left')
+            g.menu.selected['settings']=3;g.menu_action('left')
             self.assertEqual(g.settings.sound_volume,90)
             self.assertAlmostEqual(g.sounds['jump'].get_volume(),.9,delta=.01)
-            g.menu.selected['settings']=7;g.menu_action('left')
+            g.menu.selected['settings']=8;g.menu_action('left')
             self.assertEqual(g.settings.music_volume,90)
             for _ in range(12):g.menu_action('left')
             self.assertEqual(g.settings.music_volume,0);self.assertFalse(g.settings.music)
@@ -264,7 +264,7 @@ class MenuTests(unittest.TestCase):
             self.assertEqual((loaded.sound_volume,loaded.music_volume),(90,10))
             g.adjust_volume('music',-1);g.toggle_music()
             self.assertEqual(g.settings.music_volume,100);self.assertTrue(g.settings.music)
-            g.menu.selected['settings']=2
+            g.menu.selected['settings']=3
             for _ in range(10):g.menu_action('left')
             self.assertFalse(g.sound_on)
             g.toggle_sound()
@@ -462,7 +462,7 @@ class MenuTests(unittest.TestCase):
     def test_settings_panel_shows_the_live_mode_and_vsync_toggles_and_persists(self):
         g=self.g;g.fullscreen=False;g.enter_menu('settings')
         self.assertEqual(g.menu.values(g)[0],'Fenêtre')
-        self.assertEqual(g.menu.values(g)[1],'Activée')
+        self.assertEqual(g.menu.values(g)[2],'Activée')
         self.assertTrue(g.settings.vsync)
         rendered=[]
         with patch.object(g,'text',wraps=g.text) as text:
@@ -473,9 +473,9 @@ class MenuTests(unittest.TestCase):
         self.assertTrue(any(source=='1920 × 1080' or ' × ' in str(source) for source in rendered))
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            g.menu.selected['settings']=1;g.menu_action('activate')
+            g.menu.selected['settings']=2;g.menu_action('activate')
             self.assertFalse(g.settings.vsync)
-            self.assertEqual(g.menu.values(g)[1],'Coupée')
+            self.assertEqual(g.menu.values(g)[2],'Coupée')
             self.assertFalse(Settings.load(g.settings_path).vsync)
             g.menu_action('right')
             self.assertTrue(g.settings.vsync)
@@ -491,15 +491,53 @@ class MenuTests(unittest.TestCase):
                 toggle.assert_not_called()
         g.settings_path=None
         g.enter_menu('settings')
-        self.assertEqual(g.menu.rectangles('settings')[-1],g.menu.rectangles('settings')[9])
+        self.assertEqual(g.menu.rectangles('settings')[-1],g.menu.rectangles('settings')[10])
         self.assertLessEqual(g.menu.rectangles('settings')[-1].bottom,648)
+
+    def test_resolution_row_steps_window_sizes_persists_and_is_fixed_in_fullscreen(self):
+        g=self.g;g.fullscreen=False;g.enter_menu('settings')
+        with tempfile.TemporaryDirectory() as directory:
+            g.settings_path=Path(directory)/'settings.json'
+            g.menu.selected['settings']=1
+            self.assertEqual(g.menu.values(g)[1],'1920 × 1080')
+            try:
+                for action,shown in (('left','1600 × 900'),('left','1280 × 720'),('left','960 × 540'),
+                                     ('left','1920 × 1080'),('activate','960 × 540'),('right','1280 × 720')):
+                    g.menu_action(action)
+                    self.assertEqual(g.menu.values(g)[1],shown)
+                    self.assertEqual(Settings.load(g.settings_path).resolution,shown.replace(' × ','x'))
+                self.assertEqual(g.screen.get_size(),(1280,720))
+                g.draw(1);self.assertEqual(g.capture().get_size(),(1920,1080))
+                # The whole menu stays reachable with the mouse in the smaller window.
+                x,y=g.menu.rectangles('settings')[5].center
+                self.assertEqual(g.menu_pointer((x,y)),(x,y))
+                g.fullscreen=True
+                self.assertIs(g.step_resolution(1),False)
+                self.assertEqual(g.settings.resolution,'1280x720')
+            finally:
+                g.fullscreen=False;g.settings.resolution='1920x1080';g.screen=g.create_display(False)
+        g.settings_path=None
+
+    def test_window_size_never_exceeds_the_desktop(self):
+        g=self.g
+        with patch('jumpingjack.main.pg.display.get_driver',return_value='windows'),patch.object(g,'desktop_size',(1366,768)):
+            self.assertEqual(g.window_resolutions(),((960,540),(1280,720)))
+            self.assertEqual(g.window_resolution(),(1280,720))
+            g.desktop_size=(800,600);self.assertEqual(g.window_resolution(),(960,540))
+
+    def test_unknown_resolution_in_settings_falls_back_to_full_hd(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'settings.json'
+            for value in ('1280x720','640x480',None,[],720):
+                path.write_text(__import__('json').dumps({'language':'fr','resolution':value}),encoding='utf-8')
+                self.assertEqual(Settings.load(path).resolution,value if value=='1280x720' else '1920x1080')
 
     def test_clicking_each_volume_gauge_sets_exact_position_and_saves(self):
 
         g=self.g;g.enter_menu('settings')
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index,kind in ((2,'sound'),(7,'music')):
+            for index,kind in ((3,'sound'),(8,'music')):
                 gauge=g.menu.volume_gauge(index)
                 other='music' if kind=='sound' else 'sound'
                 previous=getattr(g.settings,other+'_volume')
@@ -517,7 +555,7 @@ class MenuTests(unittest.TestCase):
 
     def test_gauge_hover_and_right_click_do_not_change_volume(self):
         g=self.g;g.enter_menu('settings');g.set_volume('sound',40)
-        gauge=g.menu.volume_gauge(2)
+        gauge=g.menu.volume_gauge(3)
         position=(round(gauge.centerx*1.5),round(gauge.centery*1.5))
         for event in (pg.event.Event(pg.MOUSEMOTION,pos=position,rel=(1,0)),
                       pg.event.Event(pg.MOUSEBUTTONDOWN,pos=position,button=3)):
@@ -527,7 +565,7 @@ class MenuTests(unittest.TestCase):
         g=self.g
         with tempfile.TemporaryDirectory() as directory:
             g.settings_path=Path(directory)/'settings.json'
-            for index,kind in ((2,'sound'),(7,'music')):
+            for index,kind in ((3,'sound'),(8,'music')):
                 g.enter_menu('settings');gauge=g.menu.volume_gauge(index)
                 def position(x,y=gauge.centery):return (round(x*1.5),round(y*1.5))
                 self.run_events([pg.event.Event(pg.MOUSEBUTTONDOWN,button=1,pos=position(gauge.x+24))])
@@ -546,7 +584,7 @@ class MenuTests(unittest.TestCase):
         g.settings_path=None
 
     def test_focus_loss_stops_volume_drag(self):
-        g=self.g;g.enter_menu('settings');gauge=g.menu.volume_gauge(2)
+        g=self.g;g.enter_menu('settings');gauge=g.menu.volume_gauge(3)
         g.menu.click_volume(g,gauge.center)
         self.assertIsNotNone(g.menu.volume_drag)
         self.run_events([pg.event.Event(pg.WINDOWFOCUSLOST)])
@@ -714,7 +752,7 @@ class MenuTests(unittest.TestCase):
 
     def test_arrows_on_a_muted_volume_start_from_the_shown_zero(self):
         g=self.g;g.state='settings';g.settings.sound_volume=70;g.settings.music_volume=50
-        for index,kind in ((2,'sound'),(7,'music')):
+        for index,kind in ((3,'sound'),(8,'music')):
             g.menu.selected['settings']=index;g.menu_action('activate')
             self.assertEqual(g.menu.values(g)[index],'0 %')
             g.menu_action('left');self.assertEqual(g.menu.values(g)[index],'0 %')

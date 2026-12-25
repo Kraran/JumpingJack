@@ -1,5 +1,10 @@
 # Historique des versions
 
+## À venir
+
+- **Configuration → Résolution** : fenêtre de 960 × 540, 1280 × 720, 1600 × 900 ou 1920 × 1080.
+- Les écrans et fenêtres plus petits que le Full HD affichent l’image entière au lieu de la couper.
+
 ## 1.3.0 — 22 décembre 2026
 
 Choisissez Jack ou Jenny, puis votre difficulté. Chaque joueur peut mémoriser son personnage et son nom, même à deux sur la même machine.

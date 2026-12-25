@@ -11,6 +11,7 @@ from pathlib import Path
 from jumpingjack.localization import CODES
 from jumpingjack.bezel_catalog import MODES as BEZEL_MODES
 from jumpingjack.pad_prompts import CONTROLLER_TYPES
+from jumpingjack.rendering import RESOLUTIONS,resolution_name
 
 
 def system_locale():
@@ -78,6 +79,7 @@ class Settings:
     last_character:str='jack'
     last_character_p2:str='jenny'
     controller_type:str='auto'
+    resolution:str=resolution_name(RESOLUTIONS[-1])
 
     @classmethod
     def load(cls,path):
@@ -96,6 +98,8 @@ class Settings:
                 if type(value) is int:options[key]=max(0,min(100,value))
             bezel=values.get('bezel')
             if isinstance(bezel,str) and bezel in BEZEL_MODES:options['bezel']=bezel
+            if values.get('resolution') in [resolution_name(size) for size in RESOLUTIONS]:
+                options['resolution']=values['resolution']
             if values.get('controller_type') in CONTROLLER_TYPES:
                 options['controller_type']=values['controller_type']
             options['controls']=validated_controls(values.get('controls'))

@@ -451,6 +451,7 @@ class MenuFlow:
     def _menu_settings(self,action,choice,index):
         activate=action=='activate';offset=-1 if action=='left' else 1
         if choice=='display':self.toggle_fullscreen()
+        elif choice=='resolution':return self.step_resolution(offset)
         elif choice=='vsync':self.toggle_vsync()
         elif choice=='rumble':
             self.gamepads.rumble_enabled=not self.gamepads.rumble_enabled

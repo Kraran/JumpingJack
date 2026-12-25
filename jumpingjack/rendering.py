@@ -15,10 +15,21 @@ def pixel(value: float) -> int:
     return math.floor(value + .5)
 
 
+# Window sizes offered in the settings, all 16:9. The game is always composed in
+# Full HD; half of it is the smallest size a bilinear reduction renders cleanly.
+RESOLUTIONS=((960,540),(1280,720),(1600,900),(1920,1080))
+
+
+def resolution_name(size):return f'{size[0]}x{size[1]}'
+
+
 def integer_viewport(output, logical):
-    """Whole source pixels, centered. Small outputs clip rather than blur pixels."""
-    scale=max(1,min(output[0]//logical[0],output[1]//logical[1]))
-    size=(logical[0]*scale,logical[1]*scale)
+    """Whole source pixels, centered. Outputs too small for one shrink the image to fit."""
+    scale=min(output[0]//logical[0],output[1]//logical[1])
+    if scale<1:
+        ratio=min(output[0]/logical[0],output[1]/logical[1])
+        size=(max(1,pixel(logical[0]*ratio)),max(1,pixel(logical[1]*ratio)))
+    else:size=(logical[0]*scale,logical[1]*scale)
     return size,((output[0]-size[0])//2,(output[1]-size[1])//2)
 
 
@@ -102,7 +113,7 @@ class DisplayStatus:
     vsync: bool = False
     integer_scaling: bool = False
     renderer: str = 'logiciel'
-    desktop_bounds: tuple[int,int,int,int] = (0,0,1280,720)
+    desktop_bounds: tuple[int,int,int,int] = (0,0,0,0)  # unknown
     accelerated: bool = False
 
 
@@ -141,7 +152,7 @@ def configure_display(logical_size, window_id=None, vsync=True) -> DisplayStatus
         ptr=ctypes.c_void_p
         window=bind('SDL_GetWindowFromID',ptr,[ctypes.c_uint32])(window_id)
         if not window:return DisplayStatus()
-        bind('SDL_SetWindowMinimumSize',None,[ptr,ctypes.c_int,ctypes.c_int])(window,*logical_size)
+        bind('SDL_SetWindowMinimumSize',None,[ptr,ctypes.c_int,ctypes.c_int])(window,*RESOLUTIONS[0])
         index=bind('SDL_GetWindowDisplayIndex',ctypes.c_int,[ptr])(window)
         mode=_DisplayMode()
         ok=bind('SDL_GetCurrentDisplayMode',ctypes.c_int,[ctypes.c_int,ctypes.POINTER(_DisplayMode)])(index,ctypes.byref(mode))==0

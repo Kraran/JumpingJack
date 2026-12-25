@@ -85,7 +85,7 @@ from jumpingjack import hud_layout as hud_layout
 from jumpingjack.medallion import MedallionInventory,MedallionSprites,POSITION as FIRST_MEDALLION
 from jumpingjack.beetle import BeetleSprites, BeetleMotion, SPAWNS
 from jumpingjack.portable_data import GAME_DIR,DATA_DIR,migrate_legacy_data,open_frozen_log,write_crash_report
-from jumpingjack.rendering import DisplayStatus, FramePacer, configure_display, pixel
+from jumpingjack.rendering import DisplayStatus, FramePacer, RESOLUTIONS, configure_display, pixel, resolution_name
 
 ROOT = GAME_DIR  # Dossier du jeu : assets/ et data/ y sont rangés.
 W, H = 1920, 1080
@@ -399,7 +399,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             pg.display.set_caption("Jumping Jack — Les sables d'Horus")
             previous_driver=os.environ.get('SDL_RENDER_DRIVER')
             flags=pg.FULLSCREEN if fullscreen else pg.RESIZABLE
-            size=self.desktop_size if fullscreen and not scaled else (W,H)
+            size=self.window_resolution() if not fullscreen else (W,H) if scaled else self.desktop_size
             if scaled:flags |= pg.SCALED
             if driver:os.environ['SDL_RENDER_DRIVER']=driver
             try:
@@ -416,6 +416,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.display_flags=pg.RESIZABLE | (pg.SCALED if scaled else 0)
             self.fullscreen=fullscreen
             self.refresh_display_status()
+            self.fit_window()
             if restore_canvas:
                 self.install_canvas()
                 self.preload_textures()
@@ -423,17 +424,54 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             return screen
         raise pg.error('Impossible de créer la fenêtre du jeu')
 
+    def window_resolutions(self):
+        """Offered window sizes that fit on the desktop, smallest first."""
+        # The offline driver reports an arbitrary desktop: keep the full picture.
+        if pg.display.get_driver()=='dummy':return RESOLUTIONS
+        fitting=tuple(size for size in RESOLUTIONS if size[0]<=self.desktop_size[0] and size[1]<=self.desktop_size[1])
+        return fitting or RESOLUTIONS[:1]
+
+    def window_resolution(self):
+        """The chosen window size, or the largest that fits when the desktop is smaller."""
+        available=self.window_resolutions()
+        return next((size for size in available if resolution_name(size)==self.settings.resolution),available[-1])
+
+    def fit_window(self):
+        """Give the window the chosen size: SCALED may open it at a multiple."""
+        size=self.window_resolution()
+        if self.fullscreen or pg.display.get_driver()=='dummy' or tuple(self.sdl_window.size)==size:return
+        from pygame._sdl2.video import WINDOWPOS_CENTERED
+        self.sdl_window.restore()
+        self.sdl_window.size=size
+        self.sdl_window.position=WINDOWPOS_CENTERED
+
+    def step_resolution(self,offset):
+        """Next or previous window size. Fullscreen always uses the whole screen."""
+        available=self.window_resolutions()
+        if self.fullscreen or len(available)<2:return False
+        size=available[(available.index(self.window_resolution())+offset)%len(available)]
+        self.settings.resolution=resolution_name(size)
+        # The GPU canvas follows its window; a software one needs a new surface.
+        if self.native_canvas.gpu:self.fit_window()
+        else:self.screen=self.create_display(False)
+        self.acc=0.
+        self.save_settings()
+        return True
+
     def toggle_fullscreen(self):
         target=not self.fullscreen
+        # A reduced software surface would stay small in fullscreen: rebuild it.
+        reduced=not self.native_canvas.gpu and self.window_resolution()!=(W,H)
         try:
             # Keep the current accelerated renderer and its vsync settings.
-            switched=pg.display.toggle_fullscreen()
+            switched=not reduced and pg.display.toggle_fullscreen()
         except pg.error:
             switched=False
         if switched:
             self.screen=pg.display.get_surface()
             self.fullscreen=target
             self.refresh_display_status()
+            self.fit_window()
         else:
             try:
                 self.screen=self.create_display(target)

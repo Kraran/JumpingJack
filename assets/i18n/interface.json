@@ -168,7 +168,9 @@
       "Langue des textes du jeu. ← → change directement, Entrée ouvre la liste.",
       "Volume de la musique des menus. ← → règle le volume, Entrée la coupe ou la rétablit.",
       "Décor des bandes autour de l’image quand l’écran n’est pas au format 16:9.",
-      "Revenir au menu précédent."
+      "Revenir au menu précédent.",
+      "Résolution",
+      "Taille de la fenêtre. En plein écran, l’image s’adapte à l’écran."
     ],
     "templates": [
       "Emplacement {slot}",
@@ -356,7 +358,9 @@
       "Language of the game texts. ← → changes it directly, Enter opens the list.",
       "Menu music volume. ← → sets the volume, Enter mutes or restores it.",
       "Artwork in the bars around the picture when the screen is not 16:9.",
-      "Return to the previous menu."
+      "Return to the previous menu.",
+      "Resolution",
+      "Window size. In fullscreen, the picture adapts to the screen."
     ],
     "templates": [
       "Slot {slot}",

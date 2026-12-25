@@ -1,4 +1,5 @@
 """Full HD GPU scene composition, with a software backend for offline tests."""
+import os
 from collections import OrderedDict
 import pygame as pg
 from jumpingjack.rendering import integer_viewport, pixel
@@ -23,6 +24,9 @@ class NativeCanvas:
         self.draw_calls=0
         self.bezel_art=None
         self.bezel_theme=None
+        # Size SDL maps mouse events to: Full HD, or the reduced image on small outputs.
+        self.pointer_size=FULL_HD
+        self.reduced=self.smooth=False
         if window is not None:
             from pygame._sdl2.video import Renderer, Texture
             self.renderer=Renderer.from_window(window)
@@ -40,11 +44,26 @@ class NativeCanvas:
     def begin(self):
         self.draw_calls=0
         if self.gpu:
+            if self.reduced!=self.smooth:self.filter_framebuffer(self.reduced)
             self.renderer.target=self.framebuffer
             self.renderer.logical_size=FULL_HD
             self.renderer.draw_color=(10,17,22,255)
             self.renderer.clear()
         else:self.surface.fill((10,17,22))
+
+    def filter_framebuffer(self,smooth):
+        """SDL fixes the filter at creation: bilinear to shrink, nearest for whole pixels."""
+        from pygame._sdl2.video import Texture
+        self.renderer.target=None
+        # pygame has no per-texture option: SDL reads this hint when it creates one.
+        previous=os.environ.get('SDL_RENDER_SCALE_QUALITY')
+        os.environ['SDL_RENDER_SCALE_QUALITY']='1' if smooth else '0'
+        try:self.framebuffer=Texture(self.renderer,FULL_HD,target=True)
+        finally:
+            if previous is None:del os.environ['SDL_RENDER_SCALE_QUALITY']
+            else:os.environ['SDL_RENDER_SCALE_QUALITY']=previous
+        self.framebuffer.blend_mode=pg.BLENDMODE_NONE
+        self.smooth=smooth
 
     def texture(self, image):
         key=id(image)
@@ -163,6 +182,7 @@ class NativeCanvas:
                 output=self.renderer.get_viewport().size
                 size,pos=integer_viewport(output,FULL_HD)
                 viewport=pg.Rect(pos,size)
+                self.reduced=size[0]<FULL_HD[0]
                 self.renderer.draw_color=(10,17,22,255)
                 self.renderer.clear()
                 if self.bezel_art is not None:
@@ -172,13 +192,16 @@ class NativeCanvas:
                 if capture:captured=self.renderer.to_surface()
                 self.renderer.present()
             finally:
-                # Retain SDL's SCALED mouse-coordinate mapping between frames.
-                self.renderer.logical_size=FULL_HD
+                # Retain SDL's SCALED mouse-coordinate mapping between frames. With
+                # integer scaling SDL cannot shrink Full HD: map to the reduced image.
+                self.pointer_size=tuple(viewport.size) if self.reduced else FULL_HD
+                self.renderer.logical_size=self.pointer_size
         else:
             size,pos=integer_viewport(screen.get_size(),FULL_HD)
             screen.fill((10,17,22))
             if self.bezel_art is not None:self.bezel_art.draw_software(screen,self.bezel_theme,pg.Rect(pos,size))
-            image=self.surface if size==FULL_HD else pg.transform.scale(self.surface,size)
+            resize=pg.transform.smoothscale if size[0]<FULL_HD[0] else pg.transform.scale
+            image=self.surface if size==FULL_HD else resize(self.surface,size)
             screen.blit(image,pos)
             if capture:captured=screen.copy()
             pg.display.flip()
