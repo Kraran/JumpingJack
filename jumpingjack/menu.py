@@ -244,6 +244,10 @@ class StartMenu:
         return fill('Dernière sauvegarde : {save}',language,save=self.slot_rows[index][0])
 
     @staticmethod
+    def duo_difficulty_hint(mode,language):
+        return '←  →   '+difficulty.description(mode,language).rsplit(' · ',1)[0]
+
+    @staticmethod
     def duo_boxes():
         return [pg.Rect(610+i*178,482,168,54) for i in range(3)]
 
@@ -487,7 +491,12 @@ class StartMenu:
         self.help.prepare(game)
         self.controls.prepare(game)
         for player in (1,2):game.cache_text(f'JOUEUR {player}',23,GOLD,True,outlined=True)
+        game.cache_text('Jack   Q / D   S   Z   E      •      Jenny   ← / →   ↓   ↑   Ctrl',20,GOLD)
+        game.cache_text('Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.',17,MUTED)
         for mode in difficulty.MODES:
+            game.cache_text(self.duo_difficulty_hint(mode,game.settings.language),16,WHITE,translated=True)
+            for color in (WHITE,GOLD):
+                game.cache_text(difficulty.label(mode,game.settings.language),19,color,translated=True)
             game.cache_text(difficulty.description(mode,game.settings.language),18,GOLD if mode=='novice' else WHITE,translated=True)
             for color in (WHITE,GOLD):game.cache_text(difficulty.label(mode,game.settings.language),18,color,translated=True)
         for label in LABELS['character']:
@@ -590,7 +599,7 @@ class StartMenu:
                     draw.rect(game.canvas,(34,52,58) if picked else (15,34,42),box)
                     if picked:draw.rect(game.canvas,GOLD,box,1)
                     game.text(difficulty.label(mode,game.settings.language),box.center,19,GOLD if picked else WHITE,center=True,translated=True)
-                game.text('←  →   '+difficulty.description(self.duo_difficulty,game.settings.language).rsplit(' · ',1)[0],
+                game.text(self.duo_difficulty_hint(self.duo_difficulty,game.settings.language),
                           (610,550),16,WHITE,max_width=530,translated=True)
                 game.text('Jack   Q / D   S   Z   E      •      Jenny   ← / →   ↓   ↑   Ctrl',(110,238),20,GOLD,max_width=1060)
                 game.text('Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.',(110,280),17,MUTED,max_width=1060)
