@@ -364,6 +364,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
         if not getattr(self,'headless',True):self.wait_for_key_release()
         loader=self.__dict__.get('world_loader')
         if loader is not None:loader.cancel()
+        if getattr(self,'duo',None) is not None:self.duo.close()
         if canvas is not None:canvas.release()
         if hasattr(self,'gamepads'):self.gamepads.close()
         if pg.display.get_init():pg.mouse.set_visible(True)
@@ -620,7 +621,7 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.achievements.levels=self.achievements.deaths=0
             from jumpingjack.level_results import empty_cycle_stats
             self.cycle_totals=empty_cycle_stats()
-            self.medallions.claimed_levels.clear()
+            self.medallions.claimed_levels=set()
             self.start_level(1,preserve_energy=True)
             self.pending_world_intro=True
             self.resume_from_menu()

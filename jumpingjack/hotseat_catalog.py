@@ -1,5 +1,10 @@
 """Local multiplayer labels, with a shared English fallback."""
 TEXTS={
+    'F5 ou tir pour sauvegarder':'F5 or fire to save',
+    'Deux joueurs simultanés':'Two players, simultaneous',
+    'Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.':'Move, down, jump, fire   •   One controller for Jenny or two for Jack and Jenny.',
+    'Échap pour reprendre   •   Entrée pour quitter':'Esc to resume   •   Enter to quit',
+    'Entrée pour revenir au menu':'Enter to return to the menu',
     'Choix du personnage':'Choose your character','Capitaine Jack':'Captain Jack','Capitaine Jenny':'Captain Jenny',
     'Un joueur':'One player','Deux joueurs à tour de rôle':'Two players, alternating turns',
     'Commencer mon tour':'Start my turn','NOMBRE DE JOUEURS':'NUMBER OF PLAYERS',

@@ -49,8 +49,8 @@ FR=(
         'Après le niveau 20, reprenez au niveau 01 dans le cycle suivant, avec votre score et vos vies restantes.',
         'Les ennemis et leurs tirs ordinaires accélèrent avec les cycles. Le piqué des vautours garde sa vitesse normale ; les boss ont leurs réglages propres.',
         'Tous les nouveaux gains de score sont multipliés par le numéro du cycle, jusqu’à ×{cap}. Les points déjà acquis restent conservés.',
-        'À deux joueurs, chacun conserve son score, ses vies, son niveau et son cycle. Une vie perdue passe la main à l’autre joueur.',
-        'Sauvegardez uniquement depuis le bilan de fin de niveau. Le chargement reprend à l’étape suivante. À deux joueurs, les deux parcours sont enregistrés ensemble.',
+        'En simultané, Jack et Jenny partagent les objets du décor. Chacun garde son score, ses vies, sa jauge et ses médaillons.',
+        'En simultané, F5 sauvegarde les deux parcours. En solo ou à tour de rôle, sauvegardez au bilan de fin de niveau.',
         'À la fin d’une partie, un score admissible peut entrer dans les 15 meilleurs scores.',
     ),
 )
@@ -88,8 +88,8 @@ EN=(
         'After level 20, return to level 01 in the next cycle, keeping your score and remaining lives.',
         'Ordinary enemies and their projectiles accelerate each cycle. Vulture dives retain their normal speed; bosses use their own settings.',
         'All new point awards are multiplied by the current cycle number, up to ×{cap}. Points already earned are preserved.',
-        'In two-player mode, each player keeps their own score, lives, level and cycle. Losing a life passes control to the other player.',
-        'Save only from the end-of-level results. Loading resumes at the next stage. In two-player mode, both runs are saved together.',
+        'In simultaneous play, Jack and Jenny share pickups. Each keeps their own score, lives, energy and medallions.',
+        'In simultaneous play, press F5 to save both runs. In solo or alternating play, save from level results.',
         'When a game ends, an eligible score can enter the top 15.',
     ),
 )

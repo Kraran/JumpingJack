@@ -29,6 +29,17 @@ VIEW_W=DESIGN[0]
 
 
 class GameUpdate:
+    world_rate=1.
+    companion=None
+    follow_world=False
+
+    def enemy_target(self,enemy):
+        other=self.companion
+        if other is None:return self
+        def distance(player):
+            return (player.hero.x-enemy.x)**2+(player.hero.y-enemy.y)**2
+        return other if distance(other)<distance(self) else self
+
     def burst(self,x,y,color,n=16):
         for _ in range(n):
             a=self.rng.random()*math.tau; v=self.rng.uniform(35,170)
@@ -39,7 +50,7 @@ class GameUpdate:
         self.update_sound_positions()
         if self.state in ('game_over','win'):return
         if self.malibu_fade and self.state=='play' and self.update_malibu_fade(dt):return
-        if self.sobek is not None and self.state=='play':self.sobek.update_impacts(dt)
+        if self.sobek is not None and self.state=='play':self.sobek.update_impacts(dt*self.world_rate)
         if self.resurrection.active:
             if self.state!='play':return
             self.prev_cam=self.cam;self.prev_cam_y=self.cam_y
@@ -172,12 +183,14 @@ class GameUpdate:
         speed_factor=cycle_multiplier(self.cycle);enemy_dt=dt*speed_factor
         self.extra_life_notice=max(0.,self.extra_life_notice-dt)
         solids=self.collision_platforms()
-        for vase in self.vases:vase.update(dt)
-        for motion in self.beetle_motions:
-            if motion.index not in self.dead_beetles:
-                motion.update(enemy_dt,self.elapsed*speed_factor,self.hero,solids,can_attack=self.invuln<=0)
-        for death in self.beetle_deaths:death.update(dt)
-        self.beetle_deaths=[death for death in self.beetle_deaths if death.age<DEATH_TIME]
+        if not self.follow_world:
+            for vase in self.vases:vase.update(dt)
+            for motion in self.beetle_motions:
+                if motion.index not in self.dead_beetles:
+                    target=self.enemy_target(motion)
+                    motion.update(enemy_dt,getattr(self,"room_time",self.elapsed)*speed_factor,target.hero,solids,can_attack=target.invuln<=0)
+            for death in self.beetle_deaths:death.update(dt)
+            self.beetle_deaths[:]=[death for death in self.beetle_deaths if death.age<DEATH_TIME]
         was_resting=self.rest.active
         user_activity=bool(activity or axis or held or pressed or drop or fire or down)
         eligible=(self.hero.grounded and abs(self.hero.vx)<1 and self.hero.recovery<=0
@@ -193,26 +206,30 @@ class GameUpdate:
         was_grounded=self.hero.grounded
         posture=self.solar.crouched if self.solar.active else down
         self.hero.update(dt,axis,held,pressed,solids,drop=drop,allow_glide=self.energy.can_glide,down=posture)
-        for animal in self.fauna:animal.update(dt,self.hero,self.sound)
+        if not self.follow_world:
+            for animal in self.fauna:animal.update(dt,self.hero,self.sound)
         if self.level_id in (10,14) or self.in_crypt:
             # The doorway is the only exit, including above its roof.
             right_edge=self.world_length-16
             if self.hero.x>=right_edge:
                 self.hero.x=right_edge;self.hero.px=min(self.hero.px,right_edge)
                 self.hero.vx=min(0.,self.hero.vx)
-        for guardian in self.vultures:
-            previous_state=guardian.state
-            # A dive keeps its original movement, duration and animation pace;
-            # the cycle multiplier still governs patrol, warning and recovery.
-            guardian.update(enemy_dt if guardian.alive and previous_state!='dive' else dt,
-                            self.hero,solids,can_attack=self.invuln<=0)
-            if previous_state!='dive' and guardian.state=='dive' and guardian.alive:
-                self.sound('vulture_dive',lambda enemy=guardian:enemy.x)
-        for enemy in self.scorpions:
-            bolt=enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,can_attack=self.invuln<=0)
-            if bolt is not None:
-                self.laser_bolts.append(bolt)
-                self.sound('scorpion_shot',bolt.x)
+        if not self.follow_world:
+            for guardian in self.vultures:
+                previous_state=guardian.state
+                # A dive keeps its original movement, duration and animation pace;
+                # the cycle multiplier still governs patrol, warning and recovery.
+                target=self.enemy_target(guardian)
+                guardian.update(enemy_dt if guardian.alive and previous_state!='dive' else dt,
+                                target.hero,solids,can_attack=target.invuln<=0)
+                if previous_state!='dive' and guardian.state=='dive' and guardian.alive:
+                    self.sound('vulture_dive',lambda enemy=guardian:enemy.x)
+            for enemy in self.scorpions:
+                target=self.enemy_target(enemy)
+                bolt=enemy.update(enemy_dt if enemy.alive else dt,target.hero,solids,can_attack=target.invuln<=0)
+                if bolt is not None:
+                    self.laser_bolts.append(bolt)
+                    self.sound('scorpion_shot',bolt.x)
         if self.hero.head_bump:self.sound('bong')
         movement_audio.movement(self,dt)
         for i,(x,y) in enumerate(self.gems):
@@ -255,17 +272,24 @@ class GameUpdate:
                 target_y=CONFIGS[self.level_id].floor_height(self.hero.x)-GROUND_Y
                 self.cam_y+=(target_y-self.cam_y)*(1-math.exp(-5.8*dt))
         self.invuln=max(0,self.invuln-dt)
-        for enemy in self.gyrospheres:enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,self.cam_y,self.cam)
-        for enemy in self.sharks:
-            event=enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,can_attack=self.invuln<=0)
-            if event=='approach':self.sound('shark_spool',lambda enemy=enemy:enemy.x)
-            elif event=='charge':self.sound('shark_rush',lambda enemy=enemy:enemy.x)
         self.notice=max(0,self.notice-dt)
-        for enemy in self.crocodiles:
-            event=enemy.update(enemy_dt if enemy.alive else dt,self.hero,can_attack=self.invuln<=0)
-            if event=='warning':self.sound('crocodile',enemy.x)
-            elif event=='lunge':self.burst(enemy.x+enemy.facing*35,enemy.y-4,(199,165,108),10)
-        for enemy in self.hoplites:enemy.update(enemy_dt if enemy.alive else dt,self.hero,solids,can_attack=self.invuln<=0)
+        if not self.follow_world:
+            for enemy in self.gyrospheres:
+                target=self.enemy_target(enemy)
+                enemy.update(enemy_dt if enemy.alive else dt,target.hero,solids,target.cam_y,target.cam)
+            for enemy in self.sharks:
+                target=self.enemy_target(enemy)
+                event=enemy.update(enemy_dt if enemy.alive else dt,target.hero,solids,can_attack=target.invuln<=0)
+                if event=='approach':self.sound('shark_spool',lambda enemy=enemy:enemy.x)
+                elif event=='charge':self.sound('shark_rush',lambda enemy=enemy:enemy.x)
+            for enemy in self.crocodiles:
+                target=self.enemy_target(enemy)
+                event=enemy.update(enemy_dt if enemy.alive else dt,target.hero,can_attack=target.invuln<=0)
+                if event=='warning':self.sound('crocodile',enemy.x)
+                elif event=='lunge':self.burst(enemy.x+enemy.facing*35,enemy.y-4,(199,165,108),10)
+            for enemy in self.hoplites:
+                target=self.enemy_target(enemy)
+                enemy.update(enemy_dt if enemy.alive else dt,target.hero,solids,can_attack=target.invuln<=0)
         self.solar_hits()
         for index,obelisk in enumerate(self.obelisks,1):
             if obelisk.update(dt,self.hero) and index>self.check_index:
@@ -294,10 +318,10 @@ class GameUpdate:
         laser_killer=None
         enemy_vulnerable=self.invuln<=0 and not invincible(self.cheats)
         for bolt in self.laser_bolts:
-            if bolt.update(enemy_dt,self.hero,solids,can_hit=enemy_vulnerable):
+            if bolt.update(enemy_dt*self.world_rate,self.hero,solids,can_hit=enemy_vulnerable):
                 if not hit:laser_killer=bolt
                 hit=True
-        self.laser_bolts=[bolt for bolt in self.laser_bolts if bolt.alive]
+        self.laser_bolts[:]=[bolt for bolt in self.laser_bolts if bolt.alive]
         environmental_hit=hit;beetle_hit=None
         for x,y in self.enemy_positions():
             if enemy_vulnerable and abs(self.hero.x-x)<32 and abs(self.hero.y-self.hero.body_height/2-y)<self.hero.body_height/2+6:
@@ -381,12 +405,13 @@ class GameUpdate:
     def complete_level(self):
         first=not self.level_bonus_awarded
         boss_finished=self.sobek is not None and not self.sobek.rewarded
+        show_results=first or boss_finished or (getattr(self,'duo_player',False) and self.sobek is not None)
         if not self.level_bonus_awarded:
             self.victory_lives=self.lives
             self.award_points(self.level_id*1000+self.lives*100)
             self.world_totals['life_bonus']+=self.lives*100*cycle_multiplier(self.cycle)
             self.level_bonus_awarded=True
-        if first or boss_finished:
+        if show_results:
             if first and self.sobek is None:self.achievements.finish(self.level_id)
             self.victory_started=self.time;self.victory_lives_sounded=0
             if boss_finished:
@@ -397,7 +422,7 @@ class GameUpdate:
             self.pending_jump=self.pending_drop=self.pending_fire=self.pending_activity=False
             self.gamepads.stop_rumble()
         self.state='win'
-        if first or boss_finished:
+        if show_results:
             self.autosave()
             self.record_time()
             self.prepare_results_labels()

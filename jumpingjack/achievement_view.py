@@ -147,7 +147,9 @@ class AchievementView:
                 for i,run in enumerate(session['runs']):
                     if i==session['active']:self.index=len(self.entries)
                     if run:self.entries.append(saved(run))
-            else:self.entries.append(saved(data))
+            else:
+                self.entries.append(saved(data))
+                if 'duo' in data:self.entries.append(saved(data['duo']['jenny']))
         game.menu.selected['achievements']=0
         self.build(game)
         game.enter_menu('achievements')

@@ -134,7 +134,7 @@ class LevelResults:
 
     def autosave(self,*,returned=False):
         from jumpingjack.savegame import AUTO_SAVE,capture
-        if getattr(self,'is_attract',False) or self.lives<=0:return
+        if self.state=='duo' or getattr(self,'duo_player',False) or getattr(self,'is_attract',False) or self.lives<=0:return
         if returned:
             if self.state!='play':return
         elif not self.can_save():return
@@ -148,6 +148,7 @@ class LevelResults:
         else:self.menu.message=message
 
     def can_save(self):
+        if self.state=='duo':return not self.duo.over
         return ((self.level_bonus_awarded or self.secret_victory=='zeus') and self.lives>0 and not (self.attract is not None and self.attract.active)
                 and self.state in ('win','save','overwrite'))
 

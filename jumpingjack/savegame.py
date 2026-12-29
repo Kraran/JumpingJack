@@ -81,6 +81,9 @@ def resolve_platform(reference,level_id,platforms):
 
 
 def capture(game,session=True):
+    if session and getattr(game,'state',None)=='duo':
+        from jumpingjack.duo_save import capture_duo
+        return capture_duo(game.duo)
     tower=getattr(game,'tower_config',TOWERS.get(game.level_id))
     references={name:next((platform_key(p) for p in game.collision_platforms() if p is getattr(game.hero,name)),None)
                 for name in ('drop_support','ignored_platform')}
@@ -160,7 +163,10 @@ def validate_record(data,obj,kind):
         if data['turn_from']==0:raise ValueError('Orientation invalide')
 
 
-def validate(data, *, parked_malibu=False):
+def validate(data, *, parked_malibu=False, eliminated=False):
+    if not parked_malibu and isinstance(data,dict) and 'duo' in data:
+        from jumpingjack.duo_save import validate_duo
+        return validate_duo(data)
     if parked_malibu and (not isinstance(data,dict) or data.get('level')!=17
                           or any(not isinstance(k,str) or k.startswith('secret_') for k in data)
                           or 'level_stats' not in data or 'hotseat' in data or 'sewers' in data):
@@ -477,7 +483,7 @@ def validate(data, *, parked_malibu=False):
             if value['broken']:data['vases'][i].update(broken=True,age=BREAK_TIME,previous_age=BREAK_TIME)
         data['beetles']=[record(BeetleMotion(i,spawns=tower.BEETLES),'beetles') for i in range(len(tower.BEETLES))]
     if not isinstance(data['hero_death'],dict):raise ValueError('Mort invalide')
-    number(data['lives'],0 if data['hero_death'].get('active') is True else 1,99,integer=True);number(data['deaths'],0,100000,integer=True)
+    number(data['lives'],0 if eliminated or data['hero_death'].get('active') is True else 1,99,integer=True);number(data['deaths'],0,100000,integer=True)
     number(data['elapsed'],0);number(data['invuln'],0,100)
     number(data.get('timer_offset',0),0,data['elapsed'])
     number(data['score'],0,10**12,integer=True)
@@ -701,9 +707,15 @@ def validate(data, *, parked_malibu=False):
     return data
 
 
-def restore(game,data,restore_session=True,*,keep_achievements=False):
+def restore(game,data,restore_session=True,*,keep_achievements=False,eliminated=False):
     from jumpingjack.scorpion import LaserBolt
-    data=validate(data)
+    data=validate(data,eliminated=eliminated)
+    if restore_session and 'duo' in data:
+        from jumpingjack.duo import Duo
+        game.duo=Duo.from_save(game,data)
+        game.state='duo'
+        game.sync_menu_music()
+        return
     if restore_session:
         from jumpingjack.hotseat import HotSeat
         game.hotseat=None
@@ -817,7 +829,7 @@ class SaveSlots:
     def write(self,index,data):
         path=self.path(index);validate(data)
         document={'version':VERSION,'saved_at':datetime.now().astimezone().isoformat(timespec='seconds'),'game':data}
-        encoded=json.dumps(document,ensure_ascii=False,allow_nan=False,indent=None if index==AUTO_SAVE else 2)+'\n'
+        encoded=json.dumps(document,ensure_ascii=False,allow_nan=False,indent=None if index==AUTO_SAVE or 'duo' in data else 2)+'\n'
         if len(encoded.encode('utf-8'))>MAX_SAVE_BYTES:raise ValueError('Fichier trop volumineux')
         if path is None:self.memory[index]=json.loads(encoded);return
         write_text(path,encoded)

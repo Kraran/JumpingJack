@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.4.0 — 29/12/2026
+
+- Jack et Jenny peuvent jouer simultanément en local, avec une vue commune à proximité et un écran partagé à distance.
+- Chaque joueur progresse à son rythme et conserve son score, ses vies, son énergie solaire et ses médaillons.
+- Le duo choisit une difficulté commune et peut sauvegarder les deux parcours dans la même case.
+
+
 ## 1.3.1 — 25 décembre 2026
 
 Le jeu s’adapte aux moniteurs de plus faible résolution, et la taille de la fenêtre se règle.

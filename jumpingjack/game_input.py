@@ -258,6 +258,19 @@ class GameInput:
             for e in pg.event.get():
                 if e.type==pg.KEYDOWN:self.input_device='keyboard'
                 elif e.type==pg.MOUSEBUTTONDOWN:self.input_device='mouse'
+                if self.state=='duo':
+                    if e.type==pg.QUIT:running=False
+                    elif e.type in (pg.JOYDEVICEADDED,pg.JOYDEVICEREMOVED,pg.CONTROLLERDEVICEADDED,pg.CONTROLLERDEVICEREMOVED):
+                        self.gamepads.refresh()
+                    elif e.type==pg.WINDOWFOCUSLOST:self.duo.paused=True
+                    elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.duo.page:
+                        self.update_cursor(time.perf_counter(),moved=True)
+                        if self.menu.pointer(self.duo.page,self.menu_pointer(e.pos)) and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                            self.duo.key(pg.K_RETURN)
+                    elif e.type==pg.KEYDOWN and not getattr(e,'repeat',False):
+                        if self.bindings.key('capture',e.key,getattr(e,'mod',0)):self.screenshots.request()
+                        else:self.duo.key(e.key)
+                    continue
                 if self.state=='controls' and not self.attract.active and not self.attract.input_blocked and self.menu.controls.event(self,e):
                     attract_activity=True;continue
                 if e.type==pg.WINDOWFOCUSGAINED:self.attract.focused=True
@@ -296,6 +309,12 @@ class GameInput:
                 elif e.type==pg.MOUSEMOTION and self.menu.drag_volume(self,self.menu_pointer(e.pos)):
                     pass
                 elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.state in (*MENU_PAGES,'win'):
+                    if self.state=='players' and self.menu.selected['players']==2 and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                        from jumpingjack.difficulty import MODES
+                        for mode,box in zip(MODES,self.menu.duo_boxes()):
+                            if box.collidepoint(self.menu_pointer(e.pos)):
+                                self.menu.duo_difficulty=mode
+                                self.menu_sound('difficulty_'+mode)
                     if self.state=='character' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                         from jumpingjack.difficulty import MODES
                         for mode,box in zip(MODES,self.menu.difficulty_boxes()):
@@ -372,6 +391,13 @@ class GameInput:
                 elif e.type==pg.KEYUP:
                     if self.menu.hold.source==('keyboard',e.key):self.menu.hold.cancel()
             polled=self.gamepads.poll()
+            if self.state=='duo':
+                if polled.disconnected:self.duo.paused=True
+                self.pad=polled
+                self.duo.frame(dt,pg.key.get_pressed(),self.gamepads.individual)
+                count+=1
+                if frames and count>=frames:running=False
+                continue
             attract_activity=attract_activity or attract_pad(polled)
             if attract_woke:self.pad=polled
             else:self.handle_pad(polled)

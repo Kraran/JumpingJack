@@ -91,6 +91,9 @@ class SobekGame:
         if self.crouch_fire and self.hero.crouch>=1-1e-9:fire=True;self.crouch_fire=False
         movement_audio.update_ray(self,dt,fire)
         self.hero_animation.update(dt,self.hero,was_grounded,self.solar,self.rest)
+        # Both heroes interact with the same arena during a single simulation step.
+        hero_dt=dt
+        dt*=getattr(self,'world_rate',1.)
         boss.update(dt,self.hero,self.cycle,self.solar.active)
         if boss.save_key=='m16':boss.update_laser_sparks(dt,solids);self.play_m16_spark_sounds()
         before=self.energy.value
@@ -182,7 +185,7 @@ class SobekGame:
             if boss.save_key=='hades':self.complete_hades_stage();return
             if boss.save_key=='zeus':self.finish_secret_zeus();return
             else:self.complete_level()
-        self.update_particles(dt);self.energy.update_display(dt)
+        self.update_particles(hero_dt);self.energy.update_display(hero_dt)
         if (boss.save_key=='lohengrin' and axis>0 and self.hero.x>=1249
                 and self.hero.grounded and self.hero.y==FLOOR):
             self.enter_crypt()
@@ -234,6 +237,7 @@ class SobekGame:
             for bolt in boss.scorpion_bolts:self.scorpion_sprites.draw_bolt(self.canvas,bolt,0,alpha)
             art.breath(self.canvas,boss,self.collision_platforms())
         for bolt in boss.bolts:art.bolt(self.canvas,bolt,alpha)
+        self.draw_partner(0,alpha)
         hx=self.hero.px+(self.hero.x-self.hero.px)*alpha
         hy=self.hero.py+(self.hero.y-self.hero.py)*alpha
         if self.hero_death.active or self.state=='game_over' or self.resurrection.active or self.invuln<=0 or int(self.time*12)%2==0:

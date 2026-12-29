@@ -163,6 +163,7 @@ def draw_results(game):
         text(next_stage(game),(640,619),14,MUTED,center=True,max_width=1000)
     if seconds is not None and game.new_record:
         record_banner(game,382 if boss_layout else 984,251 if boss_layout else 148,elapsed)
+    if getattr(game,'duo_player',False):return
     for index,(rect,label) in enumerate(zip(game.menu.rectangles('win'),('Continuer','Sauvegarder'))):
         active=game.menu.selected['win']==index
         name=('button_c' if boss_layout else 'button_a')+('_active' if active else '')

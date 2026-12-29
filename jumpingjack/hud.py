@@ -106,6 +106,7 @@ class Hud:
         self.text(message,(VIEW_W/2,y),size,GOLD,center=True,max_width=1000,outlined=True)
 
     def hud(self,alpha=1.):
+        if getattr(self,"duo_player",False):return
         self.canvas.blit_native(self.hud_panel,(0,0))
         seconds=self.timer_seconds()
         if seconds is not None:

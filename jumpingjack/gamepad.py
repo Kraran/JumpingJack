@@ -322,6 +322,7 @@ class Gamepads:
             return None
 
     def poll(self):
+        self.individual={}
         axis = 0
         menu_axis=0;menu_horizontal=0;confirm=cancel=False
         jump = start = back = sound = down = fire = False
@@ -357,6 +358,7 @@ class Gamepads:
                 if instance in self._connected_ids:self._lost_ids.add(instance)
                 self.devices.pop(instance);self._close(device)
                 continue
+            self.individual[instance]=held if inputs is not None else set()
             connected_ids.add(instance)
             connected = True
             # Keep the last controller's prompts visible after button release.

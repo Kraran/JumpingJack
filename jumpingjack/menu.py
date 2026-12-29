@@ -49,7 +49,7 @@ PAGES=('title','settings','controls','pause','save','load','overwrite','load_con
 # entry never shifts what another one does. Ids repeat only for lists of the same
 # kind (save slots, languages, bezels, help tabs), where the position is the value.
 ITEMS={
-    'players':(('one_player','Un joueur'),('two_players','Deux joueurs à tour de rôle'),('back','Retour')),
+    'players':(('one_player','Un joueur'),('two_players','Deux joueurs à tour de rôle'),('duo','Deux joueurs simultanés'),('back','Retour')),
     'character':(('jack','Capitaine Jack'),('jenny','Capitaine Jenny')),
     'handoff':(('start_turn','Commencer mon tour'),),
     'matchover':(('main_menu','Menu principal'),),
@@ -154,6 +154,7 @@ class StartMenu:
         self.wait_for_release=False
         self.hold=HoldConfirmation()
         self.volume_drag=None
+        self.duo_difficulty='normal'
         self.save_failed=False
         self.slots=[];self.slot_index=0;self.message=''
         self.title_folder=assets/'ui/title-worlds'
@@ -243,6 +244,10 @@ class StartMenu:
         return fill('Dernière sauvegarde : {save}',language,save=self.slot_rows[index][0])
 
     @staticmethod
+    def duo_boxes():
+        return [pg.Rect(610+i*178,482,168,54) for i in range(3)]
+
+    @staticmethod
     def difficulty_boxes():
         return [pg.Rect(258+258*i,599,248,36) for i in range(3)]
 
@@ -257,6 +262,11 @@ class StartMenu:
         data=slot.data;level=data['level']
         mode=difficulty.label(data.get('difficulty','normal'),language)
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
+        if 'duo' in data:
+            other=data['duo']['jenny']
+            header=f"{index+1}   ·   DUO   ·   Jack  N°{level:02}    /    Jenny  N°{other['level']:02}   ·   {mode}"
+            detail='     /     '.join(f"{p['player']}    {p['score']} pts    × {p['lives']}    ·    Cycle {p['cycle']}" for p in (data,other))
+            return header,detail,date
         if automatic:
             from jumpingjack.boss_encounters import encounter_keys
             cycle=data.get('cycle',1)
@@ -574,7 +584,17 @@ class StartMenu:
             title=('NOMBRE DE JOUEURS' if page=='players' else 'FIN DE LA PARTIE' if page=='matchover' else
                    f'JOUEUR {session.active+1 if session else 1}')
             game.text(title,(108,156),42,WHITE,True,max_width=1060)
-            if page=='players':
+            if page=='players' and self.selected[page]==2:
+                for mode,box in zip(difficulty.MODES,self.duo_boxes()):
+                    picked=mode==self.duo_difficulty
+                    draw.rect(game.canvas,(34,52,58) if picked else (15,34,42),box)
+                    if picked:draw.rect(game.canvas,GOLD,box,1)
+                    game.text(difficulty.label(mode,game.settings.language),box.center,19,GOLD if picked else WHITE,center=True,translated=True)
+                game.text('←  →   '+difficulty.description(self.duo_difficulty,game.settings.language).rsplit(' · ',1)[0],
+                          (610,550),16,WHITE,max_width=530,translated=True)
+                game.text('Jack   Q / D   S   Z   E      •      Jenny   ← / →   ↓   ↑   Ctrl',(110,238),20,GOLD,max_width=1060)
+                game.text('Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.',(110,280),17,MUTED,max_width=1060)
+            elif page=='players':
                 game.text('Une vie perdue : on change de joueur.',(110,238),20,GOLD,max_width=1060)
                 game.text('Clavier et toutes les manettes : contrôles libres ou partagés.',(110,280),17,MUTED,max_width=1060)
             elif page=='handoff':

@@ -143,6 +143,20 @@ class SceneDrawing:
         world_y=h.py+(h.y-h.py)*alpha
         self.hero_shadow.draw(self.canvas,self.collision_platforms(),world_x,world_y,x,y)
 
+    def draw_partner(self,cam,alpha):
+        other=getattr(self,'partner',None)
+        if other is None:return
+        h=other.hero
+        original=other.canvas
+        try:
+            other.canvas=self.canvas
+            if other.invuln<=0 or int(other.time*12)%2==0:
+                other.draw_hero(h.px+(h.x-h.px)*alpha-cam,h.py+(h.y-h.py)*alpha,alpha)
+            other.solar.draw(self.canvas,h,other.collision_platforms(),cam,alpha)
+            for x,y,_,_,life,color in other.particles:
+                draw.circle(self.canvas,color,(x-cam,y),max(1,int(life*5)))
+        finally:other.canvas=original
+
     def draw_hero(self,x,y,alpha=1):
         h=self.hero;t=self.time;f=h.face
         if self.resurrection.active and (not self.resurrection.spawned or self.resurrection.time(alpha)<REAPPEAR):return
@@ -318,6 +332,7 @@ class SceneDrawing:
             if self.in_sewers:self.draw_crocodiles(0,alpha)
             for bolt in self.laser_bolts:
                 if camera-100<bolt.y<camera+VIEW_H+100:self.scorpion_sprites.draw_bolt(self.canvas,bolt,0,alpha)
+            self.draw_partner(0,alpha)
             hx=self.hero.px+(self.hero.x-self.hero.px)*alpha
             hy=self.hero.py+(self.hero.y-self.hero.py)*alpha
             if self.state=='game_over' or self.hero_death.active or self.resurrection.active or self.temple_exit.active or self.solar.active or self.invuln<=0 or int(self.time*12)%2==0:self.draw_hero(hx,hy,alpha)
@@ -340,6 +355,7 @@ class SceneDrawing:
         if present:self.present_frame(started)
 
     def draw(self,alpha=1,present=True):
+        if self.state=="duo":return self.duo.draw(present)
         if getattr(self,'attract',None) is not None and self.attract.active:
             self.attract.draw(present=present);return
         if self.achievements.pending and self.state in ('play','win') and not getattr(self,'is_attract',False):
@@ -458,6 +474,7 @@ class SceneDrawing:
         for guardian in self.vultures:
             gx,gy=guardian.position(alpha)
             if -180<gx-cam<VIEW_W+180:self.vulture_sprites.draw(self.canvas,guardian,cam,alpha)
+        self.draw_partner(cam,alpha)
         hx=(self.hero.px+(self.hero.x-self.hero.px)*alpha)-cam
         hy=self.hero.py+(self.hero.y-self.hero.py)*alpha
         if self.state=='game_over' or self.hero_death.active or self.resurrection.active or self.temple_exit.active or self.solar.active or self.invuln<=0 or int(self.time*12)%2==0:self.draw_hero(hx,hy,alpha)

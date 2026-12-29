@@ -1,8 +1,8 @@
 # Jumping Jack — Les sables d’Horus
 
-Jeu de plateforme développé en **Python / Pygame**, version **1.3.1**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, un mode deux joueurs à tour de rôle et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
+Jeu de plateforme développé en **Python / Pygame**, version **1.4.0**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, deux modes multijoueurs locaux (à tour de rôle ou simultané) et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
 
-[Télécharger JumpingJack 1.3.1 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.3.1) · [Nouveautés de la v1.3.1](docs/RELEASE-1.3.1.md)
+[Télécharger JumpingJack 1.4.0 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.4.0) · [Nouveautés de la v1.4.0](docs/RELEASE-1.4.0.md)
 
 **Bande-annonce du jeu** — cliquez sur la vignette pour la regarder sur YouTube.
 
@@ -12,7 +12,7 @@ Jeu de plateforme développé en **Python / Pygame**, version **1.3.1**. Il réu
 
 **Bilans et sauvegardes :** chaque niveau possède son bilan, y compris avant les boss des niveaux 04, 08, 12, 16 et 20. Après le boss, le bilan résume le monde entier. Le chargement reprend à l’étape suivante. Après Pyroclaste, le **Triomphe du Soleil** célèbre le cycle accompli avant le retour à Gizeh. [Fonctionnement des bilans](docs/level-results.md).
 
-**Sauvegarde automatique** — Le jeu actualise une case dédiée à chaque fin de niveau et après chaque boss vaincu. Dès qu’une sauvegarde automatique valide existe, **Continuer** apparaît en tête du menu principal pour la reprendre directement. Cette case est commune à toutes les parties. Pour retrouver un autre parcours, choisissez **Charger une partie** puis l’une des cinq cases manuelles.
+**Sauvegarde automatique** — En solo et à tour de rôle, le jeu actualise une case dédiée à chaque fin de niveau et après chaque boss vaincu. Dès qu’une sauvegarde automatique valide existe, **Continuer** apparaît en tête du menu principal pour la reprendre directement. Cette case est commune à toutes les parties. Pour retrouver un autre parcours, choisissez **Charger une partie** puis l’une des cinq cases manuelles.
 
 Le paysage et le nom du monde au menu suivent la sauvegarde valide la plus récente, manuelle ou automatique. Une victoire sur un boss principal affiche le monde suivant. Sans sauvegarde, le menu s’ouvre en Égypte.
 
@@ -52,6 +52,26 @@ Pygame 2.6 ne fournit des paquets précompilés que jusqu’à Python 3.13 : ave
 - Options utiles : `--windowed` (fenêtre), `--play` (démarrer en jeu), `--level 9` (choisir le niveau), `--headless` (sans écran, pour les tests).
 
 Au premier lancement, le jeu démarre en plein écran Full HD ; **F11** bascule en fenêtre. Les commandes sont configurables dans le menu. Le détail des menus, des options et des codes est dans le [guide du jeu](docs/guide-du-jeu.md).
+
+## Jouer à deux en simultané
+
+Dans **Nouvelle partie → Deux joueurs simultanés**, choisissez la difficulté commune avec **← / →**, la manette ou la souris avant de valider. Novice donne 5 vies par joueur, Normal 3 et Vétéran 1 avec un départ au cycle 2. Chacun conserve son score, ses vies, sa jauge solaire, ses médaillons et ses points de reprise. Le premier qui ramasse un objet ou abat un ennemi en reçoit les bénéfices. Les objets et les ennemis restent communs même si les joueurs arrivent à des moments différents dans le niveau.
+
+| Action | Jack, à gauche | Jenny, à droite |
+| --- | --- | --- |
+| Déplacement | Q ou A / D | ← / → |
+| S’accroupir | S | ↓ |
+| Sauter ou maintenir pour planer | Z ou W | ↑ |
+| Tir solaire | E | Ctrl ou 0 du pavé numérique |
+| Descendre d’une plateforme | Bas + saut | Bas + saut |
+
+Une manette seule commande Jenny. Avec deux manettes, la première commande Jack et la seconde Jenny. Les touches du clavier restent actives pour les deux joueurs. Échap ou Start met les deux joueurs en pause et permet de reprendre. En pause, Entrée ou le bouton de confirmation revient au menu.
+
+La vue fusionne dans la même zone lorsque les personnages sont séparés de moins d’une largeur et d’une hauteur d’écran. Sinon, chacun a sa moitié d’écran. Les bilans avancent automatiquement après trois secondes, ou plus tôt avec la touche de saut du joueur concerné. Chacun peut changer de monde indépendamment. Si l’un des joueurs perd sa dernière vie, l’autre continue en plein écran.
+
+**Sauvegarder le duo** — Appuyez sur **F5** pendant la partie, ou faites pause puis utilisez le bouton de tir. Choisissez une des cinq cases manuelles. Si la case est occupée, confirmez son remplacement. Les deux parcours sont enregistrés ensemble, même dans deux mondes différents. L’enregistrement automatique reste réservé aux autres modes.
+
+**Reprendre le duo** — Dans **Charger une partie**, choisissez la case **DUO** indiquant les deux niveaux et la difficulté. Le jeu reprend en pause. Appuyez sur Échap ou Start pour repartir. Le retour dans le temps et les classements solo restent désactivés en simultané.
 
 ## Compiler (Windows)
 

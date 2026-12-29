@@ -79,7 +79,7 @@ class Timeline:
         self.frames.clear();self.elapsed=self.rewind_acc=0.
 
     def record(self,game,dt):
-        if game.state!='play' or getattr(game,'is_attract',False):return
+        if game.state!='play' or getattr(game,'duo_player',False) or getattr(game,'is_attract',False):return
         self.elapsed+=dt
         if self.frames and self.elapsed<SAMPLE_TIME-1e-9:return
         self.elapsed=0.

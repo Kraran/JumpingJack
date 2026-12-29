@@ -388,8 +388,19 @@ class MenuFlow:
         else:self.enter_menu('initials')
 
     def _menu_players(self,action,choice,index):
+        if choice=='duo' and action in ('left','right'):
+            from jumpingjack.difficulty import MODES
+            n=MODES.index(self.menu.duo_difficulty)
+            self.menu.duo_difficulty=MODES[(n+(1 if action=='right' else -1))%len(MODES)]
+            self.menu_sound('difficulty_'+self.menu.duo_difficulty)
+            return
         if action!='activate':return
         if choice=='back':self.enter_menu('title')
+        elif choice=='duo':
+            from jumpingjack.duo import Duo
+            self.duo=Duo(self,self.menu.duo_difficulty)
+            self.state='duo'
+            self.sync_menu_music()
         else:self.ask_player_initials(2 if choice=='two_players' else 1)
 
     def _menu_handoff(self,action,choice,index):
@@ -471,6 +482,7 @@ class MenuFlow:
         elif activate and choice=='back':self.enter_menu(self.menu.origin)
 
     def save_slot(self,index):
+        if self.state=='duo':return self.duo.save_slot(index)
         if index==AUTO_SAVE or not self.can_save():return False
         try:self.saves.write(index,capture_save(self))
         except (OSError,ValueError,TypeError):
@@ -498,6 +510,7 @@ class MenuFlow:
         if not automatic:
             self.settings.quick_slot=index
             self.save_settings()
+        if 'duo' in slot.data:return True
         if slot.data.get('between_levels',False):
             self.state='win';self.continue_or_restart()
         else:self.resume_from_menu()
@@ -541,6 +554,7 @@ class MenuFlow:
         self.text(self.game_over_results(),
                   (VIEW_W/2,420),22,center=True,max_width=VIEW_W-100,translated=True)
         self.text(f'SCORE  {self.score:,}'.replace(',',' '),(VIEW_W/2,461),24,GOLD,center=True,max_width=VIEW_W-100)
+        if getattr(self,'duo_player',False):return
         if self.hotseat is not None:
             # A match goes on with the next player: nothing to choose.
             self.text('Entrée, Start ou A pour continuer',(VIEW_W/2,505),18,center=True,max_width=VIEW_W-100);return

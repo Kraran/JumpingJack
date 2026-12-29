@@ -134,6 +134,11 @@ class HeroDeathFlow:
             self.reset_sobek_attempt();return
         self.hero=Hero(*self.checkpoint)
         self.hero_animation.reset();self.solar.reset();self.energy.refill()
+        self.rest.reset();self.wake_blocked=False;self.crouch_fire=False
+        if not getattr(self,'duo_player',False):self.reset_population()
+        self.position_respawn()
+
+    def reset_population(self):
         self.beetle_motions=[BeetleMotion(i,self.elapsed,self.beetle_spawns) for i in range(len(self.beetle_spawns))]
         for enemy in self.scorpions:
             if enemy.alive:enemy.reset()
@@ -144,12 +149,13 @@ class HeroDeathFlow:
             if enemy.alive:enemy.reset()
             else:enemy.previous_timer=enemy.timer=SHARK_DEATH_TIME
         self.vultures=[Vulture(enemy.index,self.vulture_spawns) if enemy.alive else enemy for enemy in self.vultures]
-        self.rest.reset();self.wake_blocked=False;self.crouch_fire=False
         for enemy in self.crocodiles:
             if enemy.alive:enemy.reset()
         for enemy in self.hoplites:
             if enemy.alive:enemy.reset()
             else:enemy.previous_death_timer=enemy.death_timer=HOPLITE_DEATH_TIME
+
+    def position_respawn(self):
         if self.in_malibu:self.hero.face=-1
         self.cam=self.prev_cam=max(0,min(self.world_length-VIEW_W,self.hero.x-VIEW_W*(.60 if self.in_malibu else .40)))
         if self.tower_config is not None:self.cam_y=self.prev_cam_y=self.tower_config.camera_target(self.hero.y)
