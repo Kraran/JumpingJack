@@ -73,8 +73,9 @@ class FrozenLogTests(unittest.TestCase):
         try:
             monitor.tick(0.,True)
             path=Path(monitor.stream.name)
-            deadline=time.monotonic()+3
-            while time.monotonic()<deadline and not path.stat().st_size:time.sleep(.02)
+            # Keep the sampled frame stable while the native timer dumps it.
+            # Polling Path.stat() here can catch an incomplete interpreter frame.
+            time.sleep(.3)
         finally:
             monitor.close()
         self.assertIn(b'test_freeze_report_survives_restart',path.read_bytes())
