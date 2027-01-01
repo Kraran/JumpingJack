@@ -134,17 +134,23 @@ class LevelResults:
 
     def autosave(self,*,returned=False):
         from jumpingjack.savegame import AUTO_SAVE,capture
-        if self.state=='duo' or getattr(self,'duo_player',False) or getattr(self,'is_attract',False) or self.lives<=0:return
-        if returned:
+        if getattr(self,'is_attract',False):return
+        if self.state=='duo':
+            if not self.can_save():return
+        elif self.lives<=0:return
+        elif returned:
             if self.state!='play':return
         elif not self.can_save():return
+        if getattr(self,'duo_player',False):
+            if self.duo is not None:self.duo.autosave_pending=True
+            return
         try:
             self.saves.write(AUTO_SAVE,capture(self))
         except (OSError,ValueError,TypeError):
             message='Échec de la sauvegarde. La case précédente est conservée.'
         else:
             message='Sauvegarde automatique effectuée.'
-        if returned:self.control_notice(message)
+        if returned or self.state=='duo':self.control_notice(message)
         else:self.menu.message=message
 
     def can_save(self):

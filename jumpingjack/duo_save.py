@@ -43,6 +43,12 @@ def capture_duo(duo):
     transitions = []
     for p in duo.players:
         run = capture(p, session=False)
+        if p.sobek is not None:
+            boss = run[p.sobek.save_key]
+            boss['ray_active'] = p.solar.active
+            boss['ray_touched'] = getattr(p, 'boss_ray_touched', False)
+            if not p.lives:
+                run['between_levels'] = False
         # Later stages may have been collected by the partner already.
         if p.in_sewers and p.sewer_stage < 3:
             run['sewers']['collected'] = []
@@ -56,7 +62,7 @@ def capture_duo(duo):
     active = {location(p) for p in duo.players}
     archived = dict(duo.archive)
     archived.update((key, room_delta(room)) for key, room in duo.rooms.items() if key not in active)
-    runs[0]['duo'] = dict(jenny=runs[1], transitions=transitions,
+    runs[0]['duo'] = dict(jenny=runs[1], transitions=transitions, friendly_fire=duo.friendly_fire,
                           claims=[[cycle, sorted(ids)] for cycle, ids in duo.claims.items()],
                           secrets=[[*key, list(ids)] for key, ids in duo.secret_claims.items()],
                           rooms=[[*key, delta] for key, delta in archived.items()],
@@ -80,8 +86,10 @@ def room_key(cycle, level, area):
 def validate_duo(data):
     jack = data.copy()
     session = jack.pop('duo')
-    if not isinstance(session, dict) or set(session) != {'jenny', 'transitions', 'claims', 'secrets', 'rooms', 'clocks'}:
+    if not isinstance(session, dict) or set(session)-{'friendly_fire'} != {'jenny', 'transitions', 'claims', 'secrets', 'rooms', 'clocks'}:
         raise ValueError('Session duo incomplète')
+    if type(session.get('friendly_fire', False)) is not bool:
+        raise ValueError('Option de tir allié invalide')
     if any(not isinstance(session[k], list) for k in ('claims', 'secrets', 'rooms', 'clocks')):
         raise ValueError('Inventaire duo invalide')
     transitions = session['transitions']
@@ -99,11 +107,11 @@ def validate_duo(data):
         number(info['travel'], 0)
         number(info['duration'], 0)
         number(info['fade'], -1, 1)
-        if info['state'] == 'travel' and run['level'] not in (4, 8, 12, 16):
+        if info['state'] == 'travel' and run['level'] not in (1, 4, 8, 12, 16):
             raise ValueError('Trajet invalide')
         if info['state'] == 'game_over' and run['lives'] != 0:
             raise ValueError('Fin de partie invalide')
-        runs.append(validate(run, eliminated=info['state'] == 'game_over'))
+        runs.append(validate(run, eliminated=info['state'] == 'game_over', simultaneous=True))
     for cycle, ids in session['claims']:
         number(cycle, 1, 10**9, integer=True)
         indices(ids, 21)
@@ -133,6 +141,8 @@ def validate_duo(data):
 def restore_duo(duo, data):
     jack = data.copy()
     session = jack.pop('duo')
+    # Older campaigns started without friendly fire.
+    duo.friendly_fire = session.get('friendly_fire', False)
     duo.rooms.clear()
     duo.archive = {room_key(c, n, area): delta for c, n, area, delta in session['rooms']}
     duo.clocks = {room_key(c, n, area): t for c, n, area, t in session['clocks']}
@@ -140,6 +150,7 @@ def restore_duo(duo, data):
     duo.secret_claims = {(c, n, group): list(ids) for c, n, group, ids in session['secrets']}
     for p, run, info in zip(duo.players, (jack, session['jenny']), session['transitions']):
         restore(p, run, restore_session=False, eliminated=info['state'] == 'game_over')
+        p.boss_ray_touched = p.sobek is not None and p.sobek.ray_touched
         p.state = info['state']
         p.secret_victory = info['victory']
         p.secret_duration = info['duration']
@@ -147,7 +158,10 @@ def restore_duo(duo, data):
         p.crouch_fire = info['crouch_fire']
         if p.state == 'travel':
             target = p.level_id//4
-            p.world_journey.begin(target-1, target)
+            if p.level_id == 1:
+                p.world_journey.begin_intro()
+            else:
+                p.world_journey.begin(target-1, target)
             p.world_journey.elapsed = info['travel']
         elif p.state == 'win':
             p.victory_started = p.time

@@ -388,17 +388,21 @@ class MenuFlow:
         else:self.enter_menu('initials')
 
     def _menu_players(self,action,choice,index):
+        if choice=='duo' and action=='friendly_fire':
+            self.menu.friendly_fire=not self.menu.friendly_fire
+            self.menu_sound('move')
+            return
         if choice=='duo' and action in ('left','right'):
             from jumpingjack.difficulty import MODES
             n=MODES.index(self.menu.duo_difficulty)
-            self.menu.duo_difficulty=MODES[(n+(1 if action=='right' else -1))%len(MODES)]
+            self.menu.select_duo_difficulty(MODES[(n+(1 if action=='right' else -1))%len(MODES)])
             self.menu_sound('difficulty_'+self.menu.duo_difficulty)
             return
         if action!='activate':return
         if choice=='back':self.enter_menu('title')
         elif choice=='duo':
             from jumpingjack.duo import Duo
-            self.duo=Duo(self,self.menu.duo_difficulty)
+            self.duo=Duo(self,self.menu.duo_difficulty,friendly_fire=self.menu.friendly_fire)
             self.state='duo'
             self.sync_menu_music()
         else:self.ask_player_initials(2 if choice=='two_players' else 1)

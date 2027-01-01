@@ -163,7 +163,7 @@ def validate_record(data,obj,kind):
         if data['turn_from']==0:raise ValueError('Orientation invalide')
 
 
-def validate(data, *, parked_malibu=False, eliminated=False):
+def validate(data, *, parked_malibu=False, eliminated=False, simultaneous=False):
     if not parked_malibu and isinstance(data,dict) and 'duo' in data:
         from jumpingjack.duo_save import validate_duo
         return validate_duo(data)
@@ -595,7 +595,9 @@ def validate(data, *, parked_malibu=False, eliminated=False):
         from jumpingjack.m16 import BODY_SOURCE
         maximum=BODY_SOURCE
     number(death['index'],0,maximum,integer=True)
-    if death['active']:
+    if death['active'] and data['lives']==0 and data['deaths']==0:raise ValueError('Mort invalide')
+    # In a live shared room the other player can kill the attacker during the animation.
+    if death['active'] and not simultaneous:
         if death['kind']=='beetle':
             indices(data['dead_beetles'],len(homes))
             if death['index'] in data['dead_beetles']:raise ValueError('Scarabée invalide')
@@ -625,7 +627,6 @@ def validate(data, *, parked_malibu=False, eliminated=False):
             if encounter is not None:
                 if death['index']!=0 or encounter.minion is None or not encounter.minion.alive:raise ValueError('Invocation invalide')
             elif death['index']>=len(models['crocodiles']) or not data['crocodiles'][death['index']]['alive']:raise ValueError('Crocodile invalide')
-        if data['lives']==0 and data['deaths']==0:raise ValueError('Mort invalide')
     for vase in data['vases']:
         for key in ('age','previous_age'):number(vase[key],0,BREAK_TIME)
     for guard,spawn in zip(data['hoplites'],getattr(config,'HOPLITES',())):
@@ -709,7 +710,7 @@ def validate(data, *, parked_malibu=False, eliminated=False):
 
 def restore(game,data,restore_session=True,*,keep_achievements=False,eliminated=False):
     from jumpingjack.scorpion import LaserBolt
-    data=validate(data,eliminated=eliminated)
+    data=validate(data,eliminated=eliminated,simultaneous=getattr(game,'duo_player',False))
     if restore_session and 'duo' in data:
         from jumpingjack.duo import Duo
         game.duo=Duo.from_save(game,data)

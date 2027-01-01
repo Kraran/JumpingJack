@@ -1,13 +1,12 @@
 # Origines de Captain Solar
 
-- `fresque-v1.png` : proposition A approuvée, utilisée après le film et avant le menu principal.
-- `fresque-jenny-v1.png` reprend cette composition avec la capitaine Jenny lorsque son choix a été mémorisé au démarrage.
-- `journal-jenny-v1.png` accompagne le récit de Jenny dans l’aide.
-- `journal-v1.png` : proposition C approuvée, utilisée dans le premier onglet **Histoire** de l’Aide, depuis le menu principal ou la pause.
+- [L’illustration orbitale](orbite-v1.png) apparaît après le film et avant le menu principal. La visière masque le visage et le jeu adapte le titre et le récit à Jack ou Jenny. Le [prompt de création](orbite-v1.txt) accompagne le fond sans texte.
+- Les fichiers `fresque-v1.png` et `fresque-jenny-v1.png` conservent les anciennes illustrations. Le jeu ne les charge plus.
+- [Le casque devant le Sphinx](casque-v1.png) illustre l’onglet **Histoire** de l’aide. Jack et Jenny partagent le décor et gardent leur propre récit. Le [prompt de création](casque-v1.txt) accompagne le fond sans texte.
 
-Les deux illustrations ont été dérivées des maquettes approuvées avec l’outil intégré **imagegen** : suppression du texte incrusté, conservation de la composition, du héros, des cadres et des matériaux. Le petit emblème supérieur du Journal a été retiré pour dégager les onglets. Les fichiers sont préparés en 1920 × 1080 avant utilisation ; les maquettes originales sont conservées dans `output/intro-story-proposals-v1/`, hors distribution.
+Le jeu adapte le fond orbital au format 1920 × 1080 et applique le dégradé sombre du menu sous la colonne de texte. Les maquettes françaises approuvées sont dans `output/genese-orbite/`, hors distribution.
 
-[Prompts imagegen](prompts.json) · [Fresque](fresque-v1.png) · [Journal](journal-v1.png)
+Les [prompts précédents](prompts.json) et les anciennes illustrations du journal sont conservés pour référence.
 
 Le récit, le titre, la devise et les légendes sont composés au chargement dans les vingt langues, depuis `jumpingjack/story_catalog.py`. Aucun texte narratif n’est figé dans les images. `jumpingjack/origin_story.py` prépare la fresque et le journal des deux personnages pour la langue courante.
 

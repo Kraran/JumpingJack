@@ -155,6 +155,7 @@ class StartMenu:
         self.hold=HoldConfirmation()
         self.volume_drag=None
         self.duo_difficulty='normal'
+        self.friendly_fire=True
         self.save_failed=False
         self.slots=[];self.slot_index=0;self.message=''
         self.title_folder=assets/'ui/title-worlds'
@@ -182,6 +183,7 @@ class StartMenu:
         return [self.shade,*wind,self.flags.atlas,self.author_portrait]
 
     def enter(self,page,wait_for_release=False):
+        if page=='players':self.friendly_fire=self.duo_difficulty!='novice'
         self.hold.cancel()
         self.wait_for_release=wait_for_release
         self.volume_drag=None
@@ -243,6 +245,18 @@ class StartMenu:
         if index is None:return ''
         return fill('Dernière sauvegarde : {save}',language,save=self.slot_rows[index][0])
 
+    def select_duo_difficulty(self,mode):
+        if self.duo_difficulty!=mode:
+            self.duo_difficulty=mode
+            self.friendly_fire=mode!='novice'
+
+    friendly_fire_box=pg.Rect(610,586,524,46)
+
+    @staticmethod
+    def friendly_fire_label(enabled,language):
+        name='Tirs alliés' if language=='fr' else 'Friendly fire'
+        return name+'    '+translate('Activés' if enabled else 'Coupés',language)+'     [F / RT]'
+
     @staticmethod
     def duo_difficulty_hint(mode,language):
         return '←  →   '+difficulty.description(mode,language).rsplit(' · ',1)[0]
@@ -268,7 +282,8 @@ class StartMenu:
         date=datetime.fromisoformat(slot.timestamp).astimezone().strftime('%d/%m/%Y  %H:%M:%S')
         if 'duo' in data:
             other=data['duo']['jenny']
-            header=f"{index+1}   ·   DUO   ·   Jack  N°{level:02}    /    Jenny  N°{other['level']:02}   ·   {mode}"
+            slot_name=title if automatic else str(index+1)
+            header=f"{slot_name}   ·   DUO   ·   Jack  N°{level:02}    /    Jenny  N°{other['level']:02}   ·   {mode}"
             detail='     /     '.join(f"{p['player']}    {p['score']} pts    × {p['lives']}    ·    Cycle {p['cycle']}" for p in (data,other))
             return header,detail,date
         if automatic:
@@ -492,6 +507,8 @@ class StartMenu:
         self.controls.prepare(game)
         for player in (1,2):game.cache_text(f'JOUEUR {player}',23,GOLD,True,outlined=True)
         game.cache_text('Jack   Q / D   S   Z   E      •      Jenny   ← / →   ↓   ↑   Ctrl',20,GOLD)
+        for enabled in (True,False):
+            game.cache_text(self.friendly_fire_label(enabled,game.settings.language),18,GOLD if enabled else WHITE,translated=True)
         game.cache_text('Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.',17,MUTED)
         for mode in difficulty.MODES:
             game.cache_text(self.duo_difficulty_hint(mode,game.settings.language),16,WHITE,translated=True)
@@ -601,6 +618,11 @@ class StartMenu:
                     game.text(difficulty.label(mode,game.settings.language),box.center,19,GOLD if picked else WHITE,center=True,translated=True)
                 game.text(self.duo_difficulty_hint(self.duo_difficulty,game.settings.language),
                           (610,550),16,WHITE,max_width=530,translated=True)
+                box=self.friendly_fire_box
+                draw.rect(game.canvas,(15,34,42),box)
+                draw.rect(game.canvas,GOLD if self.friendly_fire else MUTED,box,1)
+                game.text(self.friendly_fire_label(self.friendly_fire,game.settings.language),box.center,
+                          18,GOLD if self.friendly_fire else WHITE,center=True,max_width=500,translated=True)
                 game.text('Jack   Q / D   S   Z   E      •      Jenny   ← / →   ↓   ↑   Ctrl',(110,238),20,GOLD,max_width=1060)
                 game.text('Déplacement, bas, saut, tir   •   Une manette pour Jenny ou deux dans l’ordre Jack, Jenny.',(110,280),17,MUTED,max_width=1060)
             elif page=='players':

@@ -51,8 +51,11 @@ class SecretHadesGame:
         if self.secret_hades['stage']==4:
             if getattr(self.sobek,'save_key',None)!='hades' or self.sobek.hp:return False
             # Keep H4's save boundary independent from the campaign boss.
+            if not self.sobek.rewarded:
+                self.level_stats['kills']+=1
+                self.sobek.rewarded=True
             self.sobek=None;self.sobek_platforms=[]
-            self.lives+=1;self.level_stats['kills']+=1
+            self.lives+=1
             self.achievements.boss('hades',self.level_id)
             self.timeline.clear(self)
         self.secret_hades['completed']=True

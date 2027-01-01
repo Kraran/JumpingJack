@@ -150,9 +150,9 @@ class SceneDrawing:
         original=other.canvas
         try:
             other.canvas=self.canvas
-            if other.invuln<=0 or int(other.time*12)%2==0:
+            if other.hero_death.active or other.resurrection.active or other.invuln<=0 or int(other.time*12)%2==0:
                 other.draw_hero(h.px+(h.x-h.px)*alpha-cam,h.py+(h.y-h.py)*alpha,alpha)
-            other.solar.draw(self.canvas,h,other.collision_platforms(),cam,alpha)
+            other.solar.draw(self.canvas,h,other.ray_obstacles(),cam,alpha)
             for x,y,_,_,life,color in other.particles:
                 draw.circle(self.canvas,color,(x-cam,y),max(1,int(life*5)))
         finally:other.canvas=original

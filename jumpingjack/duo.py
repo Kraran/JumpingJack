@@ -5,6 +5,7 @@ import time
 
 import pygame as pg
 
+from jumpingjack.cheat_codes import invincible
 from jumpingjack.game_input import STEP
 from jumpingjack.gpu_render import DESIGN, FULL_HD, SCALE, draw
 from jumpingjack.menu_confirmation import HoldConfirmation
@@ -41,7 +42,13 @@ def location(p):
 
 def together(a, b):
     return (a.state == b.state == 'play' and location(a) == location(b)
-            and abs(a.hero.x-b.hero.x) < WIDTH and abs(a.hero.y-b.hero.y) < HEIGHT)
+            and abs(a.hero.x-b.hero.x) <= WIDTH * .75
+            and abs(a.hero.y-b.hero.y) <= HEIGHT * .75)
+
+
+def can_play(p):
+    return p.state == 'play' and not (p.hero_death.active or p.resurrection.active
+                                     or p.temple_exit.active or p.malibu_fade < 0)
 
 
 def make_player(host, character, difficulty):
@@ -70,7 +77,8 @@ def make_player(host, character, difficulty):
 
 
 class Duo:
-    def __init__(self, host, difficulty='normal', *, loading=False):
+    def __init__(self, host, difficulty='normal', *, loading=False, friendly_fire=None):
+        self.friendly_fire = difficulty != 'novice' if friendly_fire is None else friendly_fire
         self.page = None
         self.message = ''
         self.archive = {}
@@ -92,6 +100,9 @@ class Duo:
         self.worlds = set()
         self.pending = [set(), set()]
         self.buffer = None
+        self.autosave_pending = False
+        for player in self.players:
+            player.duo = self
         if not loading:
             self.bind()
 
@@ -137,6 +148,17 @@ class Duo:
                     del self.rooms[room]
                     self.clocks.pop(room, None)
 
+    def arena(self, player, encounter):
+        """Join the existing encounter before playing any entrance effects."""
+        key = player.cycle, player.level_id, encounter.save_key
+        if key in self.rooms:
+            return self.rooms[key]['sobek'], False
+        fresh = key not in self.archive
+        boss = (encounter(player.rng.randrange(1, 0xffffffff)) if fresh else
+                encounter.from_document(self.archive.pop(key)['boss']))
+        self.rooms[key] = {'sobek': boss}
+        return boss, fresh
+
     @property
     def over(self):
         return all(p.state == 'game_over' for p in self.players)
@@ -150,6 +172,13 @@ class Duo:
         duo.last = [set()]*(2-len(pads)) + [set(actions) for actions in pads]
         restore_duo(duo, data)
         return duo
+
+    def flush_autosave(self):
+        if not self.autosave_pending:
+            return
+        self.autosave_pending = False
+        if not self.over:
+            self.host.autosave()
 
     def save_slot(self, index):
         from jumpingjack.duo_save import capture_duo
@@ -210,18 +239,34 @@ class Duo:
             for i, mapping in enumerate(KEYS):
                 self.pending[i].update(action for action, codes in mapping.items() if key in codes)
 
+    def resolve_friendly_fire(self):
+        a, b = self.players
+        if not (can_play(a) and can_play(b) and location(a) == location(b)):
+            return
+        hits = []
+        for shooter, target in ((a, b), (b, a)):
+            if not shooter.solar.emitting or target.invuln > 0 or invincible(target.cheats):
+                continue
+            beam = shooter.solar.bounds(shooter.hero, shooter.ray_obstacles())
+            if beam.colliderect(target.hero.rect):
+                hits.append((target, (shooter.hero.x, beam.centery)))
+        # Both beams can land on the same simulation tick.
+        for target, source in hits:
+            target.kill_hero(fire=source)
+
     def step(self, controls):
         a, b = self.players
         self.bind()
-        active = [p for p in self.players if p.state == 'play' and not
-                  (p.hero_death.active or p.resurrection.active or p.temple_exit.active or p.malibu_fade < 0)]
+        active = [p for p in self.players if can_play(p)]
         shared = len(active) == 2 and location(a) == location(b)
-        for key in {location(p) for p in active}:
+        live_rooms = {location(p) for p in active}
+        for key in live_rooms:
             self.clocks[key] = self.clocks.get(key, 0.) + STEP
         for i, p in enumerate(self.players):
             if p.state != 'play':
                 continue
             p.room_time = self.clocks.get(location(p), p.elapsed)
+            p.partner_advancing = p not in active and location(p) in live_rooms
             p.companion = b if shared and p is a else None
             p.follow_world = shared and p is b
             p.world_rate = .5 if shared else 1.
@@ -232,6 +277,10 @@ class Duo:
                      'jump' in held or 'glide' in held, 'jump' in pressed or drop,
                      drop, 'fire' in pressed, bool(held), down)
             pressed.clear()
+        if shared and self.friendly_fire:
+            self.resolve_friendly_fire()
+        # Save after both heroes have advanced and share the new room state.
+        self.flush_autosave()
         self.bind()
 
     def frame(self, dt, keys, pads):
@@ -258,6 +307,7 @@ class Duo:
             self.pending[i].update(edges)
             self.last[i] = actions
             controls.append(actions)
+        self.flush_autosave()
         if self.leave:
             self.close()
             self.host.load_world(world_for_level(self.host.level_id))
@@ -292,6 +342,7 @@ class Duo:
         self.buffer = None
         for p in self.players:
             p.companion = None
+            p.duo = None
             if pg.mixer.get_init():
                 p.spatial_audio.stop()
 

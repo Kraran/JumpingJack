@@ -34,7 +34,9 @@ class SecretZeusGame:
                        medallions=copy.deepcopy(self.medallions),cheats=list(self.cheats),
                        assisted=self.time_assisted)
         duration=self.timer_seconds()
-        summary['kills']+=1
+        if not self.sobek.rewarded:
+            summary['kills']+=1
+            self.sobek.rewarded=True
         restore(self,parent,restore_session=False,keep_achievements=True)
         self.achievements.boss('zeus',self.level_id)
         self.secret_zeus=dict(active=False,parent=None)

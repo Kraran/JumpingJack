@@ -8,6 +8,7 @@ import importlib
 import io
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime
 from pathlib import Path
@@ -66,6 +67,29 @@ class FrozenLogTests(unittest.TestCase):
     def test_console_present_means_no_log_file(self):
         self.assertIsNone(open_frozen_log(self.logs,stdout=io.StringIO(),stderr=io.StringIO()))
         self.assertFalse(self.logs.exists())
+
+    def test_freeze_report_survives_restart(self):
+        monitor=portable_data.FreezeMonitor(self.logs,timeout=.1)
+        try:
+            monitor.tick(0.,True)
+            path=Path(monitor.stream.name)
+            deadline=time.monotonic()+3
+            while time.monotonic()<deadline and not path.stat().st_size:time.sleep(.02)
+        finally:
+            monitor.close()
+        self.assertIn(b'test_freeze_report_survives_restart',path.read_bytes())
+        monitor=portable_data.FreezeMonitor(self.logs)
+        monitor.tick(0.,True)
+        monitor.tick(1.,False)
+        self.assertEqual(list(self.logs.iterdir()),[path])
+
+    def test_freeze_monitor_handles_unwritable_location(self):
+        self.logs.parent.mkdir()
+        self.logs.touch()
+        monitor=portable_data.FreezeMonitor(self.logs)
+        monitor.tick(0.,True)
+        self.assertTrue(monitor.disabled)
+        monitor.close()
 
     def test_windowed_exe_sends_output_and_faults_to_data_logs(self):
         was_enabled=faulthandler.is_enabled()

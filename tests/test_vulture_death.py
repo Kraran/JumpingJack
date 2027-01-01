@@ -46,6 +46,29 @@ class VultureDeathTests(unittest.TestCase):
                     self.assertEqual((g.lives,g.deaths,g.state),(2,1,'play'))
                     self.assertEqual(g.energy.value,60);self.assertTrue(g.vultures[enemy.index].alive)
 
+    def test_level_one_patrol_to_respawn_with_rendering(self):
+        g=self.g
+        for i in range(len(g.vultures)):
+            with self.subTest(vulture=i):
+                g.new_game();g.state='play';g.invuln=0
+                enemy=g.vultures[i]
+                g.hero=Hero(enemy.x+110,enemy.y+120)
+                g.cam=g.prev_cam=enemy.x-420
+                lives=g.lives
+                phases=set()
+                for frame in range(600):
+                    g.advance_simulation(2*STEP)
+                    phase=('death' if g.hero_death.active else 'respawn' if g.resurrection.active
+                           else 'ready' if 'respawn' in phases else enemy.state)
+                    if phase not in phases or phase=='death' and frame%4==0:
+                        g.draw(.5,present=False)
+                    phases.add(phase)
+                    if phase=='death':
+                        self.assertEqual((g.hero_death.kind,g.hero_death.index),('vulture',i))
+                    if phase=='ready':break
+                self.assertTrue({'warning','dive','death','respawn','ready'} <= phases,phases)
+                self.assertEqual((g.state,g.lives),('play',lives-1))
+
     def test_last_life_feedback_and_corpse_use_the_same_electrocution(self):
         g=self.g
         with patch.object(g.gamepads,'rumble') as rumble:

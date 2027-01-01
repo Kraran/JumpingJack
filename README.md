@@ -12,7 +12,7 @@ Jeu de plateforme développé en **Python / Pygame**, version **1.4.0**. Il réu
 
 **Bilans et sauvegardes :** chaque niveau possède son bilan, y compris avant les boss des niveaux 04, 08, 12, 16 et 20. Après le boss, le bilan résume le monde entier. Le chargement reprend à l’étape suivante. Après Pyroclaste, le **Triomphe du Soleil** célèbre le cycle accompli avant le retour à Gizeh. [Fonctionnement des bilans](docs/level-results.md).
 
-**Sauvegarde automatique** — En solo et à tour de rôle, le jeu actualise une case dédiée à chaque fin de niveau et après chaque boss vaincu. Dès qu’une sauvegarde automatique valide existe, **Continuer** apparaît en tête du menu principal pour la reprendre directement. Cette case est commune à toutes les parties. Pour retrouver un autre parcours, choisissez **Charger une partie** puis l’une des cinq cases manuelles.
+**Sauvegarde automatique** — Le jeu actualise une case dédiée à chaque fin de niveau et après chaque boss vaincu. En duo simultané, la progression de l’un ou de l’autre déclenche cette sauvegarde et enregistre les deux parcours. Dès qu’une sauvegarde automatique valide existe, **Continuer** apparaît en tête du menu principal pour la reprendre directement. Cette case est commune à toutes les parties. Pour retrouver un autre parcours, choisissez **Charger une partie** puis l’une des cinq cases manuelles.
 
 Le paysage et le nom du monde au menu suivent la sauvegarde valide la plus récente, manuelle ou automatique. Une victoire sur un boss principal affiche le monde suivant. Sans sauvegarde, le menu s’ouvre en Égypte.
 
@@ -65,13 +65,17 @@ Dans **Nouvelle partie → Deux joueurs simultanés**, choisissez la difficulté
 | Tir solaire | E | Ctrl ou 0 du pavé numérique |
 | Descendre d’une plateforme | Bas + saut | Bas + saut |
 
+Sur « Deux joueurs simultanés », choisissez la difficulté puis cliquez sur **Tirs alliés** ou appuyez sur **F** ou **RT** pour changer ce réglage. Les tirs alliés sont activés par défaut en Normal et Vétéran, désactivés en Novice. Un rayon solaire qui touche le partenaire lui fait perdre une vie avec l’animation de brûlure. Les sauvegardes conservent ce choix.
+
 Une manette seule commande Jenny. Avec deux manettes, la première commande Jack et la seconde Jenny. Les touches du clavier restent actives pour les deux joueurs. Échap ou Start met les deux joueurs en pause et permet de reprendre. En pause, Entrée ou le bouton de confirmation revient au menu.
 
-La vue fusionne dans la même zone lorsque les personnages sont séparés de moins d’une largeur et d’une hauteur d’écran. Sinon, chacun a sa moitié d’écran. Les bilans avancent automatiquement après trois secondes, ou plus tôt avec la touche de saut du joueur concerné. Chacun peut changer de monde indépendamment. Si l’un des joueurs perd sa dernière vie, l’autre continue en plein écran.
+Dans la même zone, l’écran se divise dès que l’écart entre Jack et Jenny dépasse les trois quarts de la largeur ou de la hauteur de l’écran. La vue fusionne dès qu’ils reviennent dans ces limites. Dans des zones différentes, chacun garde sa moitié d’écran. Les bilans avancent automatiquement après trois secondes, ou plus tôt avec la touche de saut du joueur concerné. Chacun peut changer de monde indépendamment. Si l’un des joueurs perd sa dernière vie, l’autre continue en plein écran.
 
-**Sauvegarder le duo** — Appuyez sur **F5** pendant la partie, ou faites pause puis utilisez le bouton de tir. Choisissez une des cinq cases manuelles. Si la case est occupée, confirmez son remplacement. Les deux parcours sont enregistrés ensemble, même dans deux mondes différents. L’enregistrement automatique reste réservé aux autres modes.
+**Comment rejoindre un boss ?** Aux niveaux 04, 08, 12, 16 et 20, chaque joueur atteint lui-même la sortie du niveau. Après son bilan, le premier entre dans l’arène. Le second le rejoint après son propre bilan, avec le boss dans son état actuel. Si le boss est déjà vaincu, le second passe directement au voyage ou au bilan de fin de cycle. Une réapparition ne réinitialise pas le combat de l’autre joueur.
 
-**Reprendre le duo** — Dans **Charger une partie**, choisissez la case **DUO** indiquant les deux niveaux et la difficulté. Le jeu reprend en pause. Appuyez sur Échap ou Start pour repartir. Le retour dans le temps et les classements solo restent désactivés en simultané.
+**Sauvegarder le duo** — Appuyez sur **F5** pendant la partie, ou faites pause puis utilisez le bouton de tir. Choisissez une des cinq cases manuelles. Si la case est occupée, confirmez son remplacement. Les deux parcours sont enregistrés ensemble, même dans deux mondes différents.
+
+**Reprendre le duo** — Sélectionnez **Continuer** pour reprendre la dernière sauvegarde automatique. Dans **Charger une partie**, les cases **DUO** indiquent les deux niveaux et la difficulté. Le jeu reprend en pause. Appuyez sur Échap ou Start pour repartir. Le retour dans le temps et les classements solo restent désactivés en simultané.
 
 ## Compiler (Windows)
 
@@ -126,6 +130,10 @@ Les versions précédentes rangeaient ces fichiers à la racine. Au premier lanc
 ## Démos et captures
 
 Les démos, vidéos et rapports de validation ne sont plus dans le dépôt : ils sont dans la Release [Démos et captures 0.9.0](https://github.com/Kraran/JumpingJack/releases/tag/demos-v0.9.0), en archive complète ou fichier par fichier.
+
+## Diagnostic d’un écran figé
+
+Si l’image se fige en pleine partie dans la version Windows, attendez 15 secondes avant de fermer le jeu. Si la boucle du jeu reste bloquée, un rapport local `freeze-*.log` peut être enregistré dans `data/logs/` à côté de l’exécutable. Il conserve la pile d’appels des threads et reste disponible après le redémarrage. Un gel de l’affichage seul peut échapper à ce diagnostic.
 
 ## Documentation
 

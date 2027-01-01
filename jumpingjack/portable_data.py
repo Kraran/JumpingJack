@@ -17,6 +17,50 @@ GAME_DIR=game_dir()
 ASSETS_DIR=GAME_DIR/'assets'
 DATA_DIR=GAME_DIR/'data'
 LOG_DIR=DATA_DIR/'logs'
+
+
+class FreezeMonitor:
+    """Use CPython's native timer so a stalled main thread can still be sampled."""
+    def __init__(self,log_dir=None,timeout=15):
+        self.log_dir=Path(log_dir or LOG_DIR)
+        self.timeout=timeout
+        self.stream=None
+        self.next_check=0.
+        self.disabled=False
+
+    def tick(self,now,playing):
+        if self.disabled:return
+        if not playing:
+            if self.stream is not None:self.close()
+            return
+        if now<self.next_check:return
+        try:
+            import faulthandler
+            if self.stream is None:
+                from datetime import datetime
+                self.log_dir.mkdir(parents=True,exist_ok=True)
+                stamp=datetime.now().strftime('%Y-%m-%d_%H-%M-%S-%f')
+                self.stream=(self.log_dir/f'freeze-{stamp}.log').open('xb')
+            # One dump per stall, directly to disk even if the user kills the game.
+            faulthandler.dump_traceback_later(self.timeout,file=self.stream)
+            self.next_check=now+self.timeout/5
+        except (ImportError,AttributeError,OSError,RuntimeError,ValueError):
+            self.disabled=True
+            self.close()
+
+    def close(self):
+        if self.stream is None:return
+        import faulthandler
+        faulthandler.cancel_dump_traceback_later()
+        stream,self.stream=self.stream,None
+        self.next_check=0.
+        try:
+            stream.close()
+            path=Path(stream.name)
+            if not path.stat().st_size:path.unlink()
+        except OSError:pass
+
+
 # Files and folders that versions up to 0.9.0 wrote at the root of the game folder.
 LEGACY_ENTRIES=('settings.json','highscores.json','saves','captures')
 

@@ -44,6 +44,9 @@ class GameInput:
 
     def menu_key(self,key,text='',mods=0,repeat=False):
         if self.system_key(key,mods):return
+        if self.state=='players' and self.menu.selected['players']==2 and key==pg.K_f:
+            if not repeat:self.menu_action('friendly_fire')
+            return
         if self.state=='achievements' and key==pg.K_m:
             if not repeat:self.menu_action('medals')
             return
@@ -181,6 +184,9 @@ class GameInput:
                 self.menu_action('back',source=('pad','cancel') if pad.cancel_pressed else None);return
             horizontal=pad.axis if pad.menu_horizontal is None else pad.menu_horizontal
             selected=self.menu.selected[self.state]
+            if self.state=='players' and selected==2 and pad.fire_pressed and not pad.confirm_pressed:
+                self.menu_action('friendly_fire')
+                return
             adjust=self.menu.pad_move(self.state,pad.menu_axis,horizontal,self.time)
             if selected!=self.menu.selected[self.state]:self.menu_sound('move')
             if adjust and self.state=='character' and pad.menu_axis:
@@ -247,7 +253,9 @@ class GameInput:
             play_startup(self,frames)
         running=not self.quit_requested;count=0
         previous=time.perf_counter()
+        monitor=getattr(self,'freeze_monitor',None)
         while running:
+            if monitor is not None:monitor.tick(time.perf_counter(),self.state in ('play','duo'))
             self.pacer.wait(self.presentation.vsync,self.presentation.refresh_hz)
             now=time.perf_counter()
             wall_dt=now-previous
@@ -311,9 +319,12 @@ class GameInput:
                 elif e.type in (pg.MOUSEMOTION,pg.MOUSEBUTTONDOWN) and self.state in (*MENU_PAGES,'win'):
                     if self.state=='players' and self.menu.selected['players']==2 and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                         from jumpingjack.difficulty import MODES
+                        if self.menu.friendly_fire_box.collidepoint(self.menu_pointer(e.pos)):
+                            self.menu_action('friendly_fire')
+                            continue
                         for mode,box in zip(MODES,self.menu.duo_boxes()):
                             if box.collidepoint(self.menu_pointer(e.pos)):
-                                self.menu.duo_difficulty=mode
+                                self.menu.select_duo_difficulty(mode)
                                 self.menu_sound('difficulty_'+mode)
                     if self.state=='character' and e.type==pg.MOUSEBUTTONDOWN and e.button==1:
                         from jumpingjack.difficulty import MODES

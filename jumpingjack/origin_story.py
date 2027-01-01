@@ -6,16 +6,17 @@ from jumpingjack.gpu_render import SCALE
 from jumpingjack.story_catalog import ROWS,JENNY,JENNY_TITLES
 from jumpingjack.startup_intro import skips_intro
 
-GOLD=(244,202,119)
-WHITE=(249,237,218)
-
-
 class StoryScreens:
     def __init__(self,assets):
-        self.backgrounds={name:load_image(assets/f'ui/story/{name}-v1.png').convert()
-                          for name in ('fresque','fresque-jenny','journal','journal-jenny')}
-        if any(image.get_size()!=(1920,1080) for image in self.backgrounds.values()):
-            raise ValueError('Story paintings must be prepared in native Full HD')
+        orbit=pg.transform.smoothscale(load_image(assets/'ui/story/orbite-v1.png'),(1920,1080))
+        shade=pg.Surface(orbit.get_size(),pg.SRCALPHA)
+        for x in range(1130):
+            alpha=round((235-140*x/1600)*min(1,(1130-x)/360))
+            pg.draw.line(shade,(7,23,31,alpha),(x,0),(x,1080))
+        orbit.blit(shade,(0,0))
+        helmet=pg.transform.smoothscale(load_image(assets/'ui/story/casque-v1.png'),(1920,1080))
+        helmet.blit(shade,(0,0))
+        self.backgrounds={'fresque':orbit,'fresque-jenny':orbit,'journal':helmet,'journal-jenny':helmet}
         self.pages={};self.language=None;self.bounds=[]
 
     @staticmethod
@@ -28,22 +29,6 @@ class StoryScreens:
         if line:lines.append(line)
         return lines
 
-    def block(self,game,page,text,rectangle,size=20,color=WHITE,center=False):
-        rect=pg.Rect(*(round(value*SCALE) for value in rectangle))
-        for candidate in range(size,12,-1):
-            font=game.font(candidate,True)
-            lines=self.wrap(font,text,rect.w)
-            step=font.get_linesize()+round(3*SCALE)
-            if len(lines)*step<=rect.h and all(font.size(line)[0]<=rect.w for line in lines):break
-        else:raise ValueError(f'Story text overflows in {self.language}: {text}')
-        y=rect.y+(rect.h-len(lines)*step)//2 if center else rect.y
-        for line in lines:
-            image=font.render(line,True,color)
-            area=image.get_rect(midtop=(rect.centerx,y)) if center else image.get_rect(topleft=(rect.x,y))
-            if not rect.contains(area):raise ValueError(f'Story line outside its frame: {line}')
-            page.blit(image,area);self.bounds.append((text,tuple(area),tuple(rect)))
-            y+=step
-
     def prepare(self,game):
         language=game.settings.language
         if language==self.language:return
@@ -52,35 +37,89 @@ class StoryScreens:
         row=ROWS.get(language,ROWS['fr'])
         jenny=JENNY.get(language,JENNY['fr'])
         self.pages={key:image.copy() for key,image in self.backgrounds.items()}
-        self.fresco(game,self.pages['fresque'],row,row[1])
-        self.fresco(game,self.pages['fresque-jenny'],jenny,JENNY_TITLES.get(language,JENNY_TITLES['fr']),435)
+        for key,story,title in (('fresque',row,row[1]),('fresque-jenny',jenny,JENNY_TITLES.get(language,JENNY_TITLES['fr']))):
+            self.fresco(game,self.pages[key],story,title)
         self.journal(game,self.pages['journal'],row)
         self.journal(game,self.pages['journal-jenny'],jenny)
+        for key,page in self.pages.items():self.pages[key]=page.convert()
         game.native_canvas.preload(self.pages.values())
 
-    def fresco(self,game,page,row,title,width=470):
-        self.block(game,page,title,(125,29,1030,64),44,GOLD,True)
-        # Fit the complete narrative as a single block with clear paragraph gaps.
-        body=pg.Rect(70,170,width,365)
-        for size in range(21,12,-1):
-            font=game.font(size,True);step=(font.get_linesize()+round(3*SCALE))/SCALE
-            heights=[len(self.wrap(font,text,round(body.w*SCALE)))*step for text in row[2:5]]
-            if sum(heights)+24<=body.h:break
+    def fresco(self,game,page,row,title):
+        from jumpingjack.menu import GOLD,WHITE
+        # Preserve the localized word order and inflections on the hero's name.
+        if title.startswith('JUMPING '):
+            name,caption=title.rsplit(' ',1)
+            name_y,caption_y=38,111
+        else:
+            caption,name=title.split(' JUMPING ')
+            name='JUMPING '+name
+            name_y,caption_y=91,62
+
+        def line(text,x,y,size,color,serif=False):
+            while size>12 and game.font(size,serif).size(text)[0]>(585-x)*SCALE:
+                size-=1
+            font=game.font(size,serif)
+            image=font.render(text,True,color)
+            area=image.get_rect(topleft=(round(x*SCALE),round(y*SCALE)))
+            limit=pg.Rect(0,0,round(585*SCALE),round(695*SCALE))
+            if not limit.contains(area):raise ValueError(f'Story line overflows in {self.language}: {text}')
+            page.blit(image,area);self.bounds.append((text,tuple(area),tuple(limit)))
+
+        line(caption,90,caption_y,18,GOLD)
+        line(name,86,name_y,55,WHITE,True)
+        for size in range(20,12,-1):
+            paragraphs=[self.wrap(game.font(size),t,690) for t in row[2:5]]
+            motto=self.wrap(game.font(size-2),row[5],590)
+            height=sum(map(len,paragraphs))*(size+7)+45+len(motto)*(size+4)
+            if height<=445:break
         else:raise ValueError(f'Story fresco overflows in {self.language}')
-        y=body.y
-        for text,height in zip(row[2:5],heights):
-            self.block(game,page,text,(body.x,y,body.w,height+1),size);y+=height+12
-        self.block(game,page,row[5],(160,597,960,44),21,GOLD,True)
-        self.block(game,page,row[6],(180,657,920,30),17,WHITE,True)
+        y=188
+        for paragraph in paragraphs:
+            for text in paragraph:
+                line(text,90,y,size,WHITE)
+                y+=size+7
+            y+=15
+        for text in motto:
+            line(text,90,y,size-2,GOLD)
+            y+=size+4
+        for i,text in enumerate(self.wrap(game.font(16),row[6],690)):
+            line(text,90,650+i*21,16,WHITE)
 
     def journal(self,game,page,row):
-        self.block(game,page,row[1],(125,66,1030,54),38,GOLD,True)
-        self.block(game,page,row[7],(267,157,353,32),21,GOLD,True)
-        for text,rect in zip(row[2:5],((270,198,350,108),(90,321,530,67),(90,393,530,49))):
-            self.block(game,page,text,rect,18)
-        for text,x in zip(row[8:11],(90,266,442)):
-            self.block(game,page,text,(x,514,172,26),15,GOLD,True)
-        self.block(game,page,row[5],(160,603,960,44),21,GOLD,True)
+        from jumpingjack.game_help import GOLD,WHITE
+        # Keep the story between the help tabs and the permanent navigation bar.
+        column=pg.Rect(162,123,734,847)
+        def line(text,y,size,color,serif=False):
+            while size>12 and game.font(size,serif).size(text)[0]>column.w:size-=1
+            image=game.font(size,serif).render(text,True,color)
+            area=image.get_rect(topleft=(column.left,round(y*SCALE)))
+            if not column.contains(area):raise ValueError(f'Journal overflow in {self.language}: {text}')
+            page.blit(image,area);self.bounds.append((text,tuple(area),tuple(column)))
+
+        line(row[7],84,16,GOLD)
+        line(row[1],111,32,WHITE,True)
+        for size in range(20,13,-1):
+            paragraphs=[self.wrap(game.font(size),text,column.w) for text in row[2:5]]
+            for paragraph in paragraphs:
+                for i in range(len(paragraph)-1):
+                    if paragraph[i].endswith(' «'):
+                        paragraph[i]=paragraph[i][:-2]
+                        paragraph[i+1]='« '+paragraph[i+1]
+            motto=self.wrap(game.font(size-2),row[5],560)
+            height=3*39+sum(map(len,paragraphs))*(size+5)+len(motto)*(size+4)
+            if height<=475:break
+        else:raise ValueError(f'Journal overflows in {self.language}')
+        y=168
+        for heading,paragraph in zip(row[8:11],paragraphs):
+            line(heading,y,15,GOLD)
+            y+=23
+            for text in paragraph:
+                line(text,y,size,WHITE)
+                y+=size+5
+            y+=16
+        for text in motto:
+            line(text,y,size-2,GOLD)
+            y+=size+4
 
     def draw(self,game,journal=False):
         key='journal' if journal else 'fresque'

@@ -611,8 +611,11 @@ class Game(SecretHadesGame,SecretZeusGame,SecretCaveGame,SecretSewerGame,SobekGa
             self.continue_hades();return
         if self.state=='win' and self.boss_pending():
             self.enter_sobek()
-            self.resume_from_menu();self.sound('menu_confirm')
-            return
+            # A late arrival has already seen their level recap. If the partner
+            # cleared this arena, continue directly to the journey or finale.
+            if not (getattr(self,'duo_player',False) and self.sobek.state=='done' and self.sobek.rewarded):
+                self.resume_from_menu();self.sound('menu_confirm')
+                return
         if self.state=='win' and self.level_id==LAST_LEVEL:
             if not self.cycle_finale:
                 self.show_cycle_finale();return
@@ -873,8 +876,13 @@ def _run_cli(argv=None):
     except LoadingCancelled:sys.exit(0)
     if args.level!=1:game.start_level(args.level)
     if args.play:game.state='play'
+    if getattr(sys,'frozen',False) and not args.headless:
+        from jumpingjack.portable_data import FreezeMonitor
+        game.freeze_monitor=FreezeMonitor()
     try:game.run(args.frames,args.screenshot)
-    finally:game.close()
+    finally:
+        if getattr(game,'freeze_monitor',None):game.freeze_monitor.close()
+        game.close()
 
 
 if __name__=='__main__':run_cli()

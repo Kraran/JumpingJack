@@ -32,6 +32,7 @@ class GameUpdate:
     world_rate=1.
     companion=None
     follow_world=False
+    partner_advancing=False
 
     def enemy_target(self,enemy):
         other=self.companion
@@ -50,7 +51,7 @@ class GameUpdate:
         self.update_sound_positions()
         if self.state in ('game_over','win'):return
         if self.malibu_fade and self.state=='play' and self.update_malibu_fade(dt):return
-        if self.sobek is not None and self.state=='play':self.sobek.update_impacts(dt*self.world_rate)
+        if self.sobek is not None and self.state=='play' and not self.partner_advancing:self.sobek.update_impacts(dt*self.world_rate)
         if self.resurrection.active:
             if self.state!='play':return
             self.prev_cam=self.cam;self.prev_cam_y=self.cam_y
@@ -66,7 +67,7 @@ class GameUpdate:
             if self.state!='play':return
             self.previous_elapsed=self.elapsed;self.elapsed+=dt
             finished=self.hero_death.update(dt)
-            if self.sobek is not None and self.sobek.save_key in ('m16','pyroclaste'):
+            if not self.partner_advancing and self.sobek is not None and self.sobek.save_key in ('m16','pyroclaste'):
                 self.sobek.update_death_effects(dt,self.collision_platforms())
                 if self.sobek.save_key=='m16':self.play_m16_spark_sounds()
             if self.hero_death.kind in ('pit','secret_pit'):
@@ -81,21 +82,23 @@ class GameUpdate:
                 for boundary in ((.55,1.35) if self.hero_death.kind=='water' else ()):
                     if self.hero_death.previous_elapsed<boundary<=self.hero_death.elapsed:self.rumble_death_animation()
             if self.hero_death.electrical or self.hero_death.kind in ('blade','laser','fire','sword'):
-                if self.hero_death.electrical and self.hero_death.kind!='lightning':
+                if not self.partner_advancing and self.hero_death.electrical and self.hero_death.kind!='lightning':
                     enemy=self.encounter_vulture() if self.hero_death.kind=='vulture' else None
                     m16_source=self.hero_death.kind=='gyrosphere' and self.sobek is not None and self.sobek.save_key=='m16'
                     if m16_source:
                         enemy=self.sobek.gyros[self.hero_death.index] if self.hero_death.index<8 else None
                     elif self.hero_death.kind=='scorpion' and self.sobek is not None and self.sobek.save_key=='pyroclaste':
                         enemy=self.sobek.scorpions[self.hero_death.index]
-                    elif enemy is None:
+                    elif enemy is None and not (self.hero_death.kind=='vulture' and getattr(self.sobek,'save_key',None)=='lohengrin'):
                         enemy={'beetle':self.beetle_motions,'vulture':self.vultures,
                                'scorpion':self.scorpions,'gyrosphere':self.gyrospheres,'shark':self.sharks}[self.hero_death.kind][self.hero_death.index]
                     if enemy is not None:enemy.previous_clock=enemy.clock;enemy.clock+=dt
-                    if self.hero_death.kind=='vulture':enemy.previous_timer=enemy.timer;enemy.timer+=dt
+                    if enemy is not None and self.hero_death.kind=='vulture':enemy.previous_timer=enemy.timer;enemy.timer+=dt
                 sword=self.hero_death.kind=='sword'
-                if sword:
-                    attacker=self.encounter_hoplite() or self.hoplites[self.hero_death.index]
+                if sword and not self.partner_advancing:
+                    attacker=self.encounter_hoplite() if self.sobek is not None else self.hoplites[self.hero_death.index]
+                else:attacker=None
+                if attacker is not None:
                     attacker.previous_state=attacker.state;attacker.previous_timer=attacker.timer
                     if attacker.state=='attack':
                         attacker.timer=min(HOPLITE_ATTACK_TIME,attacker.timer+dt)
