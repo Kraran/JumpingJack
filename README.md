@@ -1,8 +1,8 @@
 # Jumping Jack — Les sables d’Horus
 
-Jeu de plateforme développé en **Python / Pygame**, version **1.4.0**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, deux modes multijoueurs locaux (à tour de rôle ou simultané) et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
+Jeu de plateforme développé en **Python / Pygame**, version **1.4.1**. Il réunit **cinq mondes de quatre niveaux**, cinq boss principaux, des niveaux secrets et deux boss cachés. Le jeu propose 20 langues, des commandes configurables, des sauvegardes, deux modes multijoueurs locaux (à tour de rôle ou simultané) et un mode démonstration automatique. Le déplacement s’inspire du grand saut de Mighty Bomb Jack et la caméra amortie de Hollow Knight, avec sa propre physique.
 
-[Télécharger JumpingJack 1.4.0 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.4.0) · [Nouveautés de la v1.4.0](docs/RELEASE-1.4.0.md)
+[Télécharger JumpingJack 1.4.1 pour Windows](https://github.com/Kraran/JumpingJack/releases/tag/v1.4.1) · [Nouveautés de la v1.4.1](docs/RELEASE-1.4.1.md)
 
 **Bande-annonce du jeu** — cliquez sur la vignette pour la regarder sur YouTube.
 

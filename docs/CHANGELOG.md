@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 1.4.1 — 02/01/2027
+
+- Le duo bénéficie de sauvegardes automatiques, même dans deux mondes différents. L’écran se sépare au-delà de trois quarts d’écran.
+- Les tirs alliés sont réglables avant le départ. Ils sont désactivés par défaut en Novice.
+- Le second joueur rejoint le combat en cours ou poursuit son parcours si le boss est déjà vaincu. Les deux rayons infligent leurs dégâts indépendamment.
+- Deux nouvelles illustrations accompagnent le récit d’ouverture et la rubrique Histoire de l’aide.
+- La version Windows enregistre un rapport local si la boucle de jeu reste bloquée.
+
 ## 1.4.0 — 29/12/2026
 
 - Jack et Jenny peuvent jouer simultanément en local, avec une vue commune à proximité et un écran partagé à distance.
